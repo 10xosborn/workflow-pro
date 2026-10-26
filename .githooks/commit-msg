@@ -1,0 +1,23 @@
+#!/bin/sh
+# Commits credit only the owner (CLAUDE.md, "Git"). Remove Co-Authored-By
+# trailers that name Claude or Anthropic, Claude-Session trailers,
+# "Generated with Claude Code" lines and claude.ai session links.
+msg_file="$1"
+tmp_file="$msg_file.strip.$$"
+
+grep -v -i -E \
+  -e '^[[:space:]]*co-authored-by:.*(claude|anthropic)' \
+  -e '^[[:space:]]*claude-session:' \
+  -e 'generated (with|by) \[?claude code' \
+  -e 'claude\.ai/code/session' \
+  "$msg_file" > "$tmp_file"
+status=$?
+
+# grep exits 1 when it removed every line; git then aborts the empty commit.
+if [ "$status" -le 1 ]; then
+  mv "$tmp_file" "$msg_file"
+else
+  rm -f "$tmp_file"
+  echo "commit-msg: could not read $msg_file" >&2
+  exit 1
+fi
