@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildConnect - Construction Worker Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --primary-dark: #E85A2A;
+            --primary-light: #FF8F6B;
+            --secondary: #004E89;
+            --secondary-light: #1A659E;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --danger: #E74C3C;
+            --text-dark: #2C3E50;
+            --text-medium: #7F8C8D;
+            --text-light: #BDC3C7;
+            --bg-light: #F8F9FA;
+            --bg-white: #FFFFFF;
+            --border: #E1E8ED;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Mobile Frame */
+        .mobile-frame {
+            max-width: 400px;
+            margin: 20px auto;
+            background: var(--bg-white);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px var(--shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            background: var(--bg-white);
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-dark);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .status-time {
+            font-weight: 600;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .back-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .help-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-indicator {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: rgba(255, 255, 255, 0.2);
+            height: 6px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 16px;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: white;
+            border-radius: 10px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+
+        .progress-step {
+            font-size: 10px;
+            opacity: 0.7;
+            text-align: center;
+            flex: 1;
+        }
+
+        .progress-step.active {
+            opacity: 1;
+            font-weight: 600;
+        }
+
+        /* Screen Body */
+        .screen-body {
+            padding: 24px 20px;
+            min-height: 500px;
+            background: var(--bg-white);
+        }
+
+        /* Welcome Screen */
+        .welcome-illustration {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .welcome-icon {
+            font-size: 120px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .welcome-title {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+
+        .welcome-text {
+            font-size: 15px;
+            color: var(--text-medium);
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .feature-list {
+            text-align: left;
+            margin: 30px 0;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .feature-item:active {
+            transform: scale(0.98);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .feature-text h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-dark);
+        }
+
+        .feature-text p {
+            font-size: 13px;
+            color: var(--text-medium);
+        }
+
+        /* Form Elements */
+        .form-section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .form-label .required {
+            color: var(--danger);
+            margin-left: 2px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 15px;
+            color: var(--text-dark);
+            background: var(--bg-white);
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            color: var(--text-medium);
+        }
+
+        .input-with-icon .form-input {
+            padding-left: 48px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: var(--text-medium);
+            margin-top: 6px;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 8px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text-dark);
+            border: 2px solid var(--border);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--bg-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-icon:active {
+            transform: scale(0.95);
+            background: var(--bg-light);
+        }
+
+        /* Social Buttons */
+        .social-auth {
+            margin: 24px 0;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 24px 0;
+            color: var(--text-medium);
+            font-size: 13px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .social-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .social-btn {
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .social-btn:active {
+            transform: scale(0.98);
+            background: var(--bg-light);
+        }
+
+        /* Trade Cards */
+        .trade-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .trade-card {
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .trade-card:active {
+            transform: scale(0.98);
+        }
+
+        .trade-card.selected {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(232, 90, 42, 0.1));
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
+        }
+
+        .trade-card.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .trade-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .trade-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Skill Tags */
+        .skill-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .skill-tag {
+            padding: 10px 16px;
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            font-size: 14px;
+            color: var(--text-dark);
+            background: var(--bg-white);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .skill-tag:active {
+            transform: scale(0.95);
+        }
+
+        .skill-tag.selected {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-color: var(--primary-dark);
+        }
+
+        /* Upload Box */
+        .upload-box {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 32px 20px;
+            text-align: center;
+            background: var(--bg-light);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 16px;
+        }
+
+        .upload-box:hover {
+            border-color: var(--primary);
+            background: rgba(255, 107, 53, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .upload-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .upload-subtitle {
+            font-size: 13px;
+            color: var(--text-medium);
+        }
+
+        /* Certificate Row */
+        .cert-list {
+            margin-bottom: 20px;
+        }
+
+        .cert-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-light);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .cert-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--secondary), var(--secondary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .cert-info {
+            flex: 1;
+        }
+
+        .cert-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .cert-status {
+            font-size: 12px;
+            color: var(--text-medium);
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-verified {
+            background: #D4EDDA;
+            color: #155724;
+        }
+
+        .badge-pending {
+            background: #FFF3CD;
+            color: #856404;
+        }
+
+        /* Work History */
+        .work-history {
+            margin-bottom: 20px;
+        }
+
+        .work-item {
+            display: flex;
+            gap: 12px;
+            padding: 16px;
+            background: var(--bg-light);
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+
+        .work-icon-wrapper {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .work-details {
+            flex: 1;
+        }
+
+        .work-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .work-meta {
+            font-size: 12px;
+            color: var(--text-medium);
+        }
+
+        /* Availability Days */
+        .days-selector {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .day-box {
+            aspect-ratio: 1;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-white);
+        }
+
+        .day-box:active {
+            transform: scale(0.95);
+        }
+
+        .day-box.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-color: var(--primary-dark);
+            color: white;
+            font-weight: 600;
+        }
+
+        .day-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Job Type Cards */
+        .job-type-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .job-type-card {
+            padding: 16px 12px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: var(--bg-white);
+        }
+
+        .job-type-card:active {
+            transform: scale(0.98);
+        }
+
+        .job-type-card.selected {
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(232, 90, 42, 0.1));
+            border-color: var(--primary);
+        }
+
+        .job-type-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .job-type-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Profile Preview */
+        .profile-card {
+            background: var(--bg-white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px var(--shadow);
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 32px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0 auto 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-name {
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-trade {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .verification-badges {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+
+        .verification-badge {
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 11px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 20px;
+            background: var(--bg-light);
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 16px 12px;
+            background: var(--bg-white);
+            border-radius: 12px;
+            border: 2px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-body {
+            padding: 20px;
+        }
+
+        .profile-section {
+            margin-bottom: 24px;
+        }
+
+        .profile-section-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        /* Success Banner */
+        .success-banner {
+            background: linear-gradient(135deg, #D4EDDA, #C3E6CB);
+            border: 2px solid var(--success);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .success-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--success);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .success-content h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #155724;
+            margin-bottom: 4px;
+        }
+
+        .success-content p {
+            font-size: 13px;
+            color: #155724;
+            opacity: 0.8;
+        }
+
+        /* Info Alert */
+        .info-alert {
+            background: #FFF3CD;
+            border: 2px solid #FFC107;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #856404;
+        }
+
+        .info-alert-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            margin-top: 24px;
+        }
+
+        /* Loading Animation */
+        .loading-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .loading-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Screen Transitions */
+        .screen-content {
+            animation: slideInUp 0.4s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Checkbox Custom */
+        .checkbox-group {
+            margin-bottom: 16px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .checkbox-item:hover {
+            background: var(--bg-light);
+        }
+
+        .custom-checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .checkbox-item input:checked + .custom-checkbox {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .checkbox-label {
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        /* Responsive */
+        @media (max-width: 420px) {
+            .mobile-frame {
+                margin: 0;
+                border-radius: 0;
+            }
+        }
+
+        /* Utility Classes */
+        .mt-16 { margin-top: 16px; }
+        .mt-24 { margin-top: 24px; }
+        .mb-16 { margin-bottom: 16px; }
+        .mb-24 { margin-bottom: 24px; }
+        .text-center { text-align: center; }
+        .text-small { font-size: 12px; color: var(--text-medium); }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== SCREEN 1: WELCOME ==================== -->
+    <div class="mobile-frame" id="screen-welcome">
+        <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+                <span>📶</span>
+                <span>📡</span>
+                <span>🔋</span>
+            </div>
+        </div>
+
+        <div class="app-header" style="padding: 40px 20px;">
+            <div class="header-content text-center">
+                <div class="welcome-illustration">
+                    <div class="welcome-icon">👷</div>
+                    <h1 class="welcome-title">BuildConnect</h1>
+                    <p class="welcome-text">Ghana's #1 platform for construction workers.<br>Find quality jobs that match your skills.</p>
+                </div>
+
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <div class="feature-icon">💼</div>
+                        <div class="feature-text">
+                            <h4>Find Quality Jobs</h4>
+                            <p>Access verified construction projects in your area</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">💰</div>
+                        <div class="feature-text">
+                            <h4>Fair Payment</h4>
+                            <p>Secure payments and transparent daily rates</p>
+                        </div>
+                    </div>
+
+                    <div class="feature-item">
+                        <div class="feature-icon">⭐</div>
+                        <div class="feature-text">
+                            <h4>Build Your Reputation</h4>
+                            <p>Get reviews and grow your professional profile</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="showScreen('screen-signup')">
+                    Get Started →
+                </button>
+
+                <p class="text-small mt-16">
+                    Already have an account? <a href="#" style="color: var(--primary); font-weight: 600;">Sign In</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN 2: SIGN UP ==================== -->
+    <div class="mobile-frame" id="screen-signup" style="display: none;">
+        <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+                <span>📶</span>
+                <span>📡</span>
+                <span>🔋</span>
+            </div>
+        </div>
+
+        <div class="app-header">
+            <div class="header-top">
+                <div class="back-btn" onclick="showScreen('screen-welcome')">←</div>
+                <div class="help-btn">?</div>
+            </div>
+            <div class="header-content">
+                <div class="step-indicator">Step 1 of 5</div>
+                <h2 class="header-title">Create Account</h2>
+                <p class="header-subtitle">Let's get you started on BuildConnect</p>
+            </div>
+            <div class="progress-container">
+                <div class="progress-fill" style="width: 20%;"></div>
+            </div>
+        </div>
+
+        <div class="screen-body screen-content">
+            <div class="form-section">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">First Name <span class="required">*</span></label>
+                        <input type="text" class="form-input" placeholder="Kwame" value="Kwame">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Name <span class="required">*</span></label>
+                        <input type="text" class="form-input" placeholder="Asante" value="Asante">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Phone Number <span class="required">*</span></label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">📱</span>
+                        <input type="tel" class="form-input" placeholder="+233 XX XXX XXXX" value="+233 24 000 0000">
+                    </div>
+                    <p class="input-hint">We'll send you an OTP to verify this number</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email Address <span class="required">*</span></label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">✉️</span>
+                        <input type="email" class="form-input" placeholder="your@email.com" value="kwame@example.com">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Password <span class="required">*</span></label>
+                        <input type="password" class="form-input" placeholder="••••••••" value="password123">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirm <span class="required">*</span></label>
+                        <input type="password" class="form-input" placeholder="••••••••" value="password123">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Location <span class="required">*</span></label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">📍</span>
+                        <input type="text" class="form-input" placeholder="e.g. East Legon, Accra" value="East Legon, Accra">
+                    </div>
+                    <p class="input-hint">This helps us find jobs near you</p>
+                </div>
+
+                <button class="btn btn-primary mt-24" onclick="showScreen('screen-trade')">
+                    Continue
+                </button>
+
+                <div class="divider">or sign up with</div>
+
+                <div class="social-buttons">
+                    <div class="social-btn">
+                        <span>🔍</span>
+                        Google
+                    </div>
+                    <div class="social-btn">
+                        <span>📱</span>
+                        Phone OTP
+                    </div>
+                </div>
+
+                <p class="text-small text-center mt-24">
+                    By continuing, you agree to our <a href="#" style="color: var(--primary);">Terms</a> and <a href="#" style="color: var(--primary);">Privacy Policy</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN 3: TRADE & SKILLS ==================== -->
+    <div class="mobile-frame" id="screen-trade" style="display: none;">
+        <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+                <span>📶</span>
+                <span>📡</span>
+                <span>🔋</span>
+            </div>
+        </div>
+
+        <div class="app-header">
+            <div class="header-top">
+                <div class="back-btn" onclick="showScreen('screen-signup')">←</div>
+                <div class="help-btn">?</div>
+            </div>
+            <div class="header-content">
+                <div class="step-indicator">Step 2 of 5</div>
+                <h2 class="header-title">Your Trade & Skills</h2>
+                <p class="header-subtitle">Tell us what you're best at</p>
+            </div>
+            <div class="progress-container">
+                <div class="progress-fill" style="width: 40%;"></div>
+            </div>
+        </div>
+
+        <div class="screen-body screen-content">
+            <div class="form-section">
+                <div class="section-title">Select Your Primary Trade</div>
+                <div class="trade-grid">
+                    <div class="trade-card selected" onclick="toggleSelection(this)">
+                        <span class="trade-icon">🧱</span>
+                        <div class="trade-name">Mason</div>
+                    </div>
+                    <div class="trade-card" onclick="toggleSelection(this)">
+                        <span class="trade-icon">⚡</span>
+                        <div class="trade-name">Electrician</div>
+                    </div>
+                    <div class="trade-card" onclick="toggleSelection(this)">
+                        <span class="trade-icon">🔧</span>
+                        <div class="trade-name">Plumber</div>
+                    </div>
+                    <div class="trade-card" onclick="toggleSelection(this)">
+                        <span class="trade-icon">🪚</span>
+                        <div class="trade-name">Carpenter</div>
+                    </div>
+                    <div class="trade-card" onclick="toggleSelection(this)">
+                        <span class="trade-icon">🏗️</span>
+                        <div class="trade-name">Steel Fixer</div>
+                    </div>
+                    <div class="trade-card" onclick="toggleSelection(this)">
+                        <span class="trade-icon">🎯</span>
+                        <div class="trade-name">Surveyor</div>
+                    </div>
+                    <div class="trade-card" onclick="toggleSelection(this)">
+                        <span class="trade-icon">🎨</span>
+                        <div class="trade-name">Painter</div>
+                    </div>
+                    <div class="trade-card" onclick="toggleSelection(this)">
+                        <span class="trade-icon">🏋️</span>
+                        <div class="trade-name">Laborer</div>
+                    </div>
+                </div>
+
+                <div class="section-title">Specific Skills (Select all that apply)</div>
+                <div class="skill-container">
+                    <div class="skill-tag selected" onclick="toggleSelection(this)">Block laying</div>
+                    <div class="skill-tag selected" onclick="toggleSelection(this)">Concrete mixing</div>
+                    <div class="skill-tag selected" onclick="toggleSelection(this)">Brickwork</div>
+                    <div class="skill-tag selected" onclick="toggleSelection(this)">Plastering</div>
+                    <div class="skill-tag" onclick="toggleSelection(this)">Tiling</div>
+                    <div class="skill-tag" onclick="toggleSelection(this)">Waterproofing</div>
+                    <div class="skill-tag" onclick="toggleSelection(this)">Rendering</div>
+                    <div class="skill-tag" onclick="toggleSelection(this)">Supervision</div>
+                    <div class="skill-tag" style="border-color: var(--primary); color: var(--primary);">+ Add Custom</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Years of Experience <span class="required">*</span></label>
+                    <select class="form-input">
+                        <option>Less than 1 year</option>
+                        <option>1-2 years</option>
+                        <option>3-5 years</option>
+                        <option>5-8 years</option>
+                        <option selected>8+ years</option>
+                        <option>10+ years</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Work History (Optional)</label>
+                    <div class="work-history">
+                        <div class="work-item">
+                            <div class="work-icon-wrapper">🏗️</div>
+                            <div class="work-details">
+                                <div class="work-title">Foreman — ConstructGH Ltd</div>
+                                <div class="work-meta">2020 – Present · Accra</div>
+                            </div>
+                        </div>
+                        <div class="work-item">
+                            <div class="work-icon-wrapper">🧱</div>
+                            <div class="work-details">
+                                <div class="work-title">Mason — Tema Housing Project</div>
+                                <div class="work-meta">2016 – 2020 · Tema</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline">+ Add Work Experience</button>
+                </div>
+
+                <button class="btn btn-primary mt-24" onclick="showScreen('screen-verification')">
+                    Continue
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN 4: VERIFICATION ==================== -->
+    <div class="mobile-frame" id="screen-verification" style="display: none;">
+        <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+                <span>📶</span>
+                <span>📡</span>
+                <span>🔋</span>
+            </div>
+        </div>
+
+        <div class="app-header">
+            <div class="header-top">
+                <div class="back-btn" onclick="showScreen('screen-trade')">←</div>
+                <div class="help-btn">?</div>
+            </div>
+            <div class="header-content">
+                <div class="step-indicator">Step 3 of 5</div>
+                <h2 class="header-title">Verification</h2>
+                <p class="header-subtitle">Build trust with employers</p>
+            </div>
+            <div class="progress-container">
+                <div class="progress-fill" style="width: 60%;"></div>
+            </div>
+        </div>
+
+        <div class="screen-body screen-content">
+            <div class="info-alert">
+                <span class="info-alert-icon">ℹ️</span>
+                <div>
+                    Verified workers get <strong>3x more job offers</strong>. Your documents are encrypted and secure.
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="section-title">Government ID Verification</div>
+                <div class="upload-box">
+                    <div class="upload-icon">📄</div>
+                    <div class="upload-title">Upload Ghana Card or Passport</div>
+                    <div class="upload-subtitle">JPG, PNG or PDF · Max 5MB</div>
+                </div>
+
+                <div class="section-title">Trade Certifications</div>
+                <div class="cert-list">
+                    <div class="cert-item">
+                        <div class="cert-icon">🎓</div>
+                        <div class="cert-info">
+                            <div class="cert-name">NVTI Trade Certificate</div>
+                            <div class="cert-status">Uploaded · Under review</div>
+                        </div>
+                        <span class="badge badge-pending">Pending</span>
+                    </div>
+
+                    <div class="cert-item">
+                        <div class="cert-icon">🛡️</div>
+                        <div class="cert-info">
+                            <div class="cert-name">Site Safety Card</div>
+                            <div class="cert-status">Uploaded · Verified</div>
+                        </div>
+                        <span class="badge badge-verified">✓ Verified</span>
+                    </div>
+
+                    <div class="cert-item" style="border-style: dashed; cursor: pointer; background: transparent;">
+                        <div class="cert-icon" style="background: var(--bg-light); color: var(--text-medium);">+</div>
+                        <div class="cert-info">
+                            <div class="cert-name" style="color: var(--text-medium);">Add Another Certification</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">Selfie Verification</div>
+                <div class="upload-box" style="padding: 24px;">
+                    <div class="upload-icon">🤳</div>
+                    <div class="upload-title">Take a Live Selfie</div>
+                    <div class="upload-subtitle">This confirms your identity matches the ID</div>
+                </div>
+
+                <div class="info-alert" style="background: #FFF3CD; border-color: #FFC107;">
+                    <span class="info-alert-icon">⏱️</span>
+                    <div>
+                        NVTI verification usually takes <strong>24 hours</strong>. You can continue setting up your profile while waiting.
+                    </div>
+                </div>
+
+                <button class="btn btn-primary mt-24" onclick="showScreen('screen-availability')">
+                    Continue
+                </button>
+
+                <button class="btn btn-secondary mt-16">
+                    Skip for Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN 5: AVAILABILITY ==================== -->
+    <div class="mobile-frame" id="screen-availability" style="display: none;">
+        <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+                <span>📶</span>
+                <span>📡</span>
+                <span>🔋</span>
+            </div>
+        </div>
+
+        <div class="app-header">
+            <div class="header-top">
+                <div class="back-btn" onclick="showScreen('screen-verification')">←</div>
+                <div class="help-btn">?</div>
+            </div>
+            <div class="header-content">
+                <div class="step-indicator">Step 4 of 5</div>
+                <h2 class="header-title">Availability</h2>
+                <p class="header-subtitle">When and how you want to work</p>
+            </div>
+            <div class="progress-container">
+                <div class="progress-fill" style="width: 80%;"></div>
+            </div>
+        </div>
+
+        <div class="screen-body screen-content">
+            <div class="form-section">
+                <div class="section-title">Available Days</div>
+                <div class="days-selector">
+                    <div class="day-box active" onclick="toggleSelection(this)">
+                        <span class="day-label">M</span>
+                    </div>
+                    <div class="day-box active" onclick="toggleSelection(this)">
+                        <span class="day-label">T</span>
+                    </div>
+                    <div class="day-box active" onclick="toggleSelection(this)">
+                        <span class="day-label">W</span>
+                    </div>
+                    <div class="day-box active" onclick="toggleSelection(this)">
+                        <span class="day-label">T</span>
+                    </div>
+                    <div class="day-box active" onclick="toggleSelection(this)">
+                        <span class="day-label">F</span>
+                    </div>
+                    <div class="day-box" onclick="toggleSelection(this)">
+                        <span class="day-label">S</span>
+                    </div>
+                    <div class="day-box" onclick="toggleSelection(this)">
+                        <span class="day-label">S</span>
+                    </div>
+                </div>
+
+                <div class="section-title">Job Type Preference</div>
+                <div class="job-type-grid">
+                    <div class="job-type-card selected" onclick="toggleSelection(this)">
+                        <div class="job-type-icon">💼</div>
+                        <div class="job-type-name">Full-time</div>
+                    </div>
+                    <div class="job-type-card selected" onclick="toggleSelection(this)">
+                        <div class="job-type-icon">📋</div>
+                        <div class="job-type-name">Contract</div>
+                    </div>
+                    <div class="job-type-card" onclick="toggleSelection(this)">
+                        <div class="job-type-icon">☀️</div>
+                        <div class="job-type-name">Day Labor</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Expected Daily Rate <span class="required">*</span></label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">₵</span>
+                        <input type="number" class="form-input" placeholder="200" value="200">
+                    </div>
+                    <p class="input-hint">Market rate for masons: GHS 150-250/day</p>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Maximum Travel Radius <span class="required">*</span></label>
+                    <select class="form-input">
+                        <option>Within 5 km</option>
+                        <option>Within 10 km</option>
+                        <option selected>Within 20 km</option>
+                        <option>Within 30 km</option>
+                        <option>Anywhere in Accra</option>
+                        <option>Anywhere in Ghana</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Start Date Availability <span class="required">*</span></label>
+                    <select class="form-input">
+                        <option selected>Immediately available</option>
+                        <option>Available next week</option>
+                        <option>Available in 2 weeks</option>
+                        <option>Available next month</option>
+                        <option>Currently employed, open to offers</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Additional Preferences (Optional)</label>
+                    <textarea class="form-input" rows="3" placeholder="e.g. prefer outdoor sites, open to foreman roles, have own tools..."></textarea>
+                </div>
+
+                <button class="btn btn-primary mt-24" onclick="showScreen('screen-profile')">
+                    Review & Publish Profile
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SCREEN 6: PROFILE PUBLISHED ==================== -->
+    <div class="mobile-frame" id="screen-profile" style="display: none;">
+        <div class="status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+                <span>📶</span>
+                <span>📡</span>
+                <span>🔋</span>
+            </div>
+        </div>
+
+        <div class="app-header">
+            <div class="header-top">
+                <div class="back-btn" onclick="showScreen('screen-availability')">←</div>
+                <div class="help-btn">?</div>
+            </div>
+            <div class="header-content">
+                <div class="step-indicator">Step 5 of 5</div>
+                <h2 class="header-title">Profile Complete!</h2>
+                <p class="header-subtitle">You're now visible to employers</p>
+            </div>
+            <div class="progress-container">
+                <div class="progress-fill" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <div class="screen-body screen-content" style="padding: 20px;">
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="profile-avatar">KA</div>
+                    <div class="profile-name">Kwame Asante</div>
+                    <div class="profile-trade">Mason · East Legon, Accra</div>
+                    <div class="verification-badges">
+                        <span class="verification-badge">✓ Identity Verified</span>
+                        <span class="verification-badge">✓ NVTI Certified</span>
+                    </div>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="stat-box">
+                        <div class="stat-value">4.8</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">8</div>
+                        <div class="stat-label">Years Exp</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" style="color: var(--success);">Now</div>
+                        <div class="stat-label">Available</div>
+                    </div>
+                </div>
+
+                <div class="profile-body">
+                    <div class="profile-section">
+                        <div class="profile-section-title">Skills</div>
+                        <div class="skill-container">
+                            <div class="skill-tag" style="pointer-events: none;">Block laying</div>
+                            <div class="skill-tag" style="pointer-events: none;">Concrete mixing</div>
+                            <div class="skill-tag" style="pointer-events: none;">Brickwork</div>
+                            <div class="skill-tag" style="pointer-events: none;">Plastering</div>
+                            <div class="skill-tag" style="pointer-events: none;">Supervision</div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="profile-section-title">Certifications</div>
+                        <div class="cert-list">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <span style="color: var(--success); font-size: 16px;">✓</span>
+                                <span style="font-size: 14px;">NVTI Trade Certificate</span>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                                <span style="color: var(--success); font-size: 16px;">✓</span>
+                                <span style="font-size: 14px;">Site Safety Card</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="profile-section-title">Work History</div>
+                        <div class="work-item">
+                            <div class="work-icon-wrapper">🏗️</div>
+                            <div class="work-details">
+                                <div class="work-title">Foreman — ConstructGH Ltd</div>
+                                <div class="work-meta">2020 – Present · Accra</div>
+                            </div>
+                        </div>
+                        <div class="work-item">
+                            <div class="work-icon-wrapper">🧱</div>
+                            <div class="work-details">
+                                <div class="work-title">Mason — Tema Housing Project</div>
+                                <div class="work-meta">2016 – 2020 · Tema</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section">
+                        <div class="profile-section-title">Availability</div>
+                        <p style="font-size: 13px; color: var(--text-medium);">
+                            Mon – Fri · Full-time or Contract · Within 20 km · GHS 200/day
+                        </p>
+                    </div>
+
+                    <div class="success-banner">
+                        <div class="success-icon">🎉</div>
+                        <div class="success-content">
+                            <h3>You're Now Live!</h3>
+                            <p>Our AI is matching you with relevant jobs right now</p>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary mt-24">
+                        Browse Available Jobs
+                    </button>
+
+                    <button class="btn btn-outline mt-16">
+                        Share Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showScreen(screenId) {
+            // Hide all screens
+            const screens = document.querySelectorAll('.mobile-frame');
+            screens.forEach(screen => {
+                screen.style.display = 'none';
+            });
+
+            // Show selected screen
+            document.getElementById(screenId).style.display = 'block';
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function toggleSelection(element) {
+            // For single-select items (trade cards)
+            if (element.classList.contains('trade-card')) {
+                const parent = element.parentElement;
+                parent.querySelectorAll('.trade-card').forEach(card => {
+                    card.classList.remove('selected');
+                });
+            }
+
+            // Toggle the clicked element
+            element.classList.toggle('selected');
+            element.classList.toggle('active');
+        }
+
+        // Initialize first screen
+        showScreen('screen-welcome');
+    </script>
+
+</body>
+</html>

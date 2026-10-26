@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WorkFlow Pro - Complete Job Journey</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --primary: #1D9E75;
+      --primary-light: #E1F5EE;
+      --primary-dark: #0F6E56;
+      --accent: #F39C12;
+      --accent-light: #FAEEDA;
+      --danger: #E74C3C;
+      --danger-light: #FFEBEE;
+      --success: #27AE60;
+      --success-light: #E8F5E9;
+      --blue: #3498DB;
+      --blue-light: #E3F2FD;
+      --purple: #7F77DD;
+      --purple-light: #EEEDFE;
+      --purple-dark: #534AB7;
+      --gray-50: #FAFAFA;
+      --gray-100: #F5F5F5;
+      --gray-200: #EEEEEE;
+      --gray-300: #E0E0E0;
+      --gray-400: #BDBDBD;
+      --gray-500: #9E9E9E;
+      --gray-600: #757575;
+      --gray-700: #616161;
+      --gray-800: #424242;
+      --gray-900: #212121;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 2px 8px rgba(0,0,0,0.1);
+      --shadow-lg: 0 4px 16px rgba(0,0,0,0.15);
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-900);
+      padding-bottom: 80px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 16px 20px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .header-subtitle {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      color: white;
+    }
+
+    /* Progress Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      margin-top: 16px;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative;
+    }
+
+    .step::before {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      width: 100%;
+      height: 2px;
+      background: rgba(255,255,255,0.3);
+      z-index: 0;
+    }
+
+    .step:first-child::before {
+      display: none;
+    }
+
+    .step.active::before {
+      background: rgba(255,255,255,0.6);
+    }
+
+    .step-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      z-index: 1;
+      position: relative;
+      transition: all 0.3s;
+    }
+
+    .step.completed .step-circle {
+      background: white;
+      color: var(--primary);
+    }
+
+    .step.active .step-circle {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(255,255,255,0.3);
+    }
+
+    .step-label {
+      font-size: 10px;
+      text-align: center;
+      opacity: 0.8;
+    }
+
+    .step.active .step-label,
+    .step.completed .step-label {
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    /* Content */
+    .content {
+      padding: 20px;
+    }
+
+    /* Stage Card */
+    .stage-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--gray-100);
+    }
+
+    .stage-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .stage-icon.primary { background: var(--primary-light); }
+    .stage-icon.purple { background: var(--purple-light); }
+    .stage-icon.success { background: var(--success-light); }
+    .stage-icon.accent { background: var(--accent-light); }
+
+    .stage-info h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stage-info p {
+      font-size: 13px;
+      color: var(--gray-600);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--gray-50);
+      border-radius: var(--radius);
+      padding: 16px 12px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--gray-600);
+      font-weight: 500;
+    }
+
+    /* Job Card */
+    .job-card {
+      background: var(--gray-50);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 2px solid var(--gray-200);
+      transition: all 0.3s;
+    }
+
+    .job-card:active {
+      transform: scale(0.98);
+    }
+
+    .job-card-header {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .company-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius);
+      background: var(--purple-light);
+      color: var(--purple-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .job-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .job-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .job-company {
+      font-size: 13px;
+      color: var(--gray-600);
+    }
+
+    .match-badge {
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      padding: 4px 10px;
+      background: white;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+
+    .tag.verified {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      margin-bottom: 12px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--gray-600);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--gray-200);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+      border-radius: 10px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Meta Info */
+    .meta-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--gray-600);
+      margin-bottom: 12px;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Chat Interface */
+    .chat-header {
+      background: var(--gray-50);
+      padding: 12px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .chat-info h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .chat-info p {
+      font-size: 11px;
+      color: var(--gray-600);
+    }
+
+    .online-badge {
+      width: 10px;
+      height: 10px;
+      background: var(--success);
+      border-radius: 50%;
+      border: 2px solid white;
+      margin-left: auto;
+    }
+
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .message {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .message.sent {
+      flex-direction: row-reverse;
+    }
+
+    .message-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--purple-light);
+      color: var(--purple-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .message-bubble {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .message.received .message-bubble {
+      background: var(--gray-100);
+      color: var(--gray-900);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message.sent .message-bubble {
+      background: var(--primary);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message-time {
+      font-size: 10px;
+      color: var(--gray-500);
+      margin-top: 4px;
+    }
+
+    .message.sent .message-time {
+      text-align: right;
+    }
+
+    .message-input {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      background: var(--gray-50);
+      border-radius: var(--radius-lg);
+    }
+
+    .message-input input {
+      flex: 1;
+      border: none;
+      background: white;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 14px;
+    }
+
+    .message-input button {
+      padding: 10px 16px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Contract Card */
+    .contract-card {
+      background: var(--gray-50);
+      border: 2px solid var(--purple);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .contract-header {
+      background: var(--purple-light);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .contract-header h3 {
+      flex: 1;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--purple-dark);
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .status-signed {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .contract-body {
+      padding: 16px;
+    }
+
+    .contract-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-200);
+      font-size: 13px;
+    }
+
+    .contract-row:last-child {
+      border-bottom: none;
+    }
+
+    .contract-label {
+      color: var(--gray-600);
+    }
+
+    .contract-value {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Signature Section */
+    .signatures {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .signature-box {
+      background: var(--gray-50);
+      border: 2px solid var(--gray-300);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .signature-box.pending {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .signature-box.signed {
+      background: var(--success-light);
+      border-color: var(--success);
+    }
+
+    .signature-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .signature-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .signature-role {
+      font-size: 11px;
+      color: var(--gray-600);
+      margin-bottom: 8px;
+    }
+
+    .signature-status {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Milestone List */
+    .milestone-list {
+      margin-bottom: 16px;
+    }
+
+    .milestone {
+      display: flex;
+      gap: 12px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .milestone:last-child {
+      border-bottom: none;
+    }
+
+    .milestone-indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 20px;
+    }
+
+    .milestone-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 3px solid var(--gray-300);
+      background: white;
+      flex-shrink: 0;
+    }
+
+    .milestone-dot.completed {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .milestone-dot.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-light);
+    }
+
+    .milestone-line {
+      width: 2px;
+      flex: 1;
+      background: var(--gray-300);
+      margin: 4px 0;
+    }
+
+    .milestone-info {
+      flex: 1;
+    }
+
+    .milestone-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .milestone-date {
+      font-size: 12px;
+      color: var(--gray-600);
+      margin-bottom: 4px;
+    }
+
+    .milestone-desc {
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    .milestone-amount {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .milestone-price {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 4px;
+    }
+
+    /* Payment Summary */
+    .payment-summary {
+      background: var(--success-light);
+      border: 2px solid var(--success);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .payment-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 13px;
+    }
+
+    .payment-label {
+      color: var(--gray-700);
+    }
+
+    .payment-value {
+      font-weight: 600;
+    }
+
+    .payment-total {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 12px;
+      margin-top: 12px;
+      border-top: 2px solid var(--success);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .payment-total .amount {
+      color: var(--success);
+      font-size: 20px;
+    }
+
+    /* Rating Stars */
+    .rating-section {
+      margin-bottom: 16px;
+    }
+
+    .rating-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .rating-item:last-child {
+      border-bottom: none;
+    }
+
+    .rating-label {
+      font-size: 14px;
+      color: var(--gray-700);
+    }
+
+    .stars {
+      display: flex;
+      gap: 4px;
+    }
+
+    .star {
+      width: 24px;
+      height: 24px;
+      background: var(--gray-300);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .star.filled {
+      background: var(--accent);
+    }
+
+    .star:active {
+      transform: scale(0.9);
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 14px 20px;
+      border-radius: var(--radius-lg);
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s;
+      width: 100%;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-purple {
+      background: var(--purple);
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: var(--gray-200);
+      color: var(--gray-800);
+    }
+
+    .btn-outline {
+      background: white;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .btn-group .btn {
+      flex: 1;
+    }
+
+    /* Info Box */
+    .info-box {
+      background: var(--blue-light);
+      border-left: 4px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--gray-800);
+    }
+
+    .info-box.success {
+      background: var(--success-light);
+      border-left-color: var(--success);
+    }
+
+    .info-box.warning {
+      background: var(--accent-light);
+      border-left-color: var(--accent);
+    }
+
+    /* Activity Log */
+    .activity-log {
+      margin-top: 16px;
+    }
+
+    .activity-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .activity-icon.success { background: var(--success-light); }
+    .activity-icon.info { background: var(--blue-light); }
+    .activity-icon.warning { background: var(--accent-light); }
+
+    .activity-content {
+      flex: 1;
+    }
+
+    .activity-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .activity-subtitle {
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    .activity-time {
+      font-size: 11px;
+      color: var(--gray-500);
+      white-space: nowrap;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      display: flex;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 1000;
+    }
+
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px;
+      color: var(--gray-500);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-icon {
+      font-size: 24px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 20px;
+      right: 20px;
+      background: var(--gray-900);
+      color: white;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateY(200px);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 3000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Success Animation */
+    .success-animation {
+      width: 80px;
+      height: 80px;
+      margin: 20px auto;
+      position: relative;
+    }
+
+    .checkmark {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: block;
+      stroke-width: 3;
+      stroke: var(--success);
+      stroke-miterlimit: 10;
+      box-shadow: inset 0 0 0 var(--success);
+      animation: fill 0.4s ease-in-out 0.4s forwards, scale 0.3s ease-in-out 0.9s both;
+    }
+
+    .checkmark-circle {
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      stroke-width: 3;
+      stroke-miterlimit: 10;
+      stroke: var(--success);
+      fill: none;
+      animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+
+    .checkmark-check {
+      transform-origin: 50% 50%;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+    }
+
+    @keyframes stroke {
+      100% { stroke-dashoffset: 0; }
+    }
+
+    @keyframes scale {
+      0%, 100% { transform: none; }
+      50% { transform: scale3d(1.1, 1.1, 1); }
+    }
+
+    @keyframes fill {
+      100% { box-shadow: inset 0 0 0 30px var(--success); }
+    }
+
+    /* Responsive */
+    @media (max-width: 380px) {
+      .signatures {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <button class="back-btn" onclick="goBack()">←</button>
+      <div style="flex: 1;">
+        <div class="header-title" id="headerTitle">Job Journey</div>
+        <div class="header-subtitle" id="headerSubtitle">Brickwork Foreman - BuildCo Ltd</div>
+      </div>
+      <button class="icon-btn" onclick="showOptions()">⋮</button>
+    </div>
+
+    <!-- Progress Stepper -->
+    <div class="stepper">
+      <div class="step completed" data-stage="1">
+        <div class="step-circle">✓</div>
+        <div class="step-label">Match</div>
+      </div>
+      <div class="step completed" data-stage="2">
+        <div class="step-circle">✓</div>
+        <div class="step-label">Chat</div>
+      </div>
+      <div class="step active" data-stage="3">
+        <div class="step-circle">3</div>
+        <div class="step-label">Contract</div>
+      </div>
+      <div class="step" data-stage="4">
+        <div class="step-circle">4</div>
+        <div class="step-label">Work</div>
+      </div>
+      <div class="step" data-stage="5">
+        <div class="step-circle">5</div>
+        <div class="step-label">Pay</div>
+      </div>
+      <div class="step" data-stage="6">
+        <div class="step-circle">6</div>
+        <div class="step-label">Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content" id="mainContent">
+    <!-- Content loads dynamically based on stage -->
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="loadStage(currentStage)">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">Current</span>
+    </div>
+    <div class="nav-item" onclick="showTimeline()">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">Timeline</span>
+    </div>
+    <div class="nav-item" onclick="showDocuments()">
+      <span class="nav-icon">📄</span>
+      <span class="nav-label">Docs</span>
+    </div>
+    <div class="nav-item" onclick="showMessages()">
+      <span class="nav-icon">💬</span>
+      <span class="nav-label">Chat</span>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">
+    <span id="toastIcon">✓</span>
+    <span id="toastText">Success!</span>
+  </div>
+
+  <script>
+    let currentStage = 3; // Default to contract stage
+
+    // Stage content templates
+    const stages = {
+      1: { // Matching
+        title: 'Job Match Found',
+        subtitle: 'Review and express interest',
+        content: `
+          <div class="stage-card">
+            <div class="stage-header">
+              <div class="stage-icon primary">🎯</div>
+              <div class="stage-info">
+                <h2>Perfect Match Found!</h2>
+                <p>96% compatibility with your profile</p>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-num">96%</div>
+                <div class="stat-label">Match Score</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num">4.2km</div>
+                <div class="stat-label">Distance</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num">6mo</div>
+                <div class="stat-label">Duration</div>
+              </div>
+            </div>
+
+            <div class="job-card">
+              <div class="job-card-header">
+                <div class="company-avatar">BC</div>
+                <div class="job-info">
+                  <div class="job-title">Brickwork Foreman</div>
+                  <div class="job-company">BuildCo Ltd · East Legon</div>
+                </div>
+                <div class="match-badge">96%</div>
+              </div>
+
+              <div class="tags">
+                <span class="tag verified">✓ Verified Employer</span>
+                <span class="tag">Masonry</span>
+                <span class="tag">Supervision</span>
+                <span class="tag">Full-time</span>
+              </div>
+
+              <div class="progress-bar">
+                <div class="progress-label">
+                  <span>Match Strength</span>
+                  <span>Skills · Location · Availability</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width: 96%;"></div>
+                </div>
+              </div>
+
+              <div class="meta-info">
+                <div class="meta-item">💰 GHS 4,200/mo</div>
+                <div class="meta-item">📅 Starts Apr 28</div>
+                <div class="meta-item">⏱️ 6 months</div>
+              </div>
+            </div>
+
+            <div class="info-box">
+              <strong>Why you're a great fit:</strong><br>
+              ✓ 8+ years masonry experience<br>
+              ✓ NVTI certified<br>
+              ✓ Available from requested start date<br>
+              ✓ Located within 5km of site
+            </div>
+
+            <button class="btn btn-primary" onclick="expressInterest()">
+              Express Interest 🚀
+            </button>
+            <div class="btn-group">
+              <button class="btn btn-secondary" onclick="saveJob()">💾 Save</button>
+              <button class="btn btn-secondary" onclick="shareJob()">📤 Share</button>
+            </div>
+          </div>
+        `
+      },
+      2: { // Communication
+        title: 'In-App Communication',
+        subtitle: 'Chat and negotiate terms',
+        content: `
+          <div class="stage-card">
+            <div class="stage-header">
+              <div class="stage-icon accent">💬</div>
+              <div class="stage-info">
+                <h2>Negotiation Chat</h2>
+                <p>Discuss terms with BuildCo Ltd</p>
+              </div>
+            </div>
+
+            <div class="chat-header">
+              <div class="chat-avatar" style="background: var(--purple-light); color: var(--purple-dark);">BC</div>
+              <div class="chat-info">
+                <h3>BuildCo Ltd</h3>
+                <p>Abena Mensah · HR Manager</p>
+              </div>
+              <div class="online-badge"></div>
+            </div>
+
+            <div class="messages">
+              <div class="message received">
+                <div class="message-avatar" style="background: var(--purple-light); color: var(--purple-dark);">BC</div>
+                <div>
+                  <div class="message-bubble">Hi Kwame, we saw your profile and think you'd be a great fit for our brickwork foreman role. Are you still available from April 28?</div>
+                  <div class="message-time">BuildCo Ltd · 9:14 AM</div>
+                </div>
+              </div>
+
+              <div class="message sent">
+                <div class="message-avatar" style="background: var(--primary-light); color: var(--primary-dark);">KA</div>
+                <div>
+                  <div class="message-bubble">Yes, I'm available from that date. The role looks great! Could we discuss the monthly rate? I was expecting closer to GHS 4,500.</div>
+                  <div class="message-time">9:31 AM</div>
+                </div>
+              </div>
+
+              <div class="message received">
+                <div class="message-avatar" style="background: var(--purple-light); color: var(--purple-dark);">BC</div>
+                <div>
+                  <div class="message-bubble">We can offer GHS 4,300 with a performance review at the 3-month mark. There's also a site allowance of GHS 200/month. Would that work?</div>
+                  <div class="message-time">BuildCo Ltd · 10:02 AM</div>
+                </div>
+              </div>
+
+              <div class="message sent">
+                <div class="message-avatar" style="background: var(--primary-light); color: var(--primary-dark);">KA</div>
+                <div>
+                  <div class="message-bubble">That sounds fair. I'm happy to proceed. Ready to review the contract whenever you are.</div>
+                  <div class="message-time">10:15 AM</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="info-box success">
+              <strong>✓ Terms Agreed</strong><br>
+              Monthly Rate: GHS 4,300 + GHS 200 allowance<br>
+              Duration: 6 months · Start: Apr 28, 2026
+            </div>
+
+            <div class="message-input">
+              <input type="text" placeholder="Type a message..." id="messageInput">
+              <button onclick="sendMessage()">Send</button>
+            </div>
+
+            <button class="btn btn-primary" onclick="proceedToContract()" style="margin-top: 16px;">
+              Proceed to Contract 📄
+            </button>
+          </div>
+        `
+      },
+      3: { // Contract
+        title: 'Contract Signing',
+        subtitle: 'Review and sign agreement',
+        content: `
+          <div class="stage-card">
+            <div class="stage-header">
+              <div class="stage-icon purple">📄</div>
+              <div class="stage-info">
+                <h2>Employment Contract</h2>
+                <p>Review terms and sign digitally</p>
+              </div>
+            </div>
+
+            <div class="contract-card">
+              <div class="contract-header">
+                <h3>📋 Service Agreement</h3>
+                <span class="status-badge status-pending">Awaiting Your Signature</span>
+              </div>
+
+              <div class="contract-body">
+                <div class="contract-row">
+                  <span class="contract-label">Employer</span>
+                  <span class="contract-value">BuildCo Ltd</span>
+                </div>
+                <div class="contract-row">
+                  <span class="contract-label">Worker</span>
+                  <span class="contract-value">Kwame Asante</span>
+                </div>
+                <div class="contract-row">
+                  <span class="contract-label">Position</span>
+                  <span class="contract-value">Brickwork Foreman</span>
+                </div>
+                <div class="contract-row">
+                  <span class="contract-label">Site Location</span>
+                  <span class="contract-value">Accra Mall Phase 2</span>
+                </div>
+                <div class="contract-row">
+                  <span class="contract-label">Duration</span>
+                  <span class="contract-value">Apr 28 - Oct 28, 2026</span>
+                </div>
+                <div class="contract-row">
+                  <span class="contract-label">Monthly Rate</span>
+                  <span class="contract-value">GHS 4,300</span>
+                </div>
+                <div class="contract-row">
+                  <span class="contract-label">Site Allowance</span>
+                  <span class="contract-value">GHS 200/mo</span>
+                </div>
+                <div class="contract-row">
+                  <span class="contract-label">Payment</span>
+                  <span class="contract-value">Milestone-based</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="info-box">
+              <strong>📊 Payment Milestones</strong><br>
+              • Mobilisation (Apr 28): GHS 1,500<br>
+              • Foundation (May 30): GHS 4,300<br>
+              • Structural walls (Jul 31): GHS 4,300<br>
+              • Completion (Oct 28): GHS 4,500
+            </div>
+
+            <div class="signatures">
+              <div class="signature-box signed">
+                <div class="signature-avatar" style="background: var(--purple-light); color: var(--purple-dark);">BC</div>
+                <div class="signature-name">Abena Mensah</div>
+                <div class="signature-role">BuildCo Ltd</div>
+                <div class="signature-status" style="color: var(--success);">✓ Signed Apr 24</div>
+              </div>
+
+              <div class="signature-box pending">
+                <div class="signature-avatar" style="background: var(--primary-light); color: var(--primary-dark);">KA</div>
+                <div class="signature-name">Kwame Asante</div>
+                <div class="signature-role">Worker</div>
+                <div class="signature-status" style="color: var(--accent);">✍️ Pending</div>
+              </div>
+            </div>
+
+            <button class="btn btn-purple" onclick="signContract()">
+              Sign Contract ✍️
+            </button>
+            <button class="btn btn-outline" onclick="downloadPDF()" style="margin-top: 12px;">
+              📥 Download PDF
+            </button>
+          </div>
+        `
+      },
+      4: { // Project Tracking
+        title: 'Project Progress',
+        subtitle: 'Track milestones and performance',
+        content: `
+          <div class="stage-card">
+            <div class="stage-header">
+              <div class="stage-icon primary">🏗️</div>
+              <div class="stage-info">
+                <h2>Project Dashboard</h2>
+                <p>Track your work and earnings</p>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-num">38%</div>
+                <div class="stat-label">Complete</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num">47</div>
+                <div class="stat-label">Days Active</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num">4.9</div>
+                <div class="stat-label">Rating</div>
+              </div>
+            </div>
+
+            <div class="progress-bar" style="margin-bottom: 24px;">
+              <div class="progress-label">
+                <span>Overall Progress</span>
+                <span>38%</span>
+              </div>
+              <div class="progress-track" style="height: 8px;">
+                <div class="progress-fill" style="width: 38%;"></div>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--gray-500); margin-top: 4px;">
+                <span>Apr 28</span>
+                <span>Oct 28</span>
+              </div>
+            </div>
+
+            <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 12px;">💼 Milestones & Earnings</h3>
+
+            <div class="milestone-list">
+              <div class="milestone">
+                <div class="milestone-indicator">
+                  <div class="milestone-dot completed"></div>
+                  <div class="milestone-line"></div>
+                </div>
+                <div class="milestone-info">
+                  <div class="milestone-title">Mobilisation</div>
+                  <div class="milestone-date">Apr 28, 2026</div>
+                  <div class="milestone-desc">Team on site, materials delivered</div>
+                </div>
+                <div class="milestone-amount">
+                  <div class="milestone-price">GHS 1,500</div>
+                  <span class="status-badge status-signed">Paid</span>
+                </div>
+              </div>
+
+              <div class="milestone">
+                <div class="milestone-indicator">
+                  <div class="milestone-dot completed"></div>
+                  <div class="milestone-line"></div>
+                </div>
+                <div class="milestone-info">
+                  <div class="milestone-title">Foundation Complete</div>
+                  <div class="milestone-date">May 30, 2026</div>
+                  <div class="milestone-desc">All footings poured and cured</div>
+                </div>
+                <div class="milestone-amount">
+                  <div class="milestone-price">GHS 4,300</div>
+                  <span class="status-badge status-signed">Paid</span>
+                </div>
+              </div>
+
+              <div class="milestone">
+                <div class="milestone-indicator">
+                  <div class="milestone-dot active"></div>
+                  <div class="milestone-line"></div>
+                </div>
+                <div class="milestone-info">
+                  <div class="milestone-title">Structural Walls</div>
+                  <div class="milestone-date">Due Jul 31, 2026</div>
+                  <div class="milestone-desc">62% complete - on track</div>
+                </div>
+                <div class="milestone-amount">
+                  <div class="milestone-price">GHS 4,300</div>
+                  <span class="status-badge status-pending">In Progress</span>
+                </div>
+              </div>
+
+              <div class="milestone">
+                <div class="milestone-indicator">
+                  <div class="milestone-dot"></div>
+                </div>
+                <div class="milestone-info">
+                  <div class="milestone-title">Project Completion</div>
+                  <div class="milestone-date">Oct 28, 2026</div>
+                </div>
+                <div class="milestone-amount">
+                  <div class="milestone-price">GHS 4,500</div>
+                  <span class="status-badge" style="background: var(--gray-200); color: var(--gray-700);">Upcoming</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="activity-log">
+              <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 12px;">📊 Recent Activity</h3>
+
+              <div class="activity-item">
+                <div class="activity-icon success">✓</div>
+                <div class="activity-content">
+                  <div class="activity-title">Check-in Confirmed</div>
+                  <div class="activity-subtitle">GPS verified · 7:52 AM</div>
+                </div>
+                <div class="activity-time">Today</div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-icon info">📷</div>
+                <div class="activity-content">
+                  <div class="activity-title">Photos Uploaded</div>
+                  <div class="activity-subtitle">Block laying progress</div>
+                </div>
+                <div class="activity-time">Yesterday</div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-icon warning">⚠️</div>
+                <div class="activity-content">
+                  <div class="activity-title">Issue Reported</div>
+                  <div class="activity-subtitle">Cement delivery delay</div>
+                </div>
+                <div class="activity-time">Jun 18</div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="submitMilestone()" style="margin-top: 16px;">
+              Submit Milestone for Approval ✅
+            </button>
+          </div>
+        `
+      },
+      5: { // Payment
+        title: 'Payment & Earnings',
+        subtitle: 'View earnings and payout details',
+        content: `
+          <div class="stage-card">
+            <div class="stage-header">
+              <div class="stage-icon success">💰</div>
+              <div class="stage-info">
+                <h2>Earnings & Payouts</h2>
+                <p>Track your project income</p>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-num" style="color: var(--success);">5,800</div>
+                <div class="stat-label">GHS Earned</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num">4,300</div>
+                <div class="stat-label">GHS Pending</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-num">8,800</div>
+                <div class="stat-label">GHS Remaining</div>
+              </div>
+            </div>
+
+            <div class="payment-summary">
+              <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px; color: var(--success);">💵 Next Payment</h3>
+
+              <div class="payment-row">
+                <span class="payment-label">Milestone</span>
+                <span class="payment-value">Structural Walls</span>
+              </div>
+              <div class="payment-row">
+                <span class="payment-label">Base Payment</span>
+                <span class="payment-value">GHS 4,300</span>
+              </div>
+              <div class="payment-row">
+                <span class="payment-label">Site Allowance</span>
+                <span class="payment-value">GHS 200</span>
+              </div>
+              <div class="payment-row">
+                <span class="payment-label">Platform Fee (2%)</span>
+                <span class="payment-value">- GHS 90</span>
+              </div>
+              <div class="payment-total">
+                <span>Total Payout</span>
+                <span class="amount">GHS 4,410</span>
+              </div>
+            </div>
+
+            <div class="info-box success">
+              <strong>🏦 Payout Method</strong><br>
+              MTN Mobile Money<br>
+              +233 24 ••• •••• · Kwame Asante<br>
+              <small>Funds released within 2 hours of approval</small>
+            </div>
+
+            <h3 style="font-size: 15px; font-weight: 600; margin: 20px 0 12px;">📜 Payment History</h3>
+
+            <div class="activity-log">
+              <div class="activity-item">
+                <div class="activity-icon success">✓</div>
+                <div class="activity-content">
+                  <div class="activity-title">Foundation Milestone</div>
+                  <div class="activity-subtitle">Paid May 30, 2026</div>
+                </div>
+                <div class="activity-time" style="color: var(--success); font-weight: 600;">+GHS 4,300</div>
+              </div>
+
+              <div class="activity-item">
+                <div class="activity-icon success">✓</div>
+                <div class="activity-content">
+                  <div class="activity-title">Mobilisation</div>
+                  <div class="activity-subtitle">Paid Apr 28, 2026</div>
+                </div>
+                <div class="activity-time" style="color: var(--success); font-weight: 600;">+GHS 1,500</div>
+              </div>
+
+              <div class="activity-item" style="opacity: 0.5;">
+                <div class="activity-icon" style="background: var(--gray-200);">⏳</div>
+                <div class="activity-content">
+                  <div class="activity-title">Structural Walls</div>
+                  <div class="activity-subtitle">Pending approval</div>
+                </div>
+                <div class="activity-time">GHS 4,300</div>
+              </div>
+            </div>
+
+            <button class="btn btn-success" onclick="viewFullHistory()">
+              View Full Earnings History 📊
+            </button>
+          </div>
+        `
+      },
+      6: { // Rating
+        title: 'Post-Project Rating',
+        subtitle: 'Rate your experience',
+        content: `
+          <div class="stage-card">
+            <div class="stage-header">
+              <div class="stage-icon accent">⭐</div>
+              <div class="stage-info">
+                <h2>Rate Your Experience</h2>
+                <p>Help improve the platform</p>
+              </div>
+            </div>
+
+            <div class="chat-header">
+              <div class="chat-avatar" style="background: var(--purple-light); color: var(--purple-dark); width: 48px; height: 48px; font-size: 16px;">BC</div>
+              <div class="chat-info">
+                <h3>BuildCo Ltd</h3>
+                <p>Accra Mall Phase 2 · 6 months</p>
+              </div>
+            </div>
+
+            <div class="rating-section">
+              <div class="rating-item">
+                <span class="rating-label">Payment on Time</span>
+                <div class="stars" data-rating="payment">
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                </div>
+              </div>
+
+              <div class="rating-item">
+                <span class="rating-label">Site Conditions</span>
+                <div class="stars" data-rating="conditions">
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star">⭐</div>
+                </div>
+              </div>
+
+              <div class="rating-item">
+                <span class="rating-label">Communication</span>
+                <div class="stars" data-rating="communication">
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                </div>
+              </div>
+
+              <div class="rating-item">
+                <span class="rating-label">Fair Treatment</span>
+                <div class="stars" data-rating="treatment">
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                  <div class="star filled">⭐</div>
+                </div>
+              </div>
+
+              <div class="rating-item">
+                <span class="rating-label">Would Work Again?</span>
+                <div style="font-size: 16px; font-weight: 600; color: var(--success);">Yes ✓</div>
+              </div>
+            </div>
+
+            <div style="margin: 20px 0;">
+              <label style="font-size: 14px; font-weight: 600; display: block; margin-bottom: 8px;">Written Review (Optional)</label>
+              <textarea style="width: 100%; padding: 12px; border: 2px solid var(--gray-300); border-radius: var(--radius); font-size: 14px; font-family: inherit; min-height: 100px;" placeholder="Share your experience working with BuildCo Ltd...">All payments arrived on the agreed dates. The site was well-organized and the team was professional. Would recommend BuildCo to other workers.</textarea>
+            </div>
+
+            <button class="btn btn-primary" onclick="submitRating()">
+              Submit Rating ⭐
+            </button>
+          </div>
+        `
+      }
+    };
+
+    // Initialize
+    function init() {
+      loadStage(currentStage);
+      setupStarRatings();
+    }
+
+    // Load stage content
+    function loadStage(stage) {
+      currentStage = stage;
+      const stageData = stages[stage];
+
+      document.getElementById('headerTitle').textContent = stageData.title;
+      document.getElementById('headerSubtitle').textContent = stageData.subtitle;
+      document.getElementById('mainContent').innerHTML = stageData.content;
+
+      // Update stepper
+      document.querySelectorAll('.step').forEach((step, index) => {
+        step.classList.remove('active', 'completed');
+        const stepNum = index + 1;
+        if (stepNum < stage) {
+          step.classList.add('completed');
+          step.querySelector('.step-circle').textContent = '✓';
+        } else if (stepNum === stage) {
+          step.classList.add('active');
+          step.querySelector('.step-circle').textContent = stepNum;
+        } else {
+          step.querySelector('.step-circle').textContent = stepNum;
+        }
+      });
+
+      // Animate progress bars
+      setTimeout(() => {
+        document.querySelectorAll('.progress-fill').forEach(bar => {
+          const width = bar.style.width;
+          bar.style.width = '0%';
+          setTimeout(() => {
+            bar.style.width = width;
+          }, 100);
+        });
+      }, 100);
+
+      // Setup star ratings if on rating page
+      if (stage === 6) {
+        setupStarRatings();
+      }
+    }
+
+    // Star ratings setup
+    function setupStarRatings() {
+      setTimeout(() => {
+        document.querySelectorAll('.stars').forEach(starsContainer => {
+          const stars = starsContainer.querySelectorAll('.star');
+          stars.forEach((star, index) => {
+            star.onclick = () => {
+              stars.forEach((s, i) => {
+                if (i <= index) {
+                  s.classList.add('filled');
+                } else {
+                  s.classList.remove('filled');
+                }
+              });
+            };
+          });
+        });
+      }, 100);
+    }
+
+    // Actions
+    function expressInterest() {
+      showToast('✅', 'Interest expressed! Waiting for employer response.');
+      setTimeout(() => loadStage(2), 1500);
+    }
+
+    function proceedToContract() {
+      showToast('📄', 'Contract generated successfully!');
+      setTimeout(() => loadStage(3), 1500);
+    }
+
+    function signContract() {
+      showToast('✍️', 'Signing contract...');
+      setTimeout(() => {
+        showSuccessAnimation();
+        setTimeout(() => loadStage(4), 2000);
+      }, 1000);
+    }
+
+    function submitMilestone() {
+      showToast('📤', 'Milestone submitted for approval!');
+      setTimeout(() => loadStage(5), 1500);
+    }
+
+    function submitRating() {
+      showToast('⭐', 'Rating submitted successfully!');
+      setTimeout(() => {
+        showSuccessAnimation();
+        showCompletionMessage();
+      }, 1000);
+    }
+
+    function showSuccessAnimation() {
+      const content = document.getElementById('mainContent');
+      content.innerHTML = `
+        <div style="text-align: center; padding: 40px 20px;">
+          <svg class="success-animation" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+            <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+            <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+          </svg>
+          <h2 style="font-size: 24px; font-weight: 700; margin-top: 20px; color: var(--success);">Success!</h2>
+          <p style="font-size: 16px; color: var(--gray-600); margin-top: 8px;">Operation completed successfully</p>
+        </div>
+      `;
+    }
+
+    function showCompletionMessage() {
+      setTimeout(() => {
+        document.getElementById('mainContent').innerHTML = `
+          <div class="stage-card">
+            <div style="text-align: center; padding: 20px;">
+              <div style="font-size: 64px; margin-bottom: 16px;">🎉</div>
+              <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 12px; color: var(--success);">Project Complete!</h2>
+              <p style="font-size: 16px; color: var(--gray-600); line-height: 1.6; margin-bottom: 24px;">
+                Your rating has been submitted. Both profiles have been updated and you're ready for new opportunities!
+              </p>
+
+              <div class="stats-grid" style="margin-bottom: 24px;">
+                <div class="stat-card">
+                  <div class="stat-num" style="color: var(--success);">14,600</div>
+                  <div class="stat-label">GHS Total Earned</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-num">6</div>
+                  <div class="stat-label">Months</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-num">4.9</div>
+                  <div class="stat-label">Final Rating</div>
+                </div>
+              </div>
+
+              <button class="btn btn-primary" onclick="loadStage(1)">Find New Jobs 🚀</button>
+              <button class="btn btn-secondary" onclick="viewProfile()" style="margin-top: 12px;">View Profile 👤</button>
+            </div>
+          </div>
+        `;
+      }, 2000);
+    }
+
+    // Helper functions
+    function showToast(icon, message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastText').textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function goBack() {
+      if (currentStage > 1) {
+        loadStage(currentStage - 1);
+      }
+    }
+
+    function showOptions() {
+      showToast('⚙️', 'Options menu coming soon!');
+    }
+
+    function showTimeline() {
+      showToast('📊', 'Timeline view coming soon!');
+    }
+
+    function showDocuments() {
+      showToast('📄', 'Documents section coming soon!');
+    }
+
+    function showMessages() {
+      loadStage(2);
+    }
+
+    function saveJob() {
+      showToast('💾', 'Job saved to your collection!');
+    }
+
+    function shareJob() {
+      showToast('📤', 'Share link copied to clipboard!');
+    }
+
+    function sendMessage() {
+      const input = document.getElementById('messageInput');
+      if (input && input.value.trim()) {
+        showToast('✉️', 'Message sent!');
+        input.value = '';
+      }
+    }
+
+    function downloadPDF() {
+      showToast('📥', 'Contract PDF downloaded!');
+    }
+
+    function viewFullHistory() {
+      showToast('📊', 'Loading full earnings history...');
+    }
+
+    function viewProfile() {
+      showToast('👤', 'Profile view coming soon!');
+    }
+
+    // Initialize on load
+    init();
+  </script>
+
+</body>
+</html>

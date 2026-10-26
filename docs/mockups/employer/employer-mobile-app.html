@@ -1,0 +1,2465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BuildConnect - Employer Portal</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --primary: #534AB7;
+      --primary-light: #EEEDFE;
+      --primary-dark: #3C3489;
+      --secondary: #7F77DD;
+      --accent: #F39C12;
+      --accent-light: #FAEEDA;
+      --success: #27AE60;
+      --success-light: #E8F5E9;
+      --danger: #E74C3C;
+      --danger-light: #FFEBEE;
+      --teal: #1D9E75;
+      --teal-light: #E1F5EE;
+      --blue: #3498DB;
+      --blue-light: #E3F2FD;
+      --gray-50: #FAFAFA;
+      --gray-100: #F5F5F5;
+      --gray-200: #EEEEEE;
+      --gray-300: #E0E0E0;
+      --gray-400: #BDBDBD;
+      --gray-500: #9E9E9E;
+      --gray-600: #757575;
+      --gray-700: #616161;
+      --gray-800: #424242;
+      --gray-900: #212121;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow: 0 2px 8px rgba(0,0,0,0.1);
+      --shadow-lg: 0 4px 20px rgba(0,0,0,0.15);
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-900);
+      overflow-x: hidden;
+    }
+
+    /* Header with Gradient */
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 16px 20px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .back-btn:active {
+      transform: scale(0.9);
+      background: rgba(255,255,255,0.3);
+    }
+
+    .header-info {
+      flex: 1;
+      margin: 0 12px;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .header-subtitle {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      color: white;
+      transition: all 0.3s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    /* Progress Bar */
+    .progress-section {
+      background: rgba(255,255,255,0.15);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      backdrop-filter: blur(10px);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    .progress-percentage {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: white;
+      border-radius: 10px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 10px rgba(255,255,255,0.5);
+    }
+
+    .progress-steps {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      opacity: 0.85;
+    }
+
+    .progress-step {
+      text-align: center;
+    }
+
+    .progress-step.active {
+      font-weight: 700;
+      opacity: 1;
+    }
+
+    /* Content Area */
+    .content {
+      padding: 20px;
+      padding-bottom: 100px;
+    }
+
+    /* Card Container */
+    .card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      transition: all 0.3s;
+    }
+
+    .card:active {
+      transform: scale(0.99);
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--gray-100);
+    }
+
+    .section-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      flex: 1;
+    }
+
+    .section-title h2 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .section-title p {
+      font-size: 13px;
+      color: var(--gray-600);
+    }
+
+    /* Form Elements */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 8px;
+    }
+
+    .form-label .required {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--gray-50);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 15px;
+      color: var(--gray-900);
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: white;
+    }
+
+    .form-input::placeholder {
+      color: var(--gray-400);
+    }
+
+    .input-icon {
+      position: relative;
+    }
+
+    .input-icon input {
+      padding-left: 42px;
+    }
+
+    .input-icon .icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: var(--gray-400);
+    }
+
+    textarea.form-input {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Selection Cards */
+    .selection-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .selection-card {
+      background: var(--gray-50);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .selection-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--primary);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+    }
+
+    .selection-card.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .selection-card.selected::before {
+      transform: scaleX(1);
+    }
+
+    .selection-card:active {
+      transform: scale(0.97);
+    }
+
+    .selection-icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .selection-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--gray-900);
+    }
+
+    .selection-card.selected .selection-title {
+      color: var(--primary-dark);
+    }
+
+    .selection-desc {
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    .selection-card.selected .selection-desc {
+      color: var(--primary);
+    }
+
+    /* Pills/Tags */
+    .pills-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .pill {
+      padding: 8px 16px;
+      background: var(--gray-100);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-xl);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gray-700);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .pill:active {
+      transform: scale(0.95);
+    }
+
+    .pill.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    /* Upload Box */
+    .upload-box {
+      background: var(--gray-50);
+      border: 2px dashed var(--gray-300);
+      border-radius: var(--radius-lg);
+      padding: 32px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 16px;
+    }
+
+    .upload-box:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .upload-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.6;
+    }
+
+    .upload-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--gray-800);
+    }
+
+    .upload-subtitle {
+      font-size: 12px;
+      color: var(--gray-500);
+    }
+
+    /* Document Row */
+    .document-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: var(--gray-50);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+
+    .document-icon {
+      width: 44px;
+      height: 44px;
+      background: var(--primary-light);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .document-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .document-name {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .document-status {
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-success {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .badge-pending {
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .badge-verified {
+      background: var(--teal-light);
+      color: var(--teal);
+    }
+
+    .badge-primary {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    /* Team Member Row */
+    .team-member {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .team-member:last-child {
+      border-bottom: none;
+    }
+
+    .team-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .team-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .team-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .team-role {
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    /* Toggle Switch */
+    .toggle-group {
+      margin-bottom: 16px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+    }
+
+    .toggle-switch {
+      width: 48px;
+      height: 28px;
+      background: var(--gray-300);
+      border-radius: 14px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch.active {
+      background: var(--primary);
+    }
+
+    .toggle-slider {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 50%;
+      transition: all 0.3s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .toggle-switch.active .toggle-slider {
+      transform: translateX(20px);
+    }
+
+    .toggle-label {
+      flex: 1;
+      font-size: 14px;
+      color: var(--gray-700);
+    }
+
+    /* Info Boxes */
+    .info-box {
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .info-box.primary {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+    }
+
+    .info-box.success {
+      background: var(--success-light);
+      border-left: 4px solid var(--success);
+    }
+
+    .info-box.warning {
+      background: var(--accent-light);
+      border-left: 4px solid var(--accent);
+    }
+
+    .info-box.info {
+      background: var(--blue-light);
+      border-left: 4px solid var(--blue);
+    }
+
+    .info-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .info-content {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .info-content strong {
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Milestone Timeline */
+    .milestone-list {
+      margin-bottom: 20px;
+    }
+
+    .milestone-item {
+      display: flex;
+      gap: 12px;
+      padding: 16px 0;
+      position: relative;
+    }
+
+    .milestone-item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 48px;
+      width: 2px;
+      height: calc(100% - 32px);
+      background: var(--gray-300);
+    }
+
+    .milestone-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--gray-300);
+      border: 4px solid var(--gray-100);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .milestone-dot.completed {
+      background: var(--primary);
+      border-color: var(--primary-light);
+    }
+
+    .milestone-content {
+      flex: 1;
+      padding-top: 2px;
+    }
+
+    .milestone-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .milestone-date {
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    .milestone-amount {
+      text-align: right;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .milestone-price {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Requirements List */
+    .requirements-list {
+      background: var(--gray-50);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .requirement-item {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .requirement-item:last-child {
+      border-bottom: none;
+    }
+
+    .requirement-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .requirement-text {
+      flex: 1;
+      font-size: 14px;
+      color: var(--gray-800);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .btn:active::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 12px rgba(83, 74, 183, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 6px rgba(83, 74, 183, 0.3);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--gray-700);
+      border: 2px solid var(--gray-300);
+    }
+
+    .btn-secondary:active {
+      background: var(--gray-50);
+      transform: translateY(1px);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+      box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    /* Preview Card */
+    .preview-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 20px;
+    }
+
+    .preview-header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      padding: 24px 20px;
+      color: white;
+    }
+
+    .preview-company {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-bottom: 8px;
+    }
+
+    .preview-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .preview-location {
+      font-size: 14px;
+      opacity: 0.95;
+      margin-bottom: 12px;
+    }
+
+    .preview-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preview-tag {
+      padding: 6px 12px;
+      background: rgba(255,255,255,0.25);
+      border-radius: var(--radius-xl);
+      font-size: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .preview-body {
+      padding: 20px;
+    }
+
+    .preview-section {
+      margin-bottom: 24px;
+    }
+
+    .preview-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gray-600);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-200);
+      font-size: 14px;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      color: var(--gray-600);
+    }
+
+    .detail-value {
+      font-weight: 600;
+      color: var(--gray-900);
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: var(--gray-50);
+      border-radius: var(--radius);
+      padding: 16px 12px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--gray-600);
+      font-weight: 600;
+    }
+
+    /* Match Preview */
+    .match-card {
+      background: var(--gray-50);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .match-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .match-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--teal-light);
+      color: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .match-info {
+      flex: 1;
+    }
+
+    .match-name {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .match-details {
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    .match-score {
+      padding: 6px 12px;
+      background: var(--success-light);
+      color: var(--success);
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .match-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .match-bar-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--gray-600);
+      margin-bottom: 4px;
+    }
+
+    .match-bar-track {
+      height: 6px;
+      background: var(--gray-200);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .match-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 10px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Company Logo Upload */
+    .logo-upload-section {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      background: var(--gray-50);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      margin-bottom: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .logo-upload-section:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .logo-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .logo-info {
+      flex: 1;
+    }
+
+    .logo-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .logo-subtitle {
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 20px;
+      right: 20px;
+      background: var(--gray-900);
+      color: white;
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateY(200px);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 3000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-icon {
+      font-size: 24px;
+    }
+
+    .toast-text {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    /* Loading Animation */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 4000;
+      backdrop-filter: blur(4px);
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .loading-content {
+      background: white;
+      padding: 32px;
+      border-radius: var(--radius-lg);
+      text-align: center;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    /* Success Animation */
+    .success-animation {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .success-checkmark {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 24px;
+    }
+
+    .checkmark-circle {
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      stroke-width: 3;
+      stroke-miterlimit: 10;
+      stroke: var(--success);
+      fill: none;
+      animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+
+    .checkmark-check {
+      transform-origin: 50% 50%;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+    }
+
+    @keyframes stroke {
+      100% { stroke-dashoffset: 0; }
+    }
+
+    .success-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 12px;
+    }
+
+    .success-message {
+      font-size: 16px;
+      color: var(--gray-600);
+      line-height: 1.6;
+    }
+
+    /* Responsive */
+    @media (max-width: 380px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .selection-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <button class="back-btn" onclick="previousStep()">←</button>
+      <div class="header-info">
+        <div class="header-title" id="headerTitle">Create Employer Account</div>
+        <div class="header-subtitle" id="headerSubtitle">Step 1 of 6</div>
+      </div>
+      <button class="icon-btn" onclick="showHelp()">?</button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <div class="progress-text">Setup Progress</div>
+        <div class="progress-percentage" id="progressPercentage">17%</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 17%;"></div>
+      </div>
+      <div class="progress-steps">
+        <div class="progress-step active">Account</div>
+        <div class="progress-step">Company</div>
+        <div class="progress-step">Verify</div>
+        <div class="progress-step">Team</div>
+        <div class="progress-step">Job</div>
+        <div class="progress-step">Publish</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content" id="mainContent">
+    <!-- Content loads dynamically -->
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <span class="toast-icon" id="toastIcon">✓</span>
+    <span class="toast-text" id="toastText">Success!</span>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">Processing...</div>
+    </div>
+  </div>
+
+  <script>
+    // Current step tracking
+    let currentStep = 1;
+    const totalSteps = 6;
+
+    // Step configurations
+    const steps = {
+      1: {
+        title: 'Create Employer Account',
+        subtitle: 'Step 1 of 6',
+        progress: 17,
+        render: renderStep1
+      },
+      2: {
+        title: 'Company Profile',
+        subtitle: 'Step 2 of 6',
+        progress: 33,
+        render: renderStep2
+      },
+      3: {
+        title: 'Business Verification',
+        subtitle: 'Step 3 of 6',
+        progress: 50,
+        render: renderStep3
+      },
+      4: {
+        title: 'Team Setup',
+        subtitle: 'Step 4 of 6',
+        progress: 67,
+        render: renderStep4
+      },
+      5: {
+        title: 'Create Job Listing',
+        subtitle: 'Step 5 of 6',
+        progress: 83,
+        render: renderStep5
+      },
+      6: {
+        title: 'Review & Publish',
+        subtitle: 'Step 6 of 6',
+        progress: 100,
+        render: renderStep6
+      }
+    };
+
+    // Initialize
+    function init() {
+      console.log('🚀 Initializing Employer Portal App...');
+      loadStep(currentStep);
+    }
+
+    // Load step
+    function loadStep(step) {
+      console.log(`📍 Loading Step ${step}...`);
+
+      const stepConfig = steps[step];
+      if (!stepConfig) {
+        console.error('❌ Step not found:', step);
+        return;
+      }
+
+      // Update header
+      document.getElementById('headerTitle').textContent = stepConfig.title;
+      document.getElementById('headerSubtitle').textContent = stepConfig.subtitle;
+
+      // Update progress
+      updateProgress(stepConfig.progress);
+
+      // Render step content
+      stepConfig.render();
+
+      // Scroll to top
+      window.scrollTo(0, 0);
+
+      console.log(`✅ Step ${step} loaded successfully`);
+    }
+
+    // Update progress bar
+    function updateProgress(percentage) {
+      console.log(`📊 Updating progress to ${percentage}%`);
+
+      const progressFill = document.getElementById('progressFill');
+      const progressPercentage = document.getElementById('progressPercentage');
+
+      progressFill.style.width = percentage + '%';
+      progressPercentage.textContent = percentage + '%';
+
+      // Update step indicators
+      const stepElements = document.querySelectorAll('.progress-step');
+      const activeStepIndex = Math.ceil(percentage / 17) - 1;
+
+      stepElements.forEach((el, index) => {
+        if (index <= activeStepIndex) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      });
+    }
+
+    // Navigation functions
+    function nextStep() {
+      console.log('⏭️ Moving to next step...');
+
+      if (currentStep < totalSteps) {
+        currentStep++;
+        showLoading('Saving your progress...');
+
+        setTimeout(() => {
+          hideLoading();
+          loadStep(currentStep);
+        }, 1000);
+      } else {
+        console.log('🎉 All steps completed!');
+      }
+    }
+
+    function previousStep() {
+      console.log('⏮️ Going back to previous step...');
+
+      if (currentStep > 1) {
+        currentStep--;
+        loadStep(currentStep);
+      }
+    }
+
+    // Step 1: Account Creation
+    function renderStep1() {
+      console.log('🏗️ Rendering Step 1: Account Creation');
+
+      const content = document.getElementById('mainContent');
+      content.innerHTML = `
+        <div class="card">
+          <div class="section-header">
+            <div class="section-icon">👤</div>
+            <div class="section-title">
+              <h2>Account Details</h2>
+              <p>Create your employer account</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Account Type</label>
+            <div class="selection-grid">
+              <div class="selection-card selected" onclick="selectAccountType('company')">
+                <span class="selection-icon">🏢</span>
+                <div class="selection-title">Company</div>
+                <div class="selection-desc">Registered business</div>
+              </div>
+              <div class="selection-card" onclick="selectAccountType('individual')">
+                <span class="selection-icon">👤</span>
+                <div class="selection-title">Individual</div>
+                <div class="selection-desc">Self-employed</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">First Name<span class="required">*</span></label>
+              <input type="text" class="form-input" placeholder="Abena" value="Abena">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name<span class="required">*</span></label>
+              <input type="text" class="form-input" placeholder="Mensah" value="Mensah">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Work Email<span class="required">*</span></label>
+            <div class="input-icon">
+              <span class="icon">✉️</span>
+              <input type="email" class="form-input" placeholder="abena@buildco.com.gh" value="abena@buildco.com.gh">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Phone Number<span class="required">*</span></label>
+            <div class="input-icon">
+              <span class="icon">📱</span>
+              <input type="tel" class="form-input" placeholder="+233 30 000 0000" value="+233 30 000 0000">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Password<span class="required">*</span></label>
+              <input type="password" class="form-input" placeholder="••••••••" value="password123">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirm<span class="required">*</span></label>
+              <input type="password" class="form-input" placeholder="••••••••" value="password123">
+            </div>
+          </div>
+
+          <div class="info-box primary">
+            <span class="info-icon">🔒</span>
+            <div class="info-content">
+              <strong>Secure Registration</strong>
+              Your data is encrypted and protected. We'll send a verification code to your email.
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="continueToStep2()">
+              Continue to Company Profile →
+            </button>
+          </div>
+
+          <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--gray-200);">
+            <p style="font-size: 13px; color: var(--gray-600); margin-bottom: 12px;">Or sign up with</p>
+            <div class="grid-2">
+              <button class="btn btn-secondary" onclick="socialSignup('google')">
+                🔍 Google Workspace
+              </button>
+              <button class="btn btn-secondary" onclick="socialSignup('linkedin')">
+                💼 LinkedIn
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      console.log('✅ Step 1 rendered');
+    }
+
+    // Step 2: Company Profile
+    function renderStep2() {
+      console.log('🏗️ Rendering Step 2: Company Profile');
+
+      const content = document.getElementById('mainContent');
+      content.innerHTML = `
+        <div class="card">
+          <div class="section-header">
+            <div class="section-icon">🏢</div>
+            <div class="section-title">
+              <h2>Company Profile</h2>
+              <p>Tell workers about your business</p>
+            </div>
+          </div>
+
+          <div class="logo-upload-section" onclick="uploadLogo()">
+            <div class="logo-preview">BC</div>
+            <div class="logo-info">
+              <div class="logo-title">Company Logo</div>
+              <div class="logo-subtitle">PNG or JPG · Shown on all job listings</div>
+            </div>
+            <span class="badge badge-primary">Upload</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Company Name<span class="required">*</span></label>
+            <input type="text" class="form-input" placeholder="Your company name" value="BuildCo Ltd">
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Industry<span class="required">*</span></label>
+              <select class="form-input">
+                <option selected>Construction</option>
+                <option>Architecture</option>
+                <option>Engineering</option>
+                <option>Real Estate</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Company Size<span class="required">*</span></label>
+              <select class="form-input">
+                <option>1-10 employees</option>
+                <option>11-50 employees</option>
+                <option selected>51-200 employees</option>
+                <option>201-500 employees</option>
+                <option>500+ employees</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Registered Address<span class="required">*</span></label>
+            <div class="input-icon">
+              <span class="icon">📍</span>
+              <input type="text" class="form-input" placeholder="14 Independence Ave, East Legon, Accra" value="14 Independence Ave, East Legon, Accra">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Website (Optional)</label>
+            <div class="input-icon">
+              <span class="icon">🌐</span>
+              <input type="url" class="form-input" placeholder="www.yourcompany.com" value="www.buildco.com.gh">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Company Description<span class="required">*</span></label>
+            <textarea class="form-input" placeholder="Tell workers about your company, projects, and culture...">BuildCo Ltd is a leading construction firm in Ghana specialising in residential and commercial developments across Greater Accra. We pride ourselves on quality craftsmanship and fair treatment of all workers.</textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Typical Project Types</label>
+            <div class="pills-container">
+              <div class="pill selected">Residential</div>
+              <div class="pill selected">Commercial</div>
+              <div class="pill selected">Roads & Infrastructure</div>
+              <div class="pill">Industrial</div>
+              <div class="pill">Renovations</div>
+              <div class="pill">High-rise</div>
+            </div>
+          </div>
+
+          <div class="info-box info">
+            <span class="info-icon">💡</span>
+            <div class="info-content">
+              A complete profile helps you attract top talent. Workers are 3x more likely to apply to verified companies with detailed profiles.
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="continueToStep3()">
+              Continue to Verification →
+            </button>
+            <button class="btn btn-secondary" onclick="previousStep()">
+              ← Back
+            </button>
+          </div>
+        </div>
+      `;
+
+      console.log('✅ Step 2 rendered');
+      setupPillToggles();
+    }
+
+    // Step 3: Business Verification
+    function renderStep3() {
+      console.log('🏗️ Rendering Step 3: Business Verification');
+
+      const content = document.getElementById('mainContent');
+      content.innerHTML = `
+        <div class="card">
+          <div class="section-header">
+            <div class="section-icon">✅</div>
+            <div class="section-title">
+              <h2>Business Verification</h2>
+              <p>Build trust with workers</p>
+            </div>
+          </div>
+
+          <div class="info-box primary">
+            <span class="info-icon">🔐</span>
+            <div class="info-content">
+              <strong>Why Verify?</strong>
+              Verified employers get 3x more candidate responses and appear first in worker search results.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Business Registration Certificate<span class="required">*</span></label>
+
+            <div class="document-item">
+              <div class="document-icon">📄</div>
+              <div class="document-info">
+                <div class="document-name">Certificate of Incorporation</div>
+                <div class="document-status">Uploaded · Under review</div>
+              </div>
+              <span class="badge badge-pending">Pending</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tax Identification Number (TIN)<span class="required">*</span></label>
+            <div class="input-icon">
+              <span class="icon">📋</span>
+              <input type="text" class="form-input" placeholder="C0012345678" value="C0012345678">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Proof of Payment Capability<span class="required">*</span></label>
+
+            <div class="document-item">
+              <div class="document-icon">🏦</div>
+              <div class="document-info">
+                <div class="document-name">Bank Statement (Last 3 months)</div>
+                <div class="document-status">Uploaded · Verified</div>
+              </div>
+              <span class="badge badge-verified">✓ Verified</span>
+            </div>
+
+            <div class="document-item" style="border-style: dashed; cursor: pointer;" onclick="uploadDocument()">
+              <div class="document-icon">➕</div>
+              <div class="document-info">
+                <div class="document-name" style="color: var(--gray-500);">Add Another Document</div>
+                <div class="document-status">Insurance certificate, license, etc.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Authorized Signatory ID<span class="required">*</span></label>
+            <div class="upload-box" onclick="uploadID()">
+              <div class="upload-icon">📸</div>
+              <div class="upload-title">Upload Ghana Card or Passport</div>
+              <div class="upload-subtitle">Photo of company director · JPG, PNG or PDF · Max 5 MB</div>
+            </div>
+          </div>
+
+          <div class="info-box warning">
+            <span class="info-icon">⏱️</span>
+            <div class="info-content">
+              <strong>Review Timeline</strong>
+              Registration review takes 24-48 hours. You can set up your team and draft jobs while waiting.
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="continueToStep4()">
+              Continue to Team Setup →
+            </button>
+            <button class="btn btn-secondary" onclick="previousStep()">
+              ← Back
+            </button>
+          </div>
+        </div>
+      `;
+
+      console.log('✅ Step 3 rendered');
+    }
+
+    // Step 4: Team Setup
+    function renderStep4() {
+      console.log('🏗️ Rendering Step 4: Team Setup');
+
+      const content = document.getElementById('mainContent');
+      content.innerHTML = `
+        <div class="card">
+          <div class="section-header">
+            <div class="section-icon">👥</div>
+            <div class="section-title">
+              <h2>Hiring Team</h2>
+              <p>Add team members and set permissions</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Team Members with Hiring Access</label>
+
+            <div class="team-member">
+              <div class="team-avatar" style="background: var(--primary-light); color: var(--primary-dark);">AM</div>
+              <div class="team-info">
+                <div class="team-name">Abena Mensah</div>
+                <div class="team-role">HR Manager · abena@buildco.com.gh</div>
+              </div>
+              <span class="badge badge-primary">Admin</span>
+            </div>
+
+            <div class="team-member">
+              <div class="team-avatar" style="background: var(--teal-light); color: var(--teal);">KO</div>
+              <div class="team-info">
+                <div class="team-name">Kofi Owusu</div>
+                <div class="team-role">Site Supervisor · kofi@buildco.com.gh</div>
+              </div>
+              <span class="badge badge-verified">Hiring</span>
+            </div>
+
+            <div class="team-member">
+              <div class="team-avatar" style="background: var(--accent-light); color: var(--accent);">EA</div>
+              <div class="team-info">
+                <div class="team-name">Efua Agyemang</div>
+                <div class="team-role">Project Manager · efua@buildco.com.gh</div>
+              </div>
+              <span class="badge badge-verified">Hiring</span>
+            </div>
+          </div>
+
+          <button class="btn btn-secondary" onclick="inviteTeamMember()" style="margin-top: 12px;">
+            + Invite Team Member
+          </button>
+
+          <div class="form-group" style="margin-top: 32px;">
+            <label class="form-label">Notification Preferences</label>
+
+            <div class="toggle-group">
+              <div class="toggle-item">
+                <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                  <div class="toggle-slider"></div>
+                </div>
+                <div class="toggle-label">New candidate match notifications</div>
+              </div>
+
+              <div class="toggle-item">
+                <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                  <div class="toggle-slider"></div>
+                </div>
+                <div class="toggle-label">Worker application alerts</div>
+              </div>
+
+              <div class="toggle-item">
+                <div class="toggle-switch" onclick="toggleSwitch(this)">
+                  <div class="toggle-slider"></div>
+                </div>
+                <div class="toggle-label">Weekly hiring digest email</div>
+              </div>
+
+              <div class="toggle-item">
+                <div class="toggle-switch active" onclick="toggleSwitch(this)">
+                  <div class="toggle-slider"></div>
+                </div>
+                <div class="toggle-label">SMS alerts for urgent positions</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-box success">
+            <span class="info-icon">✨</span>
+            <div class="info-content">
+              <strong>Team Collaboration</strong>
+              Team members can review candidates, communicate with applicants, and make hiring decisions together.
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="continueToStep5()">
+              Continue to Job Listing →
+            </button>
+            <button class="btn btn-secondary" onclick="previousStep()">
+              ← Back
+            </button>
+          </div>
+        </div>
+      `;
+
+      console.log('✅ Step 4 rendered');
+    }
+
+    // Step 5: Job Listing Builder
+    function renderStep5() {
+      console.log('🏗️ Rendering Step 5: Job Listing Builder');
+
+      const content = document.getElementById('mainContent');
+      content.innerHTML = `
+        <div class="card">
+          <div class="section-header">
+            <div class="section-icon">💼</div>
+            <div class="section-title">
+              <h2>Create Job Listing</h2>
+              <p>Define the role and requirements</p>
+            </div>
+          </div>
+
+          <!-- Role Basics -->
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 13px; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">📋 ROLE BASICS</h3>
+
+            <div class="form-group">
+              <label class="form-label">Job Title<span class="required">*</span></label>
+              <input type="text" class="form-input" placeholder="e.g., Brickwork Foreman" value="Brickwork Foreman">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Trade Category<span class="required">*</span></label>
+              <div class="selection-grid">
+                <div class="selection-card selected">
+                  <span class="selection-icon">🧱</span>
+                  <div class="selection-title">Masonry</div>
+                  <div class="selection-desc">Block & brickwork</div>
+                </div>
+                <div class="selection-card">
+                  <span class="selection-icon">⚡</span>
+                  <div class="selection-title">Electrical</div>
+                  <div class="selection-desc">Wiring & installations</div>
+                </div>
+                <div class="selection-card">
+                  <span class="selection-icon">🔧</span>
+                  <div class="selection-title">Plumbing</div>
+                  <div class="selection-desc">Pipes & fixtures</div>
+                </div>
+                <div class="selection-card">
+                  <span class="selection-icon">🪚</span>
+                  <div class="selection-title">Carpentry</div>
+                  <div class="selection-desc">Formwork & finishing</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Contract Type<span class="required">*</span></label>
+              <div class="grid-3">
+                <div class="pill selected" style="text-align: center; padding: 12px;">Full-time</div>
+                <div class="pill" style="text-align: center; padding: 12px;">Contract</div>
+                <div class="pill" style="text-align: center; padding: 12px;">Day Labor</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scope & Location -->
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 13px; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">📍 SCOPE & LOCATION</h3>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Start Date<span class="required">*</span></label>
+                <input type="date" class="form-input" value="2026-04-28">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Duration<span class="required">*</span></label>
+                <input type="text" class="form-input" placeholder="e.g., 6 months" value="6 months">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Site Location<span class="required">*</span></label>
+              <div class="input-icon">
+                <span class="icon">📍</span>
+                <input type="text" class="form-input" placeholder="Project site address" value="East Legon, Accra">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Positions<span class="required">*</span></label>
+                <input type="number" class="form-input" placeholder="2" value="2" min="1">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Shift Pattern</label>
+                <select class="form-input">
+                  <option selected>Day Shift</option>
+                  <option>Night Shift</option>
+                  <option>Rotating</option>
+                  <option>Flexible</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pay & Budget -->
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 13px; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">💰 PAY & BUDGET</h3>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label">Min (GHS/mo)</label>
+                <input type="number" class="form-input" placeholder="3800" value="3800">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Max (GHS/mo)</label>
+                <input type="number" class="form-input" placeholder="4500" value="4500">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Display Pay?</label>
+                <select class="form-input">
+                  <option selected>Yes</option>
+                  <option>No</option>
+                  <option>On Request</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills Required -->
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 13px; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">🎯 SKILLS REQUIRED</h3>
+
+            <div class="pills-container">
+              <div class="pill selected">Masonry</div>
+              <div class="pill selected">Supervision</div>
+              <div class="pill selected">Brickwork</div>
+              <div class="pill selected">Concrete</div>
+              <div class="pill">Plastering</div>
+              <div class="pill">Scaffolding</div>
+              <div class="pill" style="border-style: dashed;">+ Add Skill</div>
+            </div>
+          </div>
+
+          <!-- Requirements -->
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 13px; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">✅ WORKER REQUIREMENTS</h3>
+
+            <div class="requirements-list">
+              <div class="requirement-item">
+                <div class="requirement-dot"></div>
+                <div class="requirement-text">Minimum 5 years masonry experience</div>
+              </div>
+              <div class="requirement-item">
+                <div class="requirement-dot"></div>
+                <div class="requirement-text">NVTI certification required</div>
+              </div>
+              <div class="requirement-item">
+                <div class="requirement-dot"></div>
+                <div class="requirement-text">Site safety card mandatory</div>
+              </div>
+              <div class="requirement-item">
+                <div class="requirement-dot"></div>
+                <div class="requirement-text">Verified identity (platform-checked)</div>
+              </div>
+              <div class="requirement-item" style="cursor: pointer; opacity: 0.6;" onclick="addRequirement()">
+                <div class="requirement-dot" style="background: var(--gray-400);"></div>
+                <div class="requirement-text">+ Add Requirement</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Milestones -->
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 13px; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">💵 PAYMENT MILESTONES</h3>
+
+            <div class="milestone-list">
+              <div class="milestone-item">
+                <div class="milestone-dot completed"></div>
+                <div class="milestone-content">
+                  <div class="milestone-title">Mobilisation & Start</div>
+                  <div class="milestone-date">28 Apr 2026</div>
+                </div>
+                <div class="milestone-amount">
+                  <div class="milestone-price">GHS 1,500</div>
+                </div>
+              </div>
+
+              <div class="milestone-item">
+                <div class="milestone-dot completed"></div>
+                <div class="milestone-content">
+                  <div class="milestone-title">Foundation Complete</div>
+                  <div class="milestone-date">30 May 2026</div>
+                </div>
+                <div class="milestone-amount">
+                  <div class="milestone-price">GHS 4,200</div>
+                </div>
+              </div>
+
+              <div class="milestone-item">
+                <div class="milestone-dot"></div>
+                <div class="milestone-content">
+                  <div class="milestone-title">Structural Walls Done</div>
+                  <div class="milestone-date">31 Jul 2026</div>
+                </div>
+                <div class="milestone-amount">
+                  <div class="milestone-price">GHS 4,200</div>
+                </div>
+              </div>
+
+              <div class="milestone-item">
+                <div class="milestone-dot"></div>
+                <div class="milestone-content">
+                  <div class="milestone-title">Project Completion</div>
+                  <div class="milestone-date">28 Oct 2026</div>
+                </div>
+                <div class="milestone-amount">
+                  <div class="milestone-price">GHS 4,500</div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn btn-secondary" onclick="addMilestone()">+ Add Milestone</button>
+          </div>
+
+          <!-- Job Description -->
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 13px; font-weight: 700; color: var(--gray-600); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px;">📝 JOB DESCRIPTION</h3>
+
+            <div class="form-group">
+              <label class="form-label">Description<span class="required">*</span></label>
+              <textarea class="form-input" placeholder="Describe the role, responsibilities, and what makes this opportunity great..." style="min-height: 120px;">We are looking for an experienced brickwork foreman to lead our masonry crew on the Accra Mall Phase 2 project. You will supervise a team of 6 block layers, manage materials, and ensure quality standards are met across all structural phases.</textarea>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="continueToStep6()">
+              Preview Listing →
+            </button>
+            <button class="btn btn-secondary" onclick="saveDraft()">
+              💾 Save as Draft
+            </button>
+            <button class="btn btn-secondary" onclick="previousStep()">
+              ← Back
+            </button>
+          </div>
+        </div>
+      `;
+
+      console.log('✅ Step 5 rendered');
+      setupPillToggles();
+      setupSelectionCards();
+    }
+
+    // Step 6: Preview & Publish
+    function renderStep6() {
+      console.log('🏗️ Rendering Step 6: Preview & Publish');
+
+      const content = document.getElementById('mainContent');
+      content.innerHTML = `
+        <div class="preview-card">
+          <div class="preview-header">
+            <div class="preview-company">BuildCo Ltd · ✓ Verified Employer</div>
+            <div class="preview-title">Brickwork Foreman</div>
+            <div class="preview-location">📍 East Legon, Accra · Full-time · 6 months</div>
+            <div class="preview-tags">
+              <div class="preview-tag">Masonry</div>
+              <div class="preview-tag">Supervision</div>
+              <div class="preview-tag">NVTI Required</div>
+              <div class="preview-tag">GHS 3,800–4,500/mo</div>
+            </div>
+          </div>
+
+          <div class="preview-body">
+            <div class="preview-section">
+              <div class="preview-section-title">🎯 SKILLS REQUIRED</div>
+              <div class="pills-container">
+                <div class="pill">Masonry</div>
+                <div class="pill">Supervision</div>
+                <div class="pill">Brickwork</div>
+                <div class="pill">Concrete</div>
+              </div>
+            </div>
+
+            <div class="preview-section">
+              <div class="preview-section-title">📋 JOB DETAILS</div>
+              <div class="detail-row">
+                <span class="detail-label">Start Date</span>
+                <span class="detail-value">28 Apr 2026</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Duration</span>
+                <span class="detail-value">6 months</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Openings</span>
+                <span class="detail-value">2 positions</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Experience</span>
+                <span class="detail-value">Min. 5 years</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Shift</span>
+                <span class="detail-value">Day Shift</span>
+              </div>
+            </div>
+
+            <div class="preview-section">
+              <div class="preview-section-title">🎯 PREDICTED TOP MATCHES</div>
+
+              <div class="stats-grid">
+                <div class="stat-box">
+                  <div class="stat-number">24</div>
+                  <div class="stat-label">Eligible Workers</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-number">8</div>
+                  <div class="stat-label">Top Matches</div>
+                </div>
+                <div class="stat-box">
+                  <div class="stat-number">96%</div>
+                  <div class="stat-label">Best Fit</div>
+                </div>
+              </div>
+
+              <div class="match-card">
+                <div class="match-header">
+                  <div class="match-avatar">KA</div>
+                  <div class="match-info">
+                    <div class="match-name">Kwame Asante</div>
+                    <div class="match-details">Mason · 8 yrs · East Legon</div>
+                  </div>
+                  <div class="match-score">96%</div>
+                </div>
+                <div class="match-bars">
+                  <div>
+                    <div class="match-bar-item">
+                      <span>Skills Fit</span>
+                      <span>95%</span>
+                    </div>
+                    <div class="match-bar-track">
+                      <div class="match-bar-fill" style="width: 95%;"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="match-bar-item">
+                      <span>Availability</span>
+                      <span>100%</span>
+                    </div>
+                    <div class="match-bar-track">
+                      <div class="match-bar-fill" style="width: 100%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="match-card">
+                <div class="match-header">
+                  <div class="match-avatar" style="background: var(--accent-light); color: var(--accent);">EO</div>
+                  <div class="match-info">
+                    <div class="match-name">Emmanuel Ofori</div>
+                    <div class="match-details">Mason · 5 yrs · Tema</div>
+                  </div>
+                  <div class="match-score" style="background: var(--accent-light); color: var(--accent);">79%</div>
+                </div>
+                <div class="match-bars">
+                  <div>
+                    <div class="match-bar-item">
+                      <span>Skills Fit</span>
+                      <span>80%</span>
+                    </div>
+                    <div class="match-bar-track">
+                      <div class="match-bar-fill" style="width: 80%;"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="match-bar-item">
+                      <span>Availability</span>
+                      <span>75%</span>
+                    </div>
+                    <div class="match-bar-track">
+                      <div class="match-bar-fill" style="width: 75%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="info-box success">
+              <span class="info-icon">🚀</span>
+              <div class="info-content">
+                <strong>Ready to Publish!</strong>
+                Your listing will go live instantly. Matched workers are notified immediately and applications open right away. You can pause or close the listing anytime.
+              </div>
+            </div>
+
+            <div class="btn-group">
+              <button class="btn btn-success" onclick="publishListing()">
+                🚀 Publish Listing Now
+              </button>
+              <button class="btn btn-secondary" onclick="previousStep()">
+                ✏️ Edit Listing
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      console.log('✅ Step 6 rendered');
+
+      // Animate progress bars
+      setTimeout(() => {
+        document.querySelectorAll('.match-bar-fill').forEach(bar => {
+          const width = bar.style.width;
+          bar.style.width = '0%';
+          setTimeout(() => {
+            bar.style.width = width;
+          }, 100);
+        });
+      }, 300);
+    }
+
+    // Action handlers
+    function continueToStep2() {
+      console.log('📧 Verifying email and continuing...');
+      showLoading('Verifying your email...');
+
+      setTimeout(() => {
+        hideLoading();
+        showToast('✅', 'Email verified successfully!');
+        currentStep = 2;
+        loadStep(currentStep);
+      }, 1500);
+    }
+
+    function continueToStep3() {
+      console.log('💾 Saving company profile...');
+      showLoading('Saving your company profile...');
+
+      setTimeout(() => {
+        hideLoading();
+        showToast('✅', 'Company profile saved!');
+        currentStep = 3;
+        loadStep(currentStep);
+      }, 1200);
+    }
+
+    function continueToStep4() {
+      console.log('🔍 Submitting verification documents...');
+      showLoading('Submitting verification documents...');
+
+      setTimeout(() => {
+        hideLoading();
+        showToast('✅', 'Documents submitted for review!');
+        currentStep = 4;
+        loadStep(currentStep);
+      }, 1500);
+    }
+
+    function continueToStep5() {
+      console.log('👥 Setting up team...');
+      showLoading('Saving team configuration...');
+
+      setTimeout(() => {
+        hideLoading();
+        showToast('✅', 'Team setup complete!');
+        currentStep = 5;
+        loadStep(currentStep);
+      }, 1200);
+    }
+
+    function continueToStep6() {
+      console.log('📋 Generating job listing preview...');
+      showLoading('Generating preview...');
+
+      setTimeout(() => {
+        hideLoading();
+        showToast('✨', 'Preview ready!');
+        currentStep = 6;
+        loadStep(currentStep);
+      }, 1000);
+    }
+
+    function publishListing() {
+      console.log('🚀 Publishing job listing...');
+      showLoading('Publishing your job listing...');
+
+      setTimeout(() => {
+        hideLoading();
+        showSuccessScreen();
+      }, 2000);
+    }
+
+    function showSuccessScreen() {
+      console.log('🎉 Showing success screen');
+
+      const content = document.getElementById('mainContent');
+      content.innerHTML = `
+        <div class="card success-animation">
+          <svg class="success-checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+            <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+            <path class="checkmark-check" fill="none" stroke="#27AE60" stroke-width="3" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+          </svg>
+
+          <div class="success-title">Job Published Successfully!</div>
+          <div class="success-message">
+            Your job listing is now live and 24 eligible workers have been notified.
+            Top candidates will start applying within the next few hours.
+          </div>
+
+          <div class="stats-grid" style="margin: 32px 0;">
+            <div class="stat-box">
+              <div class="stat-number">24</div>
+              <div class="stat-label">Notified</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-number">8</div>
+              <div class="stat-label">Top Matches</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-number">Live</div>
+              <div class="stat-label">Status</div>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="viewDashboard()">
+              📊 View Dashboard
+            </button>
+            <button class="btn btn-secondary" onclick="createAnotherJob()">
+              ➕ Create Another Job
+            </button>
+          </div>
+        </div>
+      `;
+
+      console.log('🎊 Success screen displayed');
+    }
+
+    // Helper functions
+    function selectAccountType(type) {
+      console.log('📝 Selected account type:', type);
+      document.querySelectorAll('.selection-card').forEach(card => {
+        card.classList.remove('selected');
+      });
+      event.target.closest('.selection-card').classList.add('selected');
+    }
+
+    function setupPillToggles() {
+      console.log('🎨 Setting up pill toggles');
+      document.querySelectorAll('.pill').forEach(pill => {
+        pill.addEventListener('click', function() {
+          this.classList.toggle('selected');
+          console.log('Pill toggled:', this.textContent);
+        });
+      });
+    }
+
+    function setupSelectionCards() {
+      console.log('🎨 Setting up selection cards');
+      document.querySelectorAll('.selection-card').forEach(card => {
+        card.addEventListener('click', function() {
+          const parent = this.parentElement;
+          parent.querySelectorAll('.selection-card').forEach(c => c.classList.remove('selected'));
+          this.classList.add('selected');
+          console.log('Card selected:', this.querySelector('.selection-title').textContent);
+        });
+      });
+    }
+
+    function toggleSwitch(element) {
+      console.log('🔄 Toggling switch');
+      element.classList.toggle('active');
+    }
+
+    function uploadLogo() {
+      console.log('📸 Opening logo upload');
+      showToast('📸', 'Logo upload feature - Coming soon!');
+    }
+
+    function uploadDocument() {
+      console.log('📄 Opening document upload');
+      showToast('📄', 'Additional document uploaded!');
+    }
+
+    function uploadID() {
+      console.log('🆔 Opening ID upload');
+      showToast('🆔', 'ID document uploaded successfully!');
+    }
+
+    function inviteTeamMember() {
+      console.log('👥 Opening team invite');
+      showToast('📧', 'Team invitation sent!');
+    }
+
+    function addRequirement() {
+      console.log('➕ Adding requirement');
+      showToast('✅', 'Requirement added!');
+    }
+
+    function addMilestone() {
+      console.log('💵 Adding milestone');
+      showToast('💰', 'Milestone added!');
+    }
+
+    function saveDraft() {
+      console.log('💾 Saving draft');
+      showLoading('Saving draft...');
+      setTimeout(() => {
+        hideLoading();
+        showToast('💾', 'Draft saved successfully!');
+      }, 1000);
+    }
+
+    function socialSignup(provider) {
+      console.log('🔗 Social signup with:', provider);
+      showToast('🔗', `${provider} signup coming soon!`);
+    }
+
+    function showHelp() {
+      console.log('❓ Showing help');
+      showToast('💡', 'Help & support - Coming soon!');
+    }
+
+    function viewDashboard() {
+      console.log('📊 Opening dashboard');
+      showToast('📊', 'Loading dashboard...');
+    }
+
+    function createAnotherJob() {
+      console.log('➕ Creating another job');
+      currentStep = 5;
+      loadStep(currentStep);
+    }
+
+    function showLoading(text) {
+      console.log('⏳ Showing loading:', text);
+      document.getElementById('loadingText').textContent = text;
+      document.getElementById('loadingOverlay').classList.add('active');
+    }
+
+    function hideLoading() {
+      console.log('✅ Hiding loading');
+      document.getElementById('loadingOverlay').classList.remove('active');
+    }
+
+    function showToast(icon, text) {
+      console.log('📢 Toast:', text);
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastText').textContent = text;
+      document.getElementById('toast').classList.add('show');
+
+      setTimeout(() => {
+        document.getElementById('toast').classList.remove('show');
+      }, 3000);
+    }
+
+    // Initialize app
+    console.log('🎬 Starting application...');
+    init();
+    console.log('✨ Application ready!');
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FindWork - Construction Jobs</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --primary: #1D9E75;
+      --primary-light: #E1F5EE;
+      --primary-dark: #0F6E56;
+      --accent: #F39C12;
+      --danger: #E74C3C;
+      --danger-light: #FFEBEE;
+      --success: #27AE60;
+      --success-light: #E8F5E9;
+      --blue: #3498DB;
+      --blue-light: #E3F2FD;
+      --purple: #7F77DD;
+      --purple-light: #EEEDFE;
+      --gray-50: #FAFAFA;
+      --gray-100: #F5F5F5;
+      --gray-200: #EEEEEE;
+      --gray-300: #E0E0E0;
+      --gray-400: #BDBDBD;
+      --gray-500: #9E9E9E;
+      --gray-600: #757575;
+      --gray-700: #616161;
+      --gray-800: #424242;
+      --gray-900: #212121;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 2px 8px rgba(0,0,0,0.1);
+      --shadow-lg: 0 4px 16px rgba(0,0,0,0.15);
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --radius-xl: 20px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--gray-100);
+      color: var(--gray-900);
+      overflow-x: hidden;
+      padding-bottom: 80px;
+    }
+
+    /* Header */
+    .header {
+      background: white;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .avatar.online::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 12px;
+      height: 12px;
+      background: var(--success);
+      border: 2px solid white;
+      border-radius: 50%;
+    }
+
+    .header-info h1 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .header-info p {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .badge {
+      background: var(--danger);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 10px;
+      position: absolute;
+      top: -4px;
+      right: -4px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--gray-100);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Tab Navigation */
+    .tabs {
+      background: white;
+      display: flex;
+      border-bottom: 1px solid var(--gray-200);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      flex: 1;
+      min-width: 80px;
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-600);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-badge {
+      background: var(--gray-300);
+      color: var(--gray-700);
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-size: 11px;
+      margin-left: 4px;
+    }
+
+    .tab.active .tab-badge {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    /* Stats Row */
+    .stats {
+      background: white;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .stat-card {
+      text-align: center;
+      padding: 16px 12px;
+      background: var(--gray-50);
+      border-radius: var(--radius);
+      transition: all 0.3s;
+    }
+
+    .stat-card:active {
+      transform: scale(0.97);
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--gray-600);
+      font-weight: 500;
+    }
+
+    /* Content Area */
+    .content {
+      padding: 16px 20px;
+    }
+
+    /* Alert Banner */
+    .alert-banner {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .alert-icon {
+      width: 40px;
+      height: 40px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .alert-content h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .alert-content p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    /* Filter Section */
+    .filter-section {
+      margin-bottom: 20px;
+    }
+
+    .filter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .filter-header h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .filter-toggle {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 8px 16px;
+      background: white;
+      border: 1.5px solid var(--gray-300);
+      border-radius: var(--radius-xl);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-700);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .chip:active {
+      transform: scale(0.95);
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Job Card */
+    .job-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .job-card:active {
+      transform: scale(0.98);
+    }
+
+    .job-card.urgent {
+      border-left: 4px solid var(--danger);
+    }
+
+    .job-card.featured {
+      border-left: 4px solid var(--accent);
+      background: linear-gradient(to right, rgba(243, 156, 18, 0.05), white);
+    }
+
+    .job-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    .job-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: var(--radius-xl);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-urgent {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .status-active {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .status-saved {
+      background: #FFF9E6;
+      color: #F57F17;
+    }
+
+    .countdown {
+      font-size: 11px;
+      color: var(--danger);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .job-main {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .company-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: var(--radius);
+      background: var(--purple-light);
+      color: var(--purple);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .company-logo.online::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 14px;
+      height: 14px;
+      background: var(--success);
+      border: 2px solid white;
+      border-radius: 50%;
+    }
+
+    .job-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .job-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--gray-900);
+      line-height: 1.3;
+    }
+
+    .job-company {
+      font-size: 13px;
+      color: var(--gray-600);
+      margin-bottom: 4px;
+    }
+
+    .job-location {
+      font-size: 12px;
+      color: var(--gray-500);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .match-score {
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .score-high {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .score-med {
+      background: #FFF9E6;
+      color: #F57F17;
+    }
+
+    .score-low {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    /* Tags */
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      padding: 5px 10px;
+      background: var(--gray-100);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+
+    .tag.verified {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .tag.urgent-tag {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    /* Match Bar */
+    .match-bar {
+      margin-bottom: 12px;
+    }
+
+    .match-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--gray-600);
+      margin-bottom: 6px;
+    }
+
+    .match-bar-track {
+      height: 6px;
+      background: var(--gray-200);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .match-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+      border-radius: 10px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Job Meta */
+    .job-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meta-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .dot-green { background: var(--success); }
+    .dot-amber { background: var(--accent); }
+    .dot-blue { background: var(--blue); }
+    .dot-gray { background: var(--gray-400); }
+
+    /* Applicants */
+    .applicants {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--gray-600);
+    }
+
+    .applicant-avatars {
+      display: flex;
+      margin-left: -4px;
+    }
+
+    .applicant-avatars .avatar {
+      width: 28px;
+      height: 28px;
+      margin-left: -8px;
+      border: 2px solid white;
+      font-size: 10px;
+    }
+
+    /* Bid Section */
+    .bid-section {
+      background: #FFF9E6;
+      border: 1.5px solid #FFE066;
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .bid-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .bid-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #B8860B;
+    }
+
+    .bid-range {
+      font-size: 11px;
+      color: #856404;
+    }
+
+    .bid-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .bid-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1.5px solid #FFD93D;
+      border-radius: var(--radius);
+      font-size: 14px;
+      background: white;
+      font-weight: 500;
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.3s;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:active {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--gray-100);
+      color: var(--gray-700);
+    }
+
+    .btn-secondary:active {
+      background: var(--gray-200);
+    }
+
+    .btn-danger {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .btn-small {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+      z-index: 1000;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 16px;
+      cursor: pointer;
+      color: var(--gray-500);
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .nav-item:active {
+      transform: scale(0.95);
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item .nav-icon {
+      font-size: 24px;
+    }
+
+    .nav-item .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 2000;
+      display: none;
+      align-items: flex-end;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.3s;
+    }
+
+    .modal {
+      background: white;
+      width: 100%;
+      max-height: 90vh;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      overflow-y: auto;
+      animation: slideUp 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 10;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--gray-100);
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-content {
+      padding: 20px;
+    }
+
+    /* Job Detail Sections */
+    .detail-section {
+      margin-bottom: 24px;
+    }
+
+    .detail-section h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .detail-list {
+      list-style: none;
+    }
+
+    .detail-list li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-100);
+      font-size: 14px;
+      color: var(--gray-700);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .detail-list li:last-child {
+      border-bottom: none;
+    }
+
+    .list-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--gray-100);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Loading State */
+    .loading {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--gray-500);
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Notification Badge Animation */
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .badge {
+      animation: pulse 2s infinite;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .empty-icon {
+      font-size: 64px;
+      margin-bottom: 16px;
+      opacity: 0.3;
+    }
+
+    .empty-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--gray-600);
+      margin-bottom: 8px;
+    }
+
+    .empty-subtext {
+      font-size: 14px;
+      color: var(--gray-500);
+    }
+
+    /* Filter Modal */
+    .filter-options {
+      display: grid;
+      gap: 16px;
+    }
+
+    .filter-group {
+      margin-bottom: 20px;
+    }
+
+    .filter-group-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--gray-800);
+    }
+
+    .filter-chips-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .filter-chip {
+      padding: 12px;
+      background: var(--gray-100);
+      border: 2px solid transparent;
+      border-radius: var(--radius);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .filter-chip:active {
+      transform: scale(0.95);
+    }
+
+    .filter-chip.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .range-slider {
+      width: 100%;
+      margin: 20px 0;
+    }
+
+    .range-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--gray-600);
+      margin-bottom: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 10px;
+      background: var(--gray-200);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 20px;
+      right: 20px;
+      background: var(--gray-900);
+      color: white;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateY(200px);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 3000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast-icon {
+      font-size: 24px;
+    }
+
+    .toast-text {
+      flex: 1;
+      font-size: 14px;
+    }
+
+    /* Success Animation */
+    @keyframes checkmark {
+      0% { stroke-dashoffset: 100; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    .success-checkmark {
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 20px;
+    }
+
+    .success-checkmark circle {
+      stroke: var(--success);
+      stroke-width: 3;
+      fill: none;
+    }
+
+    .success-checkmark path {
+      stroke: var(--success);
+      stroke-width: 3;
+      fill: none;
+      stroke-dasharray: 100;
+      animation: checkmark 0.6s ease forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="avatar online">KA</div>
+      <div class="header-info">
+        <h1>Kwame Asante</h1>
+        <p>✓ Verified Mason</p>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="showNotifications()">
+      🔔
+      <span class="badge">3</span>
+    </button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('matches')">
+      Matches
+    </div>
+    <div class="tab" onclick="switchTab('applied')">
+      Applied <span class="tab-badge">3</span>
+    </div>
+    <div class="tab" onclick="switchTab('saved')">
+      Saved <span class="tab-badge">8</span>
+    </div>
+    <div class="tab" onclick="switchTab('activity')">
+      Activity
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-num">12</div>
+      <div class="stat-label">New matches</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Applications</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">96%</div>
+      <div class="stat-label">Top score</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content" id="mainContent">
+    <!-- Alert Banner -->
+    <div class="alert-banner">
+      <div class="alert-icon">🔥</div>
+      <div class="alert-content">
+        <h3>24 active jobs near you!</h3>
+        <p>New urgent positions just posted</p>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-section">
+      <div class="filter-header">
+        <h2>Filter Jobs</h2>
+        <button class="filter-toggle" onclick="showFilterModal()">
+          🎚️ More filters
+        </button>
+      </div>
+      <div class="filter-chips">
+        <div class="chip active">All (24)</div>
+        <div class="chip">Masonry (12)</div>
+        <div class="chip">Concrete (5)</div>
+        <div class="chip">Full-time (8)</div>
+        <div class="chip">Contract (16)</div>
+        <div class="chip">Urgent (2)</div>
+      </div>
+    </div>
+
+    <!-- Job Cards -->
+    <div id="jobsList">
+      <!-- Featured Urgent Job -->
+      <div class="job-card urgent featured" onclick="showJobDetail(1)">
+        <div class="job-header">
+          <span class="job-status status-urgent">🔥 Urgent hiring</span>
+          <span class="countdown">⏱ 2h 14m left</span>
+        </div>
+
+        <div class="job-main">
+          <div class="company-logo online" style="background: var(--purple-light); color: var(--purple);">BC</div>
+          <div class="job-info">
+            <h3 class="job-title">Brickwork Foreman – Accra Mall Phase 2</h3>
+            <p class="job-company">BuildCo Ltd</p>
+            <p class="job-location">📍 East Legon, Accra (4.2 km away)</p>
+          </div>
+          <div class="match-score score-high">96%</div>
+        </div>
+
+        <div class="tags">
+          <span class="tag verified">✓ Verified employer</span>
+          <span class="tag">Masonry</span>
+          <span class="tag">Supervision</span>
+          <span class="tag urgent-tag">Urgent</span>
+          <span class="tag">Full-time</span>
+        </div>
+
+        <div class="match-bar">
+          <div class="match-bar-label">
+            <span>Match strength</span>
+            <span>Skills · Location · Availability</span>
+          </div>
+          <div class="match-bar-track">
+            <div class="match-bar-fill" style="width: 96%;"></div>
+          </div>
+        </div>
+
+        <div class="job-meta">
+          <div class="meta-item">
+            <span class="meta-dot dot-green"></span>
+            <span>GHS 4,200/mo</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-dot dot-gray"></span>
+            <span>Starts Apr 28</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-dot dot-blue"></span>
+            <span>6-month contract</span>
+          </div>
+        </div>
+
+        <div class="applicants">
+          <div class="applicant-avatars">
+            <div class="avatar" style="background: var(--primary-light); color: var(--primary-dark);">JD</div>
+            <div class="avatar" style="background: #FAEEDA; color: #633806;">SA</div>
+            <div class="avatar" style="background: #FAECE7; color: #712B13;">MK</div>
+          </div>
+          <span>8 workers applied · 2 positions open</span>
+        </div>
+
+        <div class="bid-section">
+          <div class="bid-header">
+            <span class="bid-title">💰 Submit your rate</span>
+            <span class="bid-range">GHS 3,800 - 4,500</span>
+          </div>
+          <div class="bid-input-row">
+            <input type="number" class="bid-input" placeholder="Your rate" value="4200">
+            <button class="btn btn-primary btn-small" onclick="submitBid(event)">Submit</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" onclick="applyJob(event, 1)">Apply now ↗</button>
+          <button class="btn btn-secondary" onclick="saveJob(event, 1)">💾</button>
+          <button class="btn btn-secondary" onclick="shareJob(event, 1)">📤</button>
+        </div>
+      </div>
+
+      <!-- Regular Job -->
+      <div class="job-card" onclick="showJobDetail(2)">
+        <div class="job-header">
+          <span class="job-status status-active">⚡ Active</span>
+        </div>
+
+        <div class="job-main">
+          <div class="company-logo" style="background: #FAECE7; color: #712B13;">RC</div>
+          <div class="job-info">
+            <h3 class="job-title">Block Layer – Residential Project</h3>
+            <p class="job-company">RoofCraft</p>
+            <p class="job-location">📍 Tema (12.8 km away)</p>
+          </div>
+          <div class="match-score score-med">81%</div>
+        </div>
+
+        <div class="tags">
+          <span class="tag verified">✓ Verified</span>
+          <span class="tag">Masonry</span>
+          <span class="tag">Block laying</span>
+          <span class="tag">Contract</span>
+        </div>
+
+        <div class="match-bar">
+          <div class="match-bar-label">
+            <span>Match strength</span>
+            <span>Good fit</span>
+          </div>
+          <div class="match-bar-track">
+            <div class="match-bar-fill" style="width: 81%;"></div>
+          </div>
+        </div>
+
+        <div class="job-meta">
+          <div class="meta-item">
+            <span class="meta-dot dot-amber"></span>
+            <span>GHS 2,800/mo</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-dot dot-gray"></span>
+            <span>6-week contract</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-dot dot-green"></span>
+            <span>Start: May 5</span>
+          </div>
+        </div>
+
+        <div class="applicants">
+          <div class="applicant-avatars">
+            <div class="avatar" style="background: var(--blue-light); color: var(--blue);">TM</div>
+            <div class="avatar" style="background: var(--gray-200); color: var(--gray-700);">PK</div>
+          </div>
+          <span>4 workers applied · 3 positions open</span>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" onclick="applyJob(event, 2)">Apply now ↗</button>
+          <button class="btn btn-secondary" onclick="saveJob(event, 2)">💾 Save</button>
+        </div>
+      </div>
+
+      <!-- Saved Job -->
+      <div class="job-card" onclick="showJobDetail(3)">
+        <div class="job-header">
+          <span class="job-status status-saved">⭐ Saved earlier</span>
+        </div>
+
+        <div class="job-main">
+          <div class="company-logo" style="background: var(--blue-light); color: var(--blue);">GC</div>
+          <div class="job-info">
+            <h3 class="job-title">General Mason – Housing Complex</h3>
+            <p class="job-company">Ghana Construct</p>
+            <p class="job-location">📍 Spintex (8.5 km away)</p>
+          </div>
+          <div class="match-score score-high">88%</div>
+        </div>
+
+        <div class="tags">
+          <span class="tag">Masonry</span>
+          <span class="tag">Plastering</span>
+          <span class="tag">Full-time</span>
+        </div>
+
+        <div class="match-bar">
+          <div class="match-bar-label">
+            <span>Match strength</span>
+          </div>
+          <div class="match-bar-track">
+            <div class="match-bar-fill" style="width: 88%;"></div>
+          </div>
+        </div>
+
+        <div class="job-meta">
+          <div class="meta-item">
+            <span class="meta-dot dot-green"></span>
+            <span>GHS 3,500/mo</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-dot dot-gray"></span>
+            <span>Long-term position</span>
+          </div>
+        </div>
+
+        <div class="applicants">
+          <span>💼 12 workers applied · 5 positions open</span>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" onclick="applyJob(event, 3)">Apply now ↗</button>
+          <button class="btn btn-secondary" onclick="saveJob(event, 3)">ℹ️ Details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="nav-item active">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('saved')">
+      <span class="nav-icon">💾</span>
+      <span class="nav-label">Saved</span>
+    </div>
+    <div class="nav-item" onclick="switchTab('applied')">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">Applied</span>
+    </div>
+    <div class="nav-item" onclick="showProfile()">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profile</span>
+    </div>
+  </div>
+
+  <!-- Job Detail Modal -->
+  <div class="modal-overlay" id="jobDetailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Job Details</h2>
+        <button class="modal-close" onclick="closeModal('jobDetailModal')">✕</button>
+      </div>
+      <div class="modal-content" id="jobDetailContent">
+        <!-- Content loaded dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Modal -->
+  <div class="modal-overlay" id="filterModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Filter Jobs</h2>
+        <button class="modal-close" onclick="closeModal('filterModal')">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="filter-group">
+          <div class="filter-group-title">Job Type</div>
+          <div class="filter-chips-grid">
+            <div class="filter-chip active">Full-time</div>
+            <div class="filter-chip">Part-time</div>
+            <div class="filter-chip">Contract</div>
+            <div class="filter-chip">Temporary</div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Trade Skills</div>
+          <div class="filter-chips-grid">
+            <div class="filter-chip active">Masonry</div>
+            <div class="filter-chip">Concrete</div>
+            <div class="filter-chip">Plastering</div>
+            <div class="filter-chip">Block laying</div>
+            <div class="filter-chip">Supervision</div>
+            <div class="filter-chip">Carpentry</div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Distance</div>
+          <div class="range-slider">
+            <div class="range-label">
+              <span>Within</span>
+              <span id="distanceValue">20 km</span>
+            </div>
+            <input type="range" min="5" max="50" value="20" oninput="updateDistance(this.value)">
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Salary Range (Monthly)</div>
+          <div class="range-slider">
+            <div class="range-label">
+              <span>Minimum</span>
+              <span id="salaryValue">GHS 2,000</span>
+            </div>
+            <input type="range" min="1000" max="10000" step="500" value="2000" oninput="updateSalary(this.value)">
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Urgency</div>
+          <div class="filter-chips-grid">
+            <div class="filter-chip">Urgent only</div>
+            <div class="filter-chip">Ending soon</div>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <div class="filter-group-title">Verification</div>
+          <div class="filter-chips-grid">
+            <div class="filter-chip active">Verified only</div>
+          </div>
+        </div>
+
+        <div class="actions" style="margin-top: 24px;">
+          <button class="btn btn-secondary" onclick="resetFilters()">Reset</button>
+          <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Modal -->
+  <div class="modal-overlay" id="notificationsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Notifications</h2>
+        <button class="modal-close" onclick="closeModal('notificationsModal')">✕</button>
+      </div>
+      <div class="modal-content">
+        <div style="border-bottom: 1px solid var(--gray-200); padding-bottom: 16px; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 40px; height: 40px; background: var(--primary-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px;">✅</div>
+            <div style="flex: 1;">
+              <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;"><strong>BuildCo Ltd</strong> viewed your profile</div>
+              <div style="font-size: 12px; color: var(--gray-500);">2 minutes ago</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border-bottom: 1px solid var(--gray-200); padding-bottom: 16px; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 40px; height: 40px; background: #FFF9E6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px;">💰</div>
+            <div style="flex: 1;">
+              <div style="font-size: 14px; font-weight: 600; margin-bottom: 4px;"><strong>New bid request</strong> for Accra Mall Phase 2</div>
+              <div style="font-size: 12px; color: var(--gray-500);">12 minutes ago</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border-bottom: 1px solid var(--gray-200); padding-bottom: 16px; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 40px; height: 40px; background: var(--purple-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px;">💼</div>
+            <div style="flex: 1;">
+              <div style="font-size: 14px; margin-bottom: 4px;">3 new jobs match your profile</div>
+              <div style="font-size: 12px; color: var(--gray-500);">1 hour ago</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border-bottom: 1px solid var(--gray-200); padding-bottom: 16px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="width: 40px; height: 40px; background: var(--blue-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px;">📩</div>
+            <div style="flex: 1;">
+              <div style="font-size: 14px; margin-bottom: 4px;"><strong>RoofCraft</strong> sent you a message</div>
+              <div style="font-size: 12px; color: var(--gray-500);">3 hours ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <span class="toast-icon" id="toastIcon">✓</span>
+    <div class="toast-text" id="toastText">Action completed</div>
+  </div>
+
+  <script>
+    // Tab switching
+    function switchTab(tab) {
+      const tabs = document.querySelectorAll('.tab');
+      tabs.forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+
+      const content = document.getElementById('mainContent');
+
+      if (tab === 'applied') {
+        content.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <div class="empty-text">3 Applications Submitted</div>
+            <div class="empty-subtext">Track your application status here</div>
+          </div>
+        `;
+      } else if (tab === 'saved') {
+        content.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">💾</div>
+            <div class="empty-text">8 Jobs Saved</div>
+            <div class="empty-subtext">Your saved jobs will appear here</div>
+          </div>
+        `;
+      } else if (tab === 'activity') {
+        content.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📊</div>
+            <div class="empty-text">Recent Activity</div>
+            <div class="empty-subtext">Your job search activity and analytics</div>
+          </div>
+        `;
+      }
+    }
+
+    // Show modals
+    function showJobDetail(jobId) {
+      const modal = document.getElementById('jobDetailModal');
+      const content = document.getElementById('jobDetailContent');
+
+      content.innerHTML = `
+        <div class="detail-section">
+          <h3>🏢 About the Company</h3>
+          <p style="font-size: 14px; color: var(--gray-700); line-height: 1.6;">BuildCo Ltd is a leading construction company in Ghana with over 15 years of experience in commercial and residential projects. We value skilled craftsmen and provide excellent working conditions.</p>
+        </div>
+
+        <div class="detail-section">
+          <h3>📋 Job Requirements</h3>
+          <ul class="detail-list">
+            <li>
+              <div class="list-icon">✓</div>
+              <div>Minimum 5 years masonry experience</div>
+            </li>
+            <li>
+              <div class="list-icon">✓</div>
+              <div>NVTI certification required</div>
+            </li>
+            <li>
+              <div class="list-icon">✓</div>
+              <div>Supervisory experience preferred</div>
+            </li>
+            <li>
+              <div class="list-icon">✓</div>
+              <div>Able to read construction plans</div>
+            </li>
+            <li>
+              <div class="list-icon">✓</div>
+              <div>Available to start immediately</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="detail-section">
+          <h3>💼 Responsibilities</h3>
+          <ul class="detail-list">
+            <li>
+              <div class="list-icon">🔨</div>
+              <div>Supervise team of 5-8 masons</div>
+            </li>
+            <li>
+              <div class="list-icon">📐</div>
+              <div>Ensure quality brick and blockwork</div>
+            </li>
+            <li>
+              <div class="list-icon">📊</div>
+              <div>Report daily progress to site manager</div>
+            </li>
+            <li>
+              <div class="list-icon">🛠️</div>
+              <div>Maintain tools and equipment</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="detail-section">
+          <h3>💰 Compensation & Benefits</h3>
+          <ul class="detail-list">
+            <li>
+              <div class="list-icon">💵</div>
+              <div>GHS 4,200 per month (negotiable)</div>
+            </li>
+            <li>
+              <div class="list-icon">🏥</div>
+              <div>Health insurance included</div>
+            </li>
+            <li>
+              <div class="list-icon">🚗</div>
+              <div>Transportation allowance</div>
+            </li>
+            <li>
+              <div class="list-icon">⏰</div>
+              <div>Overtime pay available</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="detail-section">
+          <h3>📍 Location & Schedule</h3>
+          <ul class="detail-list">
+            <li>
+              <div class="list-icon">📍</div>
+              <div>East Legon, Accra (4.2 km from you)</div>
+            </li>
+            <li>
+              <div class="list-icon">📅</div>
+              <div>Start date: April 28, 2026</div>
+            </li>
+            <li>
+              <div class="list-icon">⏱️</div>
+              <div>6-month contract (renewable)</div>
+            </li>
+            <li>
+              <div class="list-icon">🕐</div>
+              <div>Monday - Saturday, 7am - 4pm</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" onclick="applyJob(event, ${jobId})">Apply to this job</button>
+          <button class="btn btn-secondary" onclick="saveJob(event, ${jobId})">💾 Save</button>
+        </div>
+      `;
+
+      modal.classList.add('active');
+    }
+
+    function showFilterModal() {
+      document.getElementById('filterModal').classList.add('active');
+    }
+
+    function showNotifications() {
+      document.getElementById('notificationsModal').classList.add('active');
+    }
+
+    function showProfile() {
+      showToast('👤', 'Profile feature coming soon!');
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+    }
+
+    // Close modal on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === this) {
+          this.classList.remove('active');
+        }
+      });
+    });
+
+    // Actions
+    function applyJob(event, jobId) {
+      event.stopPropagation();
+      showToast('✅', 'Application submitted successfully!');
+      setTimeout(() => {
+        closeModal('jobDetailModal');
+      }, 1500);
+    }
+
+    function saveJob(event, jobId) {
+      event.stopPropagation();
+      showToast('💾', 'Job saved to your collection');
+    }
+
+    function shareJob(event, jobId) {
+      event.stopPropagation();
+      showToast('📤', 'Share link copied to clipboard!');
+    }
+
+    function submitBid(event) {
+      event.stopPropagation();
+      showToast('💰', 'Bid submitted! Waiting for response.');
+    }
+
+    // Filter functions
+    function updateDistance(value) {
+      document.getElementById('distanceValue').textContent = value + ' km';
+    }
+
+    function updateSalary(value) {
+      document.getElementById('salaryValue').textContent = 'GHS ' + value.toLocaleString();
+    }
+
+    function resetFilters() {
+      document.querySelectorAll('.filter-chip').forEach(chip => {
+        chip.classList.remove('active');
+      });
+      showToast('🔄', 'Filters reset');
+    }
+
+    function applyFilters() {
+      closeModal('filterModal');
+      showToast('🎯', 'Filters applied - updating results...');
+    }
+
+    // Toast notification
+    function showToast(icon, message) {
+      const toast = document.getElementById('toast');
+      const toastIcon = document.getElementById('toastIcon');
+      const toastText = document.getElementById('toastText');
+
+      toastIcon.textContent = icon;
+      toastText.textContent = message;
+
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Chip interaction
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', function() {
+        this.classList.toggle('active');
+      });
+    });
+
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', function() {
+        this.classList.toggle('active');
+      });
+    });
+
+    // Bottom nav interaction
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', function() {
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Animate match bars on page load
+    window.addEventListener('load', function() {
+      setTimeout(() => {
+        document.querySelectorAll('.match-bar-fill').forEach(bar => {
+          const width = bar.style.width;
+          bar.style.width = '0%';
+          setTimeout(() => {
+            bar.style.width = width;
+          }, 100);
+        });
+      }, 300);
+    });
+  </script>
+
+</body>
+</html>
