@@ -19,6 +19,14 @@ The owner's answers to questions asked while building WorkFlow Pro, oldest first
 | 2026-10-26 | `/office-hours`: does the wireframe of the client's screen feel right? | Yes | `docs/designs/remote-build-site-record-wireframe.png` is the starting point for hero screen four. It was revised during the doc review to add pilot mode. |
 | 2026-10-26 | The goal was first given as "Hackathon, open source, research". Which of those still applies? | None: the real-user pilot replaces it | No deadline, open-source release or research output to plan for. |
 | 2026-10-27 | Approve the design doc `docs/designs/remote-build-site-record.md`? | Approved | Next: `/design-consultation`, then `/autoplan`. The doc's 49 minor reviewer concerns carry into `/autoplan`. |
+| 2026-10-27 | `/design-consultation`: research other apps first, or design knowledge only? | Research other apps first | Searched site-diary, field and mobile-money apps; screenshotted Wave, Raken and Fieldwire (Sitemate blocked by a bot check). |
+| 2026-10-27 | What should someone remember after first seeing WorkFlow Pro? | "The work is proven, the pay is safe." | Every design choice is tested against it; it's also the slogan on the launch screen. |
+| 2026-10-27 | Get independent design voices? (asked twice, the second time after the brief changed) | Yes, both times | Codex isn't installed, so fresh Claude agents gave the "Signboard and setting-out" and "Laid true" directions. |
+| 2026-10-27 | After seeing preview v1 (flat "site signboard"), what should change? | Fonts, the blue header panel, trade glyphs and icons, colours, buttons and layout. Also: "make it modern and rich", animations, hover effects, and a splash screen with the logo and slogan | Redesigned as preview v2, "Laid true". Font files were checked: only Onest and Fira Sans among 30+ modern faces can set Twi, so Onest was chosen. |
+| 2026-10-27 | Does preview v2 feel modern and rich enough? | Yes | `DESIGN.md` is written from preview v2. |
+| 2026-10-27 | Which logo? | Bond (two blue blocks, with an orange block locking the joint) | Used for the app icon and splash; the final drawing and exports are still to come. |
+| 2026-10-27 | Blue as a bottom foundation slab, or a top header? | Bottom slab | Each screen's one fact and one orange action sit together above the tabs. |
+| 2026-10-27 | Write `DESIGN.md` and the CLAUDE.md "Design System" section? | Approved | Both written and committed on `phase-0-planning`. |
 
 ## Notes
 

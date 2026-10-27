@@ -47,3 +47,8 @@ Use /browse from gstack for all web browsing. Never use mcp__claude-in-chrome__*
 **Not used in this project:**
 - /ios-* skills: native Swift on a Mac.
 - /design-html: outputs web HTML, not React Native.
+
+## Design System
+Read DESIGN.md before visual or UI work: it defines the fonts, colours, spacing, motion
+and aesthetic direction. Ask the owner before departing from it. When reviewing or QA-ing
+UI, flag code that doesn't match DESIGN.md.
