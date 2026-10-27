@@ -11,6 +11,14 @@ The owner's answers to questions asked while building WorkFlow Pro, oldest first
 | 2026-10-26 | Claude flagged the development PC's antivirus settings and alerts as a risk to this project's logins and keys. What should happen? | Nothing: the owner says they're expected and their own doing | Work continues on this PC as normal. |
 | 2026-10-26 | When should Phase 0 start? | Start now | Phase 0 begins with `/office-hours`, then `/design-consultation`, `/autoplan` and the scaffold (SUPER_PROMPT section 11). |
 | 2026-10-26 | Enrol in the Apple Developer Program as an individual or an organisation? | Not decided yet | Android stays first. iOS testing on the owner's iPhone starts once they enrol. App Store guideline 5.1.1(ix) expects apps that handle money or sensitive personal data to come from a legal entity, so an individual membership would need converting to an organisation before App Store submission. |
+| 2026-10-26 | `/office-hours`: who sees WorkFlow Pro first? | Real workers and employers | The first milestone is something real users can use, not a demo. |
+| 2026-10-26 | `/office-hours`: which moment should feel like magic first? | Remote build for owners abroad | The site record (check-ins, progress photos, funded milestones, approve and pay) gets the most design care. |
+| 2026-10-26 | `/office-hours`: where do the first real users come from? | Someone the owner knows who's building | The pilot is one real build by a contact who lives abroad, plus the crew on that plot. |
+| 2026-10-26 | `/office-hours`: do the five premises hold? Then, after the second opinion: revise premise 2? | Agreed all five, then revised premise 2 | Only the client abroad joins in Phase 1; the crew starts in Phase 2. Money moves outside the app, shown plainly, until Phase 3 and the compliance gate. Business registration and a written Paystack go-live enquiry start now. Progress photos come from the in-app camera only. Phase 0 adds the client's project screen as a fourth hero screen. |
+| 2026-10-26 | `/office-hours`: which approach? | B: site record as evidence | Pilot mode, invite-only jobs, photo spots and a review queue go to `/autoplan` as scope additions. Nine owner decisions are listed by phase in the design doc. |
+| 2026-10-26 | `/office-hours`: does the wireframe of the client's screen feel right? | Yes | `docs/designs/remote-build-site-record-wireframe.png` is the starting point for hero screen four. It was revised during the doc review to add pilot mode. |
+| 2026-10-26 | The goal was first given as "Hackathon, open source, research". Which of those still applies? | None: the real-user pilot replaces it | No deadline, open-source release or research output to plan for. |
+| 2026-10-27 | Approve the design doc `docs/designs/remote-build-site-record.md`? | Approved | Next: `/design-consultation`, then `/autoplan`. The doc's 49 minor reviewer concerns carry into `/autoplan`. |
 
 ## Notes
 
