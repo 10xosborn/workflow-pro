@@ -1,0 +1,189 @@
+# TODOS
+
+Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the CEO, design, DX and eng reviews of `docs/PLAN.md`. The plan's section 19 stays the authority on what's in scope; this file is the backlog to pick from once the pilot gives data. Nothing here is in Phases 0 to 3 unless the owner moves it in.
+
+## Product
+
+### E1: direct offers to known workers
+**What:** Approach C: the client sends an offer straight to a worker's phone, with no job post.
+**Why:** Invite-only jobs may feel heavy for a crew the client already knows.
+**Context:** Deferred under HOLD SCOPE (plan section 19, design doc Approach C). It skips the apply and offer record the rest of the product relies on, so it needs its own audit trail. Start from slice 1.8a's invite path.
+**Effort:** M
+**Priority:** P3
+**Depends on:** pilot feedback on invite-only jobs
+
+### E2: an independent check
+**What:** The client invites a paid inspector or a trusted person who confirms milestones.
+**Why:** Some clients abroad may still want someone independent of the crew.
+**Context:** Diaspora build services offer this; Open Question 1's site supervisor covers a relative on site for now. The pilot's closing conversation asks whether the crew's own evidence was enough.
+**Effort:** M
+**Priority:** P3
+**Depends on:** the pilot's closing conversation
+
+### E3: weekly evidence digest for the client
+**What:** A weekly email summarising check-ins, photos and approvals for the client abroad.
+**Why:** A client who doesn't open the app weekly still sees progress.
+**Context:** Part of TD-1's pilot-first option at the final gate; if TD-1 picks B, it moves into the pilot path instead.
+**Effort:** S
+**Priority:** P3
+**Depends on:** TD-1
+
+### E4: short video clips as evidence
+**What:** Short clips beside spot photos.
+**Why:** Some work shows better in motion.
+**Context:** Waits until data cost on budget phones is understood from the pilot's top-ups (Decision 7).
+**Effort:** L
+**Priority:** P4
+**Depends on:** pilot data on data cost
+
+### E5: materials deliveries and receipts
+**What:** Record deliveries and receipts on the site record.
+**Why:** Several competitors verify materials as well as labour.
+**Context:** Not part of the labour-evidence pilot.
+**Effort:** L
+**Priority:** P3
+**Depends on:** None
+
+### E6: amounts in the client's home currency
+**What:** Show GHS amounts with an approximate home-currency figure beside them.
+**Why:** Clients abroad think in their own currency.
+**Context:** Needs an exchange-rate source, its date on screen, and wording rules that never promise a rate.
+**Effort:** M
+**Priority:** P3
+**Depends on:** an exchange-rate source
+
+### E7: WhatsApp as a notification channel
+**What:** Send notifications through WhatsApp.
+**Why:** Many users in Ghana live in WhatsApp.
+**Context:** Needs Meta business verification and approved templates; SMS covers critical events now.
+**Effort:** M
+**Priority:** P3
+**Depends on:** business registration
+
+### E8: public share links
+**What:** Public links for jobs and profiles (OPEN-13).
+**Why:** Sharing a job outside the app brings workers in.
+**Context:** Needs a small website and care about what a profile shows publicly.
+**Effort:** M
+**Priority:** P3
+**Depends on:** OPEN-13
+
+### E9: Twi translation
+**What:** Translate the app's strings into Twi.
+**Why:** Many workers read Twi more easily than English.
+**Context:** Strings already go through i18n, Onest sets the Twi letters, and plural rules are ready; the translation itself isn't scoped.
+**Effort:** M
+**Priority:** P2
+**Depends on:** a translator
+
+### E10: site-record signals on worker cards
+**What:** With the worker's consent, a checked line such as "checked in on 46 of 48 scheduled days" on their card and in the track-record score.
+**Why:** The next client hires on the record.
+**Context:** Added by the CEO review; needs consent wording and a rule for what counts.
+**Effort:** M
+**Priority:** P3
+**Depends on:** pilot data
+
+### Product analytics
+**What:** An analytics tool beyond the server's own records.
+**Why:** Funnels and retention once there are real users.
+**Context:** None now: no product-analytics SDK (plan section 13); pilot measures come from the server.
+**Effort:** M
+**Priority:** P4
+**Depends on:** a privacy review under Decision 4
+
+### KoboToolbox trial
+**What:** Try KoboToolbox for field data (Open Question 5).
+**Why:** A comparison point for structured site records.
+**Context:** Not before the personal-data essentials exist.
+**Effort:** S
+**Priority:** P4
+**Depends on:** Decision 4
+
+## Design
+
+### Dark mode
+**What:** A dark theme from DESIGN.md's provisional dark values.
+**Why:** Night use and battery on OLED phones.
+**Context:** Tokens are named by role, so the switch is mostly values and a contrast pass.
+**Effort:** M
+**Priority:** P4
+**Depends on:** D-DESIGNMD
+
+### Tablet layouts
+**What:** Layouts for tablets.
+**Why:** Some clients may use a tablet.
+**Context:** Phone-first by design; the web QA build runs at 390x844.
+**Effort:** M
+**Priority:** P4
+**Depends on:** None
+
+### Timesheet screen design review
+**What:** Run `/design-review` on the timesheet screens at the start of slice 2.5.
+**Why:** The design review didn't build a Phase 0 hero for timesheets (F25).
+**Context:** Scheduled in the plan rather than built in Phase 0.
+**Effort:** S
+**Priority:** P2
+**Depends on:** slice 2.5
+
+## Developer experience
+
+### On-device diagnostics screen
+**What:** A screen showing app version, outbox state and the last sync (X8).
+**Why:** Faster support when a crew member's phone misbehaves.
+**Context:** A new screen, so out of the DX review's POLISH scope.
+**Effort:** S
+**Priority:** P3
+**Depends on:** None
+
+### Split PLAN.md
+**What:** Split `docs/PLAN.md` into `docs/plan/` files (D2).
+**Why:** The plan is large; slice build sheets answer most of the need.
+**Context:** CLAUDE.md names `docs/PLAN.md` as the source of truth, so a split needs CLAUDE.md's update and the owner's yes.
+**Effort:** S
+**Priority:** P4
+**Depends on:** the owner
+
+### Hosted per-PR web preview
+**What:** A hosted web build for each pull request.
+**Why:** Share a screen without running anything locally.
+**Context:** New infrastructure; Tier 0's fixtures build covers local review.
+**Effort:** M
+**Priority:** P4
+**Depends on:** OPEN-12 hosting
+
+## Engineering
+
+### An api schema of views
+**What:** Expose only an `api` schema of views (with `security_invoker` on) and functions to the app, instead of base tables.
+**Why:** Base-table renames would never reach app versions in the field.
+**Context:** From the eng review (M15). The expand-and-contract column rule in section 2 covers compatibility for now with less machinery.
+**Effort:** L
+**Priority:** P3
+**Depends on:** None
+
+### CAPTCHA on sign-in code requests
+**What:** A CAPTCHA before Auth sends a code.
+**Why:** Stops scripts draining the prepaid SMS balance.
+**Context:** Needs `react-native-webview`, which D-NATIVE deferred on 1 Nov 2026. Per-number caps and the explicit SMS limit cover the invite-only pilot; add it before the marketplace opens, or sooner if foreign numbers bring abuse (Decision 1 allows them for workers too since 1 Nov 2026).
+**Effort:** S
+**Priority:** P2
+**Depends on:** D-NATIVE; before slice 1.7b
+
+### A clock a restart can't fool
+**What:** A small local Expo module exposing Android's `SystemClock.elapsedRealtime()` and boot count.
+**Why:** Closes the restart route around the clock checks (M4).
+**Context:** D-NATIVE deferred it on 1 Nov 2026. The plan marks restart traces for the admin without holding them; build this if the review queue's "Marked" tab shows such marks.
+**Effort:** M
+**Priority:** P3
+**Depends on:** D-NATIVE; pilot review data
+
+### Materialised candidate table
+**What:** Move matching scores to a materialised candidate table refreshed on change.
+**Why:** On-read scoring costs more as the marketplace grows.
+**Context:** Plan section 9.1 sets the trigger at about 10,000 published workers.
+**Effort:** M
+**Priority:** P4
+**Depends on:** marketplace growth
+
+## Completed

@@ -126,6 +126,10 @@ components:
     backgroundColor: "{colors.red-50}"
     textColor: "{colors.red}"
     rounded: "{rounded.chip}"
+  status-neutral:
+    backgroundColor: "{colors.page}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.chip}"
   input:
     backgroundColor: "{colors.block}"
     textColor: "{colors.ink}"
@@ -275,7 +279,7 @@ The design system for the WorkFlow Pro mobile app (Expo SDK 58, React Native 0.8
 4. **The foundation slab:** blue, 24 top corners, the only top-level shadow, and three parts:
    - **Fact row:** body-strong text plus an optional `figure-row` figure, such as "Set aside for milestone 2 · GHS 6,060".
    - **At most one primary action:** 56 high, verb on the left, amount or arrow on the right, such as "Approve and pay Kofi · GHS 5,940".
-   - **Tabs:** five tabs with Phosphor Duotone icons at 26 and 14/20 labels. The active tab gets a 24×4 white bar above the icon and a 700 label.
+   - **Tabs:** two to five tabs (five for workers and employers; a site supervisor has Projects and Account) with Phosphor Duotone icons at 26 and 14/20 labels. The active tab gets a 24×4 white bar above the icon and a 700 label. Pushed screens (approval, signing, the camera) carry the slab without tabs.
 
    The fact row tucks away on scroll down and returns on scroll up.
 
@@ -323,12 +327,12 @@ Every interactive component has these states:
 | Component (SUPER_PROMPT 6.3 name) | What it is here |
 |---|---|
 | AppBar | The title area: context line plus title, collapsing to 56 on scroll. No colour panel; the blue lives in the slab. |
-| TabBar | Part of the slab: five Duotone icons with words and the white active bar. Worker tabs: Jobs · My work · Messages · Earnings · Profile. Employer tabs: Hiring · Projects · Messages · Payments · Account. |
+| TabBar | Part of the slab: two to five Duotone icons with words and the white active bar. Worker tabs: Jobs · My work · Messages · Earnings · Profile. Employer tabs: Hiring · Projects · Messages · Payments · Account. A site supervisor's tabs: Projects · Account. Pushed screens (approval, signing, the camera) show the slab without it. |
 | Button | Primary (orange, ink label, `orange-base`), secondary (white, 2 ink border, `block-base`), destructive (`red`, white label, `red-base`), text link (`blue`, underlined). 56 high; 48 for the small size inside rows. Haptic: light on primary. |
 | Chip | Filter chips are 32 high inside a 48 target. Unselected: white with a `block-base` edge; selected: orange with ink text. Status chips always pair an icon with a word. |
 | Card | Called a **block**: a white face on a hard base. Never nested; never a coloured left border. |
 | ListItem | A row inside a block: 48 or 64 minimum, optional leading glyph or portrait, trailing action or chevron. |
-| StatusPill | A status chip, such as "In review" (`blue-50`), "Paid" and "Done 07:30" (`green-50`), "Photo unclear" (`red-50`), "Paid outside the app" (`page`). |
+| StatusPill | A status chip, such as "In review" (`blue-50`), "Paid" (`green-50`, kept for money), "Photo unclear" (`red-50`), and "Done 07:30" or "Paid outside the app" (`page`, the neutral chip). |
 | Money | Barlow tabular figures in `green-text`, written "GHS 4,200" or "GHS 4,410.50". Fee lines are always shown where money moves. |
 | MatchMeter | The score in Barlow, its top three reasons in words, and three honest bars (skills fit, availability, track record). Each bar is **five blocks plus a word**, never a percentage. "New on WorkFlow Pro" replaces a missing track record. |
 | Stepper/Timeline | **The mason's line:** each engagement is one line of pegs from offer to paid. Pending stretches sag as dashes; done stretches are taut ink; done pegs are green with a check. |
@@ -344,9 +348,9 @@ Every interactive component has these states:
 **Product-specific components:**
 - **Slab:** see Layout.
 - **EvidencePhoto:**
-  - A full-width photo with a proof strip under it: date, Ghana time, metres from the site pin, ± accuracy, who took it.
+  - A full-width photo with a proof strip under it: date, Ghana time, who took it, the check-in its place comes from (a photo inherits its check-in's location), metres from the site pin and accuracy, such as "Tue 27 Oct · 07:40 Ghana time · Kofi · during the 07:12 check-in · 31 m from the site pin · ±12 m".
   - When shared, the strip is printed onto the image, so a forwarded photo still proves itself. Rendering it needs either an Edge Function or a native view-capture library, and the library would need the owner's approval.
-- **SpotSeries:** a same-angle series for one photo spot. Drag to scrub through the days, with a light haptic per day. Missing scheduled days show "No photo on Tue 4 Nov".
+- **SpotSeries:** a same-angle series for one photo spot. Drag to scrub through the days, with a light haptic per day. Missing scheduled days show "No photo on Tue 4 Nov". A day's gap list uses PLAN.md's gap lines instead (section 9.4: "No check-in received", "No photo of this spot", "Check-in under review").
 - **SpotCamera:** the in-app camera with a faint overlay of the spot's reference photo, or the worker's own last photo since that reference.
 - **CheckIn:**
   - Plumb bob and the sentence "18 m from the site pin, accurate to 6 m".
@@ -486,8 +490,9 @@ Every interactive component has these states:
 - **Formats:**
   - amounts: "GHS 4,200" or "GHS 4,410.50"
   - distances: "4.2 km", "18 m"
+  - accuracy: "accurate to 6 m" in sentences, "±6 m" in proof strips and rows
   - dates: "Tue 27 Oct"
-  - times: Ghana time, with the viewer's own time beside it when it differs ("16:40 Ghana time, 16:40 in London"; "same as London now")
+  - times: Ghana time, with the viewer's own time beside it when it differs ("16:40 Ghana time, 17:40 in Lagos"); when they match, one line says so in the viewer's zone ("Your time in London matches Ghana time now")
 - **Flags are neutral:** "its location couldn't be confirmed", never an accusation.
 - **No hype, and no invented claims:** no "Ghana's #1", no promised payout times.
 - **Strings:** every string goes through i18n with plural rules, and sentences are never assembled from pieces. The fonts are ready for Twi.
@@ -530,3 +535,4 @@ Every interactive component has these states:
 | 2026-10-27 | Error red #B0173A (crimson) | Distinct from orange actions in sunlight. |
 | 2026-10-27 | Plumb bob instead of spinners; static row skeletons; no shimmer | Waiting should mean "not true yet", and SUPER_PROMPT bans shimmer. |
 | 2026-10-27 | No map tiles on check-in | Works offline, costs no map data or billing, and stays readable in sun. |
+| 2026-11-01 | The plan review's seven changes (D-DESIGNMD) | Owner's yes at the `/autoplan` final gate: two to five tabs; pushed screens carry the slab without tabs; a neutral "Done 07:30" chip, keeping green for money (with a `status-neutral` token); a time example in a zone that differs from Ghana's; the proof strip names its check-in; SpotSeries keeps "No photo on Tue 4 Nov" while gap lists use the plan's lines; accuracy reads "accurate to 6 m" in sentences and "±6 m" in strips. |
