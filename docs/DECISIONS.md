@@ -54,6 +54,7 @@ The owner's answers to questions asked while building WorkFlow Pro, oldest first
 | 2026-11-01 | P-items for Phases 0 and 1 (P-4, P-5, P-6, P-8, P-9, P-10, P-11, P-12, P-13, P-14, P-18, P-20, P-22, P-25, P-28, P-29) | Accept all | The recommended choices for every P-item Phases 0 and 1 need, as a batch. |
 | 2026-11-01 | Open Question 1: one site supervisor for individual employers? | Yes | One site supervisor confirms work on site and views the project record, but never touches money. |
 | 2026-11-01 | p1: approve docs/PLAN.md as reviewed by /autoplan? | Approve as-is | CEO, design, DX and eng reviews all ran; their fixes are written into the plan as 168 tagged requirements. |
+| 2026-11-02 | May Claude Code push without asking? | Yes, in this project, from 2 Nov 2026 | Claude Code pushes its own branches and opens PRs without asking; force pushes stay denied by the owner's global settings, and `main` changes only through PRs (CLAUDE.md, Git). The owner's `.claude/settings.json` allows `git push` and `gh pr merge`. Auto mode stops Claude Code editing its own settings, so the owner applies the rest: `gh pr create` in that allow list, D-DENY's deny rules, and `10xosborn/workflow-pro` as a trusted repo in the global auto-mode settings. |
 
 
 ## Notes

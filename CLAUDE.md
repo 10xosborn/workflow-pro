@@ -34,6 +34,7 @@
 
 ## Git
 - Commits and PRs credit only the owner (`10xosborn`). No `Co-Authored-By` lines, no "Generated with Claude Code", no session links.
+- Push your own branches and open PRs without asking: the owner's standing permission since 2 Nov 2026. Never force-push, and never push straight to `main`: `main` changes only through PRs.
 
 ## Ask the owner first
 - **Before** any of these: live payment keys, store submission, app ID changes, deleting data, changing a LOCKED decision, or adding a native dependency outside the planned stack.
