@@ -8,10 +8,14 @@
   ],
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "test:scripts": "node --test scripts/lib/tokens.test.mjs",
+    "tokens": "node scripts/tokens.mjs",
+    "tokens:check": "node scripts/tokens.mjs --check"
   },
   "devDependencies": {
-    "supabase": "~2.122.1"
+    "supabase": "~2.122.1",
+    "yaml": "^2.9.1"
   },
   "engines": {
     "node": "^22.13.0 || >=24.3.0",
