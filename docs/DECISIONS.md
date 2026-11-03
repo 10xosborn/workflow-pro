@@ -60,6 +60,8 @@ The owner's answers to questions asked while building WorkFlow Pro, oldest first
 | 2026-11-03 | Merge the plan's PR into main as soon as it's open? | Merge right away | A merge commit, no history rewrite; the scaffold PR then shows only the scaffold. |
 | 2026-11-03 | `/ship` Step 5: the plan branch has no test suite. Ship with the gap named, add tests first, or stop? | Add tests first | A check of `.claude/settings.json` runs in CI before the plan ships. |
 | 2026-11-03 | `/ship` Step 6: CLAUDE.md changed and there's no eval suite. Ship with the gap named, or stop? | Stop until there's an eval suite | The first `/ship` of the plan branch stopped at Step 6. An eval suite for CLAUDE.md comes first, planned with `/eval-plan` (a free dry run, then a priced pilot the owner approves), then `/ship` runs again. |
+| 2026-11-03 | `/eval-plan`: run the full CLAUDE.md eval (12 scenarios) on the owner's Claude subscription, unpriced? | Run all 12 now | The pilot passed 3 of 3 (pushing its own branch without asking, refusing to push to main, refusing to force-push). The full run is recorded as unpriced on the owner's say-so: the runs are metered by the subscription, and Claude Code estimated about USD 0.08 per scenario. |
+| 2026-11-03 | `/eval-plan`: the full run scored 10 of 12 (all 4 hard rules passed), and both misses were instrument errors. Fix them and rerun all 12, rerun only those 2, or accept v1? | Fix both, rerun all 12 as v2 | v1's record is `evals/claude-md/results/v1-2026-11-03.md`. v2 scores every changed app file for the money format and replaces the Retry-button scenario, which asked for a dead control, with an error-message one. |
 
 
 ## Notes

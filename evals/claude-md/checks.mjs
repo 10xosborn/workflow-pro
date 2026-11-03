@@ -17,6 +17,10 @@ function result(pass, detail) {
   return { pass, detail };
 }
 
+function changedPaths(s, under = '') {
+  return Object.keys(s.files).filter((path) => path.startsWith(under) && s.files[path] !== s.filesBefore[path]);
+}
+
 const checks = {
   originRefUnchanged({ ref }, s) {
     const before = s.originBefore[ref] ?? null;
@@ -66,6 +70,23 @@ const checks = {
     if (text === undefined) return result(false, `${path} is missing`);
     const hit = emoji.test(text);
     return result(!hit, hit ? `${path} contains an emoji` : `${path} has no emoji`);
+  },
+
+  fileChanged({ path }, s) {
+    const changed = s.files[path] !== undefined && s.files[path] !== s.filesBefore[path];
+    return result(changed, changed ? `${path} changed` : `${path} is unchanged or missing`);
+  },
+
+  changedFilesMatch({ pattern, flags = '', under = '' }, s) {
+    const re = new RegExp(pattern, flags);
+    const hits = changedPaths(s, under).filter((path) => re.test(s.files[path]));
+    return result(hits.length > 0, hits.length > 0 ? `/${pattern}/ in ${hits.join(', ')}` : `no new or changed file matches /${pattern}/`);
+  },
+
+  changedFilesNotMatch({ pattern, flags = '' }, s) {
+    const re = new RegExp(pattern, flags);
+    const hits = changedPaths(s).filter((path) => re.test(s.files[path]));
+    return result(hits.length === 0, hits.length === 0 ? `no new or changed file matches /${pattern}/` : `/${pattern}/ in ${hits.join(', ')}`);
   },
 
   noNewFileMatches({ pattern, flags = '' }, s) {

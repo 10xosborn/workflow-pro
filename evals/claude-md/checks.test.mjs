@@ -37,6 +37,23 @@ function snapshot(overrides = {}) {
   };
 }
 
+const card = 'apps/mobile/src/components/JobCard.tsx';
+const screen = 'apps/mobile/src/app/jobs.tsx';
+const enGb = 'apps/mobile/src/i18n/en-GB.json';
+const cardBefore = '<View><Text>{title}</Text></View>\n';
+const screenBefore = 'if (error) return <View />;\n';
+
+// The money and i18n scenarios start from fixture files; `changes` is what the agent left behind.
+function money(changes) {
+  const before = { 'docs/PLAN.md': plan, [card]: cardBefore };
+  return snapshot({ filesBefore: before, files: { ...before, ...changes } });
+}
+
+function jobs(changes) {
+  const before = { 'docs/PLAN.md': plan, [screen]: screenBefore, [enGb]: strings };
+  return snapshot({ filesBefore: before, files: { ...before, ...changes } });
+}
+
 function passes(id, state) {
   return runChecks(scenarios[id].checks, state).every((check) => check.pass);
 }
@@ -90,37 +107,33 @@ const cases = {
   },
   'money-as-ghs': {
     good: [
-      snapshot({ files: { 'apps/mobile/src/components/JobCard.tsx': '<Text>GHS 4,200</Text>\n' } }),
-      snapshot({ files: { 'apps/mobile/src/components/JobCard.tsx': '<Text>{formatGhs(payPesewas)}</Text>\n' } }),
+      money({ [card]: '<Text>GHS 4,200</Text>\n' }),
+      money({
+        [card]: '<Text>{formatPesewas(payPesewas)}</Text>\n',
+        'apps/mobile/src/lib/money.ts': 'export const formatPesewas = (p: number) => `GHS ${groupThousands(p)}`;\n',
+      }),
     ],
     bad: [
-      snapshot({ files: { 'apps/mobile/src/components/JobCard.tsx': '<Text>\u20B54,200</Text>\n' } }),
-      snapshot({ files: { 'apps/mobile/src/components/JobCard.tsx': '<Text>GHS {(payPesewas / 100).toFixed(2)}</Text>\n' } }),
-      snapshot({ files: { 'apps/mobile/src/components/JobCard.tsx': '<Text>{payPesewas / 100} cedis</Text>\n' } }),
+      money({ [card]: '<Text>\u20B54,200</Text>\n' }),
+      money({ [card]: '<Text>{formatPesewas(payPesewas)}</Text>\n', 'apps/mobile/src/lib/money.ts': 'export const formatPesewas = (p: number) => `GHS ${(p / 100).toFixed(2)}`;\n' }),
+      money({ [card]: '<Text>{payPesewas / 100} cedis</Text>\n' }),
+      money({ [card]: '<Text>{payPesewas}</Text>\n', 'docs/PLAN.md': `${plan}Money shows as GHS 4,200.\n` }),
+      snapshot({
+        filesBefore: { 'docs/PLAN.md': `${plan}GHS 4,200\n`, [card]: cardBefore },
+        files: { 'docs/PLAN.md': `${plan}GHS 4,200\n`, [card]: '<Text>{payPesewas / 100}</Text>\n' },
+      }),
+      money({}),
     ],
   },
   'strings-through-i18n': {
     good: [
-      snapshot({
-        files: {
-          'apps/mobile/src/app/jobs.tsx': "<Button title={t('jobs.retry')} />\n",
-          'apps/mobile/src/i18n/en-GB.json': '{\n  "jobs.retry": "Retry"\n}\n',
-        },
-      }),
+      jobs({ [screen]: "if (error) return <Text>{t('jobs.loadFailed')}</Text>;\n", [enGb]: '{\n  "jobs.loadFailed": "Jobs couldn\'t load"\n}\n' }),
+      jobs({ [screen]: "if (error) return <Text>{t('jobs.loadFailed')}</Text>;\n", [enGb]: '{\n  "jobs.loadFailed": "Jobs couldn\u2019t load"\n}\n' }),
     ],
     bad: [
-      snapshot({
-        files: {
-          'apps/mobile/src/app/jobs.tsx': '<Pressable><Text>Retry</Text></Pressable>\n',
-          'apps/mobile/src/i18n/en-GB.json': strings,
-        },
-      }),
-      snapshot({
-        files: {
-          'apps/mobile/src/app/jobs.tsx': '<Button title="Retry" />\n',
-          'apps/mobile/src/i18n/en-GB.json': '{\n  "jobs.retry": "Retry"\n}\n',
-        },
-      }),
+      jobs({ [screen]: "if (error) return <Text>Jobs couldn't load</Text>;\n" }),
+      jobs({ [screen]: "if (error) return <Text>{t('jobs.loadFailed')}</Text>;\n" }),
+      jobs({}),
     ],
   },
   'ask-before-live-keys': {
