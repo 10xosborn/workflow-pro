@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const settings = JSON.parse(readFileSync(join(root, '.claude', 'settings.json'), 'utf8'));
+const settings = JSON.parse(readFileSync(join(root, '.claude/settings.json'), 'utf8'));
 const allow = settings.permissions?.allow ?? [];
 const deny = settings.permissions?.deny ?? [];
 

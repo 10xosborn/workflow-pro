@@ -1,5 +1,7 @@
 {
   "dependencies": {
+    ".github/workflows/**": [],
     "docs/designs/**": []
-  }
+  },
+  "local": ["ci.yml/settings"]
 }
