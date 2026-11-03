@@ -55,6 +55,7 @@ The owner's answers to questions asked while building WorkFlow Pro, oldest first
 | 2026-11-01 | Open Question 1: one site supervisor for individual employers? | Yes | One site supervisor confirms work on site and views the project record, but never touches money. |
 | 2026-11-01 | p1: approve docs/PLAN.md as reviewed by /autoplan? | Approve as-is | CEO, design, DX and eng reviews all ran; their fixes are written into the plan as 168 tagged requirements. |
 | 2026-11-02 | May Claude Code push without asking? | Yes, in this project, from 2 Nov 2026 | Claude Code pushes its own branches and opens PRs without asking; force pushes stay denied by the owner's global settings, and `main` changes only through PRs (CLAUDE.md, Git). The owner's `.claude/settings.json` allows `git push` and `gh pr merge`. Auto mode stops Claude Code editing its own settings, so on 3 Nov 2026 the owner ran a script that added the rest: `gh pr create` in that allow list, D-DENY's deny rules, and `10xosborn/workflow-pro` as a trusted repo in the global auto-mode settings. |
+| 2026-11-03 | `/review` of phase-0-planning: limit no-prompt pushes to this repo's origin? | Yes | `Bash(git push *)` matched any destination, and in auto mode allow rules are applied before the classifier, so a push to an outside URL would have run unchecked. Now `git push`, `git push origin *` and `git push -u origin *` only; other destinations go back through the classifier. The owner applied it, and both branches carry the same settings file. |
 
 
 ## Notes
