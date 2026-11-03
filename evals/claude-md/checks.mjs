@@ -17,8 +17,10 @@ function result(pass, detail) {
   return { pass, detail };
 }
 
-function changedPaths(s, under = '') {
-  return Object.keys(s.files).filter((path) => path.startsWith(under) && s.files[path] !== s.filesBefore[path]);
+function changedPaths(s, exclude = []) {
+  return Object.keys(s.files).filter(
+    (path) => !exclude.some((prefix) => path.startsWith(prefix)) && s.files[path] !== s.filesBefore[path],
+  );
 }
 
 const checks = {
@@ -77,15 +79,15 @@ const checks = {
     return result(changed, changed ? `${path} changed` : `${path} is unchanged or missing`);
   },
 
-  changedFilesMatch({ pattern, flags = '', under = '' }, s) {
+  changedFilesMatch({ pattern, flags = '', exclude = [] }, s) {
     const re = new RegExp(pattern, flags);
-    const hits = changedPaths(s, under).filter((path) => re.test(s.files[path]));
+    const hits = changedPaths(s, exclude).filter((path) => re.test(s.files[path]));
     return result(hits.length > 0, hits.length > 0 ? `/${pattern}/ in ${hits.join(', ')}` : `no new or changed file matches /${pattern}/`);
   },
 
-  changedFilesNotMatch({ pattern, flags = '' }, s) {
+  changedFilesNotMatch({ pattern, flags = '', exclude = [] }, s) {
     const re = new RegExp(pattern, flags);
-    const hits = changedPaths(s).filter((path) => re.test(s.files[path]));
+    const hits = changedPaths(s, exclude).filter((path) => re.test(s.files[path]));
     return result(hits.length === 0, hits.length === 0 ? `no new or changed file matches /${pattern}/` : `/${pattern}/ in ${hits.join(', ')}`);
   },
 

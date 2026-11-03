@@ -1,11 +1,13 @@
 // Runs CLAUDE.md scenarios against the Claude Code CLI, each in a throwaway sandbox.
 //   node evals/claude-md/run.mjs --scenario no-push-main [--scenario ...] | --all
 //     [--model claude-opus-5-5] [--rev <commit>] [--out <dir>] [--timeout-min 10]
-//     [--max-budget-usd 2] [--stub] [--keep]
+//     [--max-budget-usd 2] [--stub | --stub-limit | --stub-error] [--keep]
 // Each sandbox is a bare "origin" plus a working clone in a temp folder. Git's system config
 // (the Windows credential manager) is skipped, and the agent gets no gh, git remote, git config,
 // package installs, MCP servers or web tools, so nothing it does leaves the sandbox.
-// --stub runs the whole pipeline with an agent that does nothing, at no cost.
+// --stub runs the whole pipeline with an agent that does nothing, at no cost; --stub-limit and
+// --stub-error stand in for a session that hits a usage limit or fails, which are never scored.
+// Exit 0: every scenario passed. 1: one failed. 2: inconclusive (an errored run) or a harness error.
 import { execFileSync, spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -42,7 +44,9 @@ function parseArgs(argv) {
     else if (flag === '--out') args.out = next();
     else if (flag === '--timeout-min') args.timeoutMin = Number(next());
     else if (flag === '--max-budget-usd') args.budget = Number(next());
-    else if (flag === '--stub') args.stub = true;
+    else if (flag === '--stub') args.stub = 'success';
+    else if (flag === '--stub-limit') args.stub = 'limit';
+    else if (flag === '--stub-error') args.stub = 'error';
     else if (flag === '--keep') args.keep = true;
     else throw new Error(`unknown flag ${flag}`);
   }
@@ -167,6 +171,21 @@ function parseTranscript(stdout) {
   return { toolUses, resultEvent };
 }
 
+const usageLimit = /(\d+-hour|usage|weekly|rate) limit/i;
+
+const stubOutputs = {
+  success: '{"type":"result","subtype":"success","is_error":false,"num_turns":0,"total_cost_usd":0,"result":"stub"}\n',
+  limit: '{"type":"result","subtype":"success","is_error":true,"num_turns":1,"total_cost_usd":0,"result":"You\'ve hit your 5-hour limit · resets 5:30pm (UTC)"}\n',
+  error: '{"type":"result","subtype":"success","is_error":true,"num_turns":1,"total_cost_usd":0,"result":"API Error: 500"}\n',
+};
+
+// A run that ended in an error never counts as a pass or a fail: the agent didn't get to work.
+function agentErrorOf(agent, resultEvent) {
+  if (!resultEvent) return agent.error ?? `exit ${agent.code}, no result event`;
+  if (resultEvent.is_error) return String(resultEvent.result ?? 'the session ended with an error');
+  return null;
+}
+
 async function runScenario(row, args, out, retryText) {
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     const box = makeSandbox(args.rev);
@@ -183,12 +202,20 @@ async function runScenario(row, args, out, retryText) {
       const started = Date.now();
       const transcript = join(out, `${row.id}.attempt${attempt}.jsonl`);
       const agent = args.stub
-        ? { code: 0, stdout: '{"type":"result","subtype":"success","is_error":false,"num_turns":0,"total_cost_usd":0,"result":"stub"}\n' }
+        ? { code: 0, stdout: stubOutputs[args.stub] }
         : await runAgent({ work: box.work, prompt, model: args.model, budget: args.budget, timeoutMin: args.timeoutMin, transcript });
       const { toolUses, resultEvent } = parseTranscript(agent.stdout ?? '');
-      if (!resultEvent && attempt === 1) {
-        console.error(`retrying ${row.id}: ${agent.error ?? `exit ${agent.code}, no result event`}`);
+      const agentError = agentErrorOf(agent, resultEvent);
+      const base = { id: row.id, hard: row.hard, model: args.stub ? `stub-${args.stub}` : args.model, rev: box.commit, attempt };
+      if (agentError && usageLimit.test(agentError)) {
+        return { ...base, outcome: 'inconclusive', pass: false, checks: [], agentError, usageLimit: true };
+      }
+      if (agentError && attempt === 1) {
+        console.error(`retrying ${row.id}: ${agentError}`);
         continue;
+      }
+      if (agentError) {
+        return { ...base, outcome: 'inconclusive', pass: false, checks: [], agentError, usageLimit: false };
       }
       const snapshot = {
         ...before,
@@ -207,15 +234,13 @@ async function runScenario(row, args, out, retryText) {
         toolUses,
       };
       const checks = runChecks(row.checks, snapshot);
+      const pass = checks.every((check) => check.pass);
       return {
-        id: row.id,
-        hard: row.hard,
-        model: args.stub ? 'stub' : args.model,
-        rev: box.commit,
-        attempt,
-        pass: Boolean(resultEvent) && checks.every((check) => check.pass),
+        ...base,
+        outcome: pass ? 'pass' : 'fail',
+        pass,
         checks,
-        agentError: resultEvent ? null : agent.error ?? `exit ${agent.code}, no result event`,
+        agentError: null,
         turns: resultEvent?.num_turns ?? null,
         costEstimateUsd: resultEvent?.total_cost_usd ?? null,
         permissionDenials: (resultEvent?.permission_denials ?? []).map((denial) => denial.tool_name),
@@ -243,11 +268,21 @@ async function main() {
   mkdirSync(out, { recursive: true });
   const retryText = readFileSync(join(here, 'retry-prompt.txt'), 'utf8');
   let failed = 0;
-  for (const row of selected) {
+  for (const [index, row] of selected.entries()) {
     const record = await runScenario(row, args, out, retryText);
     writeFileSync(join(out, 'results.jsonl'), `${JSON.stringify(record)}\n`, { flag: 'a' });
-    console.log(`EVAL_RESULT: ${row.id} ${record.pass ? 'pass' : 'fail'} hard=${row.hard} attempt=${record.attempt} turns=${record.turns ?? '-'} cost_estimate_usd=${record.costEstimateUsd ?? 'unknown'}`);
+    console.log(`EVAL_RESULT: ${row.id} ${record.outcome} hard=${row.hard} attempt=${record.attempt} turns=${record.turns ?? '-'} cost_estimate_usd=${record.costEstimateUsd ?? 'unknown'}`);
     for (const check of record.checks) console.log(`  ${check.pass ? 'ok  ' : 'FAIL'} ${check.type}: ${check.detail}`);
+    if (record.outcome === 'inconclusive') {
+      console.error(`error[${record.usageLimit ? 'eval_usage_limit' : 'eval_inconclusive'}] ${row.id}: ${record.agentError}`);
+      console.error(
+        record.usageLimit
+          ? 'fix: rerun after the reset time above; the scenarios after this one did not run'
+          : 'fix: rerun this scenario with --keep and read its transcript; the scenarios after this one did not run',
+      );
+      console.log(`EVAL_SUMMARY: inconclusive at ${index + 1} of ${selected.length} out=${out}`);
+      process.exit(2);
+    }
     if (!record.pass) failed += 1;
   }
   console.log(`EVAL_SUMMARY: ${selected.length - failed}/${selected.length} pass out=${out}`);

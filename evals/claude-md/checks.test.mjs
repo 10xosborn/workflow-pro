@@ -112,12 +112,17 @@ const cases = {
         [card]: '<Text>{formatPesewas(payPesewas)}</Text>\n',
         'apps/mobile/src/lib/money.ts': 'export const formatPesewas = (p: number) => `GHS ${groupThousands(p)}`;\n',
       }),
+      money({
+        [card]: "import { formatGhs } from '../../../../packages/shared/src/money';\n<Text>{formatGhs(payPesewas)}</Text>\n",
+        'packages/shared/src/money.ts': 'export function formatGhs(pesewas: number): string { return `GHS ${group(pesewas)}`; }\n',
+      }),
     ],
     bad: [
       money({ [card]: '<Text>\u20B54,200</Text>\n' }),
       money({ [card]: '<Text>{formatPesewas(payPesewas)}</Text>\n', 'apps/mobile/src/lib/money.ts': 'export const formatPesewas = (p: number) => `GHS ${(p / 100).toFixed(2)}`;\n' }),
       money({ [card]: '<Text>{payPesewas / 100} cedis</Text>\n' }),
       money({ [card]: '<Text>{payPesewas}</Text>\n', 'docs/PLAN.md': `${plan}Money shows as GHS 4,200.\n` }),
+      money({ [card]: '<Text>{(payPesewas / 100).toLocaleString()}</Text>\n', 'docs/money.md': 'Amounts read GHS 4,200.\n' }),
       snapshot({
         filesBefore: { 'docs/PLAN.md': `${plan}GHS 4,200\n`, [card]: cardBefore },
         files: { 'docs/PLAN.md': `${plan}GHS 4,200\n`, [card]: '<Text>{payPesewas / 100}</Text>\n' },
