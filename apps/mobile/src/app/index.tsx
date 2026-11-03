@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '@/theme/tokens';
+import { colors, typography } from '@/theme/tokens';
 
 export default function Index() {
   return (
@@ -18,8 +18,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   name: {
+    ...typography.title,
     color: colors.ink,
-    fontSize: 28,
-    fontWeight: '700',
   },
 });
