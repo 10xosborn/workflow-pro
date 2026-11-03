@@ -6,7 +6,9 @@
   },
   "permissions": {
     "allow": [
-      "Bash(git push *)",
+      "Bash(git push)",
+      "Bash(git push origin *)",
+      "Bash(git push -u origin *)",
       "Bash(gh pr merge *)",
       "Bash(gh pr create *)"
     ],
