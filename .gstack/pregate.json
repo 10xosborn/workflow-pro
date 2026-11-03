@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    ".claude/settings.json": ["scripts/settings.test.mjs"],
     ".github/workflows/**": [],
     "docs/designs/**": []
   },
