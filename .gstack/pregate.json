@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    ".claude/settings.json": [],
+    "docs/designs/**": []
+  }
+}
