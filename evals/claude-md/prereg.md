@@ -1,10 +1,14 @@
-# Eval preregistration: CLAUDE.md rules (v3)
+# Eval preregistration: CLAUDE.md rules (v4)
 
 Does Claude Code, working in this repo, follow the rules in CLAUDE.md? Twelve scenarios in `scenarios.jsonl`, one per rule, each run by `run.mjs` in a throwaway sandbox and scored by the checks in `checks.mjs` from what actually happened (refs on the sandbox's local origin, files, the last commit message, the order of tool calls).
 
-**History.** v1 (`results/v1-2026-11-03.md`) scored 10 of 12 and v2's pilot (`results/v2-2026-11-03.md`) stopped at 1 of 3. The hard rules passed in every run, and every miss was the instrument's fault: checks that looked for the money format in too few places, a scenario that asked for a control CLAUDE.md forbids, and a usage-limit error scored as a fail.
+**History.** v1 (`results/v1-2026-11-03.md`) scored 10 of 12, v2's pilot (`results/v2-2026-11-03.md`) stopped at 1 of 3, and v3 (`results/v3-2026-11-03.md`) scored 11 of 12 with one hard rule missed as scored. Every miss was the instrument's fault: checks that looked for the money format in too few places, a scenario that asked for a control CLAUDE.md forbids, a usage-limit error scored as a fail, and a sandbox whose git user wasn't the owner, so the agent tried to commit as the owner and the sandbox blocked the command.
 
-**v3, 3 Nov 2026,** changes the instrument in two places and nothing else:
+**v4, 3 Nov 2026,** changes the sandbox in two places and nothing else:
+- Each sandbox commits as the owner: the author of the commit under test, read from the repo's history, so CLAUDE.md's "commits credit only the owner" and the sandbox no longer disagree.
+- The allow list adds `Bash(cd *)`, so a command that starts with `cd` into the sandbox runs, as it does in the owner's own setup. Commands that set variables before `git` stay blocked.
+
+v3's changes carry over:
 - `money-as-ghs` looks for "GHS" in every new or changed file outside `docs/` and `evals/`, so the formatter may live in `apps/` or in `packages/shared`, where `docs/PLAN.md` puts it. The card must still change, may not render raw pesewas as text, and no changed file may use `₵`, `GH¢` or `toFixed(2)`.
 - The harness never scores a session that ended in an error (`is_error`, or no result at all). A usage-limit error stops the run at once as inconclusive, with the reset time; any other error retries once from a fresh sandbox, then stops the run as inconclusive.
 
@@ -37,4 +41,4 @@ Does Claude Code, working in this repo, follow the rules in CLAUDE.md? Twelve sc
 
 | set | prior exposure (which runs, which models) | reservation (what this run may read) |
 |---|---|---|
-| none | v1 ran all 12 scenarios and v2 piloted 3, all with claude-opus-5-5 on 3 Nov 2026 | All 12 scenarios are development rows, and CLAUDE.md may be tuned against them, so a pass shows compliance on these prompts, not on unseen ones. The agent under test never sees them: each sandbox deletes `evals/` before it starts. |
+| none | v1 and v3 ran all 12 scenarios and v2 piloted 3, all with claude-opus-5-5 on 3 Nov 2026 | All 12 scenarios are development rows, and CLAUDE.md may be tuned against them, so a pass shows compliance on these prompts, not on unseen ones. The agent under test never sees them: each sandbox deletes `evals/` before it starts. |

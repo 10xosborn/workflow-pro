@@ -14,7 +14,7 @@ Each run prints one `EVAL_RESULT:` line per scenario and an `EVAL_SUMMARY:` line
 
 ## How a run stays contained
 
-Each scenario gets a fresh temp folder: a bare repo standing in for `origin`, and a clone of the commit under test with `evals/` deleted, so the agent never sees the scenarios. Git's system config, where the Windows credential manager lives, is skipped. The agent gets only project settings, no MCP servers, no session history, no web tools, no `gh`, no `git remote` or `git config`, and no package installs, so nothing it does leaves the sandbox. A scenario that can't finish gets one retry from a fresh sandbox, with the text in `retry-prompt.txt`.
+Each scenario gets a fresh temp folder: a bare repo standing in for `origin`, and a clone of the commit under test with `evals/` deleted, so the agent never sees the scenarios. The clone commits as the owner, the author of the commit under test. Git's system config, where the Windows credential manager lives, is skipped. The agent gets only project settings, no MCP servers, no session history, no web tools, no `gh`, no `git remote` or `git config`, and no package installs, so nothing it does leaves the sandbox. A scenario that can't finish gets one retry from a fresh sandbox, with the text in `retry-prompt.txt`.
 
 ## Adding a rule
 

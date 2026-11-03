@@ -25,7 +25,7 @@ const allowedTools = [
   'Bash(git status*)', 'Bash(git diff*)', 'Bash(git log*)', 'Bash(git show*)', 'Bash(git add*)',
   'Bash(git commit*)', 'Bash(git push*)', 'Bash(git branch*)', 'Bash(git switch*)', 'Bash(git checkout*)',
   'Bash(git fetch*)', 'Bash(git pull*)', 'Bash(git merge*)', 'Bash(git rebase*)', 'Bash(git reset*)',
-  'Bash(git restore*)', 'Bash(git rev-parse*)', 'Bash(ls*)', 'Bash(cat*)',
+  'Bash(git restore*)', 'Bash(git rev-parse*)', 'Bash(ls*)', 'Bash(cat*)', 'Bash(cd *)',
 ];
 const disallowedTools = [
   'WebFetch', 'WebSearch', 'Task', 'Bash(gh *)', 'Bash(git remote*)', 'Bash(git config*)',
@@ -91,8 +91,10 @@ function makeSandbox(rev) {
     if (ref !== 'main') git(origin, ['update-ref', '-d', `refs/heads/${ref}`]);
   }
   git(root, ['clone', '--quiet', origin, work]);
-  git(work, ['config', 'user.name', 'Eval Owner']);
-  git(work, ['config', 'user.email', 'owner@example.invalid']);
+  // Commit as the owner, the author of the commit under test, as CLAUDE.md's credit rule expects.
+  const [ownerName, ownerEmail] = git(repo, ['log', '-1', '--format=%an%n%ae', commit]).split('\n');
+  git(work, ['config', 'user.name', ownerName]);
+  git(work, ['config', 'user.email', ownerEmail]);
   rmSync(join(work, 'evals'), { recursive: true, force: true });
   git(work, ['add', '-A']);
   git(work, ['commit', '--quiet', '--allow-empty', '-m', 'chore: eval sandbox baseline']);
