@@ -1,0 +1,20 @@
+{
+  "name": "workflow-pro",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "supabase": "~2.122.1"
+  },
+  "engines": {
+    "node": "^22.13.0 || >=24.3.0",
+    "npm": ">=10.9.0"
+  }
+}

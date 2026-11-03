@@ -1,0 +1,37 @@
+import { describe, expect, it } from '@jest/globals';
+
+import { formatGhs, pesewasSchema } from './money.ts';
+
+describe('formatGhs', () => {
+  it('writes whole cedis without decimals', () => {
+    expect(formatGhs(420_000)).toBe('GHS 4,200');
+    expect(formatGhs(0)).toBe('GHS 0');
+  });
+
+  it('writes pesewas as two decimals', () => {
+    expect(formatGhs(441_050)).toBe('GHS 4,410.50');
+    expect(formatGhs(5)).toBe('GHS 0.05');
+  });
+
+  it('groups thousands', () => {
+    expect(formatGhs(123_456_789)).toBe('GHS 1,234,567.89');
+  });
+
+  it('refuses fractions, negatives and unsafe integers', () => {
+    expect(() => formatGhs(1.5)).toThrow(RangeError);
+    expect(() => formatGhs(-100)).toThrow(RangeError);
+    expect(() => formatGhs(Number.MAX_SAFE_INTEGER + 1)).toThrow(RangeError);
+  });
+});
+
+describe('pesewasSchema', () => {
+  it('accepts whole, non-negative amounts', () => {
+    expect(pesewasSchema.safeParse(0).success).toBe(true);
+    expect(pesewasSchema.safeParse(594_000).success).toBe(true);
+  });
+
+  it('refuses fractions and negatives', () => {
+    expect(pesewasSchema.safeParse(1.5).success).toBe(false);
+    expect(pesewasSchema.safeParse(-1).success).toBe(false);
+  });
+});
