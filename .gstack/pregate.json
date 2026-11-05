@@ -1,11 +1,14 @@
 {
   "dependencies": {
     ".claude/settings.json": ["scripts/settings.test.mjs"],
-    ".github/workflows/**": [],
+    ".githooks/**": ["scripts/githooks.test.mjs"],
+    ".github/workflows/**": ["scripts/settings.test.mjs"],
+    "**/*.test.mjs": ["scripts/settings.test.mjs"],
     "docs/designs/**": [],
     "evals/claude-md/run.mjs": ["evals/claude-md/stub.test.mjs"],
+    "evals/claude-md/stub-agent.mjs": ["evals/claude-md/stub.test.mjs"],
     "evals/claude-md/scenarios.jsonl": ["evals/claude-md/checks.test.mjs", "evals/claude-md/stub.test.mjs"],
     "evals/claude-md/retry-prompt.txt": ["evals/claude-md/stub.test.mjs"]
   },
-  "local": ["ci.yml/settings", "ci.yml/claude-md-evals"]
+  "local": ["ci.yml/settings", "ci.yml/credit", "ci.yml/claude-md-evals"]
 }

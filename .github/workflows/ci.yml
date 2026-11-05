@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   settings:
-    name: Claude Code settings
+    name: Claude Code settings and git hooks
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -18,7 +18,23 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: node --test scripts/settings.test.mjs
+      - run: node --test scripts/settings.test.mjs scripts/githooks.test.mjs
+
+  credit:
+    name: Owner-only credit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test scripts/credit.test.mjs
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
 
   claude-md-evals:
     name: CLAUDE.md eval checks (free)

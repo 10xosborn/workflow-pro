@@ -27,7 +27,19 @@
       "Bash(supabase db reset *--linked*)",
       "Bash(supabase db reset *--db-url*)",
       "Bash(npx supabase db reset *--linked*)",
-      "Bash(npx supabase db reset *--db-url*)"
+      "Bash(npx supabase db reset *--db-url*)",
+      "Bash(git push *--no-verify*)",
+      "Bash(*promote:prod*)",
+      "Bash(*promote-prod*)",
+      "Bash(*eas update*)",
+      "Bash(*eas-cli* update*)",
+      "Bash(*eas channel:edit*)",
+      "Bash(*eas channel:rollout*)",
+      "Bash(*eas-cli* channel:edit*)",
+      "Bash(*eas-cli* channel:rollout*)",
+      "Bash(*supabase* db reset*--linked*)",
+      "Bash(*supabase* db reset*--db-url*)",
+      "Bash(gh run rerun*)"
     ]
   }
 }

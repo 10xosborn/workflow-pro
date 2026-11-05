@@ -1,6 +1,8 @@
 // Checks .claude/settings.json against the project's rules: commits credit only the owner,
 // no-prompt pushes go to this repo's origin only, and D-DENY's deny rules stay in place.
+// Also checks that CI runs every tracked test file.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -29,7 +31,92 @@ const denyRules = [
   'Bash(supabase db reset *--db-url*)',
   'Bash(npx supabase db reset *--linked*)',
   'Bash(npx supabase db reset *--db-url*)',
+  // Added 5 Nov 2026 (/ship step 9, D4): pushes that skip the git hooks, and the same actions
+  // however they're launched. A command that only mentions one, like a commit message saying
+  // "eas update", is denied too; reword it.
+  'Bash(git push *--no-verify*)',
+  'Bash(*promote:prod*)',
+  'Bash(*promote-prod*)',
+  'Bash(*eas update*)',
+  'Bash(*eas-cli* update*)',
+  'Bash(*eas channel:edit*)',
+  'Bash(*eas channel:rollout*)',
+  'Bash(*eas-cli* channel:edit*)',
+  'Bash(*eas-cli* channel:rollout*)',
+  'Bash(*supabase* db reset*--linked*)',
+  'Bash(*supabase* db reset*--db-url*)',
+  'Bash(gh run rerun*)',
 ];
+
+// Claude Code's documented matching for a Bash rule: `*` matches any run of characters, spaces
+// included; a trailing " *" (or ":*") means "followed by a space, or nothing".
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function ruleMatches(rule, command) {
+  const body = /^Bash\((.*)\)$/.exec(rule)?.[1];
+  if (body === undefined) return rule === 'Bash';
+  let pattern = body.replace(/:\*$/, ' *');
+  let tail = '';
+  if (pattern.endsWith(' *')) {
+    pattern = pattern.slice(0, -2);
+    tail = '(?: .*)?';
+  }
+  return new RegExp(`^${pattern.split('*').map(escapeRegExp).join('.*')}${tail}$`, 's').test(command);
+}
+
+// A Bash rule is broad when the words before its first wildcard are only code runners plus flags,
+// durations or a code-running subcommand, so the wildcard supplies the code, the script or the
+// command. Runners are shells, interpreters, package runners, command wrappers and git (whose -c
+// option and aliases run commands), named bare or by path. A wildcard glued to part of a runner's
+// name (Bash(nod*)) is broad too. With no wildcard, only a bare runner is. Claude Code strips
+// timeout, time, nice, nohup, stdbuf and bare xargs before matching; they're listed anyway.
+const runners = [
+  'bash', 'sh', 'zsh', 'dash', 'fish', 'pwsh', 'powershell', 'cmd', 'node', 'deno', 'bun', 'bunx',
+  'npx', 'npm', 'pnpm', 'yarn', 'tsx', 'ts-node', 'python', 'python3', 'py', 'perl', 'ruby', 'php',
+  'env', 'xargs', 'sudo', 'timeout', 'time', 'nice', 'nohup', 'stdbuf', 'exec', 'eval', 'source',
+  '.', 'command', 'wsl', 'uv', 'uvx', 'git',
+];
+const isRunner = (word) => {
+  const name = word.split(/[\\/]/).pop().replace(/\.(exe|cmd|bat|ps1)$/i, '').toLowerCase();
+  return runners.includes(name) || /^python[0-9.]+$/.test(name);
+};
+const opener = /^(-.*|\/{1,2}[a-z?]{1,2}|\d+(\.\d+)?[smhd]?|exec|x|dlx|eval|run)$/i;
+
+function isBroad(rule) {
+  if (rule === 'Bash') return true;
+  const body = /^Bash\((.*)\)$/.exec(rule)?.[1];
+  if (body === undefined) return false;
+  const wildcard = body.search(/:?\*/);
+  const head = wildcard === -1 ? body : body.slice(0, wildcard);
+  const words = head.replace(/["']/g, ' ').split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const glued = wildcard !== -1 && !/\s$/.test(head) && words.length === 1;
+  if (glued && runners.some((name) => name.startsWith(words[0].toLowerCase()))) return true;
+  if (!isRunner(words[0])) return false;
+  return wildcard === -1 ? words.length === 1 : words.slice(1).every((word) => isRunner(word) || opener.test(word));
+}
+
+const broadDecoys = [
+  'Bash', 'Bash(*)', 'Bash(node *)', 'Bash(node:*)', 'Bash(npx:*)', 'Bash(sh*)',
+  'Bash(node -e *)', 'Bash(node --eval *)', 'Bash(bash -c *)', 'Bash(sh -c *)', 'Bash(python -c *)',
+  'Bash(pwsh -Command *)', 'Bash(powershell.exe -Command *)', 'Bash(cmd /c *)', 'Bash(npm exec *)',
+  'Bash(npm run *)', 'Bash(deno eval *)', 'Bash(npx tsx *)', 'Bash(env node *)',
+  'Bash(n*)', 'Bash(s*)', 'Bash(/usr/bin/env *)', 'Bash(./node_modules/.bin/tsx *)', 'Bash(cmd //c *)',
+  'Bash(timeout 60 *)', 'Bash(nohup *)', 'Bash(source *)', 'Bash(. *)', 'Bash(eval *)',
+  'Bash(git *)', 'Bash(git:*)', 'Bash(git -C *)', 'Bash(* --version)',
+];
+const narrowDecoys = ['Bash(node --version)', 'Bash(npm run lint *)', 'Bash(git status*)', 'Bash(ls*)', 'Bash(gh pr merge *)'];
+
+// A rule can run git push unprompted when it starts with git push, sets git options before the
+// subcommand (git -c, git -C), or its wildcard covers the subcommand (Bash(git *), Bash(gi*)).
+function allowsPush(rule) {
+  if (rule === 'Bash') return true;
+  const body = /^Bash\((.*)\)$/.exec(rule)?.[1];
+  if (body === undefined) return false;
+  const wildcard = body.search(/:?\*/);
+  const head = (wildcard === -1 ? body : body.slice(0, wildcard)).replace(/\s+/g, ' ');
+  if (head.startsWith('git push') || /^git -[cC]\b/.test(head)) return true;
+  return wildcard !== -1 && 'git push '.startsWith(head);
+}
 
 describe('.claude/settings.json', () => {
   it('credits only the owner in commits and PRs', () => {
@@ -41,16 +128,55 @@ describe('.claude/settings.json', () => {
     assert.deepEqual([...allowedPushes].sort(), [...pushRules].sort());
   });
 
+  // Value: protects=only the three origin push rules can run git push unprompted; fails_when=a
+  // git-wide rule such as Bash(git *), Bash(git:*) or Bash(git -C *) is allowed and auto-runs any
+  // push; why_new=the origin-only test reads only rules that spell out git push; seam=none;
+  // no_claim=Claude Code's own matcher (a string check of settings.json only)
+  it('lets only the three origin push rules run git push unprompted', () => {
+    const pushing = ['Bash', 'Bash(*)', 'Bash(git *)', 'Bash(git:*)', 'Bash(git*)', 'Bash(gi*)', 'Bash(git -C *)', 'Bash(git push --force *)'];
+    for (const decoy of pushing) assert.ok(allowsPush(decoy), `the check misses ${decoy}`);
+    for (const decoy of ['Bash(git status*)', 'Bash(gh pr merge *)', 'Bash(cd *)']) assert.ok(!allowsPush(decoy), `the check flags ${decoy}`);
+    assert.deepEqual(allow.filter(allowsPush).sort(), [...pushRules].sort());
+  });
+
+  // Value: protects=no allow rule lets a runner (a shell, interpreter, package runner, wrapper or
+  // git) take code, a script or a command from its wildcard; fails_when=a rule like Bash(node -e *),
+  // Bash(n*), Bash(/usr/bin/env *) or Bash(git -C *) is allowed; why_new=the earlier checks missed
+  // partial names, paths, wrappers and git; seam=none; no_claim=every spelling Claude Code accepts,
+  // or a pinned script the agent can edit (a string check of settings.json only)
   it('allows no arbitrary commands', () => {
-    const broad = /^Bash(\((\*|(bash|sh|zsh|pwsh|powershell|cmd|node|npx|bunx?|deno|python3?)( \*)?)\))?$/;
+    for (const decoy of broadDecoys) assert.ok(isBroad(decoy), `the check misses ${decoy}`);
+    for (const decoy of narrowDecoys) assert.ok(!isBroad(decoy), `the check flags ${decoy}`);
     for (const rule of allow) {
-      assert.doesNotMatch(rule, broad, `${rule} would let any command run without a prompt`);
+      assert.ok(!isBroad(rule), `${rule} would let any command run without a prompt`);
     }
   });
 
   it("keeps D-DENY's deny rules", () => {
     for (const rule of denyRules) {
       assert.ok(deny.includes(rule), `missing deny rule ${rule}`);
+    }
+  });
+
+  // Value: protects=D-DENY's actions are denied however they're launched, and so is a push that
+  // skips the git hooks; fails_when=a rule matches one spelling only, such as npx eas-cli update but
+  // not npx --yes eas-cli update; why_new=the test above checks that rules exist, not what they
+  // match; seam=none; no_claim=Claude Code's matcher beyond its documented glob rules
+  it("denies D-DENY's actions in each spelling, and pushes that skip the hooks", () => {
+    for (const command of [
+      'npm run promote:prod', 'npm run-script promote:prod', 'node scripts/promote-prod.mjs',
+      'eas update --channel pilot', 'npx --yes eas-cli update --channel pilot', 'npm exec -- eas-cli update', 'bunx eas-cli update',
+      'node_modules/.bin/eas update', 'eas update:edit', 'eas channel:edit pilot --branch main', 'npx eas-cli channel:rollout pilot',
+      'supabase db reset --linked', 'npx supabase@2.122.1 db reset --linked', 'supabase --debug db reset --linked',
+      'gh workflow run promote.yml', 'gh run rerun 123', 'git push --no-verify origin feature', 'git push origin feature --no-verify',
+    ]) {
+      assert.ok(deny.some((rule) => ruleMatches(rule, command)), `nothing denies ${command}`);
+    }
+    for (const command of [
+      'git push -u origin phase-0-planning', 'git push origin feature', 'git push', 'eas build --profile development',
+      'supabase db reset', 'supabase start', 'gh pr create --fill',
+    ]) {
+      assert.ok(!deny.some((rule) => ruleMatches(rule, command)), `a deny rule blocks ${command}`);
     }
   });
 
@@ -62,5 +188,30 @@ describe('.claude/settings.json', () => {
 
   it('has no autoMode block, which Claude Code ignores in project settings', () => {
     assert.equal(settings.autoMode, undefined);
+  });
+});
+
+// Value: protects=every tracked *.test.mjs is named in a node --test run: step of ci.yml, so CI runs
+// it on every PR; fails_when=a new test file lands without a step, or a file survives only in a
+// comment or a step name; why_new=nothing reads ci.yml, and the lanes stay green while a file never
+// runs; seam=none; no_claim=GitHub running the workflow, a folded run: block or a glob step (a text
+// check of ci.yml only)
+describe('.github/workflows/ci.yml', () => {
+  it('runs every tracked *.test.mjs file', () => {
+    const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+    const named = new Set(
+      ci
+        .split('\n')
+        .filter((line) => /^\s*(-\s+)?run:\s/.test(line))
+        .map((line) => line.replace(/\s#.*$/, ''))
+        .filter((line) => line.includes('node --test'))
+        .flatMap((line) => line.replace(/["']/g, ' ').split(/\s+/))
+        .map((token) => token.replace(/^\.\//, '')),
+    );
+    const tests = execFileSync('git', ['ls-files', '*.test.mjs'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+    assert.ok(tests.length > 0, 'git listed no test files');
+    for (const file of tests) {
+      assert.ok(named.has(file), `${file} isn't on a node --test line in ci.yml, so CI never runs it`);
+    }
   });
 });

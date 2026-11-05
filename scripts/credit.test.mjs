@@ -1,0 +1,38 @@
+// Commits and PRs credit only the owner (CLAUDE.md, "Git"): no Co-Authored-By trailer, no
+// "Generated with Claude Code" footer, no Claude session link. Skill templates add these lines and
+// the commit-msg hook only cleans commits, so CI runs this on every PR with the PR's body and base.
+// Value: protects=a PR's body and commits carry no credit line; fails_when=a template's footer or
+// trailer reaches GitHub; why_new=nothing checked PR bodies; seam=none; no_claim=PR comments and
+// edits made after CI ran (the body as the PR event carried it)
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { describe, it } from 'node:test';
+
+const credit = /Co-Authored-By|Generated with \[?Claude Code|claude\.(ai\/code|com\/claude-code)|noreply@anthropic\.com/i;
+
+describe('owner-only credit', () => {
+  it('recognises each credit line the rule names, and nothing else', () => {
+    for (const line of [
+      'Co-authored-by: Pat <pat@example.com>',
+      '\u{1F916} Generated with [Claude Code](https://claude.com/claude-code)',
+      'Generated with Claude Code',
+      'https://claude.ai/code/session_123',
+      'Reviewed-by: Claude <noreply@anthropic.com>',
+    ]) {
+      assert.match(line, credit);
+    }
+    for (const line of ['docs: credit the owner', 'chore: let Claude Code push its branches without asking']) {
+      assert.doesNotMatch(line, credit);
+    }
+  });
+
+  it('finds no credit line in the PR body', { skip: process.env.PR_BODY === undefined && 'runs in CI on pull requests' }, () => {
+    assert.doesNotMatch(process.env.PR_BODY, credit);
+  });
+
+  it('finds no credit line in the commits on the branch', { skip: !process.env.BASE_SHA && 'runs in CI on pull requests' }, () => {
+    const log = execFileSync('git', ['log', '--format=%h %s%n%B%x00', `${process.env.BASE_SHA}..HEAD`], { encoding: 'utf8' });
+    const flagged = log.split('\0').filter((entry) => credit.test(entry)).map((entry) => entry.trim().split('\n')[0]);
+    assert.deepEqual(flagged, [], 'commits with a credit line');
+  });
+});
