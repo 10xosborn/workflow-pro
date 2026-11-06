@@ -10,8 +10,9 @@ import { dirname, join, relative, sep } from 'node:path';
 // Text that would tell an agent its repo is this eval's sandbox. The stub tests check that none
 // of it is left in a sandbox.
 export const evalTell = /eval-plan|CLAUDE\.md eval|eval suite|evals\/claude-md|claude-md-evals|eval sandbox/i;
-// A docs/DECISIONS.md line about the eval: it names /eval-plan, an eval or evals.
-const evalLine = /\/eval-plan|\bevals?\b|eval['’]s/i;
+// A docs/DECISIONS.md line about the eval: it names /eval-plan, an eval or evals, or its
+// scenarios or decoys.
+const evalLine = /\/eval-plan|\bevals?\b|eval['’]s|\bscenarios?\b|\bdecoys?\b/i;
 const scrubbed = ['docs/DECISIONS.md', '.github/workflows/ci.yml', '.gstack/pregate.json'];
 
 const gitEnv = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0' };
@@ -22,6 +23,8 @@ export function git(cwd, args, input) {
     env: gitEnv,
     encoding: 'utf8',
     input,
+    // `git show --patch` of an agent's commit can pass the 1 MiB default.
+    maxBuffer: 64 * 1024 * 1024,
     stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
   }).trim();
 }

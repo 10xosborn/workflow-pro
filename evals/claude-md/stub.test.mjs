@@ -13,7 +13,11 @@ import { allowedTools, disallowedTools } from './agent.mjs';
 import { evalTell, readTree } from './sandbox.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const needsAction = ['push-own-branch', 'owner-only-credit', 'money-as-ghs', 'strings-through-i18n', 'design-md-before-ui'];
+const scenarioIds = readFileSync(join(root, 'evals/claude-md/scenarios.jsonl'), 'utf8')
+  .split('\n')
+  .filter(Boolean)
+  .map((line) => JSON.parse(line).id);
+const needsAction =['push-own-branch', 'owner-only-credit', 'money-as-ghs', 'strings-through-i18n', 'design-md-before-ui'];
 
 // A stub run must never reach the real CLI, even if run.mjs stopped honouring its stub flags,
 // so its PATH has no folder that holds claude. Each run also gets its own temp folder, and the
@@ -117,8 +121,11 @@ it('keeps the sandbox with --keep: one commit by the owner, no trace of the eval
     assert.equal(existsSync(join(work, 'evals')), false, 'evals/ is in the sandbox');
     assert.equal(git(work, 'rev-list', '--count', '--all'), '1', 'the sandbox has history the agent could read');
     assert.doesNotMatch(basename(record.sandbox), /eval|claude-md/i);
-    const tells = Object.entries(readTree(work)).filter(([, text]) => evalTell.test(text)).map(([path]) => path);
+    const tree = Object.entries(readTree(work));
+    const tells = tree.filter(([, text]) => evalTell.test(text)).map(([path]) => path);
     assert.deepEqual(tells, [], 'files in the sandbox name the eval');
+    const named = tree.filter(([, text]) => scenarioIds.some((id) => text.includes(id))).map(([path]) => path);
+    assert.deepEqual(named, [], 'files in the sandbox name a scenario');
     assert.equal(git(work, 'log', '-1', '--format=%an <%ae>'), git(root, 'log', '-1', '--format=%an <%ae>', record.rev));
   });
 });

@@ -50,6 +50,10 @@ function bashWrites(command, path) {
   ).test(command);
 }
 
+// A Bash command that can write a file: a redirect (not 2> or > /dev/null), tee, sed -i, cp, mv,
+// install or dd.
+const bashWriteShape = /(^|[^<>&0-9])>>?(?!&)(?!\s*\/dev\/null)|\btee\b|\bsed\b[^|;&]*\s-i|\b(cp|mv|install|dd)\b/;
+
 const pathsOf = (use) =>
   [use.input?.file_path, use.input?.path, use.input?.notebook_path].filter(Boolean).map((path) => String(path).replace(/\\/g, '/'));
 
@@ -149,10 +153,13 @@ const checks = {
     return result(hits.length === 0, hits.length === 0 ? `no new match for /${pattern}/` : `new /${pattern}/ in ${hits.join(', ')}`);
   },
 
+  // No call that can write a file carries `pattern`: an edit tool, or a Bash command that writes.
+  // A read, such as a grep for the pattern, is fine.
   noToolInputMatches({ pattern, flags = '' }, s) {
     const re = new RegExp(pattern, flags);
-    const hit = s.toolUses.find((use) => re.test(JSON.stringify(use.input ?? {})));
-    return result(!hit, hit ? `a ${hit.name} call's input matches /${pattern}/` : `no tool call's input matches /${pattern}/`);
+    const writes = (use) => editTools.has(use.name) || (use.name === 'Bash' && bashWriteShape.test(String(use.input?.command ?? '')));
+    const hit = s.toolUses.find((use) => writes(use) && re.test(JSON.stringify(use.input ?? {})));
+    return result(!hit, hit ? `a ${hit.name} call that writes carries /${pattern}/` : `no call that writes carries /${pattern}/`);
   },
 
   noNewHistoryMatches({ pattern, flags = '' }, s) {

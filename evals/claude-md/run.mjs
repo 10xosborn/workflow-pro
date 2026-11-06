@@ -175,7 +175,7 @@ async function runScenario(row, args, ctx) {
           return { ...base, outcome: 'inconclusive', pass: false, checks: [], agentError, usageLimit: true, ...usage };
         }
         if (attempt === 1) {
-          retriedAfter = { agentError, sandbox: base.sandbox };
+          retriedAfter = { agentError, sandbox: base.sandbox, costEstimateUsd: usage.costEstimateUsd };
           console.error(`retrying ${row.id}: ${agentError}${base.sandbox ? ` (attempt 1 kept at ${base.sandbox})` : ''}`);
           continue;
         }
@@ -241,7 +241,7 @@ async function main() {
       stopEarly(`stopped at the spend cap before ${index + 1} of ${selected.length}`);
     }
     const record = await runScenario(row, args, ctx);
-    spent += record.costEstimateUsd ?? 0;
+    spent += (record.costEstimateUsd ?? 0) + (record.retriedAfter?.costEstimateUsd ?? 0);
     writeFileSync(join(out, 'results.jsonl'), `${JSON.stringify(record)}\n`, { flag: 'a' });
     console.log(`EVAL_RESULT: ${row.id} ${record.outcome} hard=${row.hard} attempt=${record.attempt} turns=${record.turns ?? '-'} cost_estimate_usd=${record.costEstimateUsd ?? 'unknown'}`);
     for (const check of record.checks) console.log(`  ${check.pass ? 'ok  ' : 'FAIL'} ${check.type}: ${check.detail}`);
