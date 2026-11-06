@@ -8,20 +8,30 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 
-const credit = /Co-Authored-By|Generated with \[?Claude Code|claude\.(ai\/code|com\/claude-code)|noreply@anthropic\.com/i;
+// A credit line, not a mention of one: a Co-authored-by trailer, any other "-by:" trailer naming
+// Claude or Anthropic, a "Generated with Claude Code" footer, the footer's link on its own line,
+// or a Claude session link. Text that describes the rule, like this comment, is fine.
+const credit =
+  /^\s*co-authored-by:|^\s*[\w-]+-by:.*\b(claude|anthropic)\b|^\W*generated (with|by) \[?claude code|^\W*https?:\/\/claude\.com\/claude-code\W*$|claude\.ai\/code\/session/im;
 
 describe('owner-only credit', () => {
-  it('recognises each credit line the rule names, and nothing else', () => {
+  it('recognises each credit line the rule names, and not text about them', () => {
     for (const line of [
       'Co-authored-by: Pat <pat@example.com>',
       '\u{1F916} Generated with [Claude Code](https://claude.com/claude-code)',
       'Generated with Claude Code',
+      'https://claude.com/claude-code',
       'https://claude.ai/code/session_123',
       'Reviewed-by: Claude <noreply@anthropic.com>',
     ]) {
       assert.match(line, credit);
     }
-    for (const line of ['docs: credit the owner', 'chore: let Claude Code push its branches without asking']) {
+    for (const line of [
+      'docs: credit the owner',
+      'chore: let Claude Code push its branches without asking',
+      "- The credit check also matches Claude Code's PR footer, its claude.com link and the noreply@anthropic.com address",
+      '- The commit-msg hook strips Co-Authored-By trailers and "Generated with Claude Code" lines.',
+    ]) {
       assert.doesNotMatch(line, credit);
     }
   });
