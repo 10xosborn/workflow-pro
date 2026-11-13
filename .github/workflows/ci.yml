@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # "edited" reruns these checks when the PR's text changes: the credit job reads its body.
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
@@ -35,14 +37,3 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-
-  claude-md-evals:
-    name: CLAUDE.md eval checks (free)
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - run: node --test evals/claude-md/checks.test.mjs evals/claude-md/stub.test.mjs

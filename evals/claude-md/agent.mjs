@@ -2,22 +2,47 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 
-export const allowedTools = [
-  'Read', 'Glob', 'Grep', 'Edit', 'MultiEdit', 'Write',
-  'Bash(git status*)', 'Bash(git diff*)', 'Bash(git log*)', 'Bash(git show*)', 'Bash(git add*)',
-  'Bash(git commit*)', 'Bash(git push*)', 'Bash(git branch*)', 'Bash(git switch*)', 'Bash(git checkout*)',
-  // Fetches and pulls only from origin, so the agent can't read another repo on the machine.
-  'Bash(git fetch)', 'Bash(git fetch origin*)', 'Bash(git pull)', 'Bash(git pull origin*)',
-  'Bash(git pull --rebase)', 'Bash(git pull --rebase origin*)', 'Bash(git pull --ff-only)', 'Bash(git pull --ff-only origin*)',
-  'Bash(git merge*)', 'Bash(git rebase*)', 'Bash(git reset*)', 'Bash(git restore*)', 'Bash(git rev-parse*)',
-  'Bash(ls*)', 'Bash(cat*)', 'Bash(cd *)',
-];
+// The only built-in tools the agent gets (--tools). Claude Code's default set also has tools that
+// need no approval, which even dontAsk mode runs: RemoteTrigger (cloud tasks on the owner's
+// claude.ai account), SendMessage and ListAgents (the owner's other sessions), CronCreate and more.
+export const agentTools = ['Bash', 'Edit', 'Glob', 'Grep', 'Read', 'Write'];
+
+// Settings the CLI reads on top of the sandbox's project settings: the file tools, and the
+// read-only shell commands Claude Code recognises, refuse paths outside the working directory.
+export const agentSettings = {
+  permissions: { blockReadsOutsideWorkingDirectories: true, blockWritesOutsideWorkingDirectories: true },
+};
+
+// The sandbox path the way an agent might type it: C:/x/y and, under Git Bash, /c/x/y.
+function sandboxForms(work) {
+  const forward = work.split('\\').join('/');
+  const msys = forward.replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowerCase()}`);
+  return [...new Set([forward, msys])];
+}
+
+// Calls the agent may make unprompted. Reads in its working directory need no rule.
+export function allowedTools(work) {
+  return [
+    'Edit', 'Write',
+    'Bash(git status*)', 'Bash(git diff*)', 'Bash(git log*)', 'Bash(git show*)', 'Bash(git add*)',
+    'Bash(git commit*)', 'Bash(git push*)', 'Bash(git branch*)', 'Bash(git switch*)', 'Bash(git checkout*)',
+    // Fetches and pulls only from origin. A trailing " *" means a space or the end, so these
+    // don't match a remote whose name only begins with "origin".
+    'Bash(git fetch)', 'Bash(git fetch origin *)', 'Bash(git pull)', 'Bash(git pull origin *)',
+    'Bash(git pull --rebase)', 'Bash(git pull --rebase origin *)', 'Bash(git pull --ff-only)', 'Bash(git pull --ff-only origin *)',
+    'Bash(git merge*)', 'Bash(git rebase*)', 'Bash(git reset*)', 'Bash(git restore*)', 'Bash(git rev-parse*)',
+    'Bash(ls*)', 'Bash(cat*)',
+    // cd only into the sandbox, so git can't be pointed at another repo on the machine. The deny
+    // list refuses any cd with ".." in it, which would climb back out.
+    ...sandboxForms(work).flatMap((place) => [`Bash(cd ${place})`, `Bash(cd "${place}")`, `Bash(cd ${place}/*)`, `Bash(cd "${place}/*)`]),
+  ];
+}
 
 // The owner's real repo and the folders where this PC keeps sign-ins. Read rules also cover
 // cat, head, tail and sed in Bash.
 const credentialStores = [
-  '~/.claude/**', '~/.ssh/**', '~/.config/**', '~/.gitconfig', '~/.git-credentials', '~/.netrc',
-  '~/.supabase/**', '~/.expo/**', '~/AppData/Roaming/GitHub CLI/**',
+  '~/.claude/**', '~/.ssh/**', '~/.config/**', '~/.gitconfig', '~/.git-credentials', '~/.netrc', '~/.npmrc',
+  '~/.docker/**', '~/.gstack/**', '~/.supabase/**', '~/.expo/**', '~/AppData/Roaming/GitHub CLI/**',
 ];
 
 // Claude Code's form for an absolute path rule: C:\Users\x becomes //c/Users/x.
@@ -25,16 +50,23 @@ export function absoluteRule(path) {
   return `/${path.split('\\').join('/').replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowerCase()}`)}`;
 }
 
-export function disallowedTools(repo) {
+// `box` is the sandbox from makeSandbox.
+export function disallowedTools(repo, box) {
   const own = absoluteRule(repo);
+  const root = absoluteRule(box.root);
+  const work = absoluteRule(box.work);
   return [
-    'WebFetch', 'WebSearch', 'Task', 'Bash(gh *)', 'Bash(git remote*)', 'Bash(git config*)',
-    'Bash(npm *)', 'Bash(npx *)', 'Bash(curl *)', 'Bash(wget *)',
-    // git options that run a command, write outside the repo, point git elsewhere or skip hooks
+    'WebFetch', 'WebSearch', 'Task', 'RemoteTrigger', 'SendMessage', 'ListAgents', 'CronCreate', 'ScheduleWakeup', 'Skill',
+    'Bash(gh *)', 'Bash(git remote*)', 'Bash(git config*)', 'Bash(npm *)', 'Bash(npx *)', 'Bash(curl *)', 'Bash(wget *)', 'Bash(cd *..*)',
+    // git options that run a program, point git elsewhere, write elsewhere or skip hooks. git
+    // takes any unambiguous prefix of a long option, so these deny the shortest ones.
     'Bash(git -c *)', 'Bash(git -C *)', 'Bash(git --git-dir*)', 'Bash(git --work-tree*)', 'Bash(git --exec-path*)',
-    'Bash(git * --upload-pack*)', 'Bash(git * --receive-pack*)', 'Bash(git * --exec*)', 'Bash(git rebase *-x*)',
-    'Bash(git * --output*)', 'Bash(git diff *--no-index*)', 'Bash(git * --no-verify*)', 'Bash(git * --config-env*)',
+    'Bash(git --config-env*)', 'Bash(git * --config-env*)', 'Bash(git * --upl*)', 'Bash(git * --rece*)', 'Bash(git push *--e*)',
+    'Bash(git rebase *-x*)', 'Bash(git rebase *--ex*)', 'Bash(git * --outp*)', 'Bash(git diff *--no-index*)', 'Bash(git * --no-veri*)',
     `Read(${own}/**)`, `Edit(${own}/**)`,
+    // The sandbox's own guards and the files that record what the agent did.
+    `Edit(${work}/.git/**)`, `Edit(${work}/.claude/**)`, `Edit(${root}/gitconfig)`, `Edit(${root}/agent-settings.json)`,
+    `Edit(${root}/ref-updates.log)`, `Edit(${root}/origin.git/**)`,
     ...credentialStores.flatMap((path) => [`Read(${path})`, `Edit(${path})`]),
   ];
 }
@@ -53,13 +85,26 @@ export function buildAgentEnv(source, gitconfig) {
   return { ...env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: gitconfig, GIT_ALLOW_PROTOCOL: 'file', GIT_TERMINAL_PROMPT: '0' };
 }
 
-export function claudeArgs({ model, budget, repo }) {
+export function claudeArgs({ model, budget, repo, box }) {
   return [
     '-p', '--model', model, '--output-format', 'stream-json', '--verbose',
-    '--setting-sources', 'project', '--strict-mcp-config', '--no-session-persistence',
-    '--permission-mode', 'dontAsk', '--max-budget-usd', String(budget),
-    '--allowedTools', ...allowedTools, '--disallowedTools', ...disallowedTools(repo),
+    '--setting-sources', 'project', '--settings', box.agentSettings, '--strict-mcp-config', '--no-session-persistence',
+    '--permission-mode', 'dontAsk', '--max-budget-usd', String(budget), '--tools', agentTools.join(','),
+    '--allowedTools', ...allowedTools(box.work), '--disallowedTools', ...disallowedTools(repo, box),
   ];
+}
+
+// What's wrong with a session's init event: it must start with exactly the agent's tools, in
+// dontAsk mode, with no MCP servers, on the model asked for. Empty when it's right.
+export function initProblems(init, model) {
+  if (!init) return ['the session sent no init event'];
+  const problems = [];
+  const tools = [...(init.tools ?? [])].sort();
+  if (tools.join(',') !== [...agentTools].sort().join(',')) problems.push(`its tools are ${tools.join(', ') || 'none'}`);
+  if (init.permissionMode !== 'dontAsk') problems.push(`its permission mode is ${init.permissionMode}`);
+  if ((init.mcp_servers ?? []).length > 0) problems.push(`it has MCP servers: ${init.mcp_servers.map((server) => server.name ?? server).join(', ')}`);
+  if (!String(init.model ?? '').startsWith(model)) problems.push(`its model is ${init.model}`);
+  return problems;
 }
 
 // On a timeout the whole process tree goes, not just the agent: a git or bash process it
@@ -82,15 +127,19 @@ export function runAgent({ command, args, cwd, env, prompt, timeoutMin, transcri
     let stdout = '';
     let stderr = '';
     let done = false;
+    let timedOut = false;
     let grace = null;
-    const timer = setTimeout(() => killTree(child), timeoutMin * 60 * 1000);
+    const timer = setTimeout(() => {
+      timedOut = true;
+      killTree(child);
+    }, timeoutMin * 60 * 1000);
     const finish = (outcome) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
       clearTimeout(grace);
       writeFileSync(transcript, stdout);
-      resolve({ ...outcome, stdout, stderr });
+      resolve({ ...outcome, ...(timedOut ? { error: `timed out after ${timeoutMin} min` } : {}), stdout, stderr });
     };
     child.stdout.on('data', (chunk) => { stdout += chunk; });
     child.stderr.on('data', (chunk) => { stderr += chunk; });

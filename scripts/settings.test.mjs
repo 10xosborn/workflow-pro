@@ -1,9 +1,9 @@
 // Checks .claude/settings.json against the project's rules: commits credit only the owner,
 // no-prompt pushes go to this repo's origin only, and D-DENY's deny rules stay in place.
-// Also checks that CI runs every tracked test file.
+// Also checks that CI runs every tracked test file and gives the credit check what it needs.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -50,7 +50,6 @@ const denyRules = [
 
 // Claude Code's documented matching for a Bash rule: `*` matches any run of characters, spaces
 // included; a trailing " *" (or ":*") means "followed by a space, or nothing".
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function ruleMatches(rule, command) {
   const body = /^Bash\((.*)\)$/.exec(rule)?.[1];
   if (body === undefined) return rule === 'Bash';
@@ -60,7 +59,7 @@ function ruleMatches(rule, command) {
     pattern = pattern.slice(0, -2);
     tail = '(?: .*)?';
   }
-  return new RegExp(`^${pattern.split('*').map(escapeRegExp).join('.*')}${tail}$`, 's').test(command);
+  return new RegExp(`^${pattern.split('*').map(RegExp.escape).join('.*')}${tail}$`, 's').test(command);
 }
 
 // A Bash rule is broad when the words before its first wildcard are only code runners plus flags,
@@ -191,17 +190,20 @@ describe('.claude/settings.json', () => {
   });
 });
 
-// Value: protects=every tracked *.test.mjs is named in a node --test run: step of ci.yml, so CI runs
-// it on every PR; fails_when=a new test file lands without a step, or a file survives only in a
-// comment or a step name; why_new=nothing reads ci.yml, and the lanes stay green while a file never
-// runs; seam=none; no_claim=GitHub running the workflow, a folded run: block or a glob step (a text
-// check of ci.yml only)
-describe('.github/workflows/ci.yml', () => {
-  it('runs every tracked *.test.mjs file', () => {
-    const ci = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+describe('.github/workflows', () => {
+  const workflows = join(root, '.github/workflows');
+  const read = (name) => readFileSync(join(workflows, name), 'utf8');
+
+  // Value: protects=every tracked *.test.mjs is named in a node --test run: step of a workflow, so
+  // CI runs it on every PR; fails_when=a new test file lands without a step, or a file survives only
+  // in a comment or a step name; why_new=nothing read the workflows, and the lanes stay green while
+  // a file never runs; seam=none; no_claim=GitHub running the workflows, a folded run: block or a
+  // glob step (a text check only)
+  it('run every tracked *.test.mjs file', () => {
     const named = new Set(
-      ci
-        .split('\n')
+      readdirSync(workflows)
+        .filter((name) => /\.ya?ml$/.test(name))
+        .flatMap((name) => read(name).split('\n'))
         .filter((line) => /^\s*(-\s+)?run:\s/.test(line))
         .map((line) => line.replace(/\s#.*$/, ''))
         .filter((line) => line.includes('node --test'))
@@ -211,7 +213,21 @@ describe('.github/workflows/ci.yml', () => {
     const tests = execFileSync('git', ['ls-files', '*.test.mjs'], { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
     assert.ok(tests.length > 0, 'git listed no test files');
     for (const file of tests) {
-      assert.ok(named.has(file), `${file} isn't on a node --test line in ci.yml, so CI never runs it`);
+      assert.ok(named.has(file), `${file} isn't on a node --test line in a workflow, so CI never runs it`);
     }
+  });
+
+  // Value: protects=the credit check sees the PR's current text and all of its commits: ci.yml
+  // reruns when the PR is edited, fetches full history, and hands the test the body and the base;
+  // fails_when=a credit line added by editing the PR is never checked, or the test skips for want
+  // of BASE_SHA; why_new=the test passes or skips either way; seam=none; no_claim=GitHub's events
+  it('give the credit check the edited PR text, its base and the full history', () => {
+    const ci = read('ci.yml');
+    assert.match(ci, /^ {2}pull_request:\n(?: +#.*\n)* +types: \[[^\]\n]*\bedited\b[^\]\n]*\]/m, 'pull requests that are edited do not rerun the checks');
+    const credit = ci.slice(ci.indexOf('\n  credit:'));
+    assert.ok(credit.includes('scripts/credit.test.mjs'), 'the credit job was not found');
+    assert.match(credit, /fetch-depth: 0\n/);
+    assert.match(credit, /PR_BODY: \$\{\{ github\.event\.pull_request\.body \}\}\n/);
+    assert.match(credit, /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}\n/);
   });
 });
