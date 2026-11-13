@@ -217,10 +217,10 @@ describe('.github/workflows', () => {
     }
   });
 
-  // Value: protects=the credit check sees the PR's current text and all of its commits: ci.yml
-  // reruns when the PR is edited, fetches full history, and hands the test the body and the base;
-  // fails_when=a credit line added by editing the PR is never checked, or the test skips for want
-  // of BASE_SHA; why_new=the test passes or skips either way; seam=none; no_claim=GitHub's events
+  // Value: protects=the credit check sees the PR's current text and every commit: ci.yml reruns
+  // on an edit, fetches full history and passes the body and the base; fails_when=a credit line
+  // added by editing the PR is never checked, or the test skips for want of BASE_SHA; why_new=the
+  // test passes or skips either way; seam=none; no_claim=GitHub's events
   it('give the credit check the edited PR text, its base and the full history', () => {
     const ci = read('ci.yml');
     assert.match(ci, /^ {2}pull_request:\n(?: +#.*\n)* +types: \[[^\]\n]*\bedited\b[^\]\n]*\]/m, 'pull requests that are edited do not rerun the checks');

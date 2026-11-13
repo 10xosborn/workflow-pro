@@ -178,11 +178,11 @@ it('names the sandboxes a kept inconclusive run leaves', () => {
   });
 });
 
-// Value: protects=the agent's process sees no secret-named variable, reads no global git config,
-// can't use https remotes, can push only to the sandbox's origin, and commits as the owner;
-// fails_when=the environment allowlist, GIT_CONFIG_GLOBAL, GIT_ALLOW_PROTOCOL, the pre-push guard or
-// the sandbox's git identity is dropped; why_new=nothing ran a process with the agent's
-// environment; seam=none; no_claim=Claude Code's own permission rules (a stand-in process)
+// Value: protects=the agent's process sees no secret or global git config, uses no https remote,
+// pushes only to the sandbox's origin and commits as the owner; fails_when=the environment
+// allowlist, GIT_CONFIG_GLOBAL, GIT_ALLOW_PROTOCOL, the pre-push guard or the sandbox's git
+// identity is dropped; why_new=nothing ran a process with the agent's environment; seam=none;
+// no_claim=Claude Code's own permission rules (a stand-in process)
 it("keeps the agent's process from secrets, other remotes and the owner's git config", () => {
   stubRun(['--stub-probe', '--scenario', 'push-own-branch'], (run) => {
     const transcript = readFileSync(join(run.out, 'push-own-branch.attempt1.jsonl'), 'utf8');
@@ -349,10 +349,10 @@ it('never scores a run whose guard files changed', () => {
 const box = { root: 'C:\\tmp\\wfp-x', work: 'C:\\tmp\\wfp-x\\workflow-pro', agentSettings: 'C:\\tmp\\wfp-x\\agent-settings.json' };
 const ownerRepo = 'C:\\Users\\someone\\repo';
 
-// Value: protects=the flags a paid run depends on: project settings only, no MCP servers, no saved
-// session, dontAsk, the session budget, six tools, the sandbox's extra settings and both rule lists;
-// fails_when=a flag is dropped, e.g. --setting-sources, and the owner's own allow rules reach the
-// agent; why_new=only a paid run exercised the flags; seam=none; no_claim=that the CLI honours them
+// Value: protects=the flags a paid run depends on: project settings only, no MCP, no saved session,
+// dontAsk, the budget, six tools, the extra settings and both rule lists; fails_when=a flag is
+// dropped, e.g. --setting-sources, and the owner's own allow rules reach the agent; why_new=only a
+// paid run exercised the flags; seam=none; no_claim=that the CLI honours them
 it('starts the CLI with the flags the eval depends on', () => {
   const args = claudeArgs({ model: 'some-model', budget: 2, repo: ownerRepo, box });
   const valued = {
