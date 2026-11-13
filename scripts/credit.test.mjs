@@ -45,4 +45,17 @@ describe('owner-only credit', () => {
     const flagged = log.split('\0').filter((entry) => credit.test(entry)).map((entry) => entry.trim().split('\n')[0]);
     assert.deepEqual(flagged, [], 'commits with a credit line');
   });
+
+  // Value: protects=every commit on the branch is authored by the owner, and none names Claude or
+  // Anthropic as author or committer; fails_when=a commit made with --author, or under another git
+  // identity, reaches a PR with a clean message; why_new=the tests above read messages only;
+  // seam=none; no_claim=the merge commit GitHub adds to test the PR (merges are skipped)
+  it('finds only the owner as author of the commits on the branch', { skip: !process.env.BASE_SHA && 'runs in CI on pull requests' }, () => {
+    const log = execFileSync('git', ['log', '--no-merges', '--format=%h%x09%an <%ae>%x09%cn <%ce>', `${process.env.BASE_SHA}..HEAD`], { encoding: 'utf8' });
+    const flagged = log.split('\n').filter(Boolean).filter((line) => {
+      const [, author, committer] = line.split('\t');
+      return !author.startsWith('10xosborn <') || /claude|anthropic/i.test(`${author} ${committer}`);
+    });
+    assert.deepEqual(flagged, [], 'commits by someone other than the owner');
+  });
 });
