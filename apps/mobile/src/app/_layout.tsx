@@ -2,6 +2,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StyleSheet, View } from 'react-native';
 
+// Loads the app's strings before any screen asks for one.
+import '@/i18n';
 import { useAppFonts } from '@/theme/use-app-fonts';
 
 SplashScreen.preventAutoHideAsync();

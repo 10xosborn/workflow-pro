@@ -1,0 +1,50 @@
+// One file per icon, so the app carries only the icons it uses, not all 1,500.
+import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
+import { CheckCircleIcon } from 'phosphor-react-native/src/icons/CheckCircle';
+import { HourglassMediumIcon } from 'phosphor-react-native/src/icons/HourglassMedium';
+import { InfoIcon } from 'phosphor-react-native/src/icons/Info';
+import { WarningCircleIcon } from 'phosphor-react-native/src/icons/WarningCircle';
+import { View } from 'react-native';
+
+import { colors } from '@/theme/tokens';
+
+import type { ColorToken } from './Text';
+
+// DESIGN.md, Iconography: Phosphor Duotone only, in one weight. Each icon the app uses is named
+// here once, so no screen can reach for another family or weight.
+const icons = {
+  'arrow-right': ArrowRightIcon,
+  'check-circle': CheckCircleIcon,
+  hourglass: HourglassMediumIcon,
+  info: InfoIcon,
+  'warning-circle': WarningCircleIcon,
+} as const;
+
+export type IconName = keyof typeof icons;
+
+export type IconProps = {
+  name: IconName;
+  /** 24 on its own, 26 in tabs, 18 inside a chip. */
+  size?: 18 | 24 | 26;
+  /**
+   * `light`: an ink line over a blue-100 fill, for light surfaces. `on-blue`: white over blue-900.
+   * A colour token draws line and fill in that one colour, as chips and buttons need.
+   */
+  tone?: 'light' | 'on-blue' | ColorToken;
+};
+
+/** An icon never stands alone: it sits beside the word for what it does or shows, so screen readers skip it. */
+export function Icon({ name, size = 24, tone = 'light' }: IconProps) {
+  const Drawing = icons[name];
+  const paint =
+    tone === 'light'
+      ? { color: colors.ink, duotoneColor: colors['blue-100'], duotoneOpacity: 1 }
+      : tone === 'on-blue'
+        ? { color: colors.white, duotoneColor: colors['blue-900'], duotoneOpacity: 1 }
+        : { color: colors[tone] };
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
+      <Drawing size={size} weight="duotone" {...paint} />
+    </View>
+  );
+}
