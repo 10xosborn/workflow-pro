@@ -91,3 +91,12 @@ The owner's answers to questions asked while building WorkFlow Pro, oldest first
 - 2026-11-03: the scaffold pins the Supabase CLI to the 2.x line (2.122.1). Version 3.0.0 came out on 2 Nov 2026; moving to it is a separate upgrade.
 - 2026-11-03: `gh` is signed in with Claude Code's own fine-grained token (D-DENY); Git keeps the owner's own sign-in. The Supabase CLI is logged in on the dev PC, and the hosted dev project's ref is `usgalgpwdvhotiekmptx`.
 - 2026-11-14: the owner said the client needs the app. App work resumes on `phase-0-scaffold`, which had waited since 3 Nov while `/ship` ran on the plan branch. What's left of that `/ship` (the adversarial review, the paid v5 run and the PR) runs alongside the app work and no longer holds it up. The plan branch still merges only on the owner's word, once CI and the v5 run have passed.
+- 2026-11-14: the client abroad answered the owner's questions (the Assignment in `docs/designs/remote-build-site-record.md`).
+  - **The client:** lives in Michigan, USA, would sign up with a Ghana (+233) number and holds a valid Ghana Card.
+  - **The build:** the plot is west of Accra. The next stages are the foundation and the block work, starting about 20 Nov 2026.
+  - **The crew:** four people (a mason, a foreman and two labourers), each paid weekly, between GHS 300 and GHS 700 a week. All have Android phones with mobile data and are willing to take part.
+  - **Paying:** the client would pay the crew against work approved in the app.
+  - **Today:** the client follows the build through WhatsApp photos, with about 2 calls and 3 video calls to the site a week. Their main worry is whether those photos show where the building has really got to.
+  - **Still open,** asked in `docs/pilot/client-follow-up.md`: the client's own phone (iPhone or Android), whether the Ghana SIM receives texts abroad, whether the weekly pay is a fixed wage or a day rate, who hands over the pay and how, the working days and hours, who the site lead is, and how long the two stages take.
+  - **Not recorded here:** names, the phone number, each person's pay and the plot's coordinates are personal data, so they stay out of the repo.
+- 2026-11-14: TD-2's condition is met (the client and the crew agree), so the two-week photo test can start with the foundation work. Its steps, the crew's consent wording, the tally and the weekly summary are in `docs/pilot/photo-test.md`. The message to Paystack Ghana from the same Assignment is drafted in `docs/pilot/paystack-message.md`.
