@@ -9,12 +9,12 @@
 - `docs/DECISIONS.md`: the log of the owner's answers
 
 ## Always
-- **Build with gstack:** think → plan → build → review → test → ship → reflect.
-  - `/review` on every branch.
+- **Build with gstack:** think → plan → build → review → test → ship → reflect. Shipping is right-sized (the owner, 14 Nov 2026):
+  - Every slice gets its tests and one `/review` pass.
   - `/qa` on the Expo web build (390×844) after UI changes.
   - `/design-review` for screens.
-  - `/cso` before auth/RLS or payments work ships.
-  - `/ship` to open PRs.
+  - `/cso` before work that touches sign-in, data access (RLS), storage or payments ships.
+  - `/ship` to open PRs, without its specialist reviews and red team. Those run once, before the first real user.
 - **Mockups** in `docs/mockups/` show WHAT the app does, never HOW it looks. Don't copy their markup, colours, emoji, gradients, copy or numbers.
 - **Colours (option C: blue frame, orange actions):**
   - blue `#004E89`: app bars, headers, verified badges, info, in-review states
