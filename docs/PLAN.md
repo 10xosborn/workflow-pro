@@ -36,6 +36,7 @@ What the pilot proves first is the **site record**: check-ins near the site, sam
 | Phase | What ships | Who uses it |
 |---|---|---|
 | 0 | This plan, DESIGN.md (done), the scaffold, the six hero screens of section 14 in the web QA build, the GPS spike (Decision 9: yes) and the two-week no-code test (TD-2) | The owner |
+| Pilot track | From 14 Nov 2026, the owner's decision: only what the pilot client and crew need, taken from Phases 1 and 2: sign-in, the project and its crew, the site record, weekly approval and outside-payment records (section 16) | The client abroad and the crew on the pilot plot |
 | 1 | Accounts, profiles, verification, admin v1, jobs (including invite-only), matching, applying, chat, notifications | Friendly testers; the client abroad joins once Decisions 1 to 5 are settled and the personal-data essentials exist |
 | 2 | Offers, contracts and e-signature, the site record (check-ins, spot photos, review queue), payment items to approval, pilot mode with outside-payment records | The client and the crew on the pilot plot |
 | 3 | Paystack payments in test mode, payouts, refunds, ledger, disputes, ratings, release prep | Test mode only until the compliance gate clears |
@@ -1082,6 +1083,23 @@ Every slice starts with a build sheet (`docs/slices/<slice>.md`: the sections, r
 
 **The no-code test (TD-2, accepted at the final gate on 1 Nov 2026).** Once the contact abroad and the crew agree, the owner runs a two-week test that needs no app, alongside Phases 0 and 1. Each crew member who agrees in writing sends the owner same-angle photos of 2 or 3 named spots each working day, through a channel they already use. The photos show the site only (no faces, no location pins) and are deleted when the test ends. The owner sends the client a weekly summary and counts by hand the share of each crew member's scheduled days with photos (the plan's 80% threshold), the share of those days on which each spot was photographed (60%), and the client's calls and video calls to the site against the count from before. The results go into `docs/DECISIONS.md` and are weighed before slice 2.4 starts.
 
+#### Pilot track: the site record first (the owner's decision, 14 Nov 2026)
+
+The pilot client's foundation and block work start about 20 Nov 2026, and the path to the site record through Phases 1 and 2 is about 8 to 10 weeks of sessions. So, after Phase 0, only what this client and crew need is built first, in about 4 to 5 weeks of sessions. Each slice is taken from the slice named in brackets and built as that slice describes, so nothing is designed twice. This changes SUPER_PROMPT's LOCKED phase order, with the owner's yes (`docs/DECISIONS.md`, 14 Nov 2026), and replaces the 1 Nov answers to TD-1 and CEO-2b.
+
+| Slice | Contents |
+|---|---|
+| P1 Sign-in (from 1.1) | phone code through the Send SMS hook and the Ghana provider; email and password, for a client abroad whose Ghana SIM may not receive texts; role choice, 18+ confirmation, consents, sign-out, account deletion; the admin panel's shell with admin sign-in and TOTP; the notification outbox with push and SMS |
+| P2 Project and crew (from 1.5, 1.8a and 2.2's pilot template) | the client's project with its approximate site point, working days and hours, and the admin's pilot mark; the admin invites each crew member by phone (the invite SMS and install page of 1.8a) and records a pilot contract with the terms already agreed off the app (trade, pay basis and amount, schedule); each crew member confirms those terms in the app. No job post, application, offer or signing. |
+| P3 Site record (2.4) | all of 2.4: the site lead setting, site pin, check-in and check-out with evaluation and time checks, automatic check-out, the outbox, photo spots, the spot camera with overlay, uploads, gaps; the client's project screen and the worker's active contract, pilot mode |
+| P4 Weekly approval and outside payments (from 2.5 and 2.6) | the week as the pay period, its days built from check-ins, held days "under review"; the client approves each crew member's week; the client records a payment made outside the app and the worker confirms it, with reminders |
+| P5 Pilot readiness (from 1.12) | the prod project and the owner-run promotion script, the `pilot` build profile and its install link, the privacy notice and each person's consent in the app (Decision 4), `/cso` on everything that touches sign-in, data access or storage, before the first real user |
+
+- **Weekly pay.** The crew is paid by the week. Section 4's pay bases are daily, monthly and fixed, so P2 records what the client confirms: a day rate on the daily basis, or a fixed weekly wage on a new weekly basis, whose day value is the wage divided by that week's scheduled days. The question is with the client (`docs/pilot/client-follow-up.md`).
+- **What waits.** ID documents and their verification queue (1.3), employer verification (1.4), job posts and matching (1.6, 1.7a, 1.7b), hiring (1.8a, 1.8b), chat (1.9), notification preferences beyond P1 (1.10), offers and signing (2.1, 2.2), payment items (2.3), the rest of 2.5 and 2.6, the project dashboard (2.7), sharing (2.8) and voice notes (2.9). They follow P5 in the order of Phases 1 and 2. Phase 3 doesn't change.
+- **What doesn't change.** RLS on every table, the personal-data essentials before the first real user, and the no-code test's results weighed before P3 starts (TD-2).
+- **Phase 0's hero screens** are built pilot first: the client's project screen in pilot mode (its three linked screens), then the worker's active contract in pilot mode, then both in standard mode, and the job feed and the candidate list last.
+
 #### Phase 1: accounts, profiles, jobs, applying, chat (CC about 2 to 3 weeks; human about 2 to 3 months)
 
 | Slice | Contents |
@@ -1231,7 +1249,7 @@ Accepted: all seven (1 Nov 2026).
 
 **D-SLOGAN (answered at the final gate on 1 Nov 2026: "The work is proven." alone in pilot builds):** the launch sequence shows the slogan "The work is proven, the pay is safe." (DESIGN.md). In pilot mode the app holds no money, so the second half is a promise the pilot can't keep yet. Recommendation: pilot builds show "The work is proven." alone, and the full slogan returns when money moves in the app (Phase 3, after the compliance gate). Alternatives: keep the full slogan, or another pilot line.
 
-**A LOCKED change for the owner (CEO-2b; answered 1 Nov 2026: keep the order for now):** may the pilot's Phase 2 slices start before Phase 1's marketplace slices (1.7b and 1.8b) are finished? SUPER_PROMPT locks the three-phase order. The answer keeps the order for now, because the reorder inside Phase 1 already gets the client in early; ask again when the contact's build dates arrive, and allow the overlap only if Phase 2 would otherwise miss the next build stage, with `/cso` already run on every pilot slice.
+**A LOCKED change for the owner (CEO-2b; answered 1 Nov 2026: keep the order for now; superseded on 14 Nov 2026 by the pilot track in section 16, which builds the site record first):** may the pilot's Phase 2 slices start before Phase 1's marketplace slices (1.7b and 1.8b) are finished? SUPER_PROMPT locks the three-phase order. The answer keeps the order for now, because the reorder inside Phase 1 already gets the client in early; ask again when the contact's build dates arrive, and allow the overlap only if Phase 2 would otherwise miss the next build stage, with `/cso` already run on every pilot slice.
 
 **PENDING-EXTERNAL, never guessed:**
 - The contact abroad (the Assignment, plus "Where do you live?" and "What do you use today to check on the build?": R3-18, R3-21; and, from the CEO review, "What worries you most about the build?" and "How many calls and video calls a week do you make to the site?"): phone and number, Ghana Card, plot location and next two stages with dates, crew names, trades and who pays them, willingness to pay against approved work, crew consent and phones.
