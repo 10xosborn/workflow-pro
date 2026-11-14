@@ -20,5 +20,7 @@ Thumbs.db
 # Personal Claude Code settings (the shared ones are .claude/settings.json)
 .claude/settings.local.json
 
-# gstack local output: QA, design and browse reports, screenshots, temp files
-.gstack/
+# gstack local output: QA, design and browse reports, screenshots, temp files.
+# The pre-gate policy is the one shared gstack file.
+.gstack/*
+!.gstack/pregate.json
