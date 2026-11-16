@@ -41,5 +41,6 @@ export const sample = {
     components: 'Design-system components',
     componentsLink: 'Every component in each state',
     clientProject: "Client's project screen, pilot mode",
+    spotSeries: 'One spot, day by day (Front wall)',
   },
 } as const;

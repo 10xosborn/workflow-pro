@@ -3,6 +3,7 @@ import { ArrowClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowClockwi
 import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
 import { BriefcaseIcon } from 'phosphor-react-native/src/icons/Briefcase';
 import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
+import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
 import { ChatsCircleIcon } from 'phosphor-react-native/src/icons/ChatsCircle';
 import { CheckCircleIcon } from 'phosphor-react-native/src/icons/CheckCircle';
 import { CoinsIcon } from 'phosphor-react-native/src/icons/Coins';
@@ -27,6 +28,7 @@ const icons = {
   'arrow-right': ArrowRightIcon,
   briefcase: BriefcaseIcon,
   camera: CameraIcon,
+  'caret-left': CaretLeftIcon,
   chats: ChatsCircleIcon,
   'check-circle': CheckCircleIcon,
   coins: CoinsIcon,

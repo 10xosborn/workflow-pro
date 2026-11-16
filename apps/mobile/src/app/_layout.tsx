@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 // Loads the app's strings before any screen asks for one.
 import '@/i18n';
@@ -16,10 +17,11 @@ export default function RootLayout() {
     return null;
   }
 
+  // Gestures such as scrubbing through a spot's days need the gesture root around the app.
   return (
-    <View style={styles.root} onLayout={() => SplashScreen.hideAsync()}>
+    <GestureHandlerRootView style={styles.root} onLayout={() => SplashScreen.hideAsync()}>
       <Stack screenOptions={{ headerShown: false }} />
-    </View>
+    </GestureHandlerRootView>
   );
 }
 

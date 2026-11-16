@@ -34,6 +34,7 @@ export default function ClientProjectStates() {
       tabs={tabs}
       renderPhoto={(spotId) => (isSpot(spotId) ? <SampleSitePhoto {...clientProjectPhotos[spotId]} /> : null)}
       onSlabAction={go(demo.slab)}
+      onOpenSpot={(spot) => router.push({ pathname: '/__states/spot-series', params: { spot } })}
       onReviewWeek={review ? () => review() : undefined}
       onRecordPayment={record ? () => record() : undefined}
       onRetry={go(demo.retry)}
