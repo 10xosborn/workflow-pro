@@ -8,6 +8,7 @@ import { Text } from '@/components/Text';
 import { approvalStates } from '@/dev/fixtures/approval';
 import { clientProjectStates } from '@/dev/fixtures/client-project';
 import { spotSeriesStates } from '@/dev/fixtures/spot-series';
+import { workerContractStates } from '@/dev/fixtures/worker-contract';
 import { sample } from '@/dev/sample-copy';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -35,6 +36,11 @@ export default function StatePicker() {
         <Section title={sample.picker.approval}>
           {Object.keys(approvalStates).map((state) => (
             <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/approval', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.workerContract}>
+          {Object.keys(workerContractStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/worker-contract', params: { state } })} />
           ))}
         </Section>
         <Section title={sample.picker.spotSeries}>
