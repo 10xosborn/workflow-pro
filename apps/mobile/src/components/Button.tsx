@@ -35,7 +35,8 @@ export type ButtonProps = {
 export function Button({ label, onPress, kind = 'secondary', size = 'large', trailing, disabled = false, loading = false, testID }: ButtonProps) {
   const { face, ink, money, bob } = kinds[kind];
   const large = size === 'large';
-  const right = large ? (trailing ?? (kind === 'primary' ? 'arrow' : 'none')) : 'none';
+  // A primary button points on to where it leads, unless it can't be pressed.
+  const right = large ? (trailing ?? (kind === 'primary' && !disabled ? 'arrow' : 'none')) : 'none';
   const words: ColorToken = disabled ? 'ink-secondary' : ink;
 
   const bordered = kind === 'secondary' && !disabled;

@@ -35,4 +35,11 @@ export const sample = {
   lookAgain: 'Look again',
   pilotNotice: "You pay this crew outside the app. WorkFlow Pro records the work. It doesn't hold or send the money.",
   amounts: { receives: 594000, setAside: 606000, withPesewas: 441050 },
+  picker: {
+    title: 'State pages',
+    intro: 'Dev builds only. Each page shows a screen in one state, at its own address.',
+    components: 'Design-system components',
+    componentsLink: 'Every component in each state',
+    clientProject: "Client's project screen, pilot mode",
+  },
 } as const;

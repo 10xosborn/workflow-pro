@@ -1,0 +1,41 @@
+import { Redirect, router } from 'expo-router';
+import { ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { TextLink } from '@/components/Button';
+import { Section } from '@/components/Section';
+import { Text } from '@/components/Text';
+import { clientProjectStates } from '@/dev/fixtures/client-project';
+import { sample } from '@/dev/sample-copy';
+import { colors, spacing } from '@/theme/tokens';
+
+// The dev-only state picker (PLAN.md, section 14, Phase 0 states): every hero screen in every
+// state, each at its own address, for the owner, /qa and /design-review.
+export default function StatePicker() {
+  if (!__DEV__) return <Redirect href="/" />;
+  return (
+    <SafeAreaView style={styles.page}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text variant="title" role="heading">
+          {sample.picker.title}
+        </Text>
+        <Text variant="body" color="ink-secondary">
+          {sample.picker.intro}
+        </Text>
+        <Section title={sample.picker.components}>
+          <TextLink label={sample.picker.componentsLink} onPress={() => router.push('/__states/components')} />
+        </Section>
+        <Section title={sample.picker.clientProject}>
+          {Object.keys(clientProjectStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/client-project', params: { state } })} />
+          ))}
+        </Section>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.page },
+  content: { padding: spacing.lg, gap: spacing.lg },
+});

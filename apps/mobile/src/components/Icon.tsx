@@ -1,9 +1,19 @@
 // One file per icon, so the app carries only the icons it uses, not all 1,500.
+import { ArrowClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowClockwise';
 import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
+import { BriefcaseIcon } from 'phosphor-react-native/src/icons/Briefcase';
+import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
+import { ChatsCircleIcon } from 'phosphor-react-native/src/icons/ChatsCircle';
 import { CheckCircleIcon } from 'phosphor-react-native/src/icons/CheckCircle';
+import { CoinsIcon } from 'phosphor-react-native/src/icons/Coins';
+import { HardHatIcon } from 'phosphor-react-native/src/icons/HardHat';
 import { HourglassMediumIcon } from 'phosphor-react-native/src/icons/HourglassMedium';
+import { HouseIcon } from 'phosphor-react-native/src/icons/House';
 import { InfoIcon } from 'phosphor-react-native/src/icons/Info';
+import { UserCircleIcon } from 'phosphor-react-native/src/icons/UserCircle';
+import { WalletIcon } from 'phosphor-react-native/src/icons/Wallet';
 import { WarningCircleIcon } from 'phosphor-react-native/src/icons/WarningCircle';
+import { WifiSlashIcon } from 'phosphor-react-native/src/icons/WifiSlash';
 import { View } from 'react-native';
 
 import { colors } from '@/theme/tokens';
@@ -13,11 +23,21 @@ import type { ColorToken } from './Text';
 // DESIGN.md, Iconography: Phosphor Duotone only, in one weight. Each icon the app uses is named
 // here once, so no screen can reach for another family or weight.
 const icons = {
+  'arrow-clockwise': ArrowClockwiseIcon,
   'arrow-right': ArrowRightIcon,
+  briefcase: BriefcaseIcon,
+  camera: CameraIcon,
+  chats: ChatsCircleIcon,
   'check-circle': CheckCircleIcon,
+  coins: CoinsIcon,
+  'hard-hat': HardHatIcon,
   hourglass: HourglassMediumIcon,
+  house: HouseIcon,
   info: InfoIcon,
+  'user-circle': UserCircleIcon,
+  wallet: WalletIcon,
   'warning-circle': WarningCircleIcon,
+  'wifi-slash': WifiSlashIcon,
 } as const;
 
 export type IconName = keyof typeof icons;
