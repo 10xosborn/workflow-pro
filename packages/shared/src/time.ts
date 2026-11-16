@@ -51,6 +51,12 @@ export function formatGhanaTime(at: Date): string {
   return `${part(parts, 'hour')}:${part(parts, 'minute')}`;
 }
 
+/** The time of day in another zone, such as the viewer's own: "12:40". */
+export function formatTimeIn(timeZone: string, at: Date): string {
+  const parts = partsIn(timeZone, at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  return `${part(parts, 'hour')}:${part(parts, 'minute')}`;
+}
+
 /** The Ghana date, such as "Mon 26 Oct". */
 export function formatGhanaDay(at: Date): string {
   const parts = partsIn(ghanaTimeZone, at, { weekday: 'short', day: 'numeric', month: 'short' });

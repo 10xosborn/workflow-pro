@@ -1,4 +1,4 @@
-import { formatGhanaDay, formatGhanaTime, formatGhs } from '@workflow-pro/shared';
+import { formatGhanaDay, formatGhanaTime } from '@workflow-pro/shared';
 import type { TFunction } from 'i18next';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +23,7 @@ import { timeLine } from '@/lib/time-line';
 import { colors, spacing } from '@/theme/tokens';
 
 import type { ClientProjectView, DayRow, ItemRef, OnSitePerson, PaymentRecord, ProjectOverview, SlabState } from './client-project';
+import { paymentFact } from './payment-fact';
 
 const day = (iso: string) => formatGhanaDay(new Date(iso));
 const time = (iso: string) => formatGhanaTime(new Date(iso));
@@ -302,16 +303,6 @@ function itemTitle(t: TFunction, name: string, item: ItemRef): string {
   return item.kind === 'milestone'
     ? t('project.payments.milestone', { name, number: item.number })
     : t('project.payments.week', { name, day: day(item.endsOn) });
-}
-
-function paymentFact(t: TFunction, payment: PaymentRecord): string {
-  if (payment.recorded === 0) return t('project.payments.nothing');
-  if (payment.recorded >= payment.agreed && payment.confirmed >= payment.agreed) return t('project.payments.full');
-  return t('project.payments.partial', {
-    recorded: formatGhs(payment.recorded),
-    agreed: formatGhs(payment.agreed),
-    confirmed: formatGhs(payment.confirmed),
-  });
 }
 
 function Payments({ payments, onRecord }: { payments: PaymentRecord[]; onRecord?: (contractId: string) => void }) {

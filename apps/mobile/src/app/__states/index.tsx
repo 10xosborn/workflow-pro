@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { TextLink } from '@/components/Button';
 import { Section } from '@/components/Section';
 import { Text } from '@/components/Text';
+import { approvalStates } from '@/dev/fixtures/approval';
 import { clientProjectStates } from '@/dev/fixtures/client-project';
 import { spotSeriesStates } from '@/dev/fixtures/spot-series';
 import { sample } from '@/dev/sample-copy';
@@ -29,6 +30,11 @@ export default function StatePicker() {
         <Section title={sample.picker.clientProject}>
           {Object.keys(clientProjectStates).map((state) => (
             <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/client-project', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.approval}>
+          {Object.keys(approvalStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/approval', params: { state } })} />
           ))}
         </Section>
         <Section title={sample.picker.spotSeries}>

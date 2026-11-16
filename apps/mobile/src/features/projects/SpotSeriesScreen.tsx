@@ -79,7 +79,7 @@ export function SpotSeriesScreen({ view, renderPhoto, onBack, onRetry }: SpotSer
 
   const title = view.status === 'ready' ? view.series.spotName : view.spotName;
   const project = view.status === 'ready' ? view.series.projectName : view.projectName;
-  const back = onBack ? { label: t('spot.back', { project }), onPress: onBack } : undefined;
+  const back = onBack ? { label: t('nav.backTo', { place: project }), onPress: onBack } : undefined;
 
   if (view.status !== 'ready') {
     return (

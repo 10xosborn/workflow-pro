@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { formatGhanaDay, formatGhanaTime, ghanaTimeAgainst, ghanaTimeZone, zoneOffsetMinutes } from './time.ts';
+import { formatGhanaDay, formatGhanaTime, formatTimeIn, ghanaTimeAgainst, ghanaTimeZone, zoneOffsetMinutes } from './time.ts';
 
 describe('Ghana time', () => {
   it('is UTC all year', () => {
@@ -25,6 +25,11 @@ describe('Ghana time', () => {
 
   it("knows when the viewer is in Ghana's own zone", () => {
     expect(ghanaTimeAgainst(ghanaTimeZone, new Date('2026-07-15T12:00:00Z'))).toEqual({ minutes: 0, city: 'Accra', inGhana: true });
+  });
+
+  it("writes the time of day in the viewer's own zone", () => {
+    expect(formatTimeIn('America/Detroit', new Date('2026-10-26T16:40:00Z'))).toBe('12:40');
+    expect(formatTimeIn('America/Detroit', new Date('2026-11-02T16:40:00Z'))).toBe('11:40');
   });
 
   it('writes the time of day and the date the way DESIGN.md does', () => {

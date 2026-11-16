@@ -42,5 +42,6 @@ export const sample = {
     componentsLink: 'Every component in each state',
     clientProject: "Client's project screen, pilot mode",
     spotSeries: 'One spot, day by day (Front wall)',
+    approval: 'Approve work, pilot mode',
   },
 } as const;

@@ -33,7 +33,8 @@ export default function ClientProjectStates() {
       view={clientProjectStates[state]}
       tabs={tabs}
       renderPhoto={(spotId) => (isSpot(spotId) ? <SampleSitePhoto {...clientProjectPhotos[spotId]} /> : null)}
-      onSlabAction={go(demo.slab)}
+      // "Review Kofi's milestone 2" opens the approval screen; the other slab actions move the demo on.
+      onSlabAction={state === 'item-waiting' ? () => router.push('/__states/approval') : go(demo.slab)}
       onOpenSpot={(spot) => router.push({ pathname: '/__states/spot-series', params: { spot } })}
       onReviewWeek={review ? () => review() : undefined}
       onRecordPayment={record ? () => record() : undefined}
