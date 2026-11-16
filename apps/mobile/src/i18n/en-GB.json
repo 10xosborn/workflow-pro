@@ -192,5 +192,25 @@
   "work.slab.inProgress": "Milestone {{number}} in progress",
   "work.slab.submit": "Submit milestone {{number}}",
   "work.slab.checkedOut": "Checked out {{time}}",
-  "work.slab.nextDay": "Next working day {{day}}"
+  "work.slab.nextDay": "Next working day {{day}}",
+
+  "checkIn.title": "Check in",
+  "checkIn.finding": "Finding your location · accurate to {{accuracy}} m",
+  "checkIn.findingMore": "It settles once your location is accurate enough.",
+  "checkIn.good": "{{metres}} m from the site pin, accurate to {{accuracy}} m",
+  "checkIn.noLocation": "We couldn't get your location. Step outside and try again.",
+  "checkIn.poorAccuracy": "Your location is only accurate to {{accuracy}} m",
+  "checkIn.outside": "{{metres}} m from the site pin",
+  "checkIn.testLocation": "Your phone reported a test location. Turn it off to check in.",
+  "checkIn.proposed": "{{metres}} m from the proposed site pin",
+  "checkIn.proposedMark": "proposed",
+  "checkIn.noPin": "No site pin yet. Your check-in records where you are.",
+  "checkIn.byHand": "{{metres}} m from the site pin, placed by hand",
+  "checkIn.clockOut_one": "Your phone's clock is {{count}} minute out. Turn on automatic date and time.",
+  "checkIn.clockOut_other": "Your phone's clock is {{count}} minutes out. Turn on automatic date and time.",
+  "checkIn.openMaps": "Open in Maps",
+  "checkIn.notYet": "Not checked in yet",
+  "checkIn.checkedIn": "Checked in {{time}}",
+  "checkIn.tryAgain": "Try again",
+  "checkIn.anyway": "Check in anyway. It will be checked before it counts."
 }

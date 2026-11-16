@@ -44,5 +44,6 @@ export const sample = {
     spotSeries: 'One spot, day by day (Front wall)',
     approval: 'Approve work, pilot mode',
     workerContract: "Worker's active contract, pilot mode",
+    checkIn: 'Check in',
   },
 } as const;

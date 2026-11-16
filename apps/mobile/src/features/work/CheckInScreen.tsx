@@ -1,0 +1,172 @@
+import { formatGhanaTime } from '@workflow-pro/shared';
+import * as Haptics from 'expo-haptics';
+import type { TFunction } from 'i18next';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Block } from '@/components/Block';
+import { Button, TextLink } from '@/components/Button';
+import { PlumbBob } from '@/components/PlumbBob';
+import { RowSkeleton } from '@/components/RowSkeleton';
+import { ScreenTitle } from '@/components/ScreenTitle';
+import { SettingOut } from '@/components/SettingOut';
+import { Slab, type SlabProps } from '@/components/Slab';
+import { StatusPill } from '@/components/StatusPill';
+import { Text } from '@/components/Text';
+import { colors, spacing } from '@/theme/tokens';
+
+import type { CheckIn, CheckInView, Outcome } from './check-in';
+
+export type CheckInScreenProps = {
+  view: CheckInView;
+  // Each control shows only when it has something to do.
+  onBack?: () => void;
+  onCheckIn?: () => void;
+  onTryAgain?: () => void;
+  onCheckInAnyway?: () => void;
+  onOpenMaps?: () => void;
+};
+
+// The sentence beside the plumb bob (PLAN.md, section 14, the check-in table). The worker is told
+// plainly what they can fix; a hold from a tampering check never says more than that it will be checked.
+function sentenceFor(t: TFunction, checkIn: CheckIn): string {
+  const { outcome, pin } = checkIn;
+  switch (outcome.kind) {
+    case 'improving':
+      return outcome.fix ? t('checkIn.finding', { accuracy: outcome.fix.accuracy }) : t('checkIn.findingMore');
+    case 'no-location':
+      return t('checkIn.noLocation');
+    case 'poor-accuracy':
+      return t('checkIn.poorAccuracy', { accuracy: outcome.fix.accuracy });
+    case 'outside':
+      return t('checkIn.outside', { metres: outcome.fix.metres });
+    case 'test-location':
+      return t('checkIn.testLocation');
+    case 'ready':
+    case 'checked-in': {
+      const { metres, accuracy } = outcome.fix;
+      if (pin.kind === 'none') return t('checkIn.noPin');
+      if (pin.kind === 'proposed') return t('checkIn.proposed', { metres });
+      if (pin.kind === 'by-hand') return t('checkIn.byHand', { metres });
+      return t('checkIn.good', { metres, accuracy });
+    }
+  }
+}
+
+function fixOf(outcome: Outcome) {
+  return 'fix' in outcome ? outcome.fix : undefined;
+}
+
+/**
+ * Check-in (DESIGN.md, CheckIn): the setting-out drawing, the plumb bob and one sentence. When
+ * the fix is good and inside the ring, the bob settles, the dot settles inside the ring and the
+ * phone gives a success tick: DESIGN.md's one authored moment. A pushed screen, so no tabs.
+ */
+export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAnyway, onOpenMaps }: CheckInScreenProps) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const outcome = view.status === 'ready' ? view.checkIn.outcome.kind : undefined;
+
+  useEffect(() => {
+    if (outcome === 'checked-in' && Platform.OS !== 'web') {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    }
+  }, [outcome]);
+
+  const project = view.status === 'ready' ? view.checkIn.projectName : view.projectName;
+  const back = onBack ? { label: t('nav.backTo', { place: project }), onPress: onBack } : undefined;
+
+  if (view.status !== 'ready') {
+    return (
+      <View style={styles.screen}>
+        <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
+          <ScreenTitle context={project} title={t('checkIn.title')} back={back} />
+          <View style={styles.body}>
+            <RowSkeleton rows={2} accessibilityLabel={t('checkIn.findingMore')} />
+          </View>
+        </ScrollView>
+        <Slab fact={t('checkIn.notYet')} />
+      </View>
+    );
+  }
+
+  const { checkIn } = view;
+  const sentence = sentenceFor(t, checkIn);
+  const kind = checkIn.outcome.kind;
+  const settled = kind !== 'improving';
+  const queued = checkIn.outcome.kind === 'checked-in' && checkIn.outcome.queued;
+
+  return (
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
+        <ScreenTitle context={project} title={t('checkIn.title')} back={back} />
+        <View style={styles.body}>
+          <Block>
+            <SettingOut
+              pin={checkIn.pin.kind === 'proposed' ? { ...checkIn.pin, label: t('checkIn.proposedMark') } : checkIn.pin}
+              fix={fixOf(checkIn.outcome)}
+              settled={kind === 'checked-in' || kind === 'ready'}
+              accessibilityLabel={sentence}
+            />
+            <View style={styles.reading}>
+              {/* The sentence beside it says what the bob shows; the slab's button says it's busy. */}
+              <PlumbBob settled={settled} />
+              <View style={styles.words}>
+                <Text variant="body-strong">{sentence}</Text>
+                {kind === 'improving' && fixOf(checkIn.outcome) ? (
+                  <Text variant="caption" color="ink-secondary">
+                    {t('checkIn.findingMore')}
+                  </Text>
+                ) : null}
+                {checkIn.clockMinutesOut ? (
+                  <Text variant="caption">{t('checkIn.clockOut', { count: checkIn.clockMinutesOut })}</Text>
+                ) : null}
+              </View>
+            </View>
+            {queued ? <StatusPill tone="neutral" icon="wifi-slash" label={t('work.queued')} /> : null}
+            {onOpenMaps && checkIn.pin.kind !== 'none' ? <TextLink label={t('checkIn.openMaps')} onPress={onOpenMaps} /> : null}
+          </Block>
+          {/* With a poor fix, trying again comes first; checking in anyway is the quieter choice. */}
+          {kind === 'poor-accuracy' && onCheckInAnyway ? <Button label={t('checkIn.anyway')} onPress={onCheckInAnyway} /> : null}
+        </View>
+      </ScrollView>
+      <Slab {...slabFor(t, checkIn, { onCheckIn, onTryAgain, onCheckInAnyway })} />
+    </View>
+  );
+}
+
+function slabFor(
+  t: TFunction,
+  checkIn: CheckIn,
+  handlers: Pick<CheckInScreenProps, 'onCheckIn' | 'onTryAgain' | 'onCheckInAnyway'>,
+): SlabProps {
+  const { outcome } = checkIn;
+  const fact = outcome.kind === 'checked-in' ? t('checkIn.checkedIn', { time: formatGhanaTime(new Date(outcome.at)) }) : t('checkIn.notYet');
+  const action = (label: string, onPress: (() => void) | undefined, extra: { loading?: boolean } = {}) =>
+    onPress ? { action: { label, onPress, ...extra } } : {};
+  switch (outcome.kind) {
+    case 'improving':
+      // "Check in" waits for a good enough fix.
+      return { fact, ...action(t('checkIn.title'), handlers.onCheckIn, { loading: true }) };
+    case 'ready':
+      return { fact, ...action(t('checkIn.title'), handlers.onCheckIn) };
+    case 'no-location':
+    case 'poor-accuracy':
+      return { fact, ...action(t('checkIn.tryAgain'), handlers.onTryAgain) };
+    case 'outside':
+    case 'test-location':
+      return { fact, ...action(t('checkIn.anyway'), handlers.onCheckInAnyway) };
+    case 'checked-in':
+      return { fact };
+  }
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.page },
+  content: { paddingBottom: spacing.xl },
+  body: { paddingHorizontal: spacing.lg, gap: spacing.lg },
+  reading: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
+  words: { flex: 1, gap: spacing.xs },
+});

@@ -30,7 +30,8 @@ export default function WorkerContractStates() {
     <WorkerContractScreen
       view={workerContractStates[state]}
       tabs={tabs}
-      onSlabAction={go(demo.slab)}
+      // "Check in" opens check-in; the other slab actions move the demo on.
+      onSlabAction={state === 'not-checked-in' ? () => router.push({ pathname: '/__states/check-in', params: { state: 'improving' } }) : go(demo.slab)}
       onTakePhoto={photo ? () => photo() : undefined}
       onCheckOut={go(demo.checkOut)}
       onAnswerPayment={answer ? () => answer() : undefined}

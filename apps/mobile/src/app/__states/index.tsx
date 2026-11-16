@@ -6,6 +6,7 @@ import { TextLink } from '@/components/Button';
 import { Section } from '@/components/Section';
 import { Text } from '@/components/Text';
 import { approvalStates } from '@/dev/fixtures/approval';
+import { checkInStates } from '@/dev/fixtures/check-in';
 import { clientProjectStates } from '@/dev/fixtures/client-project';
 import { spotSeriesStates } from '@/dev/fixtures/spot-series';
 import { workerContractStates } from '@/dev/fixtures/worker-contract';
@@ -41,6 +42,11 @@ export default function StatePicker() {
         <Section title={sample.picker.workerContract}>
           {Object.keys(workerContractStates).map((state) => (
             <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/worker-contract', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.checkIn}>
+          {Object.keys(checkInStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/check-in', params: { state } })} />
           ))}
         </Section>
         <Section title={sample.picker.spotSeries}>
