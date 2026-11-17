@@ -32,6 +32,18 @@ Your browser opens on the state pages: every screen in each of its states, fille
 
 CI runs all three on every pull request, and runs Tier 0 (`npm ci`, `npm run release:check`, `npm test`) on Windows too.
 
+## The database (Tier 1)
+
+You need Docker Desktop running. These commands work on a local database on your PC only; none of them touches the hosted Supabase projects.
+
+```bash
+npm run db:start    # local Postgres, with supabase/migrations applied
+npm run db:test     # the pgTAP tests in supabase/tests
+npm run gen:types   # after a migration: the TypeScript types in packages/shared
+```
+
+`npm run db:reset` rebuilds the local database from `supabase/migrations` and `supabase/seed.sql`. `npm run db:test` first installs a test version of the database clock (`supabase/test-setup/app_now.sql`), which tests shift to check time-based rules; it never goes into a migration. CI runs the same tests on every pull request, with `supabase db lint` and Supabase's security and performance advisors.
+
 ## After cloning
 
 Install the repo's git hooks and turn on long-path support (needed on Windows):

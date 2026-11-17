@@ -40,6 +40,28 @@ jobs:
       # dev-only file (the fixtures and the state pages) went into it.
       - run: npm run release:check
 
+  # The database (PLAN.md, section 15, CI checks): the migrations apply, plpgsql_check and Supabase's
+  # advisors pass, the pgTAP tests pass, and the generated types match. Postgres only, on the
+  # runner's Docker; every command works on that local database.
+  database:
+    name: Database (migrations, lint, advisors, pgTAP, generated types)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run db:start
+      - run: npm run db:reset
+      - run: npx supabase db lint --local --schema public,private --fail-on error
+      - run: npx supabase db advisors --local --type security --fail-on error
+      - run: npx supabase db advisors --local --type performance --level warn --fail-on warn
+      - run: npm run db:test
+      - run: npm run gen:types -- --check
+
   # README Tier 0 on the owner's platform: a fresh install, the release web export and the unit
   # tests, on Windows (PLAN.md, section 15, CI checks).
   tier-0-windows:
