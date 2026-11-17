@@ -17,6 +17,14 @@ if (result.status !== 0 || !result.stdout) {
   process.exit(1);
 }
 const types = result.stdout.replace(/\r\n/g, '\n');
+// The types are compared without spaces at line ends or blank lines at either end: drift is a
+// change in what the types say, and a copy can lose that whitespace without changing anything.
+const normalise = (text) =>
+  text
+    .split('\n')
+    .map((line) => line.trimEnd())
+    .join('\n')
+    .trim();
 
 if (process.argv.includes('--check')) {
   let committed = '';
@@ -25,7 +33,7 @@ if (process.argv.includes('--check')) {
   } catch {
     // A missing file is drift too.
   }
-  if (committed !== types) {
+  if (normalise(committed) !== normalise(types)) {
     console.error(`error[types_drift]: ${typesPath} doesn't match the local database`);
     console.error('fix: npm run gen:types, then commit the file');
     console.error(`--- what npm run gen:types writes to ${typesPath} ---`);
