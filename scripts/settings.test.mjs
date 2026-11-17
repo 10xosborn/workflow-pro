@@ -45,6 +45,11 @@ const denyRules = [
   'Bash(*eas-cli* channel:rollout*)',
   'Bash(*supabase* db reset*--linked*)',
   'Bash(*supabase* db reset*--db-url*)',
+  // Added 17 Nov 2026 (the database review): `supabase db query` runs SQL on a hosted project with
+  // --linked, --db-url or --project-ref. The repo's scripts query the local database only.
+  'Bash(*supabase* db query*--linked*)',
+  'Bash(*supabase* db query*--db-url*)',
+  'Bash(*supabase* db query*--project-ref*)',
   'Bash(gh run rerun*)',
 ];
 
@@ -167,6 +172,8 @@ describe('.claude/settings.json', () => {
       'eas update --channel pilot', 'npx --yes eas-cli update --channel pilot', 'npm exec -- eas-cli update', 'bunx eas-cli update',
       'node_modules/.bin/eas update', 'eas update:edit', 'eas channel:edit pilot --branch main', 'npx eas-cli channel:rollout pilot',
       'supabase db reset --linked', 'npx supabase@2.122.1 db reset --linked', 'supabase --debug db reset --linked',
+      'supabase db query --linked "select 1"', 'npx supabase db query --linked --file supabase/test-setup/app_now.sql',
+      'npx supabase@2.122.1 db query --db-url postgresql://example "select 1"', 'supabase db query --project-ref abcdefgh "select 1"',
       'gh workflow run promote.yml', 'gh run rerun 123', 'git push --no-verify origin feature', 'git push origin feature --no-verify',
     ]) {
       assert.ok(deny.some((rule) => ruleMatches(rule, command)), `nothing denies ${command}`);
@@ -174,6 +181,7 @@ describe('.claude/settings.json', () => {
     for (const command of [
       'git push -u origin phase-0-planning', 'git push origin feature', 'git push', 'eas build --profile development',
       'supabase db reset', 'supabase start', 'gh pr create --fill',
+      'npx supabase db query --local --file supabase/test-setup/app_now.sql',
     ]) {
       assert.ok(!deny.some((rule) => ruleMatches(rule, command)), `a deny rule blocks ${command}`);
     }
