@@ -1,10 +1,12 @@
 import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
 
 import { TextLink } from '@/components/Button';
 import { FormError } from '@/components/FormError';
 import { Input } from '@/components/Input';
 import { OTPInput } from '@/components/OTPInput';
 import { Text } from '@/components/Text';
+import { spacing } from '@/theme/tokens';
 
 import { codeLength } from './CodeScreen';
 import { SignInFrame } from './SignInFrame';
@@ -86,22 +88,24 @@ export function ResetPasswordScreen(props: ResetPasswordScreenProps) {
     >
       <Text variant="body">{t('reset.sent', { email: sentTo })}</Text>
       <OTPInput label={t('code.labelEmail')} value={code} onChangeText={props.onChangeCode} error={codeError} length={codeLength} editable={!saving} autoFocus />
-      <Input
-        label={t('reset.newPassword')}
-        value={password}
-        onChangeText={props.onChangePassword}
-        error={passwordError}
-        secret
-        autoCapitalize="none"
-        autoComplete="new-password"
-        textContentType="newPassword"
-        editable={!saving}
-      />
-      {passwordError === undefined ? (
-        <Text variant="body" color="ink-secondary">
-          {t('email.passwordRule')}
-        </Text>
-      ) : null}
+      <View style={styles.password}>
+        <Input
+          label={t('reset.newPassword')}
+          value={password}
+          onChangeText={props.onChangePassword}
+          error={passwordError}
+          secret
+          autoCapitalize="none"
+          autoComplete="new-password"
+          textContentType="newPassword"
+          editable={!saving}
+        />
+        {passwordError === undefined ? (
+          <Text variant="body" color="ink-secondary">
+            {t('email.passwordRule')}
+          </Text>
+        ) : null}
+      </View>
       {error ? <FormError message={error} /> : null}
       {resent ? <Text variant="body">{t('code.resent')}</Text> : null}
       {resendIn > 0 ? (
@@ -118,3 +122,7 @@ export function ResetPasswordScreen(props: ResetPasswordScreenProps) {
     </SignInFrame>
   );
 }
+
+const styles = StyleSheet.create({
+  password: { gap: spacing.sm },
+});

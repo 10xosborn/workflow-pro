@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputProps, type TextStyle } from 'react-native';
 
 import { colors, components, spacing, typography } from '@/theme/tokens';
 
@@ -9,6 +9,11 @@ import { Icon } from './Icon';
 import { Text } from './Text';
 
 const input = components.input;
+
+// The field's own edge shows focus (blue) and errors (red). In the web QA build the browser would
+// draw its focus ring over that edge; CSS turns it off with `outline-style: none`, a value React
+// Native's style types don't list, hence the cast. Native platforms draw no ring.
+const noBrowserRing = (Platform.OS === 'web' ? { outlineStyle: 'none' } : {}) as TextStyle;
 
 export type InputProps = Pick<
   TextInputProps,
@@ -48,7 +53,7 @@ export function Input({ label, value, onChangeText, error, secret = false, edita
           placeholderTextColor={colors['ink-secondary']}
           maxFontSizeMultiplier={2}
           testID={testID}
-          style={styles.text}
+          style={[styles.text, noBrowserRing]}
           {...field}
         />
         {secret ? (

@@ -76,7 +76,8 @@ export function OTPInput({ label, value, onChangeText, onComplete, error, length
 
 const styles = StyleSheet.create({
   field: { gap: spacing.sm },
-  row: { flexDirection: 'row', gap: spacing.sm },
+  // As wide as the boxes, so the field over them covers nothing else.
+  row: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'flex-start' },
   box: {
     width: 48,
     height: 56,
