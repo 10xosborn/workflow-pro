@@ -49,6 +49,7 @@ function Account({ userId }: { userId: string }) {
       onSwitchRole={(role) => switchRole.mutate(role)}
       onSignOut={() => signOut.mutate()}
       onOpenDocument={(kind) => router.push({ pathname: '/legal/[document]', params: { document: kind } })}
+      onDeleteAccount={() => router.push('/delete-account')}
     />
   );
 }

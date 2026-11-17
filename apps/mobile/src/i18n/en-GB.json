@@ -318,6 +318,7 @@
   "refusal.profileMissing": "Your account isn't ready yet. Contact WorkFlow Pro.",
   "refusal.profileNotActive": "This account can't be changed. Contact WorkFlow Pro.",
   "refusal.profileRequired": "Something went wrong. Try again.",
+  "refusal.rateLimitInvalid": "Something went wrong. Try again.",
   "refusal.roleRequired": "Choose how you'll use WorkFlow Pro.",
   "refusal.timeZoneUnknown": "That time zone isn't one we know. Choose another.",
 
@@ -384,5 +385,20 @@
   "reset.title": "Set a new password",
   "reset.sent": "We emailed a 6-digit code to {{email}}. If it isn't there, look in your spam folder.",
   "reset.newPassword": "New password",
-  "reset.save": "Save new password"
+  "reset.save": "Save new password",
+
+  "account.leaving": "Leaving WorkFlow Pro",
+  "account.delete": "Delete account",
+
+  "deleteAccount.title": "Delete your account",
+  "deleteAccount.removed": "Your name, phone number and email are removed, and you can't sign in to this account again.",
+  "deleteAccount.kept": "Contract, work and payment records stay, without your details, because the other side relies on them.",
+  "deleteAccount.delete": "Delete my account",
+  "deleteAccount.keep": "Keep my account",
+  "deleteAccount.checkCode": "To check it's you, enter the code we texted to {{phone}}.",
+  "deleteAccount.checkPassword": "To check it's you, enter your password.",
+  "deleteAccount.confirmPassword": "Confirm and delete",
+  "deleteAccount.offline": "You're offline. Deleting your account needs signal.",
+  "deleteAccount.failed": "Your account couldn't be deleted. Try again.",
+  "deleteAccount.done": "Your account was deleted."
 }

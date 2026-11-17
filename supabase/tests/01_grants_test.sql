@@ -28,7 +28,8 @@ create temporary table allowed_functions (description text) on commit drop;
 insert into allowed_functions values
   ('public.confirm_age() definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.delete_account(p_profile_id uuid) definer=true config={"search_path=\"\""} callers={service_role}'),
-  ('public.switch_role(p_role app_role) definer=true config={"search_path=\"\""} callers={authenticated}');
+  ('public.switch_role(p_role app_role) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.take_rate_limit(p_bucket text, p_key_hash text, p_limit integer, p_window_seconds integer) definer=true config={"search_path=\"\""} callers={service_role}');
 
 create function pg_temp.unlisted_public_functions() returns setof text
 language sql
@@ -84,7 +85,7 @@ select is_empty(
 
 -- Every grant on a table or view in `public` to PUBLIC or a Data API role, whole-table or by
 -- column, is exactly this list (section 8): a missing grant breaks a screen, an extra one opens
--- data. The service role has none yet; the Edge Functions that need it add theirs.
+-- data. The service role holds only what its Edge Functions need (send-sms reads a profile's status).
 create function pg_temp.data_api_table_grants() returns setof text
 language sql
 as $$
@@ -127,7 +128,9 @@ select set_eq(
     'authenticated UPDATE public.profiles(full_name)',
     'authenticated UPDATE public.profiles(quiet_end)',
     'authenticated UPDATE public.profiles(quiet_start)',
-    'authenticated UPDATE public.profiles(time_zone)'
+    'authenticated UPDATE public.profiles(time_zone)',
+    'service_role SELECT public.profiles(id)',
+    'service_role SELECT public.profiles(status)'
   ],
   'the Data API roles hold exactly the listed table and column grants'
 );

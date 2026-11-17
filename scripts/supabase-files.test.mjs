@@ -51,3 +51,30 @@ describe('the refusal codes', () => {
     assert.deepEqual([...sent].sort(), [...listed].sort());
   });
 });
+
+// Each Edge Function states verify_jwt in supabase/config.toml (PLAN.md section 7): false where a
+// signature or the shared secret authenticates the caller, true where people call it.
+describe('the Edge Functions', () => {
+  const config = read('config.toml');
+  const functions = readdirSync(join(supabase, 'functions'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('_'))
+    .map((entry) => entry.name)
+    .sort();
+  const authenticatedBySignature = new Set(['send-sms', 'notify-dispatch', 'contract-render', 'payout-execute', 'refund-execute', 'reconcile-daily', 'receipt-render', 'paystack-webhook', 'storage-sweep']);
+  const verifyJwt = (name) => {
+    const lines = config.split(/\r?\n/);
+    const at = lines.indexOf(`[functions.${name}]`);
+    return at === -1 ? undefined : /^verify_jwt = (true|false)$/.exec(lines[at + 1] ?? '')?.[1];
+  };
+
+  it('can find the functions', () => {
+    assert.ok(functions.includes('send-sms'), 'found no send-sms function');
+  });
+
+  it('each state verify_jwt, off only for those a signature or the shared secret authenticates', () => {
+    assert.deepEqual(
+      functions.map((name) => `${name} ${verifyJwt(name)}`),
+      functions.map((name) => `${name} ${authenticatedBySignature.has(name) ? 'false' : 'true'}`),
+    );
+  });
+});

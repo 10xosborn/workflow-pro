@@ -7,10 +7,11 @@ import { useOnline } from '@/lib/use-online';
 export default function WelcomeRoute() {
   const router = useRouter();
   const online = useOnline();
-  const { role, choose, forget } = useSignInIntent();
+  const { role, accountDeleted, choose, forget } = useSignInIntent();
   return (
     <WelcomeScreen
       role={role}
+      accountDeleted={accountDeleted}
       offline={!online}
       onChoose={choose}
       onContinue={() => router.push('/phone')}

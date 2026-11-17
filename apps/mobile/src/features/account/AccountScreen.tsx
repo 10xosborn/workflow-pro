@@ -35,10 +35,11 @@ export type AccountScreenProps = {
   onSwitchRole?: (role: AppRole) => void;
   onSignOut?: () => void;
   onOpenDocument?: (kind: DocumentKind) => void;
+  onDeleteAccount?: () => void;
 };
 
 /** The signed-in person's account (P1 sign-in): who they are signed in as, the role switch and sign-out. */
-export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, onSignOut, onOpenDocument }: AccountScreenProps) {
+export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, onSignOut, onOpenDocument, onDeleteAccount }: AccountScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
@@ -79,6 +80,11 @@ export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, on
                     <TextLink label={t('legal.terms.title')} onPress={() => onOpenDocument('terms')} />
                     <TextLink label={t('legal.privacy.title')} onPress={() => onOpenDocument('privacy')} />
                   </View>
+                </Section>
+              ) : null}
+              {onDeleteAccount ? (
+                <Section title={t('account.leaving')}>
+                  <Button kind="destructive" size="small" label={t('account.delete')} onPress={onDeleteAccount} />
                 </Section>
               ) : null}
             </>

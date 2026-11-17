@@ -8,6 +8,7 @@ export const refusalCodes = [
   'profile_missing',
   'profile_not_active',
   'profile_required',
+  'rate_limit_invalid',
   'role_required',
   'time_zone_unknown',
 ] as const;

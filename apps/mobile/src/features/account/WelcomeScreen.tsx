@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { Banner } from '@/components/Banner';
 import { TextLink } from '@/components/Button';
 import { ChoiceBlock } from '@/components/ChoiceBlock';
 import { Text } from '@/components/Text';
@@ -11,6 +12,8 @@ import { SignInFrame } from './SignInFrame';
 
 export type WelcomeScreenProps = {
   role: AppRole | null;
+  /** Set right after this phone deleted an account. */
+  accountDeleted?: boolean;
   offline?: boolean;
   onChoose: (role: AppRole) => void;
   onContinue: () => void;
@@ -21,7 +24,7 @@ export type WelcomeScreenProps = {
  * The first screen (P1 sign-in): the mark, the slogan, and the choice of role. Each choice says
  * what WorkFlow Pro does for that side today, nothing more (SUPER_PROMPT 2.2: no invented claims).
  */
-export function WelcomeScreen({ role, offline, onChoose, onContinue, onSignIn }: WelcomeScreenProps) {
+export function WelcomeScreen({ role, accountDeleted = false, offline, onChoose, onContinue, onSignIn }: WelcomeScreenProps) {
   const { t } = useTranslation();
   const continueLabel =
     role === 'worker' ? t('welcome.continueWorker') : role === 'employer' ? t('welcome.continueEmployer') : t('welcome.continue');
@@ -32,6 +35,7 @@ export function WelcomeScreen({ role, offline, onChoose, onContinue, onSignIn }:
       offline={offline}
       action={{ label: continueLabel, onPress: onContinue, disabled: role === null }}
     >
+      {accountDeleted ? <Banner message={t('deleteAccount.done')} /> : null}
       <Text variant="body">{t('welcome.slogan')}</Text>
       <View style={styles.choice}>
         <Text variant="body-strong" role="heading">

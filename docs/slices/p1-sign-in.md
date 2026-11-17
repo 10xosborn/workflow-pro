@@ -39,7 +39,8 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
      - **Second pass:**
        - Built: email and password, the email code, and forgot and reset password. The reset screen takes the code and the new password together.
        - Auth's emails come from `supabase/templates`: the confirmation code, the reset code, and a notice when a password changes.
-       - Left: account deletion, with step 4's `account-delete`. Then `/qa` and `/design-review` on the whole step.
+       - Account deletion: a "Delete account" button on the account screen opens a screen that says what goes and what stays. If the sign-in is more than 10 minutes old, it asks for a fresh text code (or the password, for an email account) first. The welcome screen then says the account was deleted.
+       - Left: `/qa` and `/design-review` on the whole step. A first screenshot pass (17 Nov 2026) found and fixed a web-build crash, the browser's focus ring over field edges, and a stray code box.
    - Email codes, not links: confirming an email and resetting a password both use a six-digit code from the email, so no deep link is needed before the app ID and domain exist.
    - The terms of use and the privacy notice are drafts. The app marks them as drafts until the owner approves the text (see What only the owner can do).
    - New components: Input and OTPInput.
@@ -50,6 +51,12 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
      - +233 numbers only, unless the international flag is on.
    - `account-delete` (PLAN.md section 7): checks the sign-in is under 10 minutes old, calls `delete_account`, then deletes the person's files and the Auth user.
    - Deno tests in CI.
+   - Built (17 Nov 2026):
+     - `send-sms`: Standard Webhooks signature (two secrets accepted while one is rotated), Ghana mobile numbers only, no code for a suspended account, a cap of 5 codes an hour per number (`take_rate_limit`, keyed by a hash of the number), then each provider in turn with a 2.5-second limit each. It logs codes and provider ids, never a number or a code.
+     - Arkesel's v2 API, with its sandbox in dev. Hubtel, the fallback, joins when there's a Hubtel account; the provider list already tries each in turn.
+     - `account-delete`: the sign-in time from the token's `amr` claim, then `delete_account`, then the Auth user, so a failure part-way leaves a profile a repeat finishes.
+     - CI runs `deno check` and `deno test` on both functions. `supabase/config.toml` states each function's `verify_jwt`, and a script test fails on a missing or wrong one.
+     - The local stack needs a hook secret before the CLI loads the config, so the database scripts create one per machine in the git-ignored `supabase/.env` and `supabase/functions/.env`.
 5. **The admin panel's shell.**
    - Admin sign-in, TOTP enrolment, the `aal2` checks and the admin claim hook.
    - A local and dev admin whose TOTP secret sits in an untracked env file (`npm run admin:totp`).
@@ -68,6 +75,7 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
 ## What only the owner can do
 
 - **An Arkesel account and its API key**, and the SMS sender ID registered with the networks. The sender ID is at most 11 characters; "WorkFlowPro" is planned, so it waits for the final name.
+- **Turning on the Send SMS hook in the hosted dev project.** In the dashboard (Authentication, Hooks), point Send SMS at the `send-sms` function. Supabase then shows the hook secret. Put these in the project's Edge Function secrets: `SEND_SMS_HOOK_SECRETS` (that secret), `ARKESEL_API_KEY`, `SMS_SENDER_ID`, and `ARKESEL_SANDBOX` set to `true` until real texts should go out. None of these goes in a file, the repo, GitHub or the app.
 - **A Resend account for email.** Its sending domain waits for the domain purchase; until then, dev uses Supabase's built-in email.
 - **Push credentials (Firebase).** They wait for the app ID.
 - **Where the admin panel is hosted (OPEN-12).**

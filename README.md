@@ -46,7 +46,7 @@ npm run gen:types   # after a migration: the TypeScript types in packages/shared
 
 ### Signing in locally
 
-1. Start the whole local stack with `npx supabase start` (Docker Desktop running), then run `npx supabase status`.
+1. Run `npm run db:start` once. Along with the database, it makes this PC's local hook secret, in `supabase/.env` and `supabase/functions/.env` (both git-ignored), which the CLI needs before it starts. Then start the whole local stack with `npx supabase start` (Docker Desktop running), and run `npx supabase status`.
 2. Copy `apps/mobile/.env.example` to `apps/mobile/.env.local`. Fill in the API URL and the publishable key from the status output. On a phone, use this PC's address on your Wi-Fi network instead of `127.0.0.1`.
 3. Sign in with a test number from `supabase/config.toml` (`[auth.sms.test_otp]`), such as `020 000 0001`, and its fixed code. Local Auth sends no SMS.
 4. Email sign-in sends a six-digit code by email. Locally, the emails land in the local mail viewer at http://127.0.0.1:54324 instead of a real inbox.

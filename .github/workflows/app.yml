@@ -32,7 +32,8 @@ jobs:
       - run: npm ci
       # The generated tokens file must match DESIGN.md's front matter.
       - run: npm run tokens:check
-      - run: node --test scripts/lib/tokens.test.mjs scripts/lib/release-export.test.mjs scripts/lib/bond-mark.test.mjs scripts/dev-only.test.mjs scripts/supabase-files.test.mjs
+      # The repo's own script tests, the same list as `npm run test:scripts`.
+      - run: npm run test:scripts
       # The mobile type check first generates Expo's types, which a fresh checkout doesn't have.
       - run: npm run typecheck
       - run: npm test
@@ -69,6 +70,21 @@ jobs:
         run: npm run db:test
       - if: ${{ !cancelled() && steps.reset.outcome == 'success' }}
         run: npm run gen:types -- --check
+
+  # The Edge Functions' tests (PLAN.md section 15): Deno, with no network and no Supabase stack,
+  # against each function's handler with its dependencies faked. `deno test` typechecks as it goes;
+  # `deno check` covers the entry files the tests don't import.
+  functions:
+    name: Edge Functions (Deno tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.6
+      - run: deno check --config supabase/functions/deno.json supabase/functions/send-sms/index.ts supabase/functions/account-delete/index.ts
+      - run: deno test --config supabase/functions/deno.json --allow-env supabase/functions
 
   # README Tier 0 on the owner's platform: a fresh install, the release web export and the unit
   # tests, on Windows (PLAN.md, section 15, CI checks).

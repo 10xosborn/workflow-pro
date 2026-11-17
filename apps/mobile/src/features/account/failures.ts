@@ -10,6 +10,7 @@ const refusalLines = {
   profile_missing: 'refusal.profileMissing',
   profile_not_active: 'refusal.profileNotActive',
   profile_required: 'refusal.profileRequired',
+  rate_limit_invalid: 'refusal.rateLimitInvalid',
   role_required: 'refusal.roleRequired',
   time_zone_unknown: 'refusal.timeZoneUnknown',
 } as const satisfies Record<RefusalCode, string>;

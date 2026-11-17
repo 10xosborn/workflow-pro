@@ -304,15 +304,23 @@ max_frequency = "5s"
 # enabled = true
 # uri = "pg-functions://<database>/<schema>/<hook_name>"
 
-# Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
-# WorkFlow Pro: Auth accepts test numbers only while an SMS provider is on, though it sends them
-# nothing, so local runs use placeholder Twilio values that can send nothing (Supabase's guide to
-# testing Auth flows). WorkFlow Pro doesn't use Twilio: step 4 replaces this with the Send SMS hook.
-[auth.sms.twilio]
+# WorkFlow Pro sends sign-in codes through its own Edge Function, send-sms (P1 sign-in, step 4;
+# PLAN.md section 7), and Auth signs each call with the hook secret. Locally the secret comes from
+# supabase/.env, which git ignores (SEND_SMS_HOOK_SECRETS="v1,whsec_<base64>"), and the function
+# reads the same value from supabase/functions/.env. Test numbers never reach the hook: Auth
+# answers them itself.
+[auth.hook.send_sms]
 enabled = true
-account_sid = "placeholder"
-message_service_sid = "placeholder"
-auth_token = "placeholder"
+uri = "http://host.docker.internal:54321/functions/v1/send-sms"
+secrets = "env(SEND_SMS_HOOK_SECRETS)"
+
+# Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+# WorkFlow Pro uses none of them: the Send SMS hook above sends the codes.
+[auth.sms.twilio]
+enabled = false
+account_sid = ""
+message_service_sid = ""
+auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
 
 # Multi-factor-authentication is available to Supabase Pro plan.
 [auth.mfa]
@@ -391,6 +399,15 @@ enabled = false
 authorization_url_path = "/oauth/consent"
 # Allow dynamic client registration
 allow_dynamic_registration = false
+
+# Every function says whether Auth's JWT is checked before it runs (PLAN.md section 7), because a
+# deploy otherwise keeps whatever the hosted project had. Off for those a signature or the shared
+# secret authenticates; on for those people call. scripts/supabase-files.test.mjs checks each one.
+[functions.send-sms]
+verify_jwt = false
+
+[functions.account-delete]
+verify_jwt = true
 
 [edge_runtime]
 enabled = true

@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import { AccountScreen } from '@/features/account/AccountScreen';
 import { CodeScreen } from '@/features/account/CodeScreen';
+import { DeleteAccountScreen, type DeleteAccountView } from '@/features/account/DeleteAccountScreen';
 import { EmailScreen, type EmailMode } from '@/features/account/EmailScreen';
 import { LegalScreen } from '@/features/account/LegalScreen';
 import { PhoneScreen } from '@/features/account/PhoneScreen';
@@ -123,6 +124,20 @@ const account = (view: Parameters<typeof AccountScreen>[0]['view'], offline = fa
     onSwitchRole={(role) => go(role === 'worker' ? 'account-worker' : 'account-employer')}
     onSignOut={() => go('welcome-none')}
     onOpenDocument={(kind) => go(kind === 'terms' ? 'legal-terms' : 'legal-privacy')}
+    onDeleteAccount={() => go('delete-confirm')}
+  />
+);
+
+const deleteScreen = (view: DeleteAccountView, offline = false) => (go: Go) => (
+  <DeleteAccountScreen
+    view={view}
+    offline={offline}
+    onDelete={() => go('delete-code')}
+    onChangeCode={() => {}}
+    onConfirmCode={() => go('welcome-deleted')}
+    onChangePassword={() => {}}
+    onConfirmPassword={() => go('welcome-deleted')}
+    onBack={() => go('account-worker')}
   />
 );
 
@@ -202,6 +217,16 @@ export const signInStates = {
   'account-loading': account({ status: 'loading' }),
   'account-error': account({ status: 'error', message: t('account.loadFailed') }),
   'account-offline': account({ ...ready, role: 'worker' }, true),
+
+  'delete-confirm': deleteScreen({ status: 'confirm', deleting: false }),
+  'delete-deleting': deleteScreen({ status: 'confirm', deleting: true }),
+  'delete-failed': deleteScreen({ status: 'confirm', deleting: false, error: t('deleteAccount.failed') }),
+  'delete-code': deleteScreen({ status: 'code', sentTo: phone, code: '', working: false }),
+  'delete-password': deleteScreen({ status: 'password', password: '', working: false }),
+  'delete-offline': deleteScreen({ status: 'confirm', deleting: false }, true),
+  'welcome-deleted': (go: Go) => (
+    <WelcomeScreen role={null} accountDeleted onChoose={() => go('welcome-worker')} onContinue={() => go('phone-empty')} onSignIn={() => go('phone-empty')} />
+  ),
 
   'legal-terms': (go: Go) => <LegalScreen kind="terms" onBack={() => go('setup-agreements')} />,
   'legal-privacy': (go: Go) => <LegalScreen kind="privacy" onBack={() => go('setup-agreements')} />,
