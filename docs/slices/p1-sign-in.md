@@ -12,19 +12,31 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
      - phone and email on, with email confirmations required;
      - a stronger password rule, and secure password change;
      - test numbers with fixed codes in local and dev only, never reaching the hook.
+   - Built (17 Nov 2026), in `supabase/migrations/20261117090000_accounts.sql`, tested by `supabase/tests/05_accounts_test.sql`:
+     - `profiles`, `consents`, `admin_users` and `ops_issues`, each with RLS, one policy per role and command, and explicit grants. A test lists every table and column grant to the Data API roles, so an extra one fails CI. The service role has none yet.
+     - Triggers on `auth.users`: a new user gets a profile, and a verified phone or email is copied into it. A failed copy files an ops issue instead of failing the sign-in. An Auth user deleted any other way still leaves an anonymised profile.
+     - `switch_role` (the role choice after sign-in and the switch), `confirm_age`, and `delete_account` for the account-delete Edge Function.
+     - `private.auth_is_admin()`, which needs the `wfp_admin` claim on an `aal2` session and a row in `admin_users`. Step 5's access-token hook adds the claim.
+   - Choices made here:
+     - The worker role needs a verified phone (`phone_required`), because SUPER_PROMPT 5.1 requires a phone code for every worker.
+     - Each consent acceptance is its own row, with one live acceptance per kind and version (PLAN.md section 4.1, changed in place). A retried insert answers 23505, which the app treats as already recorded.
+     - The minimum password is 10 characters, with letters and digits.
+     - Locally, Auth accepts test numbers only while an SMS provider is on, so the local config has placeholder Twilio values until step 4 puts in the Send SMS hook.
+   - Left for later slices: the profile's languages, area and home pin (with the worker profile and `places`), and withdrawing location or photo consent (with the settings screen).
 2. **The app's Supabase client.**
    - The environment is parsed with zod.
    - Supabase's Expo session storage, with its key in `expo-secure-store` (PLAN line 847; approved native modules, D-NATIVE).
    - Fixtures mode keeps working with no client.
    - The `Stack.Protected` guards.
 3. **Sign-in screens.**
-   - Screens: welcome and role choice; phone or email; the code; password and forgot password; 18+ and consents; sign-out; role switch.
+   - Screens: welcome and role choice; phone or email; the code; password and forgot password; 18+ and consents; sign-out; role switch; account deletion.
    - New components: Input and OTPInput.
    - Every state goes on the state pages, with RNTL tests, `/qa` and `/design-review`.
-4. **The `send-sms` Edge Function.**
-   - Supabase's Send SMS hook, checked by its Standard Webhooks signature.
-   - Arkesel, with Hubtel as the fallback (OPEN-4).
-   - +233 numbers only, unless the international flag is on.
+4. **The `send-sms` and `account-delete` Edge Functions.**
+   - `send-sms`: Supabase's Send SMS hook, checked by its Standard Webhooks signature.
+     - Arkesel, with Hubtel as the fallback (OPEN-4).
+     - +233 numbers only, unless the international flag is on.
+   - `account-delete` (PLAN.md section 7): checks the sign-in is under 10 minutes old, calls `delete_account`, then deletes the person's files and the Auth user.
    - Deno tests in CI.
 5. **The admin panel's shell.**
    - Admin sign-in, TOTP enrolment, the `aal2` checks and the admin claim hook.

@@ -1,8 +1,9 @@
 -- The foundation's rules (PLAN.md, section 3): the extensions are in place, `private` is out of the
--- Data API roles' reach, and nothing new is callable or writable unless granted by name.
+-- Data API roles' reach but for the RLS helpers, and nothing is callable or writable unless granted
+-- by name.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(15);
+select plan(17);
 
 -- The extensions, with PostGIS and pg_net out of `public`.
 select ok(exists (select from pg_extension where extname = 'postgis'), 'PostGIS is installed');
@@ -11,18 +12,23 @@ select ok(exists (select from pg_extension where extname = 'pg_net'), 'pg_net is
 select is((select extnamespace::regnamespace::text from pg_extension where extname = 'postgis'), 'extensions', 'PostGIS lives in extensions');
 select is((select extnamespace::regnamespace::text from pg_extension where extname = 'pg_net'), 'extensions', 'pg_net is registered in extensions');
 
--- The private schema is out of every Data API role's reach.
+-- Only signed-in users may use the private schema, because policies call the RLS helpers in it;
+-- PostgREST doesn't expose it.
 select is(
   array(select r from unnest(array['anon', 'authenticated', 'service_role']) as r where has_schema_privilege(r, 'private', 'usage')),
-  array[]::text[],
-  'no Data API role may use the private schema'
+  array['authenticated'],
+  'only authenticated may use the private schema, for the RLS helpers'
 );
 
 -- Every function in `public`, whoever owns it (a later `create extension` without a schema puts
 -- its functions there), is on this list with its definer flag, its settings and the roles that may
--- call it. Nothing is on it yet: the first commands arrive with sign-in. Only the test tools'
--- functions are left out, pgTAP's and plpgsql_check's, wherever the test runner installed them.
+-- call it. Only the test tools' functions are left out, pgTAP's and plpgsql_check's, wherever the
+-- test runner installed them.
 create temporary table allowed_functions (description text) on commit drop;
+insert into allowed_functions values
+  ('public.confirm_age() definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.delete_account(p_profile_id uuid) definer=true config={"search_path=\"\""} callers={service_role}'),
+  ('public.switch_role(p_role app_role) definer=true config={"search_path=\"\""} callers={authenticated}');
 
 create function pg_temp.unlisted_public_functions() returns setof text
 language sql
@@ -61,8 +67,9 @@ select is_empty(
 );
 
 -- No Data API role may call a System function in `private`, except the RLS helpers that policies
--- call (none yet).
-create temporary table allowed_helpers (signature text) on commit drop;
+-- call, each for the role named here.
+create temporary table allowed_helpers (role text, signature text) on commit drop;
+insert into allowed_helpers values ('authenticated', 'private.auth_is_admin()');
 
 select is_empty(
   $$
@@ -70,9 +77,59 @@ select is_empty(
     from pg_proc p, unnest(array['anon', 'authenticated', 'service_role']) as r
     where p.pronamespace = 'private'::regnamespace
       and has_function_privilege(r, p.oid, 'execute')
-      and not exists (select from allowed_helpers h where h.signature = p.oid::regprocedure::text)
+      and not exists (select from allowed_helpers h where h.role = r and h.signature = p.oid::regprocedure::text)
   $$,
-  'no Data API role may call a System function in private'
+  'no Data API role may call a System function in private, but for the RLS helpers'
+);
+
+-- Every grant on a table or view in `public` to PUBLIC or a Data API role, whole-table or by
+-- column, is exactly this list (section 8): a missing grant breaks a screen, an extra one opens
+-- data. The service role has none yet; the Edge Functions that need it add theirs.
+create function pg_temp.data_api_table_grants() returns setof text
+language sql
+as $$
+  select format(
+    '%s %s %s.%s',
+    case when a.grantee = 0 then 'public' else a.grantee::regrole::text end,
+    a.privilege_type, n.nspname, c.relname
+  )
+  from pg_class c
+  join pg_namespace n on n.oid = c.relnamespace
+  cross join lateral aclexplode(c.relacl) as a
+  where n.nspname = 'public'
+    and c.relkind in ('r', 'p', 'v', 'm', 'f')
+    and (a.grantee = 0 or a.grantee in ('anon'::regrole, 'authenticated'::regrole, 'service_role'::regrole))
+  union all
+  select format(
+    '%s %s %s.%s(%s)',
+    case when a.grantee = 0 then 'public' else a.grantee::regrole::text end,
+    a.privilege_type, n.nspname, c.relname, att.attname
+  )
+  from pg_class c
+  join pg_namespace n on n.oid = c.relnamespace
+  join pg_attribute att on att.attrelid = c.oid and att.attnum > 0 and not att.attisdropped
+  cross join lateral aclexplode(att.attacl) as a
+  where n.nspname = 'public'
+    and c.relkind in ('r', 'p', 'v', 'm', 'f')
+    and (a.grantee = 0 or a.grantee in ('anon'::regrole, 'authenticated'::regrole, 'service_role'::regrole))
+$$;
+
+select set_eq(
+  'select * from pg_temp.data_api_table_grants()',
+  array[
+    'authenticated SELECT public.admin_users',
+    'authenticated SELECT public.consents',
+    'authenticated INSERT public.consents(kind)',
+    'authenticated INSERT public.consents(profile_id)',
+    'authenticated INSERT public.consents(version)',
+    'authenticated SELECT public.ops_issues',
+    'authenticated SELECT public.profiles',
+    'authenticated UPDATE public.profiles(full_name)',
+    'authenticated UPDATE public.profiles(quiet_end)',
+    'authenticated UPDATE public.profiles(quiet_start)',
+    'authenticated UPDATE public.profiles(time_zone)'
+  ],
+  'the Data API roles hold exactly the listed table and column grants'
 );
 
 -- Called as authenticated, a System function is refused. The role switch happens inside this
@@ -135,6 +192,15 @@ select is(
   array(select * from pg_temp.unlisted_public_functions()),
   array['public.grants_probe_fn() definer=false config={} callers={}'],
   'the allowlist check sees a new function in public'
+);
+
+-- The table grant check itself: it sees a new table's whole-table grant and its column grant.
+grant select on public.grants_probe to authenticated;
+grant update (id) on public.grants_probe to anon;
+select is(
+  array(select g from pg_temp.data_api_table_grants() as g where g like '% public.grants_probe%' order by g),
+  array['anon UPDATE public.grants_probe(id)', 'authenticated SELECT public.grants_probe'],
+  'the table grant check sees a whole-table grant and a column grant'
 );
 
 select * from finish();

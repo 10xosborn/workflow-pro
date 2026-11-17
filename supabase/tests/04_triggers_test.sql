@@ -1,10 +1,11 @@
 -- Every PL/pgSQL trigger function compiles against the table it fires on (PLAN.md, section 3:
 -- PL/pgSQL resolves a name only when its branch runs). `supabase db lint` skips trigger functions,
--- because plpgsql_check needs the table to check them against, so this test checks each trigger.
+-- because plpgsql_check needs the table to check them against, so this test checks each trigger on
+-- our tables, and each of our functions that fires on a table of Supabase's (auth.users).
 begin;
 create extension if not exists pgtap with schema extensions;
 create extension if not exists plpgsql_check with schema extensions;
-select plan(3);
+select plan(4);
 
 create function pg_temp.trigger_errors() returns setof text
 language sql
@@ -17,12 +18,25 @@ as $$
   join pg_language l on l.oid = p.prolang
   cross join lateral plpgsql_check_function_tb(t.tgfoid, t.tgrelid) as r
   where not t.tgisinternal
-    and n.nspname in ('public', 'private')
+    and (n.nspname in ('public', 'private') or p.pronamespace in ('public'::regnamespace, 'private'::regnamespace))
     and l.lanname = 'plpgsql'
     and r.level = 'error'
 $$;
 
 select is_empty('select * from pg_temp.trigger_errors()', 'every trigger function compiles against its table');
+
+-- The profile triggers on auth.users are in place, so every sign-up gets a profile.
+select is(
+  array(
+    select t.tgname::text
+    from pg_trigger t
+    join pg_proc p on p.oid = t.tgfoid
+    where t.tgrelid = 'auth.users'::regclass and p.pronamespace = 'private'::regnamespace
+    order by 1
+  ),
+  array['wfp_profile_on_delete', 'wfp_profile_on_insert', 'wfp_profile_on_update'],
+  'the profile triggers on auth.users are in place'
+);
 
 -- The check itself: a trigger that writes a column its table lacks is caught, and the
 -- foundation's updated_at trigger passes on a table that has the column.

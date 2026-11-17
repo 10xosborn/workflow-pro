@@ -55,12 +55,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run db:start
-      - run: npm run db:reset
-      - run: npx supabase db lint --local --schema public,private --fail-on error
-      - run: npx supabase db advisors --local --type security --fail-on error
-      - run: npx supabase db advisors --local --type performance --level warn --fail-on warn
-      - run: npm run db:test
-      - run: npm run gen:types -- --check
+      - id: reset
+        run: npm run db:reset
+      # Once the migrations apply, every check runs even when an earlier one fails, so one run
+      # reports every failure (and the generated types, when they drift).
+      - if: ${{ !cancelled() && steps.reset.outcome == 'success' }}
+        run: npx supabase db lint --local --schema public,private --fail-on error
+      - if: ${{ !cancelled() && steps.reset.outcome == 'success' }}
+        run: npx supabase db advisors --local --type security --fail-on error
+      - if: ${{ !cancelled() && steps.reset.outcome == 'success' }}
+        run: npx supabase db advisors --local --type performance --level warn --fail-on warn
+      - if: ${{ !cancelled() && steps.reset.outcome == 'success' }}
+        run: npm run db:test
+      - if: ${{ !cancelled() && steps.reset.outcome == 'success' }}
+        run: npm run gen:types -- --check
 
   # README Tier 0 on the owner's platform: a fresh install, the release web export and the unit
   # tests, on Windows (PLAN.md, section 15, CI checks).
