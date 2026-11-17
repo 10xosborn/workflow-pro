@@ -4,12 +4,33 @@ A two-sided mobile app for Ghana's construction industry. Workers find verified 
 
 One Expo codebase for Android and iOS, a Supabase backend and a small web admin panel.
 
-**Status:** repo set up (Step 0). No app code yet. Phase 0 adds the Expo app, the admin panel, Supabase, CI and copy-paste setup steps for Windows.
+**Status:** Phase 0 in progress. The Expo app has its design-system components and the pilot-track screens (the client's project, one spot day by day, approving work, the worker's contract, check-in and the spot camera), running on demo data in the browser. The database and sign-in come next.
 
 - [SUPER_PROMPT.md](SUPER_PROMPT.md): product, design, stack, phases and open decisions
 - [CLAUDE.md](CLAUDE.md): standing rules for Claude Code
 - [docs/DECISIONS.md](docs/DECISIONS.md): the owner's answers, with dates
 - [docs/mockups/](docs/mockups/): a teammate's HTML mockups. They show what the app does, never how it looks.
+
+## See the screens (Tier 0)
+
+You need Git and Node 22.13+ or 24.3+ (npm comes with it). No accounts, Docker or phone. The repository is private, so cloning needs a GitHub account with access.
+
+```bash
+git clone -c core.longpaths=true https://github.com/10xosborn/workflow-pro.git
+cd workflow-pro
+npm ci
+npm run web:fixtures
+```
+
+Your browser opens on the state pages: every screen in each of its states, filled with invented people and sample site photos. Open a state to see that screen; its buttons move the demo on. If another program is using port 8081, Expo offers the next free port. Press Ctrl+C in the terminal to stop.
+
+## Checks
+
+- `npm test`: the unit tests.
+- `npm run typecheck`: TypeScript, for every workspace.
+- `npm run release:check`: exports the app for the web as a release build, and fails if it no longer bundles or if a dev-only file (the demo data and the state pages, in `apps/mobile/src/dev`) went into it. Takes about two minutes.
+
+CI runs all three on every pull request, and runs Tier 0 (`npm ci`, `npm run release:check`, `npm test`) on Windows too.
 
 ## After cloning
 

@@ -1,0 +1,70 @@
+import { router } from 'expo-router';
+import { ScrollView, StyleSheet } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { TextLink } from '@/components/Button';
+import { Section } from '@/components/Section';
+import { Text } from '@/components/Text';
+import { approvalStates } from '@/dev/fixtures/approval';
+import { checkInStates } from '@/dev/fixtures/check-in';
+import { clientProjectStates } from '@/dev/fixtures/client-project';
+import { spotCameraStates } from '@/dev/fixtures/spot-camera';
+import { spotSeriesStates } from '@/dev/fixtures/spot-series';
+import { workerContractStates } from '@/dev/fixtures/worker-contract';
+import { sample } from '@/dev/sample-copy';
+import { colors, spacing } from '@/theme/tokens';
+
+// The state picker at /__states (PLAN.md, section 14, Phase 0 states): every hero screen in every
+// state, each at its own address, for the owner, /qa and /design-review.
+export default function StatePickerPage() {
+  return (
+    <SafeAreaView style={styles.page}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text variant="title" role="heading">
+          {sample.picker.title}
+        </Text>
+        <Text variant="body" color="ink-secondary">
+          {sample.picker.intro}
+        </Text>
+        <Section title={sample.picker.components}>
+          <TextLink label={sample.picker.componentsLink} onPress={() => router.push('/__states/components')} />
+        </Section>
+        <Section title={sample.picker.clientProject}>
+          {Object.keys(clientProjectStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/client-project', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.approval}>
+          {Object.keys(approvalStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/approval', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.workerContract}>
+          {Object.keys(workerContractStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/worker-contract', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.checkIn}>
+          {Object.keys(checkInStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/check-in', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.spotCamera}>
+          {Object.keys(spotCameraStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/spot-camera', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.spotSeries}>
+          {Object.keys(spotSeriesStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/spot-series', params: { state, spot: 'front' } })} />
+          ))}
+        </Section>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { flex: 1, backgroundColor: colors.page },
+  content: { padding: spacing.lg, gap: spacing.lg },
+});

@@ -1,5 +1,5 @@
-// Sample words and figures for the dev-only pages under src/app/__states. The app itself never
-// shows them: everything a user reads comes from src/i18n/en-GB.json. The people are invented.
+// Sample words and figures for the dev-only pages in src/dev/pages. The app itself never shows
+// them: everything a user reads comes from src/i18n/en-GB.json. The people are invented.
 export const sample = {
   headings: {
     buttons: 'Buttons',
