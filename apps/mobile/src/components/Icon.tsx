@@ -1,16 +1,26 @@
 // One file per icon, so the app carries only the icons it uses, not all 1,500.
 import { ArrowClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowClockwise';
 import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
+import { ArrowsLeftRightIcon } from 'phosphor-react-native/src/icons/ArrowsLeftRight';
 import { BriefcaseIcon } from 'phosphor-react-native/src/icons/Briefcase';
 import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
 import { ChatsCircleIcon } from 'phosphor-react-native/src/icons/ChatsCircle';
 import { CheckCircleIcon } from 'phosphor-react-native/src/icons/CheckCircle';
+import { CheckSquareIcon } from 'phosphor-react-native/src/icons/CheckSquare';
+import { CircleIcon } from 'phosphor-react-native/src/icons/Circle';
 import { CoinsIcon } from 'phosphor-react-native/src/icons/Coins';
+import { DeviceMobileIcon } from 'phosphor-react-native/src/icons/DeviceMobile';
+import { EnvelopeIcon } from 'phosphor-react-native/src/icons/Envelope';
+import { EyeIcon } from 'phosphor-react-native/src/icons/Eye';
+import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
+import { FileTextIcon } from 'phosphor-react-native/src/icons/FileText';
 import { HardHatIcon } from 'phosphor-react-native/src/icons/HardHat';
 import { HourglassMediumIcon } from 'phosphor-react-native/src/icons/HourglassMedium';
 import { HouseIcon } from 'phosphor-react-native/src/icons/House';
 import { InfoIcon } from 'phosphor-react-native/src/icons/Info';
+import { SignOutIcon } from 'phosphor-react-native/src/icons/SignOut';
+import { SquareIcon } from 'phosphor-react-native/src/icons/Square';
 import { UserCircleIcon } from 'phosphor-react-native/src/icons/UserCircle';
 import { WalletIcon } from 'phosphor-react-native/src/icons/Wallet';
 import { WarningCircleIcon } from 'phosphor-react-native/src/icons/WarningCircle';
@@ -26,16 +36,26 @@ import type { ColorToken } from './Text';
 const icons = {
   'arrow-clockwise': ArrowClockwiseIcon,
   'arrow-right': ArrowRightIcon,
+  'arrows-left-right': ArrowsLeftRightIcon,
   briefcase: BriefcaseIcon,
   camera: CameraIcon,
   'caret-left': CaretLeftIcon,
   chats: ChatsCircleIcon,
   'check-circle': CheckCircleIcon,
+  'check-square': CheckSquareIcon,
+  circle: CircleIcon,
   coins: CoinsIcon,
+  'device-mobile': DeviceMobileIcon,
+  envelope: EnvelopeIcon,
+  eye: EyeIcon,
+  'eye-slash': EyeSlashIcon,
+  'file-text': FileTextIcon,
   'hard-hat': HardHatIcon,
   hourglass: HourglassMediumIcon,
   house: HouseIcon,
   info: InfoIcon,
+  'sign-out': SignOutIcon,
+  square: SquareIcon,
   'user-circle': UserCircleIcon,
   wallet: WalletIcon,
   'warning-circle': WarningCircleIcon,

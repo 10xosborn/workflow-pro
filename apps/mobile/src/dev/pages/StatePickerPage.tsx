@@ -8,6 +8,7 @@ import { Text } from '@/components/Text';
 import { approvalStates } from '@/dev/fixtures/approval';
 import { checkInStates } from '@/dev/fixtures/check-in';
 import { clientProjectStates } from '@/dev/fixtures/client-project';
+import { signInStates } from '@/dev/fixtures/sign-in';
 import { spotCameraStates } from '@/dev/fixtures/spot-camera';
 import { spotSeriesStates } from '@/dev/fixtures/spot-series';
 import { workerContractStates } from '@/dev/fixtures/worker-contract';
@@ -28,6 +29,11 @@ export default function StatePickerPage() {
         </Text>
         <Section title={sample.picker.components}>
           <TextLink label={sample.picker.componentsLink} onPress={() => router.push('/__states/components')} />
+        </Section>
+        <Section title={sample.picker.signIn}>
+          {Object.keys(signInStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/sign-in', params: { state } })} />
+          ))}
         </Section>
         <Section title={sample.picker.clientProject}>
           {Object.keys(clientProjectStates).map((state) => (

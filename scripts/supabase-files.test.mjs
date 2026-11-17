@@ -33,3 +33,21 @@ describe('the database clock', () => {
     assert.equal(appNow(read('test-setup', 'app_now_plain.sql')), fromMigrations);
   });
 });
+
+// Every refusal code a migration sends has a line in the app (packages/shared refusals.ts, which
+// the app's typecheck ties to its strings), and the list holds no code nothing sends.
+describe('the refusal codes', () => {
+  const sent = new Set(migrations.flatMap((name) => [...read('migrations', name).matchAll(/wfp_refuse\('([a-z_]+)'/g)].map((match) => match[1])));
+  const listed = new Set(
+    [...readFileSync(join(supabase, '..', 'packages', 'shared', 'src', 'refusals.ts'), 'utf8').matchAll(/^\s+'([a-z_]+)',$/gm)].map((match) => match[1]),
+  );
+
+  it('can find the codes on both sides', () => {
+    assert.ok(sent.size > 0, 'found no wfp_refuse calls in the migrations');
+    assert.ok(listed.size > 0, 'found no codes in refusals.ts');
+  });
+
+  it('are the same on both sides', () => {
+    assert.deepEqual([...sent].sort(), [...listed].sort());
+  });
+});

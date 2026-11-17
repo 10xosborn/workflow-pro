@@ -49,6 +49,8 @@ export type SinkProps = {
   /** Switched off, or busy with the last press: read out as such. */
   disabled?: boolean;
   busy?: boolean;
+  /** For a choice (role "radio" or "checkbox"): whether it's the chosen one. */
+  checked?: boolean;
   testID?: string;
   /** Layout of the whole control, base included. */
   style?: StyleProp<ViewStyle>;
@@ -66,7 +68,7 @@ export function Sink(props: SinkProps) {
   return <Pressing {...props} onPress={onPress} />;
 }
 
-function Still({ faceStyle, baseColor, radius, role, label, disabled, busy, testID, style, children }: SinkProps) {
+function Still({ faceStyle, baseColor, radius, role, label, disabled, busy, checked, testID, style, children }: SinkProps) {
   const shape = { borderRadius: radius };
   return (
     <View
@@ -76,6 +78,7 @@ function Still({ faceStyle, baseColor, radius, role, label, disabled, busy, test
       aria-label={label}
       aria-disabled={disabled}
       aria-busy={busy}
+      aria-checked={checked}
       testID={testID}
       style={[styles.root, style]}
     >
@@ -102,6 +105,7 @@ function Pressing({
   label,
   disabled = false,
   busy = false,
+  checked,
   testID,
   style,
   children,
@@ -138,6 +142,7 @@ function Pressing({
       role={role}
       aria-label={label}
       aria-busy={busy}
+      aria-checked={checked}
       // Switched off: no press, and read out as off. Busy: read out as busy, and no second press.
       disabled={disabled}
       testID={testID}

@@ -30,6 +30,15 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
    - The `Stack.Protected` guards.
 3. **Sign-in screens.**
    - Screens: welcome and role choice; phone or email; the code; password and forgot password; 18+ and consents; sign-out; role switch; account deletion.
+   - Built in two passes (17 Nov 2026), so a working sign-in shows sooner:
+     - **First pass, the phone path:**
+       - Screens: welcome and role choice, the phone number, the code, setup (the role if the welcome pick didn't carry over, then 18+ and the two documents), the account screen with the role switch and sign-out, and the documents.
+       - Parts: Input, OTPInput, ChoiceBlock, CheckRow, FormError and the Bond mark.
+       - Each screen is in every state on `/__states/sign-in`.
+       - The routes keep signed-out, mid-setup and set-up people apart with `Stack.Protected`.
+     - **Second pass:** email and password, the email code, forgot and reset password, and account deletion (with step 4's `account-delete`). Then `/qa` and `/design-review` on the whole step.
+   - Email codes, not links: confirming an email and resetting a password both use a six-digit code from the email, so no deep link is needed before the app ID and domain exist.
+   - The terms of use and the privacy notice are drafts. The app marks them as drafts until the owner approves the text (see What only the owner can do).
    - New components: Input and OTPInput.
    - Every state goes on the state pages, with RNTL tests, `/qa` and `/design-review`.
 4. **The `send-sms` and `account-delete` Edge Functions.**
@@ -59,6 +68,7 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
 - **A Resend account for email.** Its sending domain waits for the domain purchase; until then, dev uses Supabase's built-in email.
 - **Push credentials (Firebase).** They wait for the app ID.
 - **Where the admin panel is hosted (OPEN-12).**
+- **The terms of use and the privacy notice.** Drafts are in the app's strings (`legal.terms.*` and `legal.privacy.*` in `apps/mobile/src/i18n/en-GB.json`). They say only what the plan has decided. The owner approves or changes them, with a lawyer's view or Data Protection Commission registration (PLAN.md section 13), before P5; then `documentsAreDrafts` in `apps/mobile/src/features/account/legal.ts` turns off the draft notice.
 
 ## Acceptance
 

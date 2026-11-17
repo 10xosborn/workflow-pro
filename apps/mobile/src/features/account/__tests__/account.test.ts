@@ -1,0 +1,107 @@
+import { describe, expect, it } from '@jest/globals';
+import { AuthApiError, AuthRetryableFetchError } from '@supabase/supabase-js';
+
+import type { AppSupabaseClient } from '@/lib/supabase';
+
+import { fetchAccount, setupStep, type Account, type Profile } from '../account';
+import { failureKey } from '../failures';
+
+const profile: Profile = {
+  id: 'user-1',
+  full_name: null,
+  phone_e164: '+233241234567',
+  phone_region: 'GH',
+  email: null,
+  is_worker: true,
+  is_employer: false,
+  active_role: 'worker',
+  time_zone: 'Africa/Accra',
+  quiet_start: '21:00:00',
+  quiet_end: '06:00:00',
+  age_confirmed_at: '2026-11-17T09:30:00Z',
+  status: 'active',
+  deleted_at: null,
+  created_at: '2026-11-17T09:00:00Z',
+  updated_at: '2026-11-17T09:30:00Z',
+};
+const agreedToBoth = { terms: true, privacy: true };
+
+describe('what setup still asks for', () => {
+  it('asks for a role first', () => {
+    expect(setupStep({ profile: { ...profile, active_role: null, age_confirmed_at: null }, agreed: { terms: false, privacy: false } })).toBe('role');
+  });
+
+  it('then the 18+ confirmation and both documents', () => {
+    expect(setupStep({ profile: { ...profile, age_confirmed_at: null }, agreed: agreedToBoth })).toBe('agreements');
+    expect(setupStep({ profile, agreed: { terms: true, privacy: false } })).toBe('agreements');
+    expect(setupStep({ profile, agreed: { terms: false, privacy: true } })).toBe('agreements');
+  });
+
+  it('is done once all of that is in', () => {
+    expect(setupStep({ profile, agreed: agreedToBoth })).toBe('done');
+  });
+
+  it('goes no further for a suspended or deleted account', () => {
+    expect(setupStep({ profile: { ...profile, status: 'suspended' }, agreed: agreedToBoth })).toBe('blocked');
+    expect(setupStep({ profile: { ...profile, status: 'deleted', active_role: null }, agreed: agreedToBoth })).toBe('blocked');
+  });
+});
+
+// A client that answers the two reads fetchAccount makes.
+function fakeClient(answers: { profile: unknown; consents: unknown }): AppSupabaseClient {
+  const query = (answer: unknown) => {
+    const chain = {
+      select: () => chain,
+      eq: () => chain,
+      is: () => chain,
+      in: () => Promise.resolve(answer),
+      single: () => Promise.resolve(answer),
+    };
+    return chain;
+  };
+  return { from: (table: string) => query(table === 'profiles' ? answers.profile : answers.consents) } as unknown as AppSupabaseClient;
+}
+
+describe('the account read', () => {
+  it('counts an agreement only for the current version of each document', async () => {
+    const account: Account = await fetchAccount(
+      fakeClient({
+        profile: { data: profile, error: null },
+        consents: { data: [{ kind: 'terms', version: 1 }, { kind: 'privacy', version: 0 }], error: null },
+      }),
+      'user-1',
+    );
+
+    expect(account).toEqual({ profile, agreed: { terms: true, privacy: false } });
+  });
+
+  it('passes on what went wrong', async () => {
+    const failure = { code: 'PGRST301', message: 'JWT expired' };
+    await expect(fetchAccount(fakeClient({ profile: { data: null, error: failure }, consents: { data: [], error: null } }), 'user-1')).rejects.toBe(failure);
+  });
+});
+
+describe('the line for a failure', () => {
+  it('says signal is needed when the request never arrived', () => {
+    expect(failureKey(new AuthRetryableFetchError('Failed to fetch', 0))).toBe('failure.needsSignal');
+    expect(failureKey(new TypeError('Network request failed'))).toBe('failure.needsSignal');
+  });
+
+  it("maps Auth's codes to their lines", () => {
+    expect(failureKey(new AuthApiError('Token has expired or is invalid', 403, 'otp_expired'))).toBe('failure.codeWrong');
+    expect(failureKey(new AuthApiError('Too many', 429, 'over_sms_send_rate_limit'))).toBe('failure.tooManyCodes');
+    expect(failureKey(new AuthApiError('Error sending', 500, 'sms_send_failed'))).toBe('failure.codeNotSent');
+    expect(failureKey(new AuthApiError('User is banned', 403, 'user_banned'))).toBe('failure.suspended');
+    expect(failureKey(new AuthApiError('Something new', 400, 'some_new_code'))).toBe('failure.unknown');
+  });
+
+  it("maps the database's refusals to theirs", () => {
+    expect(failureKey({ code: 'phone_required', message: 'phone_required' })).toBe('refusal.phoneRequired');
+    expect(failureKey({ code: 'profile_not_active', message: 'profile_not_active' })).toBe('refusal.profileNotActive');
+  });
+
+  it('falls back to a plain line for anything else', () => {
+    expect(failureKey({ code: '42501' })).toBe('failure.unknown');
+    expect(failureKey(null)).toBe('failure.unknown');
+  });
+});

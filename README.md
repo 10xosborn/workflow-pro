@@ -44,6 +44,12 @@ npm run gen:types   # after a migration: the TypeScript types in packages/shared
 
 `npm run db:reset` rebuilds the local database from `supabase/migrations` and `supabase/seed.sql`. `npm run db:test` first installs a test version of the database clock (`supabase/test-setup/app_now.sql`), which tests shift to check time-based rules; it never goes into a migration. CI runs the same tests on every pull request, with `supabase db lint` and Supabase's security and performance advisors.
 
+### Signing in locally
+
+1. Start the whole local stack with `npx supabase start` (Docker Desktop running), then run `npx supabase status`.
+2. Copy `apps/mobile/.env.example` to `apps/mobile/.env.local`. Fill in the API URL and the publishable key from the status output. On a phone, use this PC's address on your Wi-Fi network instead of `127.0.0.1`.
+3. Sign in with a test number from `supabase/config.toml` (`[auth.sms.test_otp]`), such as `020 000 0001`, and its fixed code. Local Auth sends no SMS.
+
 ## After cloning
 
 Install the repo's git hooks and turn on long-path support (needed on Windows):

@@ -46,5 +46,6 @@ export const sample = {
     workerContract: "Worker's active contract, pilot mode",
     checkIn: 'Check in',
     spotCamera: 'Spot camera',
+    signIn: 'Sign-in, setup and account',
   },
 } as const;
