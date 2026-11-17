@@ -12,6 +12,8 @@ export type CodeScreenProps = {
   /** Where the code went: a phone number as people write it, or an email address. */
   sentTo: string;
   channel: 'sms' | 'email';
+  /** A line under where the code went, such as what to do if it never comes. */
+  note?: string;
   code: string;
   onChangeCode: (code: string) => void;
   onConfirm: (code: string) => void;
@@ -29,7 +31,7 @@ export type CodeScreenProps = {
 
 /** The six-digit code from the text or the email. The last digit confirms it; so does the slab. */
 export function CodeScreen(props: CodeScreenProps) {
-  const { sentTo, channel, code, onChangeCode, onConfirm, error, confirming, resendIn, resending, resent, offline = false, onResend, onBack } = props;
+  const { sentTo, channel, note, code, onChangeCode, onConfirm, error, confirming, resendIn, resending, resent, offline = false, onResend, onBack } = props;
   const { t } = useTranslation();
   const complete = code.length === codeLength;
   return (
@@ -44,6 +46,11 @@ export function CodeScreen(props: CodeScreenProps) {
       }
     >
       <Text variant="body">{channel === 'sms' ? t('code.sentSms', { phone: sentTo }) : t('code.sentEmail', { email: sentTo })}</Text>
+      {note ? (
+        <Text variant="body" color="ink-secondary">
+          {note}
+        </Text>
+      ) : null}
       <OTPInput
         label={channel === 'sms' ? t('code.labelSms') : t('code.labelEmail')}
         value={code}

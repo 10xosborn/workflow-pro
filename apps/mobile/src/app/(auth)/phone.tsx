@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { failureKey } from '@/features/account/failures';
 import { PhoneScreen, phoneProblemKey } from '@/features/account/PhoneScreen';
+import { useSignInIntent } from '@/features/account/sign-in-intent';
 import { goBack } from '@/lib/back';
 import { getSupabase } from '@/lib/supabase';
 import { useOnline } from '@/lib/use-online';
@@ -13,6 +14,8 @@ export default function PhoneRoute() {
   const { t } = useTranslation();
   const router = useRouter();
   const online = useOnline();
+  // Workers sign in with their phone (SUPER_PROMPT 5.1); everyone else may use email instead.
+  const pickedWorker = useSignInIntent((state) => state.role === 'worker');
   const [phone, setPhone] = useState('');
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
@@ -47,6 +50,7 @@ export default function PhoneRoute() {
       offline={!online}
       onSend={() => void send()}
       onBack={() => goBack(router)}
+      onUseEmail={pickedWorker ? undefined : () => router.push('/email')}
     />
   );
 }

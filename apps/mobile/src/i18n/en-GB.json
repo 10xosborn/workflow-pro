@@ -357,5 +357,32 @@
   "legal.privacy.rights.heading": "Your rights",
   "legal.privacy.rights.body": "You can see and correct your details in the app, and delete your account. You can also complain to Ghana's Data Protection Commission.",
   "legal.privacy.changes.heading": "When this notice changes",
-  "legal.privacy.changes.body": "If this notice changes, the app shows the new version and asks you to agree before you carry on."
+  "legal.privacy.changes.body": "If this notice changes, the app shows the new version and asks you to agree before you carry on.",
+
+  "code.existingAccount": "If this email already has an account, no code comes. Go back and sign in instead.",
+
+  "email.titleSignIn": "Sign in with email",
+  "email.titleSignUp": "Create an account",
+  "email.label": "Email",
+  "email.placeholder": "name@example.com",
+  "email.passwordLabel": "Password",
+  "email.passwordRule": "At least 10 characters, with letters and numbers.",
+  "email.signIn": "Sign in",
+  "email.signUp": "Create account",
+  "email.forgot": "Forgot your password?",
+  "email.toSignUp": "I'm new here: create an account",
+  "email.toSignIn": "I already have an account",
+  "email.problem.empty": "Enter your email address.",
+  "email.problem.malformed": "Check the email address. It looks like name@example.com.",
+  "password.problem.empty": "Enter your password.",
+  "password.problem.short": "Use at least 10 characters.",
+  "password.problem.needsLettersAndDigits": "Use letters and numbers together.",
+
+  "forgot.title": "Reset your password",
+  "forgot.intro": "We'll email you a 6-digit code to set a new password.",
+  "forgot.send": "Send code",
+  "reset.title": "Set a new password",
+  "reset.sent": "We emailed a 6-digit code to {{email}}. If it isn't there, look in your spam folder.",
+  "reset.newPassword": "New password",
+  "reset.save": "Save new password"
 }

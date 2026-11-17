@@ -2,8 +2,10 @@ import type { ReactElement } from 'react';
 
 import { AccountScreen } from '@/features/account/AccountScreen';
 import { CodeScreen } from '@/features/account/CodeScreen';
+import { EmailScreen, type EmailMode } from '@/features/account/EmailScreen';
 import { LegalScreen } from '@/features/account/LegalScreen';
 import { PhoneScreen } from '@/features/account/PhoneScreen';
+import { ForgotPasswordScreen, ResetPasswordScreen } from '@/features/account/ResetPasswordScreen';
 import { SetupScreen } from '@/features/account/SetupScreen';
 import { WelcomeScreen } from '@/features/account/WelcomeScreen';
 import i18n from '@/i18n';
@@ -36,6 +38,7 @@ const phoneScreen = (props: { phone: string; error?: string; sending?: boolean; 
     offline={props.offline}
     onSend={() => go('code-empty')}
     onBack={() => go('welcome-none')}
+    onUseEmail={() => go('email-sign-in')}
   />
 );
 
@@ -54,6 +57,47 @@ const codeScreen = (props: { code: string; error?: string; confirming?: boolean;
     offline={props.offline}
     onResend={() => go('code-resent')}
     onBack={() => go('phone-typed')}
+  />
+);
+
+const email = 'client.abroad@example.com';
+
+const emailScreen =
+  (mode: EmailMode, props: { email?: string; password?: string; emailError?: string; passwordError?: string; error?: string; working?: boolean; offline?: boolean } = {}) =>
+  (go: Go) => (
+    <EmailScreen
+      mode={mode}
+      email={props.email ?? ''}
+      password={props.password ?? ''}
+      onChangeEmail={() => {}}
+      onChangePassword={() => {}}
+      emailError={props.emailError}
+      passwordError={props.passwordError}
+      error={props.error}
+      working={props.working ?? false}
+      offline={props.offline}
+      onSubmit={() => go(mode === 'sign-up' ? 'email-code' : 'setup-agreements')}
+      onSwitchMode={() => go(mode === 'sign-up' ? 'email-sign-in' : 'email-sign-up')}
+      onForgotPassword={() => go('forgot-password')}
+      onBack={() => go('phone-empty')}
+    />
+  );
+
+const resetScreen = (props: { code: string; password: string; codeError?: string; passwordError?: string; saving?: boolean; resendIn?: number }) => (go: Go) => (
+  <ResetPasswordScreen
+    sentTo={email}
+    code={props.code}
+    onChangeCode={() => {}}
+    password={props.password}
+    onChangePassword={() => {}}
+    codeError={props.codeError}
+    passwordError={props.passwordError}
+    saving={props.saving ?? false}
+    resendIn={props.resendIn ?? 0}
+    resending={false}
+    onSave={() => go('account-employer')}
+    onResend={() => go('reset-password')}
+    onBack={() => go('forgot-password')}
   />
 );
 
@@ -103,6 +147,40 @@ export const signInStates = {
   'code-wrong': codeScreen({ code: '', error: t('failure.codeWrong'), resendIn: 0 }),
   'code-resent': codeScreen({ code: '', resent: true, resendIn: 60 }),
   'code-offline': codeScreen({ code: '', offline: true, resendIn: 0 }),
+
+  'email-sign-in': emailScreen('sign-in'),
+  'email-sign-in-filled': emailScreen('sign-in', { email, password: 'site-diary-2026' }),
+  'email-wrong-password': emailScreen('sign-in', { email, password: 'site-diary-2026', error: t('failure.wrongPassword') }),
+  'email-signing-in': emailScreen('sign-in', { email, password: 'site-diary-2026', working: true }),
+  'email-sign-up': emailScreen('sign-up'),
+  'email-sign-up-weak': emailScreen('sign-up', { email, password: 'short', passwordError: t('password.problem.short') }),
+  'email-bad-address': emailScreen('sign-up', { email: 'client.abroad@', emailError: t('email.problem.malformed') }),
+  'email-offline': emailScreen('sign-in', { email, offline: true }),
+  'email-code': (go: Go) => (
+    <CodeScreen
+      sentTo={email}
+      channel="email"
+      note={t('code.existingAccount')}
+      code=""
+      onChangeCode={() => {}}
+      onConfirm={() => go('setup-agreements')}
+      confirming={false}
+      resendIn={48}
+      resending={false}
+      onResend={() => go('email-code')}
+      onBack={() => go('email-sign-up')}
+    />
+  ),
+  'forgot-password': (go: Go) => (
+    <ForgotPasswordScreen email="" onChangeEmail={() => {}} sending={false} onSend={() => go('reset-password')} onBack={() => go('email-sign-in')} />
+  ),
+  'forgot-password-sending': (go: Go) => (
+    <ForgotPasswordScreen email={email} onChangeEmail={() => {}} sending onSend={() => go('reset-password')} onBack={() => go('email-sign-in')} />
+  ),
+  'reset-password': resetScreen({ code: '', password: '', resendIn: 55 }),
+  'reset-password-filled': resetScreen({ code: '730184', password: 'new-site-diary-2026' }),
+  'reset-password-wrong-code': resetScreen({ code: '', password: 'new-site-diary-2026', codeError: t('failure.codeWrong') }),
+  'reset-password-saving': resetScreen({ code: '730184', password: 'new-site-diary-2026', saving: true }),
 
   'setup-loading': setup({ status: 'loading' }),
   'setup-applying': setup({ status: 'applying' }),

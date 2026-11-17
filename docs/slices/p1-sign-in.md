@@ -36,7 +36,10 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
        - Parts: Input, OTPInput, ChoiceBlock, CheckRow, FormError and the Bond mark.
        - Each screen is in every state on `/__states/sign-in`.
        - The routes keep signed-out, mid-setup and set-up people apart with `Stack.Protected`.
-     - **Second pass:** email and password, the email code, forgot and reset password, and account deletion (with step 4's `account-delete`). Then `/qa` and `/design-review` on the whole step.
+     - **Second pass:**
+       - Built: email and password, the email code, and forgot and reset password. The reset screen takes the code and the new password together.
+       - Auth's emails come from `supabase/templates`: the confirmation code, the reset code, and a notice when a password changes.
+       - Left: account deletion, with step 4's `account-delete`. Then `/qa` and `/design-review` on the whole step.
    - Email codes, not links: confirming an email and resetting a password both use a six-digit code from the email, so no deep link is needed before the app ID and domain exist.
    - The terms of use and the privacy notice are drafts. The app marks them as drafts until the owner approves the text (see What only the owner can do).
    - New components: Input and OTPInput.
