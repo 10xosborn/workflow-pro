@@ -27,6 +27,7 @@ select is(
 create temporary table allowed_functions (description text) on commit drop;
 insert into allowed_functions values
   ('public.confirm_age() definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.custom_access_token_hook(event jsonb) definer=true config={"search_path=\"\""} callers={supabase_auth_admin}'),
   ('public.delete_account(p_profile_id uuid) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.switch_role(p_role app_role) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.take_rate_limit(p_bucket text, p_key_hash text, p_limit integer, p_window_seconds integer) definer=true config={"search_path=\"\""} callers={service_role}');

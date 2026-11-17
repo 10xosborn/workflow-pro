@@ -78,6 +78,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_limits": {
+                  Row: {
+                    "bucket": string,"count": number,"created_at": string,"key_hash": string,"updated_at": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket": string,"count"?: number,"created_at"?: string,"key_hash": string,"updated_at"?: string,"window_start": string
+                  }
+                  Update: {
+                    "bucket"?: string,"count"?: number,"created_at"?: string,"key_hash"?: string,"updated_at"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
@@ -109,6 +123,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"custom_access_token_hook":
+{ Args: { "event": Json }; Returns: Json
+                           },
 "delete_account":
 { Args: { "p_profile_id": string }; Returns: undefined
                            },
@@ -136,7 +153,10 @@ isOneToOne: false
         to: "profiles"
         isOneToOne: true
         isSetofReturn: false
-      } }
+      } },
+"take_rate_limit":
+{ Args: { "p_bucket": string,"p_key_hash": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
+                           }
           }
           Enums: {
             "app_role": "worker"|"employer","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","profile_status": "active"|"suspended"|"deleted"
