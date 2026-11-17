@@ -3,35 +3,45 @@
 // could reach a hosted project passes --local.
 //   npm run db:start   start local Postgres with supabase/migrations applied
 //   npm run db:reset   rebuild the local database from supabase/migrations and supabase/seed.sql
-//   npm run db:test    install the test clock (supabase/test-setup/app_now.sql), then run the
-//                      pgTAP tests in supabase/tests
+//   npm run db:test    swap in the test clock (supabase/test-setup/app_now.sql), run the pgTAP tests
+//                      in supabase/tests, then put the plain clock back
 import { runSupabase } from './lib/supabase-cli.mjs';
 
+const dbRunning = 'npm run db:start (with Docker Desktop running)';
 const commands = {
   start: { steps: [['db', 'start']], fix: 'start Docker Desktop, then run npm run db:start again' },
-  reset: { steps: [['db', 'reset', '--local']], fix: 'npm run db:start (with Docker Desktop running), then npm run db:reset' },
+  reset: { steps: [['db', 'reset', '--local']], fix: `${dbRunning}, then npm run db:reset` },
   test: {
     steps: [
       ['db', 'query', '--local', '--file', 'supabase/test-setup/app_now.sql'],
       ['test', 'db', '--local'],
     ],
-    fix: 'npm run db:start (with Docker Desktop running), then npm run db:test',
+    // Runs even when a test fails, so the local database matches the migrations again and
+    // `supabase db diff` can't carry the test clock into a new migration.
+    always: ['db', 'query', '--local', '--file', 'supabase/test-setup/app_now_plain.sql'],
+    fix: `${dbRunning}, then npm run db:test`,
   },
 };
 
 const name = process.argv[2];
-const command = commands[name];
-if (!command) {
+if (!name || !Object.hasOwn(commands, name)) {
   console.error(`error[db_unknown_command]: no database command "${name ?? ''}"`);
   console.error(`fix: npm run db:${Object.keys(commands).join(', db:')}`);
   process.exit(1);
 }
+const command = commands[name];
 
+let failed = null;
 for (const args of command.steps) {
-  const result = runSupabase(args);
-  if (result.status !== 0) {
-    console.error(`error[db_${name}_failed]: supabase ${args.join(' ')} failed (the CLI printed why, above)`);
-    console.error(`fix: ${command.fix}`);
-    process.exit(1);
+  if (runSupabase(args).status !== 0) {
+    failed = args;
+    break;
   }
+}
+if (command.always && runSupabase(command.always).status !== 0 && !failed) failed = command.always;
+
+if (failed) {
+  console.error(`error[db_${name}_failed]: supabase ${failed.join(' ')} failed (the CLI printed why, above)`);
+  console.error(`fix: ${command.fix}`);
+  process.exit(1);
 }

@@ -7,13 +7,26 @@ import { fileURLToPath } from 'node:url';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
+function cliPath() {
+  try {
+    return join(dirname(createRequire(join(root, 'package.json')).resolve('supabase/package.json')), 'dist', 'supabase.js');
+  } catch {
+    console.error('error[supabase_cli_missing]: the Supabase CLI (the `supabase` dev dependency) is not installed');
+    console.error('fix: npm ci');
+    process.exit(1);
+  }
+}
+
 // Starts `supabase <args>` from the repo root with this same Node and no shell in between, as
 // expo-cli.mjs does for Expo. With `capture`, stdout comes back as text instead of printing.
 export function runSupabase(args, { capture = false } = {}) {
-  const cli = join(dirname(createRequire(join(root, 'package.json')).resolve('supabase/package.json')), 'dist', 'supabase.js');
-  return spawnSync(process.execPath, [cli, ...args], {
+  const result = spawnSync(process.execPath, [cliPath(), ...args], {
     cwd: root,
     stdio: capture ? ['ignore', 'pipe', 'inherit'] : 'inherit',
     encoding: 'utf8',
+    // The generated types grow with the schema; Node's default 1 MiB would cut them off.
+    maxBuffer: 64 * 1024 * 1024,
   });
+  if (result.error) console.error(result.error.message);
+  return result;
 }

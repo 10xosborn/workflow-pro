@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
-import { inflateSync } from 'node:zlib';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { inflateSync } from 'node:zlib';
 
 import { block, blocks, drawMark, encodePng, iconSpecs, markHalfDiagonal } from './bond-mark.mjs';
+import { buildTokens, readFrontMatter } from './tokens.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 const colours = { blue: '#004E89', orange: '#FF6B35', white: '#FFFFFF' };
 const at = (pixels, width, x, y) => [...pixels.subarray((y * width + x) * 4, (y * width + x) * 4 + 4)];
@@ -55,5 +61,18 @@ describe('the icon files', () => {
     const dataLength = png.readUInt32BE(33);
     const rows = inflateSync(png.subarray(41, 41 + dataLength));
     assert.equal(rows.length, (3 * 4 + 1) * 2);
+  });
+});
+
+describe('app.json', () => {
+  it("puts the splash and the Android icon on DESIGN.md's blue, the colour the icons are drawn for", () => {
+    const { colors } = buildTokens(readFrontMatter(readFileSync(join(root, 'DESIGN.md'), 'utf8')));
+    const { expo } = JSON.parse(readFileSync(join(root, 'apps', 'mobile', 'app.json'), 'utf8'));
+    const splash = expo.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === 'expo-splash-screen')[1];
+
+    assert.deepEqual(
+      [expo.android.adaptiveIcon.backgroundColor, splash.backgroundColor, splash.dark.backgroundColor],
+      [colors.blue, colors.blue, colors.blue],
+    );
   });
 });
