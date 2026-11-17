@@ -1,20 +1,145 @@
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
   
   "public": {
           Tables: {
-            [_ in never]: never
+            "admin_users": {
+                  Row: {
+                    "created_at": string,"granted_at": string,"granted_by": string | null,"profile_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"granted_at"?: string,"granted_by"?: string | null,"profile_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"granted_at"?: string,"granted_by"?: string | null,"profile_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "admin_users_granted_by_fkey"
+      columns: ["granted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "admin_users_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"consents": {
+                  Row: {
+                    "accepted_at": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["consent_kind"],"profile_id": string,"updated_at": string,"version": number,"withdrawn_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string,"created_at"?: string,"id"?: string,"kind": Database["public"]['Enums']["consent_kind"],"profile_id": string,"updated_at"?: string,"version": number,"withdrawn_at"?: string | null
+                  }
+                  Update: {
+                    "accepted_at"?: string,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["consent_kind"],"profile_id"?: string,"updated_at"?: string,"version"?: number,"withdrawn_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "consents_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ops_issues": {
+                  Row: {
+                    "code": string,"created_at": string,"id": string,"message": string | null,"ref": string | null,"resolved_at": string | null,"source": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"id"?: string,"message"?: string | null,"ref"?: string | null,"resolved_at"?: string | null,"source": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"id"?: string,"message"?: string | null,"ref"?: string | null,"resolved_at"?: string | null,"source"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "active_role": Database["public"]['Enums']["app_role"] | null,"age_confirmed_at": string | null,"created_at": string,"deleted_at": string | null,"email": string | null,"full_name": string | null,"id": string,"is_employer": boolean,"is_worker": boolean,"phone_e164": string | null,"phone_region": string | null,"quiet_end": string,"quiet_start": string,"status": Database["public"]['Enums']["profile_status"],"time_zone": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active_role"?: Database["public"]['Enums']["app_role"] | null,"age_confirmed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"full_name"?: string | null,"id": string,"is_employer"?: boolean,"is_worker"?: boolean,"phone_e164"?: string | null,"phone_region"?: never,"quiet_end"?: string,"quiet_start"?: string,"status"?: Database["public"]['Enums']["profile_status"],"time_zone"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active_role"?: Database["public"]['Enums']["app_role"] | null,"age_confirmed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"full_name"?: string | null,"id"?: string,"is_employer"?: boolean,"is_worker"?: boolean,"phone_e164"?: string | null,"phone_region"?: never,"quiet_end"?: string,"quiet_start"?: string,"status"?: Database["public"]['Enums']["profile_status"],"time_zone"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "confirm_age":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active_role": Database["public"]['Enums']["app_role"] | null,
+"age_confirmed_at": string | null,
+"created_at": string,
+"deleted_at": string | null,
+"email": string | null,
+"full_name": string | null,
+"id": string,
+"is_employer": boolean,
+"is_worker": boolean,
+"phone_e164": string | null,
+"phone_region": string | null,
+"quiet_end": string,
+"quiet_start": string,
+"status": Database["public"]['Enums']["profile_status"],
+"time_zone": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"delete_account":
+{ Args: { "p_profile_id": string }; Returns: undefined
+                           },
+"switch_role":
+{ Args: { "p_role": Database["public"]['Enums']["app_role"] }; Returns: {
+              "active_role": Database["public"]['Enums']["app_role"] | null,
+"age_confirmed_at": string | null,
+"created_at": string,
+"deleted_at": string | null,
+"email": string | null,
+"full_name": string | null,
+"id": string,
+"is_employer": boolean,
+"is_worker": boolean,
+"phone_e164": string | null,
+"phone_region": string | null,
+"quiet_end": string,
+"quiet_start": string,
+"status": Database["public"]['Enums']["profile_status"],
+"time_zone": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
-            [_ in never]: never
+            "app_role": "worker"|"employer","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","profile_status": "active"|"suspended"|"deleted"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -130,7 +255,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            
+            "app_role": ["worker", "employer"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"profile_status": ["active", "suspended", "deleted"]
           }
         }
 } as const

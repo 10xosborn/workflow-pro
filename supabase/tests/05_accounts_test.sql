@@ -3,7 +3,7 @@
 -- the 18+ confirmation, consents, and account deletion.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(52);
+select plan(53);
 
 -- Runs one statement as a Data API role, the way PostgREST would: that role, with the JWT claims in
 -- request.jwt.claims (sub, a one-factor aal unless p_claims says otherwise, and any extra claims).
@@ -152,6 +152,8 @@ select is(
   'ok 1',
   'a signed-in user reads only their own profile'
 );
+-- The helper can act as anon, so the refusals below come from the grants, not from the switch.
+select is(pg_temp.run_as('anon', null, 'select 1'), 'ok 1', 'the helper acts as a signed-out caller');
 select is(pg_temp.run_as('anon', null, 'select from public.profiles'), '42501', 'a signed-out caller can''t read profiles at all');
 select is(
   pg_temp.run_as(
