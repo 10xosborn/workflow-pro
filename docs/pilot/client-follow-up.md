@@ -1,6 +1,6 @@
 # Follow-up message to the client
 
-Send this in reply to the client's answers of 14 Nov 2026. Seven things are still open, and each one changes something in the app or the test.
+Send this in reply to the client's answers of 14 Nov 2026. Seven things are still open, and each one changes something in the app.
 
 ---
 
@@ -8,9 +8,9 @@ Hello [name],
 
 Thank you, your answers are exactly what I needed. Two things to tell you, then seven short questions.
 
-**The app won't be ready for 20 November.** So that you aren't left waiting, I'd like to run a two-week photo test over WhatsApp from the first day of the foundation. Each crew member sends one photo a day of two or three agreed spots, always from the same place and angle, and I send you a summary every Saturday. I'll need you and the foreman to help me choose the spots.
+**The app won't be ready for 20 November.** I'll tell you as soon as you can try it on your build.
 
-**About your worry**, whether the photos show where the building has really got to: the WhatsApp test can't prove that. The app will. Each photo taken in it carries the time and how far the phone was from your plot, and the same view is taken day after day, so progress can't be faked with an old or borrowed picture.
+**About your worry**, whether the photos show where the building has really got to: that's what the app is built for. Each photo taken in it carries the time and how far the phone was from your plot, and the same view is taken day after day, so progress can't be faked with an old or borrowed picture.
 
 My questions:
 

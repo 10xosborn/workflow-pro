@@ -1,5 +1,7 @@
 # The two-week photo test (no app needed)
 
+> **Cancelled on 17 Nov 2026** by the owner: the app serves any employer, not one client, and the test would take too much time (`docs/DECISIONS.md`). The steps stay here in case the test is wanted later.
+
 The owner approved this test on 1 Nov 2026 (TD-2 in `docs/DECISIONS.md`), to run once the client and the crew agree. They have agreed (14 Nov 2026), and the foundation work starts about 20 Nov, so it can start with the first working day.
 
 **What it tests:** whether a crew will send same-angle photos of named spots every working day, and whether that changes how often the client has to call the site. The app's site record depends on both.
