@@ -32,7 +32,7 @@ jobs:
       - run: npm ci
       # The generated tokens file must match DESIGN.md's front matter.
       - run: npm run tokens:check
-      - run: node --test scripts/lib/tokens.test.mjs scripts/lib/release-export.test.mjs scripts/dev-only.test.mjs
+      - run: node --test scripts/lib/tokens.test.mjs scripts/lib/release-export.test.mjs scripts/lib/bond-mark.test.mjs scripts/dev-only.test.mjs
       # The mobile type check first generates Expo's types, which a fresh checkout doesn't have.
       - run: npm run typecheck
       - run: npm test

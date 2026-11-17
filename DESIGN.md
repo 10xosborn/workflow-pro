@@ -457,7 +457,7 @@ Every interactive component has these states:
   - iOS: a 1024 px master.
   - Admin panel: a favicon of the mark.
 - **Never:** outline the blocks, add gradients or shadows, rotate the mark, recolour the top block, or set orange text.
-- **Status:** the concept is chosen; the final drawing and exports are still to make.
+- **Status:** the mark is drawn from this geometry by `npm run icons` (`scripts/icons.mjs`, 17 Nov 2026), which writes the app icon, the Android adaptive and monochrome icons, the splash image and the favicons. The splash image is 128 dp wide, inside the 192 dp circle of Android 12's 288 dp splash canvas. The wordmark is still to draw.
 
 ## Iconography
 
@@ -518,9 +518,9 @@ Every interactive component has these states:
 
 ## Pending
 
-- Final drawings of the Bond logo and the ten trade glyphs, and the app-icon exports.
+- Final drawings of the wordmark and the ten trade glyphs. (The Bond mark and the app-icon exports are drawn: see Logo and App Icon.)
 - How shared photos get their printed proof strip: an Edge Function (no new dependency), or a native view-capture library (needs the owner's approval).
-- The exact Android 12+ splash icon size and the Reanimated 4 version, checked against current docs at implementation.
+- The Reanimated 4 version, checked against current docs at implementation.
 - Dark mode is provisional and not in v1.
 
 ## Decisions Log
