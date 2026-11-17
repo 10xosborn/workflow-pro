@@ -30,7 +30,8 @@ as $$
   select format(
     '%s definer=%s config=%s callers=%s',
     'public.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')',
-    p.prosecdef,
+    -- ::text gives true or false; format's %s would give t or f.
+    p.prosecdef::text,
     coalesce(p.proconfig::text, '{}'),
     array(
       select case when a.grantee = 0 then 'public' else a.grantee::regrole::text end
