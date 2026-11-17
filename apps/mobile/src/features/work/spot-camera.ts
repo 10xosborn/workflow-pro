@@ -9,10 +9,10 @@ export type SpotCamera = {
   done: number;
   total: number;
   /**
-   * `framing`: the live view under the overlay. `captured`: the shot, to keep or retake.
-   * `camera-off`: the phone's camera permission is off.
+   * `starting`: the camera is starting. `framing`: the live view under the overlay. `captured`:
+   * the shot, to keep or retake. `camera-off`: the phone's camera permission is off.
    */
-  phase: 'framing' | 'captured' | 'camera-off';
+  phase: 'starting' | 'framing' | 'captured' | 'camera-off';
   /** What the overlay shows: the approved reference, the worker's last photo since it, or nothing saved. */
   reference: 'approved' | 'last-photo' | 'none';
   storageLow?: boolean;

@@ -68,7 +68,25 @@ describe("the client's project screen", () => {
     expect(screen.getByText('Nothing recorded yet')).toBeOnTheScreen();
     await userEvent.setup().press(screen.getAllByRole('link', { name: 'Record a payment made outside the app' })[0]);
 
-    expect(onRecordPayment).toHaveBeenCalledWith('kofi');
+    expect(onRecordPayment).toHaveBeenCalledWith('kofi-m2');
+  });
+
+  it('lists each week of a weekly contract on its own row, and records against the week pressed', async () => {
+    const onRecordPayment = jest.fn();
+    const project = clientProjectStates['item-waiting'].project;
+    const week = (id: string, endsOn: string) => ({
+      id, contractId: 'yaw', name: 'Yaw', item: { kind: 'week' as const, endsOn }, agreed: 60000, recorded: 0, confirmed: 0,
+    });
+    const payments = [week('yaw-week-to-24-oct', '2026-10-24T12:00:00Z'), week('yaw-week-to-31-oct', '2026-10-31T12:00:00Z')];
+    await render(
+      <ClientProjectScreen view={{ status: 'ready', project: { ...project, payments } }} tabs={tabs} renderPhoto={() => null} onRecordPayment={onRecordPayment} />,
+    );
+
+    expect(screen.getByText('Yaw · Week to Sat 24 Oct')).toBeOnTheScreen();
+    expect(screen.getByText('Yaw · Week to Sat 31 Oct')).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getAllByRole('link', { name: 'Record a payment made outside the app' })[1]);
+
+    expect(onRecordPayment).toHaveBeenCalledWith('yaw-week-to-31-oct');
   });
 
   it('offline: says when the saved copy is from, and an action that needs signal says so instead of running', async () => {

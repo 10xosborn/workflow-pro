@@ -53,8 +53,9 @@ export function Button({ label, onPress, kind = 'secondary', size = 'large', tra
       faceStyle={faceStyle}
       baseColor={disabled ? null : face.baseColor}
       radius={face.rounded}
-      // A button that is busy stands on its base but doesn't take another press.
-      onPress={loading ? undefined : onPress}
+      // Busy, the button stands on its base and takes no other press; switched off, it lies flat.
+      // Either way it stays the same control, so focus doesn't jump.
+      onPress={onPress}
       haptic={kind === 'primary'}
       role="button"
       // The words and the amount are separate texts; read them as one phrase.

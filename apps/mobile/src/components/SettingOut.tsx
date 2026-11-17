@@ -41,7 +41,8 @@ export function SettingOut({ pin, fix, settled, accessibilityLabel }: SettingOut
   const half = Math.min(width, height) / 2;
 
   // Metres to points: the ring fills about half the drawing, unless the phone is further out.
-  const ringMetres = pin.kind === 'none' ? 50 : pin.ringMetres;
+  // A ring of 0 m would leave nothing to scale the drawing by.
+  const ringMetres = pin.kind === 'none' ? 50 : Math.max(pin.ringMetres, 1);
   const reach = fix ? fix.metres + fix.accuracy : 0;
   const scale = half > 0 ? Math.min((half * 0.56) / ringMetres, reach > 0 ? (half - 10) / reach : Infinity) : 0;
   const ringR = ringMetres * scale;

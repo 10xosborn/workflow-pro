@@ -4,5 +4,7 @@
 // /__states: every screen in each of its states (README, Tier 0). Stop it with Ctrl+C.
 import { runExpo } from './lib/expo-cli.mjs';
 
-const child = runExpo(['start', '--web'], { ...process.env, EXPO_PUBLIC_APP_ENV: 'fixtures', EXPO_NO_TELEMETRY: '1' });
+// --localhost: only this PC can open the dev server. Expo's default serves it, and with it the
+// app's source, to everyone on the same Wi-Fi.
+const child = runExpo(['start', '--web', '--localhost'], { ...process.env, EXPO_PUBLIC_APP_ENV: 'fixtures', EXPO_NO_TELEMETRY: '1' });
 child.on('exit', (code) => process.exit(code ?? 1));

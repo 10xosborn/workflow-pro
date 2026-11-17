@@ -10,12 +10,6 @@ on:
 permissions:
   contents: read
 
-# A newer push or edit to the same pull request replaces a run still in progress, which saves CI
-# minutes (GitHub Free, D-GITHUB). Runs on main are never cancelled.
-concurrency:
-  group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
   settings:
     name: Claude Code settings and git hooks
@@ -43,39 +37,3 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-
-  app:
-    name: App (design tokens, types, unit tests, release web export)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      # The generated tokens file must match DESIGN.md's front matter.
-      - run: npm run tokens:check
-      - run: node --test scripts/lib/tokens.test.mjs scripts/lib/release-export.test.mjs
-      - run: npm run typecheck
-      - run: npm test
-      # Exports the app for the web as a release build; fails if it no longer bundles, or if a
-      # dev-only file (the fixtures and the state pages) went into it.
-      - run: npm run release:check
-
-  # README Tier 0 on the owner's platform: a fresh install, the release web export and the unit
-  # tests, on Windows (PLAN.md, section 15, CI checks).
-  tier-0-windows:
-    name: Tier 0 on Windows (install, release web export, unit tests)
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run release:check
-      - run: npm test

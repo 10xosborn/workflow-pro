@@ -37,7 +37,7 @@ export type ClientProjectScreenProps = {
   onSlabAction?: () => void;
   onOpenSpot?: (spotId: string) => void;
   onReviewWeek?: (weekId: string) => void;
-  onRecordPayment?: (contractId: string) => void;
+  onRecordPayment?: (paymentItemId: string) => void;
   onRetry?: () => void;
 };
 
@@ -305,13 +305,13 @@ function itemTitle(t: TFunction, name: string, item: ItemRef): string {
     : t('project.payments.week', { name, day: day(item.endsOn) });
 }
 
-function Payments({ payments, onRecord }: { payments: PaymentRecord[]; onRecord?: (contractId: string) => void }) {
+function Payments({ payments, onRecord }: { payments: PaymentRecord[]; onRecord?: (paymentItemId: string) => void }) {
   const { t } = useTranslation();
   if (payments.length === 0) return null;
   return (
     <Section title={t('project.payments.heading')}>
       {payments.map((payment) => (
-        <Block key={payment.contractId}>
+        <Block key={payment.id}>
           <View style={styles.spread}>
             <Text variant="body-strong" style={styles.rowWords}>
               {itemTitle(t, payment.name, payment.item)}
@@ -324,7 +324,7 @@ function Payments({ payments, onRecord }: { payments: PaymentRecord[]; onRecord?
             </View>
           </View>
           <Text variant="body">{paymentFact(t, payment)}</Text>
-          {onRecord ? <TextLink label={t('project.payments.record')} onPress={() => onRecord(payment.contractId)} /> : null}
+          {onRecord ? <TextLink label={t('project.payments.record')} onPress={() => onRecord(payment.id)} /> : null}
         </Block>
       ))}
     </Section>

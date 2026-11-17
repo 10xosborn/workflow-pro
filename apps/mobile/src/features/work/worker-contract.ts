@@ -6,7 +6,7 @@ import type { Issue, TradeKey } from '@/features/projects/client-project';
 /** The slab's fact and action, from the first row of the worker's order table that applies. */
 export type WorkerSlab =
   | { kind: 'not-checked-in' }
-  | { kind: 'photos-to-take'; checkedInAt: string; done: number; total: number; nextSpot: string }
+  | { kind: 'photos-to-take'; checkedInAt: string; done: number; total: number; nextSpot: string; nextSpotId: string }
   | { kind: 'changes-asked'; milestone: number }
   | { kind: 'can-submit'; milestone: number }
   | { kind: 'checked-out'; at: string }
@@ -51,4 +51,5 @@ export type WorkerContract = {
 export type WorkerContractView =
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; contract: WorkerContract; offline?: boolean };
+  /** `offlineSince` is when the saved copy was taken, while the phone has no signal. */
+  | { status: 'ready'; contract: WorkerContract; offlineSince?: string };

@@ -8,7 +8,7 @@ const kofi: WorkerContract = {
   trade: 'mason',
   pilot: true,
   now: '2026-10-30T09:20:00Z',
-  slab: { kind: 'photos-to-take', checkedInAt: '2026-10-30T07:12:00Z', done: 2, total: 4, nextSpot: 'Columns' },
+  slab: { kind: 'photos-to-take', checkedInAt: '2026-10-30T07:12:00Z', done: 2, total: 4, nextSpot: 'Columns', nextSpotId: 'columns' },
   today: { kind: 'in', at: '2026-10-30T07:12:00Z', metres: 31, accuracy: 12 },
   spotsLeft: [
     { spotId: 'columns', name: 'Columns' },
@@ -62,7 +62,7 @@ export const workerContractStates = {
   },
   offline: {
     status: 'ready',
-    offline: true,
+    offlineSince: '2026-10-30T07:40:00Z',
     contract: { ...kofi, today: { kind: 'in', at: '2026-10-30T07:12:00Z', metres: 31, accuracy: 12, queued: true } },
   },
   loading: { status: 'loading' },

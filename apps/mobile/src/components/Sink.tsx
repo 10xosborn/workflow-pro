@@ -55,11 +55,15 @@ export type SinkProps = {
   children: ReactNode;
 };
 
-/** A face on its base. With `onPress` and a base it presses in; otherwise it stands still. */
+/**
+ * A face on its base. With `onPress` it is a control and presses in. Switched off or busy, it
+ * stays the same control, so keyboard and screen-reader focus stay on it, but it takes no press.
+ * Without `onPress` it stands still.
+ */
 export function Sink(props: SinkProps) {
-  const { onPress, baseColor } = props;
-  if (onPress === undefined || baseColor === null) return <Still {...props} />;
-  return <Pressing {...props} onPress={onPress} baseColor={baseColor} />;
+  const { onPress } = props;
+  if (onPress === undefined) return <Still {...props} />;
+  return <Pressing {...props} onPress={onPress} />;
 }
 
 function Still({ faceStyle, baseColor, radius, role, label, disabled, busy, testID, style, children }: SinkProps) {
@@ -96,10 +100,12 @@ function Pressing({
   haptic = false,
   role = 'button',
   label,
+  disabled = false,
+  busy = false,
   testID,
   style,
   children,
-}: SinkProps & { onPress: () => void; baseColor: string }) {
+}: SinkProps & { onPress: () => void }) {
   const reduceMotion = useReducedMotion();
   const sunk = useSharedValue(0);
   const lifted = useSharedValue(0);
@@ -112,6 +118,7 @@ function Pressing({
   });
 
   const goDown = () => {
+    if (busy) return;
     if (haptic && Platform.OS !== 'web') {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
     }
@@ -130,18 +137,23 @@ function Pressing({
     <Pressable
       role={role}
       aria-label={label}
+      aria-busy={busy}
+      // Switched off: no press, and read out as off. Busy: read out as busy, and no second press.
+      disabled={disabled}
       testID={testID}
-      onPress={onPress}
+      onPress={busy ? undefined : onPress}
       onPressIn={goDown}
       onPressOut={comeUp}
-      onHoverIn={() => lifted.set(withTiming(1, { duration: hoverMs }))}
+      onHoverIn={() => {
+        if (!disabled && !busy) lifted.set(withTiming(1, { duration: hoverMs }));
+      }}
       onHoverOut={() => lifted.set(withTiming(0, { duration: hoverMs }))}
       onFocus={(event) => setFocusRing(cameFromKeyboard(event))}
       onBlur={() => setFocusRing(false)}
       style={[styles.root, shape, focusRing ? styles.focusRing : styles.noRing, style]}
     >
-      <View style={[styles.base, shape, { backgroundColor: baseColor }]} />
-      <Animated.View style={[faceStyle, shape, face]}>{children}</Animated.View>
+      {baseColor === null ? null : <View style={[styles.base, shape, { backgroundColor: baseColor }]} />}
+      <Animated.View style={[faceStyle, shape, baseColor === null ? styles.flat : face]}>{children}</Animated.View>
     </Pressable>
   );
 }

@@ -28,6 +28,7 @@ export default function CheckInPage() {
       onCheckIn={set('checked-in')}
       onTryAgain={set('improving')}
       onCheckInAnyway={backToWork}
+      onRetry={state === 'error' ? set('improving') : undefined}
       onOpenMaps={() => {
         Linking.openURL(mapsUrl).catch(() => {});
       }}

@@ -83,11 +83,12 @@ describe("the worker's active contract, pilot mode", () => {
 
   it('offline, a check-in waits on the phone, and submitting says it needs signal', async () => {
     await show('offline');
+    expect(screen.getByText("You're offline. Showing what was saved at 07:40.")).toBeOnTheScreen();
     expect(screen.getByText('Saved on your phone. It will send when you have signal.')).toBeOnTheScreen();
 
     const onSlabAction = jest.fn();
     await render(
-      <WorkerContractScreen view={{ ...workerContractStates['can-submit'], offline: true }} tabs={tabs} onSlabAction={onSlabAction} />,
+      <WorkerContractScreen view={{ ...workerContractStates['can-submit'], offlineSince: '2026-10-30T07:40:00Z' }} tabs={tabs} onSlabAction={onSlabAction} />,
     );
     await userEvent.setup().press(screen.getByRole('button', { name: "Needs signal. Try again when you're online.", disabled: true }));
     expect(onSlabAction).not.toHaveBeenCalled();

@@ -19,8 +19,9 @@ export type ItemRef = { kind: 'milestone'; number: number } | { kind: 'week'; en
 
 /** The slab's fact and action, from the first row of section 14's order table that applies. */
 export type SlabState =
-  | { kind: 'item-waiting'; name: string; days: number; item: ItemRef }
-  | { kind: 'record-payment'; name: string; item: ItemRef }
+  // `itemId` is the payment item the slab's action opens.
+  | { kind: 'item-waiting'; itemId: string; name: string; days: number; item: ItemRef }
+  | { kind: 'record-payment'; itemId: string; name: string; item: ItemRef }
   | { kind: 'up-to-date'; onSite: number }
   | { kind: 'waiting-for-crew' };
 
@@ -57,7 +58,8 @@ export type DayRow =
 
 export type Issue = { id: string; title: string; by: string; at: string };
 
-export type PaymentRecord = { contractId: string; name: string; item: ItemRef; agreed: number; recorded: number; confirmed: number };
+/** One payment item (a milestone, or a week of work) and what has been paid against it; `id` is the item's own. */
+export type PaymentRecord = { id: string; contractId: string; name: string; item: ItemRef; agreed: number; recorded: number; confirmed: number };
 
 export type ProjectOverview = {
   name: string;

@@ -1,7 +1,15 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { render, screen, userEvent } from '@testing-library/react-native';
+import * as Haptics from 'expo-haptics';
 
 import { checkInStates, type CheckInState } from '@/dev/fixtures/check-in';
+
+jest.mock('expo-haptics', () => ({
+  notificationAsync: jest.fn(() => Promise.resolve()),
+  impactAsync: jest.fn(() => Promise.resolve()),
+  NotificationFeedbackType: { Success: 'success' },
+  ImpactFeedbackStyle: { Light: 'light' },
+}));
 
 import { CheckInScreen, type CheckInScreenProps } from '../CheckInScreen';
 
@@ -86,5 +94,34 @@ describe('check-in', () => {
 
     expect(onOpenMaps).toHaveBeenCalledTimes(1);
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives the success tick at the moment of checking in, once', async () => {
+    const success = jest.mocked(Haptics.notificationAsync);
+    success.mockClear();
+    const { rerender } = await render(<CheckInScreen view={checkInStates.improving} />);
+    expect(success).not.toHaveBeenCalled();
+
+    await rerender(<CheckInScreen view={checkInStates['checked-in']} />);
+
+    expect(success).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives no success tick when the screen opens on a check-in that's already done", async () => {
+    const success = jest.mocked(Haptics.notificationAsync);
+    success.mockClear();
+
+    await render(<CheckInScreen view={checkInStates['checked-in']} />);
+
+    expect(success).not.toHaveBeenCalled();
+  });
+
+  it("when check-in can't load, says so and offers to try again", async () => {
+    const onRetry = jest.fn();
+    await show('error', { onRetry });
+
+    expect(screen.getByText("Check-in couldn't load. Check your signal, then try again.")).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });

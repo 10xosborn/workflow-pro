@@ -1,8 +1,15 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { render, screen, userEvent } from '@testing-library/react-native';
+import * as Haptics from 'expo-haptics';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { spotSeriesStates, type SpotSeriesState } from '@/dev/fixtures/spot-series';
+
+jest.mock('expo-haptics', () => ({
+  selectionAsync: jest.fn(() => Promise.resolve()),
+  impactAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Light: 'light' },
+}));
 
 import { SpotSeriesScreen, type SpotSeriesScreenProps } from '../SpotSeriesScreen';
 
@@ -76,5 +83,22 @@ describe('one spot, day by day', () => {
     await show('error', { onRetry });
     await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('ticks when the client moves to another day, not when the photos finish loading', async () => {
+    const tick = jest.mocked(Haptics.selectionAsync);
+    tick.mockClear();
+    const at = (state: SpotSeriesState) => (
+      <GestureHandlerRootView>
+        <SpotSeriesScreen view={spotSeriesStates[state]('front')} renderPhoto={() => null} />
+      </GestureHandlerRootView>
+    );
+    const { rerender } = await render(at('loading'));
+
+    await rerender(at('ready'));
+    expect(tick).not.toHaveBeenCalled();
+
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Previous day' }));
+    expect(tick).toHaveBeenCalledTimes(1);
   });
 });

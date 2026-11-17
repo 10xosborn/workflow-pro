@@ -44,7 +44,7 @@ export function MasonsLine({ pegs, pilot, accessibilityLabel }: MasonsLineProps)
     const align = left > centred ? 'left' : left < centred ? 'right' : 'center';
     return (
       <Text
-        key={peg.label}
+        key={index}
         variant="caption"
         color={peg.done ? 'ink' : 'ink-secondary'}
         numberOfLines={1}
@@ -66,10 +66,10 @@ export function MasonsLine({ pegs, pilot, accessibilityLabel }: MasonsLineProps)
               const to = xOf(index + 1);
               // A stretch is taut once the peg it reaches is done.
               return peg.done ? (
-                <Path key={peg.label} d={`M${from} ${lineY}H${to}`} stroke={colors.ink} strokeWidth={3} />
+                <Path key={index} d={`M${from} ${lineY}H${to}`} stroke={colors.ink} strokeWidth={3} />
               ) : (
                 <Path
-                  key={peg.label}
+                  key={index}
                   d={`M${from} ${lineY}Q${(from + to) / 2} ${lineY + sag * 2} ${to} ${lineY}`}
                   stroke={colors['ink-secondary']}
                   strokeWidth={2}
@@ -80,9 +80,9 @@ export function MasonsLine({ pegs, pilot, accessibilityLabel }: MasonsLineProps)
             })}
             {pegs.map((peg, index) =>
               peg.done ? (
-                <Circle key={peg.label} cx={xOf(index)} cy={lineY} r={pegRadius} fill={doneColour} />
+                <Circle key={index} cx={xOf(index)} cy={lineY} r={pegRadius} fill={doneColour} />
               ) : (
-                <Circle key={peg.label} cx={xOf(index)} cy={lineY} r={pegRadius - 1} fill={colors.white} stroke={colors['ink-secondary']} strokeWidth={2} />
+                <Circle key={index} cx={xOf(index)} cy={lineY} r={pegRadius - 1} fill={colors.white} stroke={colors['ink-secondary']} strokeWidth={2} />
               ),
             )}
             {/* Done pegs carry a check in the normal mode, where green means money moved. */}
@@ -91,7 +91,7 @@ export function MasonsLine({ pegs, pilot, accessibilityLabel }: MasonsLineProps)
               : pegs.map((peg, index) =>
                   peg.done ? (
                     <Path
-                      key={`check-${peg.label}`}
+                      key={index}
                       d={`M${xOf(index) - 3.5} ${lineY}l2.5 2.5l4.5-5`}
                       stroke={colors.white}
                       strokeWidth={2}

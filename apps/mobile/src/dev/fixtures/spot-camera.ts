@@ -4,6 +4,7 @@ import type { SpotCamera } from '@/features/work/spot-camera';
 const columns: SpotCamera = { projectName: 'House at Kasoa', spotName: 'Columns', done: 2, total: 4, phase: 'framing', reference: 'approved' };
 
 export const spotCameraStates = {
+  starting: { ...columns, phase: 'starting' },
   framing: columns,
   captured: { ...columns, phase: 'captured' },
   'last-photo': { ...columns, reference: 'last-photo' },

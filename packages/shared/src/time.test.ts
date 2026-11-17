@@ -23,6 +23,12 @@ describe('Ghana time', () => {
     expect(ghanaTimeAgainst('America/Los_Angeles', new Date('2026-07-15T12:00:00Z')).city).toBe('Los Angeles');
   });
 
+  it('treats a phone with no zone, or a zone it does not know, as being on Ghana time', () => {
+    const at = new Date('2026-07-15T12:00:00Z');
+    expect(ghanaTimeAgainst(null, at)).toEqual({ minutes: 0, city: 'Accra', inGhana: true });
+    expect(ghanaTimeAgainst('Mars/Olympus_Mons', at)).toEqual({ minutes: 0, city: 'Accra', inGhana: true });
+  });
+
   it("knows when the viewer is in Ghana's own zone", () => {
     expect(ghanaTimeAgainst(ghanaTimeZone, new Date('2026-07-15T12:00:00Z'))).toEqual({ minutes: 0, city: 'Accra', inGhana: true });
   });

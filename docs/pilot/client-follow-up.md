@@ -10,7 +10,7 @@ Thank you, your answers are exactly what I needed. Two things to tell you, then 
 
 **The app won't be ready for 20 November.** I'll tell you as soon as you can try it on your build.
 
-**About your worry**, whether the photos show where the building has really got to: that's what the app is built for. Each photo taken in it carries the time and how far the phone was from your plot, and the same view is taken day after day, so progress can't be faked with an old or borrowed picture.
+**About your worry**, whether the photos show where the building has really got to: that's what the app is built for. Each photo taken in it carries the time and how far the phone was from your plot, and the same view is taken day after day. Photos come only from the app's own camera during a check-in, so an old or borrowed picture can't be sent instead, and a check-in far from your plot is held for review rather than counted.
 
 My questions:
 

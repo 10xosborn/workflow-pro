@@ -33,6 +33,7 @@ export const checkInStates = {
     checkIn: { ...base, outcome: { kind: 'checked-in', at: '2026-10-30T07:12:00Z', fix: { metres: 18, bearing: 40, accuracy: 6 }, queued: true } },
   },
   loading: { status: 'loading', projectName: base.projectName },
+  error: { status: 'error', projectName: base.projectName },
 } satisfies Record<string, CheckInView>;
 
 export type CheckInState = keyof typeof checkInStates;

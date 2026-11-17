@@ -1,13 +1,14 @@
 import { formatGhanaTime } from '@workflow-pro/shared';
 import * as Haptics from 'expo-haptics';
 import type { TFunction } from 'i18next';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Block } from '@/components/Block';
 import { Button, TextLink } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { PlumbBob } from '@/components/PlumbBob';
 import { RowSkeleton } from '@/components/RowSkeleton';
 import { ScreenTitle } from '@/components/ScreenTitle';
@@ -27,6 +28,7 @@ export type CheckInScreenProps = {
   onTryAgain?: () => void;
   onCheckInAnyway?: () => void;
   onOpenMaps?: () => void;
+  onRetry?: () => void;
 };
 
 // The sentence beside the plumb bob (PLAN.md, section 14, the check-in table). The worker is told
@@ -64,15 +66,20 @@ function fixOf(outcome: Outcome) {
  * the fix is good and inside the ring, the bob settles, the dot settles inside the ring and the
  * phone gives a success tick: DESIGN.md's one authored moment. A pushed screen, so no tabs.
  */
-export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAnyway, onOpenMaps }: CheckInScreenProps) {
+export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAnyway, onOpenMaps, onRetry }: CheckInScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const outcome = view.status === 'ready' ? view.checkIn.outcome.kind : undefined;
 
+  // The success tick marks the moment of checking in: the outcome turning to checked-in while the
+  // screen is open, never a screen that opens on a check-in already done.
+  const before = useRef(outcome);
   useEffect(() => {
-    if (outcome === 'checked-in' && Platform.OS !== 'web') {
+    const moment = outcome === 'checked-in' && before.current !== undefined && before.current !== 'checked-in';
+    if (moment && Platform.OS !== 'web') {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     }
+    before.current = outcome;
   }, [outcome]);
 
   const project = view.status === 'ready' ? view.checkIn.projectName : view.projectName;
@@ -84,7 +91,11 @@ export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAn
         <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
           <ScreenTitle context={project} title={t('checkIn.title')} back={back} />
           <View style={styles.body}>
-            <RowSkeleton rows={2} accessibilityLabel={t('checkIn.findingMore')} />
+            {view.status === 'loading' ? (
+              <RowSkeleton rows={2} accessibilityLabel={t('checkIn.loading')} />
+            ) : (
+              <EmptyState message={t('checkIn.loadFailed')} action={onRetry ? { label: t('state.retry'), onPress: onRetry } : undefined} />
+            )}
           </View>
         </ScrollView>
         <Slab fact={t('checkIn.notYet')} />

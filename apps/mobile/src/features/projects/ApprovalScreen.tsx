@@ -103,7 +103,8 @@ export function ApprovalScreen(props: ApprovalScreenProps) {
                 [t('approval.evidence.gaps'), evidence.gapDays],
                 [t('approval.evidence.held'), evidence.held],
               ].map(([label, figure], index) => (
-                <View key={String(label)} style={[styles.row, index > 0 && styles.rowLine]}>
+                // A fixed list in a fixed order, so each row's place is its key.
+                <View key={index} style={[styles.row, index > 0 && styles.rowLine]}>
                   <Text variant="body" style={styles.rowWords}>
                     {label}
                   </Text>

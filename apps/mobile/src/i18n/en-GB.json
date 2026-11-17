@@ -32,6 +32,7 @@
   "state.offline": "You're offline. Showing what was saved at {{time}}.",
   "state.needsSignal": "Needs signal. Try again when you're online.",
   "state.retry": "Try again",
+  "state.crashed": "Something went wrong on this screen. Try again.",
   "nav.backTo": "Back to {{place}}",
 
   "project.context": "Projects",
@@ -195,6 +196,8 @@
   "work.slab.nextDay": "Next working day {{day}}",
 
   "checkIn.title": "Check in",
+  "checkIn.loading": "Loading check-in",
+  "checkIn.loadFailed": "Check-in couldn't load. Check your signal, then try again.",
   "checkIn.finding": "Finding your location · accurate to {{accuracy}} m",
   "checkIn.findingMore": "It settles once your location is accurate enough.",
   "checkIn.good": "{{metres}} m from the site pin, accurate to {{accuracy}} m",
@@ -215,6 +218,7 @@
   "checkIn.anyway": "Check in anyway. It will be checked before it counts.",
 
   "camera.slab": "{{spot}} · {{done}} of {{total}} spots today",
+  "camera.starting": "Starting the camera",
   "camera.take": "Take photo",
   "camera.use": "Use photo",
   "camera.retake": "Retake",

@@ -80,4 +80,11 @@ describe('the spot camera', () => {
 
     expect(screen.getByText('Your phone is almost full. Photos waiting to send are kept; free some space to take more.')).toBeOnTheScreen();
   });
+
+  it('while the camera starts, says so and offers no photo yet', async () => {
+    await show('starting', { onTakePhoto: jest.fn() });
+
+    expect(screen.getByRole('progressbar', { name: 'Starting the camera', busy: true })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Take photo' })).toBeNull();
+  });
 });

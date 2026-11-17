@@ -8,7 +8,7 @@ const pilotWeek: ProjectOverview = {
   viewerZone: 'America/Detroit',
   now: '2026-10-30T16:45:00Z',
   pilot: true,
-  slab: { kind: 'item-waiting', name: 'Kofi', days: 4, item: { kind: 'milestone', number: 2 } },
+  slab: { kind: 'item-waiting', itemId: 'kofi-m2', name: 'Kofi', days: 4, item: { kind: 'milestone', number: 2 } },
   onSite: [
     { id: 'kofi', name: 'Kofi Mensah', trade: 'mason', status: { kind: 'in', since: '2026-10-30T07:12:00Z', metres: 31, accuracy: 12 } },
     { id: 'yaw', name: 'Yaw Boateng', trade: 'labourer', status: { kind: 'in', since: '2026-10-30T07:40:00Z', metres: 18, accuracy: 8 } },
@@ -40,8 +40,8 @@ const pilotWeek: ProjectOverview = {
   ],
   issues: [{ id: 'cement', title: 'Cement not delivered', by: 'Kofi', at: '2026-10-30T08:20:00Z' }],
   payments: [
-    { contractId: 'kofi', name: 'Kofi', item: { kind: 'milestone', number: 2 }, agreed: 600000, recorded: 300000, confirmed: 300000 },
-    { contractId: 'yaw', name: 'Yaw', item: { kind: 'week', endsOn: '2026-10-24T12:00:00Z' }, agreed: 60000, recorded: 0, confirmed: 0 },
+    { id: 'kofi-m2', contractId: 'kofi', name: 'Kofi', item: { kind: 'milestone', number: 2 }, agreed: 600000, recorded: 300000, confirmed: 300000 },
+    { id: 'yaw-week-to-24-oct', contractId: 'yaw', name: 'Yaw', item: { kind: 'week', endsOn: '2026-10-24T12:00:00Z' }, agreed: 60000, recorded: 0, confirmed: 0 },
   ],
 };
 
@@ -49,7 +49,7 @@ export const clientProjectStates = {
   'item-waiting': { status: 'ready', project: pilotWeek },
   'record-payment': {
     status: 'ready',
-    project: { ...pilotWeek, slab: { kind: 'record-payment', name: 'Kofi', item: { kind: 'milestone', number: 2 } } },
+    project: { ...pilotWeek, slab: { kind: 'record-payment', itemId: 'kofi-m2', name: 'Kofi', item: { kind: 'milestone', number: 2 } } },
   },
   'up-to-date': { status: 'ready', project: { ...pilotWeek, slab: { kind: 'up-to-date', onSite: 3 }, waiting: [] } },
   offline: { status: 'ready', project: pilotWeek, offlineSince: '2026-10-30T07:40:00Z' },

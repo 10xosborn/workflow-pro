@@ -56,12 +56,13 @@ export function SpotSeriesScreen({ view, renderPhoto, onBack, onRetry }: SpotSer
   const selected = Math.min(asked ?? latestPhoto(days), Math.max(days.length - 1, 0));
   const [trackWidth, setTrackWidth] = useState(0);
 
-  // A light tick from the phone each time the day changes, as the finger crosses it.
+  // A light tick from the phone each time the client moves to another day, as the finger crosses
+  // it. The day the screen opens on, once the photos have loaded, is no move of theirs.
   const ticked = useRef(selected);
   useEffect(() => {
-    if (ticked.current !== selected && Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
+    if (asked !== null && ticked.current !== selected && Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
     ticked.current = selected;
-  }, [selected]);
+  }, [asked, selected]);
 
   const choose = (index: number) => setAsked(Math.max(0, Math.min(days.length - 1, index)));
   const dayAt = (x: number) => (trackWidth > 0 ? Math.floor((x / trackWidth) * days.length) : selected);

@@ -36,6 +36,15 @@ describe('Button', () => {
 
     expect(screen.getByText('Approve work')).toHaveStyle({ color: '#111111' });
   });
+
+  it('stays the same control when it goes busy, so keyboard and screen-reader focus stay on it', async () => {
+    const { rerender } = await render(<Button kind="primary" label="Approve work" onPress={() => {}} />);
+    const before = screen.getByRole('button', { name: 'Approve work' });
+
+    await rerender(<Button kind="primary" label="Approve work" loading onPress={() => {}} />);
+
+    expect(screen.getByRole('button', { name: 'Approve work', busy: true })).toBe(before);
+  });
 });
 
 describe('TextLink', () => {

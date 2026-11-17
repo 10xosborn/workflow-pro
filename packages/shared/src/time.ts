@@ -35,14 +35,22 @@ export type GhanaTimeAgainst = {
   inGhana: boolean;
 };
 
-/** How Ghana time compares with the viewer's at the moment `at`. */
-export function ghanaTimeAgainst(viewerZone: string, at: Date): GhanaTimeAgainst {
+/**
+ * How Ghana time compares with the viewer's at the moment `at`. A phone that reports no zone, or a
+ * zone this engine doesn't know, counts as being on Ghana time: every time shown is Ghana time
+ * anyway, and only the comparison with the viewer's own is left out.
+ */
+export function ghanaTimeAgainst(viewerZone: string | null | undefined, at: Date): GhanaTimeAgainst {
+  const ghana: GhanaTimeAgainst = { minutes: 0, city: 'Accra', inGhana: true };
+  if (!viewerZone || viewerZone === ghanaTimeZone) return ghana;
+  let viewerOffset: number;
+  try {
+    viewerOffset = zoneOffsetMinutes(viewerZone, at);
+  } catch {
+    return ghana;
+  }
   const last = viewerZone.split('/').pop() ?? viewerZone;
-  return {
-    minutes: zoneOffsetMinutes(ghanaTimeZone, at) - zoneOffsetMinutes(viewerZone, at),
-    city: last.replace(/_/g, ' '),
-    inGhana: viewerZone === ghanaTimeZone,
-  };
+  return { minutes: zoneOffsetMinutes(ghanaTimeZone, at) - viewerOffset, city: last.replace(/_/g, ' '), inGhana: false };
 }
 
 /** The Ghana time of day, such as "07:12". */

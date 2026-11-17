@@ -65,7 +65,8 @@ export function WorkerContractScreen(props: WorkerContractScreenProps) {
     );
   }
 
-  const { contract, offline = false } = view;
+  const { contract, offlineSince } = view;
+  const offline = offlineSince !== undefined;
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
@@ -75,6 +76,7 @@ export function WorkerContractScreen(props: WorkerContractScreenProps) {
           timeLine={t('work.subtitle', { trade: t(`trade.${contract.trade}`), client: contract.clientName })}
         />
         <View style={styles.body}>
+          {offline ? <Banner message={t('state.offline', { time: time(offlineSince) })} /> : null}
           {contract.pilot ? <Banner message={t('work.pilotNotice')} /> : null}
           <Today today={contract.today} onCheckOut={props.onCheckOut} />
           <SpotsLeft spots={contract.spotsLeft} onTakePhoto={props.onTakePhoto} />

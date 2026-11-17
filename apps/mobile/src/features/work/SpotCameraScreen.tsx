@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
+import { PlumbBob } from '@/components/PlumbBob';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Slab, type SlabProps } from '@/components/Slab';
 import { Text } from '@/components/Text';
@@ -62,6 +63,13 @@ export function SpotCameraScreen({ view, viewfinder, reference, still, onBack, o
               message={t('camera.off')}
               action={onOpenSettings ? { label: t('camera.openSettings'), onPress: onOpenSettings } : undefined}
             />
+          ) : view.phase === 'starting' ? (
+            <View role="progressbar" aria-label={t('camera.starting')} aria-busy accessible style={[styles.frame, styles.starting]}>
+              <PlumbBob tone="on-blue" size={64} />
+              <Text variant="body-strong" color="white">
+                {t('camera.starting')}
+              </Text>
+            </View>
           ) : view.phase === 'captured' ? (
             <>
               <View role="img" aria-label={t('camera.still', { spot: view.spotName })} accessible style={styles.frame}>
@@ -107,4 +115,5 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: spacing.lg, gap: spacing.md },
   // A portrait frame, as the phone holds the camera, with the photo corners of DESIGN.md.
   frame: { width: '100%', aspectRatio: 3 / 4, borderRadius: rounded['photo-in-block'], overflow: 'hidden', backgroundColor: colors.ink },
+  starting: { alignItems: 'center', justifyContent: 'center', gap: spacing.md },
 });

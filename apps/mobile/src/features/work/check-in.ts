@@ -21,4 +21,7 @@ export type CheckIn = {
   clockMinutesOut?: number;
 };
 
-export type CheckInView = { status: 'ready'; checkIn: CheckIn } | { status: 'loading'; projectName: string };
+export type CheckInView =
+  | { status: 'ready'; checkIn: CheckIn }
+  | { status: 'loading'; projectName: string }
+  | { status: 'error'; projectName: string };
