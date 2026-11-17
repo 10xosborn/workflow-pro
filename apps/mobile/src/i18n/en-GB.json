@@ -212,5 +212,18 @@
   "checkIn.notYet": "Not checked in yet",
   "checkIn.checkedIn": "Checked in {{time}}",
   "checkIn.tryAgain": "Try again",
-  "checkIn.anyway": "Check in anyway. It will be checked before it counts."
+  "checkIn.anyway": "Check in anyway. It will be checked before it counts.",
+
+  "camera.slab": "{{spot}} · {{done}} of {{total}} spots today",
+  "camera.take": "Take photo",
+  "camera.use": "Use photo",
+  "camera.retake": "Retake",
+  "camera.hint": "Line up the view with the faint reference photo. Hold the picture to see the reference clearly.",
+  "camera.hintLastPhoto": "Line up the view with your last photo of this spot. Hold the picture to see it clearly.",
+  "camera.noReference": "No reference saved on this phone. Take the photo anyway.",
+  "camera.off": "Turn on the camera for WorkFlow Pro in Settings to take site photos.",
+  "camera.openSettings": "Open Settings",
+  "camera.storageLow": "Your phone is almost full. Photos waiting to send are kept; free some space to take more.",
+  "camera.view": "Camera view of {{spot}}",
+  "camera.still": "Your photo of {{spot}}"
 }

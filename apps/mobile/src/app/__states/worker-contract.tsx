@@ -23,16 +23,22 @@ export default function WorkerContractStates() {
     { key: 'earnings', label: t('tabs.earnings'), icon: 'coins', onPress: toPicker },
     { key: 'profile', label: t('tabs.profile'), icon: 'user-circle', onPress: toPicker },
   ];
-  const photo = go(demo.photo);
+  const openCamera = () => router.push({ pathname: '/__states/spot-camera', params: { state: 'framing' } });
   const answer = go(demo.answer);
 
   return (
     <WorkerContractScreen
       view={workerContractStates[state]}
       tabs={tabs}
-      // "Check in" opens check-in; the other slab actions move the demo on.
-      onSlabAction={state === 'not-checked-in' ? () => router.push({ pathname: '/__states/check-in', params: { state: 'improving' } }) : go(demo.slab)}
-      onTakePhoto={photo ? () => photo() : undefined}
+      // "Check in" opens check-in and "Take photo" the camera; the other slab actions move the demo on.
+      onSlabAction={
+        state === 'not-checked-in'
+          ? () => router.push({ pathname: '/__states/check-in', params: { state: 'improving' } })
+          : workerContractStates[state].status === 'ready' && workerContractStates[state].contract.slab.kind === 'photos-to-take'
+            ? openCamera
+            : go(demo.slab)
+      }
+      onTakePhoto={demo.photo ? openCamera : undefined}
       onCheckOut={go(demo.checkOut)}
       onAnswerPayment={answer ? () => answer() : undefined}
       onRetry={go(demo.retry)}

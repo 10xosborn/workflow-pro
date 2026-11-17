@@ -1,0 +1,83 @@
+import { describe, expect, it, jest } from '@jest/globals';
+import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { View } from 'react-native';
+
+import { spotCameraStates, type SpotCameraState } from '@/dev/fixtures/spot-camera';
+
+import { SpotCameraScreen, type SpotCameraScreenProps } from '../SpotCameraScreen';
+
+function show(state: SpotCameraState, handlers: Partial<SpotCameraScreenProps> = {}) {
+  return render(
+    <SpotCameraScreen
+      view={spotCameraStates[state]}
+      viewfinder={<View testID="viewfinder" />}
+      reference={<View testID="reference" />}
+      still={<View testID="still" />}
+      {...handlers}
+    />,
+  );
+}
+
+describe('the spot camera', () => {
+  it('says which spot and how many are done, and takes the photo from the slab', async () => {
+    const onTakePhoto = jest.fn();
+    await show('framing', { onTakePhoto });
+
+    expect(screen.getByText('Columns · 2 of 4 spots today')).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Take photo' }));
+
+    expect(onTakePhoto).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the reference faintly over the view, and clearly while the picture is held', async () => {
+    await show('framing');
+    const overlay = () => screen.getByTestId('reference').parent;
+    const picture = screen.getByRole('img', { name: 'Camera view of Columns' });
+
+    expect(overlay()).toHaveStyle({ opacity: 0.35 });
+    // Finger down, then up: the press events a hold sends, one at a time.
+    await fireEvent(picture, 'pressIn');
+    expect(overlay()).toHaveStyle({ opacity: 1 });
+    await fireEvent(picture, 'pressOut');
+    expect(overlay()).toHaveStyle({ opacity: 0.35 });
+  });
+
+  it('after the shot, keeping it is the slab\'s action and retaking is the quieter one', async () => {
+    const onUsePhoto = jest.fn();
+    const onRetake = jest.fn();
+    await show('captured', { onUsePhoto, onRetake });
+    const user = userEvent.setup();
+
+    expect(screen.getByRole('img', { name: 'Your photo of Columns' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Retake' }));
+    await user.press(screen.getByRole('button', { name: 'Use photo' }));
+
+    expect(onRetake).toHaveBeenCalledTimes(1);
+    expect(onUsePhoto).toHaveBeenCalledTimes(1);
+  });
+
+  it('with no reference saved on the phone, says so and takes the photo anyway', async () => {
+    await show('no-reference', { onTakePhoto: jest.fn() });
+
+    expect(screen.getByText('No reference saved on this phone. Take the photo anyway.')).toBeOnTheScreen();
+    expect(screen.queryByTestId('reference')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Take photo' })).toBeOnTheScreen();
+  });
+
+  it('with the camera turned off, says where to turn it on and opens Settings', async () => {
+    const onOpenSettings = jest.fn();
+    await show('camera-off', { onOpenSettings, onTakePhoto: jest.fn() });
+
+    expect(screen.getByText('Turn on the camera for WorkFlow Pro in Settings to take site photos.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Take photo' })).toBeNull();
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Open Settings' }));
+
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
+  it('warns when the phone is almost full', async () => {
+    await show('storage-low');
+
+    expect(screen.getByText('Your phone is almost full. Photos waiting to send are kept; free some space to take more.')).toBeOnTheScreen();
+  });
+});
