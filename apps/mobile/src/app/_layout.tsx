@@ -57,8 +57,8 @@ function Shown({ children, onShown }: { children: ReactNode; onShown?: () => voi
 }
 
 // Who sees what (P1 sign-in, step 2). Signed out: the sign-in screens. Signed in with setup still
-// to do: setup. Set up: the app. A screen whose guard turns false sends the person on to the next
-// screen that's open to them, and its history goes with it. At launch the splash stays up while
+// to do: setup. Set up: the app. A screen whose guard turns false sends the person back to the
+// start, which sends them on, and its history goes with it. At launch the splash stays up while
 // the stored session, and then the account, load; after that, setup shows its own wait.
 function AppNavigator() {
   const session = useSession();
@@ -73,6 +73,8 @@ function AppNavigator() {
   return (
     <Shown onShown={() => setLaunched(true)}>
       <Stack screenOptions={{ headerShown: false }}>
+        {/* The start (index.tsx) comes first and is open to all, so a guard that turns false lands here. */}
+        <Stack.Screen name="index" />
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
@@ -96,6 +98,7 @@ function FixturesNavigator() {
   return (
     <Shown>
       <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="index" />
         <Stack.Protected guard={false}>
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="(onboarding)" />

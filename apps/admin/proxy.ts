@@ -6,7 +6,7 @@ import { sessionCookieOptions, supabaseSettings } from "./lib/env";
 // Runs before every page (P1 sign-in, step 5; PLAN.md section 13). It gives the response a strict
 // Content Security Policy with a fresh nonce, which Next.js puts on its own scripts, so no other
 // script can run, and it refreshes the Supabase session so pages see a current token.
-function contentSecurityPolicy(nonce: string): string {
+function contentSecurityPolicy(nonce: string, secure: boolean): string {
   const dev = process.env.NODE_ENV === "development";
   return [
     "default-src 'self'",
@@ -21,13 +21,17 @@ function contentSecurityPolicy(nonce: string): string {
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
-    ...(dev ? [] : ["upgrade-insecure-requests"]),
+    // Over HTTPS (the hosted panel), any stray http:// link is upgraded; a local http:// panel
+    // would otherwise be pushed onto an https:// address it doesn't have.
+    ...(secure ? ["upgrade-insecure-requests"] : []),
   ].join("; ");
 }
 
 export async function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
-  const csp = contentSecurityPolicy(nonce);
+  // A host that ends TLS in front of the panel says so in x-forwarded-proto.
+  const secure = request.nextUrl.protocol === "https:" || request.headers.get("x-forwarded-proto") === "https";
+  const csp = contentSecurityPolicy(nonce, secure);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("content-security-policy", csp);

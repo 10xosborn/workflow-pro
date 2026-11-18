@@ -67,7 +67,10 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
      - Cache Components are off in the panel, because their prerendered shell can't carry a CSP nonce.
      - Next.js went from 16.4.4 to 16.4.6 for two moderate advisories, GHSA-mfr8-8qww-v76h and GHSA-vc7v-qv4w-wrv8. Both are cache leaks in `'use cache'`, which the panel doesn't use.
      - `npm run admin:local` makes the local admin; `npm run admin:totp` prints the code. CI builds the panel and tests its access rule.
-   - Still to do: the panel's first end-to-end run against the local stack, which waits for Docker Desktop.
+   - End-to-end runs on the local stack (18 Nov 2026), in the browser:
+     - The admin panel: the password, then the authenticator code, opens the ops issues. Before the code, the dashboard sends you back to the code step with nothing shown. A wrong code and a wrong password each get their line, and sign-out ends the session.
+     - The app's web build: welcome, worker, test number 020 000 0001 and its code, setup (the role carried over, then the agreements), the account screen, then account deletion, which leaves the profile empty and the Auth user gone.
+     - They found one bug, now fixed. Signed out, the app opened on "Unmatched Route": a guard that turns false falls back to the first open screen, and that was the sign-in group, which has no page. An always-open start page at `/` now sends each person on, and the account screen moved to `/account`.
 6. **The notification outbox.**
    - `notify-dispatch` with the push, SMS and email adapters.
    - Cron jobs that call Edge Functions put no reusable secret in pg_net's request queue (database review).
