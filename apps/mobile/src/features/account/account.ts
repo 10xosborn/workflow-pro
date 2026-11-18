@@ -38,3 +38,14 @@ export function setupStep(account: Account): SetupStep {
   if (account.profile.age_confirmed_at === null || !account.agreed.terms || !account.agreed.privacy) return 'agreements';
   return 'done';
 }
+
+export type RouteGuards = { auth: boolean; onboarding: boolean; app: boolean };
+
+// Which route groups are open (P1 sign-in, step 2): signed out, the sign-in screens; signed in with
+// setup to do, setup; set up, the app. While a new password is being set, the emailed code signs
+// the person in before the password is saved, so the sign-in screens stay open, and only they,
+// until it is: a save that fails is then shown on the screen where it happened.
+export function routeGuards({ signedIn, ready, resettingPassword }: { signedIn: boolean; ready: boolean; resettingPassword: boolean }): RouteGuards {
+  if (resettingPassword) return { auth: true, onboarding: false, app: false };
+  return { auth: !signedIn, onboarding: signedIn && !ready, app: ready };
+}

@@ -87,7 +87,7 @@ describe('CodeScreen', () => {
     const onConfirm = jest.fn();
     await render(<CodeScreen {...props} code="48291" onConfirm={onConfirm} resendIn={30} />);
 
-    fireEvent.changeText(screen.getByLabelText('Code from the text'), '482913');
+    await fireEvent.changeText(screen.getByLabelText('Code from the text'), '482913');
 
     expect(screen.getByText('We texted a 6-digit code to 024 123 4567.')).toBeOnTheScreen();
     expect(onConfirm).toHaveBeenCalledWith('482913');

@@ -2,7 +2,7 @@ import { assertEquals } from 'jsr:@std/assert@1.0.14';
 import { Webhook } from 'npm:standardwebhooks@1.0.0';
 
 import type { LogFields } from '../_shared/log.ts';
-import { codeMessage, handleSendSms, type HookPayload, type SendSmsDeps } from './handler.ts';
+import { codeMessage, handleSendSms, numberKey, type HookPayload, type SendSmsDeps } from './handler.ts';
 import { arkesel, type SendResult, type SmsProvider } from '../_shared/sms.ts';
 import { makeVerifier } from './verify.ts';
 
@@ -38,6 +38,13 @@ function deps(overrides: Partial<SendSmsDeps> = {}) {
 const call = (body: unknown, d: SendSmsDeps) =>
   handleSendSms(new Request('http://localhost/send-sms', { method: 'POST', body: JSON.stringify(body) }), d);
 
+// Auth passes a hook's refusal on to the app only from a 200 answer carrying the error object
+// (supabase/auth internal/hooks/hookshttp); any other status reaches the app as a generic 500.
+async function assertRefused(response: Response, httpCode: number, message: string) {
+  assertEquals(response.status, 200);
+  assertEquals(await response.json(), { error: { http_code: httpCode, message } });
+}
+
 Deno.test('sends the code to a Ghana mobile number, and logs no number or code', async () => {
   const { all, logged, first } = deps();
   const response = await call(payload, all);
@@ -51,6 +58,18 @@ Deno.test('sends the code to a Ghana mobile number, and logs no number or code',
 
 Deno.test('the text carries the code and no more', () => {
   assertEquals(codeMessage('482913'), "Your WorkFlow Pro code is 482913. Don't share it with anyone.");
+});
+
+Deno.test("keys a number's code count with an HMAC, which a list of every number can't undo", async () => {
+  const hex = (bytes: ArrayBuffer) => Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const key = await numberKey('function-secret', '+233241234567');
+  const plain = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('+233241234567')));
+
+  assertEquals(/^[0-9a-f]{64}$/.test(key), true);
+  assertEquals(await numberKey('function-secret', '+233241234567'), key);
+  assertEquals(key === plain, false);
+  assertEquals(key === (await numberKey('another-secret', '+233241234567')), false);
+  assertEquals(key === (await numberKey('function-secret', '+233241234568')), false);
 });
 
 Deno.test('refuses a call whose signature is wrong, and sends nothing', async () => {
@@ -70,8 +89,7 @@ Deno.test('refuses a number outside Ghana, and a Ghana fixed line', async () => 
   for (const phone of ['+447700900123', '+233302123456']) {
     const { all, first } = deps();
     const response = await call({ ...payload, user: { ...payload.user, phone } }, all);
-    assertEquals(response.status, 400);
-    assertEquals(await response.json(), { error: { http_code: 400, message: 'phone_country_not_allowed' } });
+    await assertRefused(response, 400, 'phone_country_not_allowed');
     assertEquals(first.sent, []);
   }
 });
@@ -84,12 +102,21 @@ Deno.test('takes a number Auth sends without its plus sign', async () => {
   assertEquals(first.sent[0].to, '+233241234567');
 });
 
+// Auth names the number the code is for in sms.phone: on a change of number it's the new one,
+// while user.phone is still the old.
+Deno.test('sends the code to the number Auth names for it, such as a new number being confirmed', async () => {
+  const { all, first } = deps();
+  const response = await call({ ...payload, sms: { ...payload.sms, phone: '233501234567' } }, all);
+
+  assertEquals(response.status, 200);
+  assertEquals(first.sent[0].to, '+233501234567');
+});
+
 Deno.test('refuses a payload without a six-digit code', async () => {
   const { all } = deps();
   const response = await call({ ...payload, sms: { otp: '12' } }, all);
 
-  assertEquals(response.status, 400);
-  assertEquals(await response.json(), { error: { http_code: 400, message: 'payload_invalid' } });
+  await assertRefused(response, 400, 'payload_invalid');
 });
 
 Deno.test('sends no code to a suspended account, and counts nothing against its number', async () => {
@@ -103,8 +130,7 @@ Deno.test('sends no code to a suspended account, and counts nothing against its 
   });
   const response = await call(payload, all);
 
-  assertEquals(response.status, 403);
-  assertEquals(await response.json(), { error: { http_code: 403, message: 'account_suspended' } });
+  await assertRefused(response, 403, 'account_suspended');
   assertEquals(first.sent, []);
   assertEquals(counted, false);
 });
@@ -113,16 +139,16 @@ Deno.test('sends nothing past the per-number cap', async () => {
   const { all, first } = deps({ takeAllowance: () => Promise.resolve(false) });
   const response = await call(payload, all);
 
-  assertEquals(response.status, 429);
-  assertEquals(await response.json(), { error: { http_code: 429, message: 'too_many_codes' } });
+  await assertRefused(response, 429, 'too_many_codes');
   assertEquals(first.sent, []);
 });
 
+// Not 503: the app's Supabase client reads a 502, 503 or 504 from Auth as no signal.
 Deno.test('sends nothing when the database can’t be reached for the checks', async () => {
   const { all, first } = deps({ isSuspended: () => Promise.reject(new Error('connection refused')) });
   const response = await call(payload, all);
 
-  assertEquals(response.status, 503);
+  await assertRefused(response, 500, 'database_unavailable');
   assertEquals(first.sent, []);
 });
 
@@ -143,10 +169,8 @@ Deno.test('answers that the code was not sent when every provider fails, or none
   const none = await call(payload, deps({ providers: [] }).all);
   const allFailed = await call(payload, deps({ providers: [failing.provider] }).all);
 
-  assertEquals(none.status, 500);
-  assertEquals(await none.json(), { error: { http_code: 500, message: 'sms_not_configured' } });
-  assertEquals(allFailed.status, 502);
-  assertEquals(await allFailed.json(), { error: { http_code: 502, message: 'sms_not_sent' } });
+  await assertRefused(none, 500, 'sms_not_configured');
+  await assertRefused(allFailed, 500, 'sms_not_sent');
 });
 
 Deno.test('takes only POST', async () => {
@@ -172,6 +196,25 @@ Deno.test('checks the Standard Webhooks signature, against either secret while o
   let refused = false;
   try {
     verify(body, headers(btoa('someone-else-secret-of-32-bytes!')));
+  } catch {
+    refused = true;
+  }
+  assertEquals(refused, true);
+});
+
+// PLAN.md section 15: a replayed hook call is refused. Standard Webhooks allows five minutes.
+Deno.test('refuses a replayed call, signed more than five minutes ago', () => {
+  const secret = btoa('a-new-test-secret-of-32-bytes!!!');
+  const body = JSON.stringify(payload);
+  const signedAt = new Date(Date.now() - 10 * 60 * 1000);
+  const verify = makeVerifier(`v1,whsec_${secret}`);
+  let refused = false;
+  try {
+    verify(body, {
+      'webhook-id': 'msg_replayed',
+      'webhook-timestamp': String(Math.floor(signedAt.getTime() / 1000)),
+      'webhook-signature': new Webhook(secret).sign('msg_replayed', signedAt, body),
+    });
   } catch {
     refused = true;
   }

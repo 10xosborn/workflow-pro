@@ -7,13 +7,16 @@ import { failureKey } from './failures';
 // Auth sends at most one code a minute to an address or number.
 export const resendSeconds = 60;
 
-type Attempt = () => Promise<{ error: unknown }>;
+// `line`, when set, is what to show instead of the error's own line: a step after the code that
+// failed in its own words, such as a deletion refused.
+type Attempt = () => Promise<{ error: unknown; line?: string }>;
 
 /**
  * Typing a six-digit code that came by text or email: the code, its error, the wait before another
- * may be sent, and the two actions. `confirm` signs the person in, and the session guard moves on.
+ * may be sent, and the two actions. `confirm` signs the person in, and the session guard moves on;
+ * a screen that checks the code itself leaves it out and reports a wrong code with `fail`.
  */
-export function useCodeEntry({ confirm, resend }: { confirm: (code: string) => ReturnType<Attempt>; resend: Attempt }) {
+export function useCodeEntry({ confirm, resend }: { confirm?: (code: string) => ReturnType<Attempt>; resend: Attempt }) {
   const { t } = useTranslation();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string>();
@@ -39,15 +42,20 @@ export function useCodeEntry({ confirm, resend }: { confirm: (code: string) => R
       setCode(value);
       setError(undefined);
     },
+    /** For a screen that checks the code itself: shows why it failed, and clears it to type again. */
+    fail: (failure: unknown) => {
+      setCode('');
+      setError(t(failureKey(failure)));
+    },
     confirm: async (value: string) => {
-      if (confirming || value.length !== codeLength) return;
+      if (!confirm || confirming || value.length !== codeLength) return;
       setConfirming(true);
       setError(undefined);
       const result = await confirm(value);
-      if (result.error) {
+      if (result.error || result.line !== undefined) {
         setConfirming(false);
         setCode('');
-        setError(t(failureKey(result.error)));
+        setError(result.line ?? t(failureKey(result.error)));
       }
     },
     resend: async () => {

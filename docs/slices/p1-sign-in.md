@@ -52,7 +52,8 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
    - `account-delete` (PLAN.md section 7): checks the sign-in is under 10 minutes old, calls `delete_account`, then deletes the person's files and the Auth user.
    - Deno tests in CI.
    - Built (17 Nov 2026):
-     - `send-sms`: Standard Webhooks signature (two secrets accepted while one is rotated), Ghana mobile numbers only, no code for a suspended account, a cap of 5 codes an hour per number (`take_rate_limit`, keyed by a hash of the number), then each provider in turn with a 2.5-second limit each. It logs codes and provider ids, never a number or a code.
+     - `send-sms`: Standard Webhooks signature (two secrets accepted while one is rotated), Ghana mobile numbers only, no code for a suspended account, a cap of 5 codes an hour per number (`take_rate_limit`, keyed by an HMAC of the number with the function's service key, so the stored key can't be turned back into the number), then each provider in turn with a 2.5-second limit each. It logs codes and provider ids, never a number or a code.
+     - Fixed by the slice review (18 Nov 2026): Auth passes a hook's refusal to the app only from a 200 answer carrying the error object, so `send-sms` now answers that way, and the app shows each refusal's own line ("This account is suspended. Contact WorkFlow Pro." and the rest). It sends to the number Auth names for the code (`sms.phone`), the new one on a change of number.
      - Arkesel's v2 API, with its sandbox in dev. Hubtel, the fallback, joins when there's a Hubtel account; the provider list already tries each in turn.
      - `account-delete`: the sign-in time from the token's `amr` claim, then `delete_account`, then the Auth user, so a failure part-way leaves a profile a repeat finishes.
      - CI runs `deno check` and `deno test` on both functions. `supabase/config.toml` states each function's `verify_jwt`, and a script test fails on a missing or wrong one.
@@ -63,7 +64,7 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
    - Built (17 and 18 Nov 2026):
      - `custom_access_token_hook` adds `wfp_admin` for people in `admin_users`, removes it otherwise, and never fails a sign-in. pgTAP covers it.
      - The panel (Next.js): sign-in with a password, then the authenticator code, with setup of an authenticator the first time. The first page lists the open ops issues, read with the admin's own session, so the database decides what shows. Without the code there's no two-factor session, and nothing loads.
-     - Security: `proxy.ts` sets a strict Content Security Policy with a fresh nonce on every response and refreshes the session. The session cookies are server-only (`httpOnly`), since the panel never calls Supabase from the browser. An admin is signed out after 30 minutes without activity.
+     - Security: `proxy.ts` sets a strict Content Security Policy with a fresh nonce on every response and refreshes the session. The session cookies are server-only (`httpOnly`), since the panel never calls Supabase from the browser. An admin is signed out after 30 minutes without activity, by the open tab and by the server: each request renews a 30-minute cookie, and a session that comes without it is ended, so closing the browser doesn't keep the panel open (fixed by the slice review).
      - Cache Components are off in the panel, because their prerendered shell can't carry a CSP nonce.
      - Next.js went from 16.4.4 to 16.4.6 for two moderate advisories, GHSA-mfr8-8qww-v76h and GHSA-vc7v-qv4w-wrv8. Both are cache leaks in `'use cache'`, which the panel doesn't use.
      - `npm run admin:local` makes the local admin; `npm run admin:totp` prints the code. CI builds the panel and tests its access rule.
@@ -80,10 +81,12 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
      - `job_runs`, which each run writes with its counts.
      - The every-minute job `notify_dispatch` calls `notify-dispatch` only when notices are due, with a token that works once, for two minutes. The functions' URL comes from Vault (`functions_url`), never a migration. A pgTAP test reads pg_net's own queue to check the call carries nothing else.
      - `notify-dispatch` claims due notices (`claim_notifications`), sends each channel through Expo push, Arkesel or Resend, and reports back (`report_notification`). A failed channel is retried twice more, and a critical SMS that fails for good files an ops issue. It drops push tokens Expo no longer knows.
+     - Fixed by the slice review (18 Nov 2026), from PLAN.md section 6: `notify-dispatch` answers as soon as it has claimed, and sends after answering. Each notice and each channel is handled on its own, so one that throws or can't be reported holds up no other. A claim that lapses a third time fails its channels for good instead of sending again. Notices it has no time to start inside their claim go back to the queue untried, with their attempt returned.
+     - `housekeeping_purge`, daily at 03:30 (section 6): rate-limit windows after a day, read notices after 90 days and unread ones after 180, and job runs after 90 days. The rest of PLAN's list joins it with the slices that add those tables.
      - The first real notice: an ops issue emails each admin at once, at most once a minute.
    - Waiting on the owner: real push (Firebase, with the app ID), real SMS (the sender ID) and real email (Resend's sending domain). Until then each channel reports failed, so nothing is dropped silently.
    - For the owner, per environment: put the functions' base URL in Vault as `functions_url` (for dev, `https://<project-ref>.supabase.co/functions/v1`), once the functions are deployed there.
-7. **`/cso`** on sign-in and the database foundation together, before PR #1 merges.
+7. **`/cso`** on sign-in and the database foundation together, before PR #1 merges. It checks that Auth's audit log is off on each hosted project (below).
 
 ## Carried in from the database review (17 Nov 2026)
 
@@ -103,6 +106,7 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
 - **A Resend account for email.** Its sending domain waits for the domain purchase; until then, dev uses Supabase's built-in email.
 - **Push credentials (Firebase).** They wait for the app ID.
 - **Where the admin panel is hosted (OPEN-12).**
+- **Auth's audit log, on each hosted project.** In the dashboard, Authentication, then Audit Logs under Configuration, turn off "Write audit logs to the database". Auth otherwise keeps a row for every sign-in and token refresh with the person's phone or email and IP address, and deleting an account leaves those rows. With it off, the events go only to Supabase's own logs, which the plan keeps for a day (Free) or a week (Pro). Rows already written stay until deleted, which for dev means clearing `auth.audit_log_entries` once (decided 18 Nov 2026; `/cso` checks it).
 - **The terms of use and the privacy notice.** Drafts are in the app's strings (`legal.terms.*` and `legal.privacy.*` in `apps/mobile/src/i18n/en-GB.json`). They say only what the plan has decided. The owner approves or changes them, with a lawyer's view or Data Protection Commission registration (PLAN.md section 13), before P5; then `documentsAreDrafts` in `apps/mobile/src/features/account/legal.ts` turns off the draft notice.
 
 ## Acceptance

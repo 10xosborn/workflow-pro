@@ -135,6 +135,7 @@ const deleteScreen = (view: DeleteAccountView, offline = false) => (go: Go) => (
     onDelete={() => go('delete-code')}
     onChangeCode={() => {}}
     onConfirmCode={() => go('welcome-deleted')}
+    onResendCode={() => go('delete-code-resent')}
     onChangePassword={() => {}}
     onConfirmPassword={() => go('welcome-deleted')}
     onBack={() => go('account-worker')}
@@ -221,7 +222,9 @@ export const signInStates = {
   'delete-confirm': deleteScreen({ status: 'confirm', deleting: false }),
   'delete-deleting': deleteScreen({ status: 'confirm', deleting: true }),
   'delete-failed': deleteScreen({ status: 'confirm', deleting: false, error: t('deleteAccount.failed') }),
-  'delete-code': deleteScreen({ status: 'code', sentTo: phone, code: '', working: false }),
+  'delete-code': deleteScreen({ status: 'code', sentTo: phone, code: '', working: false, resendIn: 42, resending: false }),
+  'delete-code-resend': deleteScreen({ status: 'code', sentTo: phone, code: '4829', working: false, resendIn: 0, resending: false }),
+  'delete-code-resent': deleteScreen({ status: 'code', sentTo: phone, code: '', working: false, resendIn: 60, resending: false, resent: true }),
   'delete-password': deleteScreen({ status: 'password', password: '', working: false }),
   'delete-offline': deleteScreen({ status: 'confirm', deleting: false }, true),
   'welcome-deleted': (go: Go) => (

@@ -10,6 +10,7 @@ import { DeleteAccountScreen, type DeleteAccountView } from '@/features/account/
 import { failureKey } from '@/features/account/failures';
 import { useAccount } from '@/features/account/queries';
 import { useSignInIntent } from '@/features/account/sign-in-intent';
+import { useCodeEntry } from '@/features/account/use-code-entry';
 import { goBack } from '@/lib/back';
 import { useSession } from '@/lib/session';
 import { getSupabase } from '@/lib/supabase';
@@ -22,6 +23,11 @@ export default function DeleteAccountRoute() {
   return <DeleteAccount userId={session.session.user.id} email={session.session.user.email ?? null} />;
 }
 
+// What asking for the deletion came to: done (the app has let go of the session, and the guard
+// returns to the welcome screen, which says the account was deleted), a fresh sign-in needed first,
+// or the line for what went wrong.
+type Attempt = { kind: 'done' } | { kind: 'reauthenticate' } | { kind: 'failed'; line: string };
+
 function DeleteAccount({ userId, email }: { userId: string; email: string | null }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -29,7 +35,9 @@ function DeleteAccount({ userId, email }: { userId: string; email: string | null
   const queryClient = useQueryClient();
   const account = useAccount(userId);
   const markDeleted = useSignInIntent((state) => state.markDeleted);
-  const [view, setView] = useState<DeleteAccountView>({ status: 'confirm', deleting: false });
+  const [view, setView] = useState<Exclude<DeleteAccountView, { status: 'code' }>>({ status: 'confirm', deleting: false });
+  // The number a fresh code went to, once the sign-in turned out too old to delete with.
+  const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const phone = account.data?.profile.phone_e164 ?? null;
 
   const lineFor = (outcome: Exclude<DeleteOutcome, { kind: 'deleted' | 'reauthenticate' }>) => {
@@ -37,27 +45,21 @@ function DeleteAccount({ userId, email }: { userId: string; email: string | null
     return outcome.error instanceof FunctionsFetchError ? t('failure.needsSignal') : t('deleteAccount.failed');
   };
 
-  // Asks for the deletion; on success the Auth user is gone, so the app forgets the session and
-  // the guard returns to the welcome screen, which says the account was deleted.
-  const attempt = async (onFailure: (error: string) => void) => {
+  const attempt = async (): Promise<Attempt> => {
     const outcome = await requestAccountDeletion();
     if (outcome.kind === 'deleted') {
       markDeleted();
       queryClient.clear();
       await getSupabase().auth.signOut({ scope: 'local' });
-      return;
+      return { kind: 'done' };
     }
-    if (outcome.kind === 'reauthenticate') {
-      if (phone) {
-        const { error } = await getSupabase().auth.signInWithOtp({ phone, options: { shouldCreateUser: false } });
-        setView({ status: 'code', sentTo: formatGhanaPhone(phone), code: '', working: false, error: error ? t(failureKey(error)) : undefined });
-      } else {
-        setView({ status: 'password', password: '', working: false });
-      }
-      return;
-    }
-    onFailure(lineFor(outcome));
+    if (outcome.kind === 'reauthenticate') return { kind: 'reauthenticate' };
+    return { kind: 'failed', line: lineFor(outcome) };
   };
+
+  if (codeSentTo !== null) {
+    return <DeleteWithCode phone={codeSentTo} offline={!online} attempt={attempt} onBack={() => goBack(router)} />;
+  }
 
   return (
     <DeleteAccountScreen
@@ -66,20 +68,20 @@ function DeleteAccount({ userId, email }: { userId: string; email: string | null
       onBack={() => goBack(router)}
       onDelete={() => {
         setView({ status: 'confirm', deleting: true });
-        void attempt((error) => setView({ status: 'confirm', deleting: false, error }));
-      }}
-      onChangeCode={(code) => setView((now) => (now.status === 'code' ? { ...now, code, error: undefined } : now))}
-      onConfirmCode={(code) => {
-        if (view.status !== 'code' || phone === null) return;
-        const sentTo = view.sentTo;
-        setView({ status: 'code', sentTo, code, working: true });
         void (async () => {
-          const { error } = await getSupabase().auth.verifyOtp({ phone, token: code, type: 'sms' });
-          if (error) {
-            setView({ status: 'code', sentTo, code: '', working: false, error: t(failureKey(error)) });
-            return;
+          const result = await attempt();
+          if (result.kind === 'failed') {
+            setView({ status: 'confirm', deleting: false, error: result.line });
+          } else if (result.kind === 'reauthenticate') {
+            if (phone === null) {
+              setView({ status: 'password', password: '', working: false });
+              return;
+            }
+            // The code step opens once a code has gone out; if none could go, the reason shows here.
+            const { error } = await getSupabase().auth.signInWithOtp({ phone, options: { shouldCreateUser: false } });
+            if (error) setView({ status: 'confirm', deleting: false, error: t(failureKey(error)) });
+            else setCodeSentTo(phone);
           }
-          await attempt((failure) => setView({ status: 'code', sentTo, code: '', working: false, error: failure }));
         })();
       }}
       onChangePassword={(password) => setView((now) => (now.status === 'password' ? { ...now, password, error: undefined } : now))}
@@ -93,9 +95,47 @@ function DeleteAccount({ userId, email }: { userId: string; email: string | null
             setView({ status: 'password', password: '', working: false, error: t(failureKey(error)) });
             return;
           }
-          await attempt((failure) => setView({ status: 'password', password: '', working: false, error: failure }));
+          const result = await attempt();
+          if (result.kind !== 'done') {
+            setView({ status: 'password', password: '', working: false, error: result.kind === 'failed' ? result.line : t('deleteAccount.failed') });
+          }
         })();
       }}
+    />
+  );
+}
+
+// The fresh code from a text that shows it's the person, with the code screen's countdown and
+// resend. The last digit or the button confirms it, and then the deletion goes ahead.
+function DeleteWithCode({ phone, offline, attempt, onBack }: { phone: string; offline: boolean; attempt: () => Promise<Attempt>; onBack: () => void }) {
+  const { t } = useTranslation();
+  const entry = useCodeEntry({
+    confirm: async (token) => {
+      const { error } = await getSupabase().auth.verifyOtp({ phone, token, type: 'sms' });
+      if (error) return { error };
+      const result = await attempt();
+      if (result.kind === 'done') return { error: null };
+      return { error: null, line: result.kind === 'failed' ? result.line : t('deleteAccount.failed') };
+    },
+    resend: () => getSupabase().auth.signInWithOtp({ phone, options: { shouldCreateUser: false } }),
+  });
+  return (
+    <DeleteAccountScreen
+      view={{
+        status: 'code',
+        sentTo: formatGhanaPhone(phone),
+        code: entry.code,
+        working: entry.confirming,
+        error: entry.error,
+        resendIn: entry.resendIn,
+        resending: entry.resending,
+        resent: entry.resent,
+      }}
+      offline={offline}
+      onChangeCode={entry.change}
+      onConfirmCode={(code) => void entry.confirm(code)}
+      onResendCode={() => void entry.resend()}
+      onBack={onBack}
     />
   );
 }

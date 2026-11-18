@@ -12,6 +12,8 @@ import { handleNotifyDispatch, type ClaimedNotice } from './handler.ts';
 // channel without its settings reports failed, so nothing is silently dropped.
 const env = (name: string) => Deno.env.get(name) ?? '';
 const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
+// Supabase's Edge Runtime keeps the function running for the sends it goes on with after answering.
+const runtime = (globalThis as { EdgeRuntime?: { waitUntil(work: Promise<unknown>): void } }).EdgeRuntime;
 const sms: SmsProvider[] = env('ARKESEL_API_KEY')
   ? [arkesel({ apiKey: env('ARKESEL_API_KEY'), senderId: env('SMS_SENDER_ID'), sandbox: env('ARKESEL_SANDBOX') === 'true', timeoutMs: 5000 })]
   : [];
@@ -57,5 +59,8 @@ Deno.serve((request) =>
     newClaimId: () => crypto.randomUUID(),
     now: () => new Date(),
     log,
+    waitUntil: (work) => {
+      if (runtime) runtime.waitUntil(work);
+    },
   }),
 );

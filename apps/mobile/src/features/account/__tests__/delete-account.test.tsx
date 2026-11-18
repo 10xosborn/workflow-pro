@@ -1,7 +1,9 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 
-import { DeleteAccountScreen } from '../DeleteAccountScreen';
+import { DeleteAccountScreen, type DeleteAccountView } from '../DeleteAccountScreen';
+
+const codeView: DeleteAccountView = { status: 'code', sentTo: '024 123 4567', code: '', working: false, resendIn: 60, resending: false };
 
 describe('DeleteAccountScreen', () => {
   it('says what goes and what stays before anything happens', async () => {
@@ -25,13 +27,31 @@ describe('DeleteAccountScreen', () => {
 
   it("asks for the code it texted when the sign-in is too old, and deletes once it's in", async () => {
     const onConfirmCode = jest.fn();
-    await render(
-      <DeleteAccountScreen view={{ status: 'code', sentTo: '024 123 4567', code: '48291', working: false }} onConfirmCode={onConfirmCode} onBack={() => {}} />,
-    );
+    await render(<DeleteAccountScreen view={{ ...codeView, code: '48291' }} onConfirmCode={onConfirmCode} onBack={() => {}} />);
 
     expect(screen.getByText("To check it's you, enter the code we texted to 024 123 4567.")).toBeOnTheScreen();
-    fireEvent.changeText(screen.getByLabelText('Code from the text'), '482913');
+    await fireEvent.changeText(screen.getByLabelText('Code from the text'), '482913');
     expect(onConfirmCode).toHaveBeenCalledWith('482913');
+  });
+
+  // A code typed while offline, or one that failed, needs a way on besides the last digit; a text
+  // that never comes needs another code.
+  it('confirms the code with a button too, and sends a new code once the wait is over', async () => {
+    const onConfirmCode = jest.fn();
+    const onResendCode = jest.fn();
+    await render(<DeleteAccountScreen view={{ ...codeView, code: '482913', resendIn: 0 }} onConfirmCode={onConfirmCode} onResendCode={onResendCode} onBack={() => {}} />);
+
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Confirm and delete' }));
+    expect(onConfirmCode).toHaveBeenCalledWith('482913');
+    await userEvent.setup().press(screen.getByRole('link', { name: 'Send a new code' }));
+    expect(onResendCode).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits before another code may be sent, and won't confirm part of a code", async () => {
+    await render(<DeleteAccountScreen view={{ ...codeView, code: '4829', resendIn: 42 }} onConfirmCode={() => {}} onResendCode={() => {}} onBack={() => {}} />);
+
+    expect(screen.getByText('You can ask for a new code in 42 seconds.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Confirm and delete', disabled: true })).toBeOnTheScreen();
   });
 
   it("asks an email account for its password, and won't go on without one", async () => {

@@ -43,7 +43,7 @@ describe('OTPInput', () => {
     const onChangeText = jest.fn();
     await render(<OTPInput label="Code from the text" value="" onChangeText={onChangeText} />);
 
-    fireEvent.changeText(screen.getByLabelText('Code from the text'), '48 29-13 77');
+    await fireEvent.changeText(screen.getByLabelText('Code from the text'), '48 29-13 77');
 
     expect(onChangeText).toHaveBeenCalledWith('482913');
   });
@@ -52,7 +52,7 @@ describe('OTPInput', () => {
     const onComplete = jest.fn();
     await render(<OTPInput label="Code from the text" value="48291" onChangeText={() => {}} onComplete={onComplete} />);
 
-    fireEvent.changeText(screen.getByLabelText('Code from the text'), '482913');
+    await fireEvent.changeText(screen.getByLabelText('Code from the text'), '482913');
 
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete).toHaveBeenCalledWith('482913');

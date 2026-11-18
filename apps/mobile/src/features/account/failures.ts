@@ -27,7 +27,23 @@ export type FailureKey =
   | 'failure.weakPassword'
   | 'failure.suspended'
   | 'failure.unknown'
+  | 'phone.problem.notGhana'
   | (typeof refusalLines)[RefusalCode];
+
+// The codes the send-sms hook refuses a sign-in code with (supabase/functions/send-sms/handler.ts).
+// Auth passes each one on as its error's message; scripts/supabase-files.test.mjs keeps the two
+// lists the same.
+const hookRefusalLines = {
+  too_many_codes: 'failure.tooManyCodes',
+  account_suspended: 'failure.suspended',
+  phone_country_not_allowed: 'phone.problem.notGhana',
+  payload_invalid: 'failure.codeNotSent',
+  database_unavailable: 'failure.codeNotSent',
+  sms_not_configured: 'failure.codeNotSent',
+  sms_not_sent: 'failure.codeNotSent',
+} as const satisfies Record<string, FailureKey>;
+
+const isHookRefusal = (message: string): message is keyof typeof hookRefusalLines => Object.hasOwn(hookRefusalLines, message);
 
 // What went wrong, as the key of the line the app shows (PLAN.md section 3: every code maps to its
 // line). Auth's errors carry a stable code, the database's refusals carry ours, and a request that
@@ -36,6 +52,7 @@ export function failureKey(error: unknown): FailureKey {
   if (isAuthRetryableFetchError(error)) return 'failure.needsSignal';
   if (error instanceof TypeError && /network/i.test(error.message)) return 'failure.needsSignal';
   if (isAuthError(error)) {
+    if (isHookRefusal(error.message)) return hookRefusalLines[error.message];
     switch (error.code) {
       // Auth gives a wrong code and a used-up code the same answer.
       case 'otp_expired':

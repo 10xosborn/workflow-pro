@@ -8,8 +8,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 // Loads the app's strings before any screen asks for one.
 import '@/i18n';
 import { ScreenError } from '@/components/ScreenError';
-import { setupStep } from '@/features/account/account';
+import { routeGuards, setupStep } from '@/features/account/account';
 import { useAccount } from '@/features/account/queries';
+import { useSignInIntent } from '@/features/account/sign-in-intent';
 import { fixturesMode } from '@/lib/app-env';
 import { queryClient } from '@/lib/query-client';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -64,24 +65,26 @@ function AppNavigator() {
   const session = useSession();
   const userId = session.status === 'signed_in' ? session.session.user.id : null;
   const account = useAccount(userId);
+  const resettingPassword = useSignInIntent((state) => state.resettingPassword);
   const [launched, setLaunched] = useState(false);
 
   if (!launched && (session.status === 'loading' || (userId !== null && account.isPending))) return null;
 
   const signedIn = userId !== null;
   const ready = signedIn && account.data !== undefined && setupStep(account.data) === 'done';
+  const guards = routeGuards({ signedIn, ready, resettingPassword });
   return (
     <Shown onShown={() => setLaunched(true)}>
       <Stack screenOptions={{ headerShown: false }}>
         {/* The start (index.tsx) comes first and is open to all, so a guard that turns false lands here. */}
         <Stack.Screen name="index" />
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={guards.auth}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
-        <Stack.Protected guard={signedIn && !ready}>
+        <Stack.Protected guard={guards.onboarding}>
           <Stack.Screen name="(onboarding)" />
         </Stack.Protected>
-        <Stack.Protected guard={ready}>
+        <Stack.Protected guard={guards.app}>
           <Stack.Screen name="(app)" />
         </Stack.Protected>
         <Stack.Protected guard={false}>

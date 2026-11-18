@@ -4,7 +4,7 @@ import { resendEmail, type EmailMessage, type EmailResult } from '../_shared/ema
 import { messages } from '../_shared/messages.ts';
 import { expoPush, type PushMessage, type PushResult } from '../_shared/push.ts';
 import type { SendResult, SmsProvider } from '../_shared/sms.ts';
-import { handleNotifyDispatch, type ClaimedNotice, type NotifyDispatchDeps, type Outcome } from './handler.ts';
+import { handleNotifyDispatch, sendBudgetMs, type ClaimedNotice, type NotifyDispatchDeps, type Outcome } from './handler.ts';
 
 const opsAlert: ClaimedNotice = {
   id: 'n-1',
@@ -46,6 +46,8 @@ function deps(notices: ClaimedNotice[], overrides: Partial<NotifyDispatchDeps> =
   const emails: { message: EmailMessage; key: string }[] = [];
   const pushes: { tokens: string[]; message: PushMessage }[] = [];
   const texts: { to: string; text: string }[] = [];
+  // The work the function goes on with after it answers (EdgeRuntime.waitUntil), to await in tests.
+  const background: Promise<unknown>[] = [];
   const sms: SmsProvider = {
     name: 'arkesel',
     send: (to, text) => {
@@ -81,13 +83,23 @@ function deps(notices: ClaimedNotice[], overrides: Partial<NotifyDispatchDeps> =
     newClaimId: () => 'claim-1',
     now: () => new Date('2026-11-18T06:01:00Z'),
     log: () => {},
+    waitUntil: (work) => {
+      background.push(work);
+    },
     ...overrides,
   };
-  return { all, reports, runs, dropped, emails, pushes, texts };
+  return { all, reports, runs, dropped, emails, pushes, texts, settled: () => Promise.all(background) };
 }
 
-const call = (d: NotifyDispatchDeps, token = 'good-token') =>
-  handleNotifyDispatch(new Request('http://localhost/notify-dispatch', { method: 'POST', headers: { 'x-dispatch-token': token } }), d);
+// The answer, once the work it started after answering has finished too.
+async function call(d: ReturnType<typeof deps>, token = 'good-token') {
+  const response = await handleNotifyDispatch(
+    new Request('http://localhost/notify-dispatch', { method: 'POST', headers: { 'x-dispatch-token': token } }),
+    d.all,
+  );
+  await d.settled();
+  return response;
+}
 
 Deno.test('refuses a call without a good single-use token, and claims nothing', async () => {
   let claimed = false;
@@ -97,7 +109,7 @@ Deno.test('refuses a call without a good single-use token, and claims nothing', 
       return Promise.resolve([]);
     },
   });
-  const response = await call(d.all, 'replayed-token');
+  const response = await call(d, 'replayed-token');
 
   assertEquals(response.status, 401);
   assertEquals(claimed, false);
@@ -105,22 +117,79 @@ Deno.test('refuses a call without a good single-use token, and claims nothing', 
 
 Deno.test("emails the admins' ops alert, with the panel link and no personal details", async () => {
   const d = deps([opsAlert]);
-  const response = await call(d.all);
+  const response = await call(d);
 
-  assertEquals(response.status, 200);
-  assertEquals(await response.json(), { claimed: 1, sent: 1, failed: 0 });
+  assertEquals(response.status, 202);
   assertEquals(d.emails.length, 1);
   assertEquals(d.emails[0].message.to, 'admin@example.com');
   assertEquals(d.emails[0].message.subject, 'WorkFlow Pro: an ops issue needs a look');
   assertEquals(d.emails[0].message.text.includes('https://admin.example.com'), true);
   assertEquals(d.emails[0].key, 'n-1:email');
   assertEquals(d.reports, [{ id: 'n-1', claimId: 'claim-1', outcome: { email: 'sent' } }]);
-  assertEquals(d.runs, [{ ok: true, counts: { claimed: 1, sent: 1, failed: 0 }, errorCode: undefined }]);
+  assertEquals(d.runs, [{ ok: true, counts: { claimed: 1, sent: 1, failed: 0, released: 0, unreported: 0 }, errorCode: undefined }]);
+});
+
+// PLAN.md section 6, Explicit timeouts: the scheduler's call times out after 10 seconds, so the
+// function answers once it has claimed, and sends after answering.
+Deno.test('answers as soon as the notices are claimed, and sends them after answering', async () => {
+  const d = deps([opsAlert]);
+  const response = await handleNotifyDispatch(
+    new Request('http://localhost/notify-dispatch', { method: 'POST', headers: { 'x-dispatch-token': 'good-token' } }),
+    d.all,
+  );
+
+  assertEquals(response.status, 202);
+  assertEquals(await response.json(), { claimed: 1 });
+  await d.settled();
+  assertEquals(d.reports.length, 1);
+  assertEquals(d.runs.length, 1);
+});
+
+// PLAN.md section 6, Each row on its own: one bad notice never holds up the rest.
+Deno.test('a notice whose report fails holds up no other, and the run is recorded as not ok', async () => {
+  const d = deps([everything, { ...everything, id: 'n-3' }]);
+  const reported: string[] = [];
+  d.all.report = (id) => {
+    if (id === 'n-2') return Promise.reject(new Error('report failed'));
+    reported.push(id);
+    return Promise.resolve();
+  };
+  await call(d);
+
+  assertEquals(d.texts.length, 2);
+  assertEquals(reported, ['n-3']);
+  assertEquals(d.runs, [{ ok: false, counts: { claimed: 2, sent: 2, failed: 0, released: 0, unreported: 1 }, errorCode: 'report_failed' }]);
+});
+
+Deno.test('a channel that throws fails on its own, and the other channels keep what happened', async () => {
+  const throwing: SmsProvider = { name: 'arkesel', send: () => Promise.reject(new Error('boom')) };
+  const d = deps([everything], { sms: [throwing] });
+  await call(d);
+
+  assertEquals(d.reports[0].outcome, { push: 'sent', sms: 'failed', email: 'sent', error: 'sms:internal' });
+});
+
+// Each notice must finish inside its two-minute claim, or a later run claims it too and sends it twice.
+Deno.test('past its time budget it starts no new notice, and gives the rest back untried', async () => {
+  const started = new Date('2026-11-18T06:01:00Z').getTime();
+  let calls = 0;
+  // The claim, then the first notice, then a check after the budget has run out.
+  const d = deps([everything, { ...everything, id: 'n-3' }], {
+    now: () => new Date(started + (calls++ < 2 ? 0 : sendBudgetMs + 1)),
+  });
+  await call(d);
+
+  assertEquals(d.texts.length, 1);
+  assertEquals(d.reports.map((report) => [report.id, report.outcome]), [
+    ['n-2', { push: 'sent', sms: 'sent', email: 'sent' }],
+    ['n-3', {}],
+  ]);
+  assertEquals(d.runs[0].counts.released, 1);
 });
 
 Deno.test('sends each channel a notice needs: push to every token, SMS, and email', async () => {
   const d = deps([everything]);
-  await call(d.all);
+  await call(d);
 
   assertEquals(d.pushes[0].tokens, ['ExponentPushToken[a]', 'ExponentPushToken[b]']);
   assertEquals(d.pushes[0].message.data, { notification_id: 'n-2', type: 'test.everything' });
@@ -130,7 +199,7 @@ Deno.test('sends each channel a notice needs: push to every token, SMS, and emai
 
 Deno.test('drops a push token Expo no longer knows', async () => {
   const d = deps([everything], { push: (tokens) => Promise.resolve({ ok: true, sent: 1, unregistered: [tokens[1]] }) });
-  await call(d.all);
+  await call(d);
 
   assertEquals(d.dropped, ['ExponentPushToken[b]']);
 });
@@ -140,8 +209,8 @@ Deno.test('tries the next SMS provider when the first fails, and says why each f
   const backup: SmsProvider = { name: 'hubtel', send: () => Promise.resolve({ ok: true }) };
   const allFailing = deps([everything], { sms: [failing] });
   const withBackup = deps([everything], { sms: [failing, backup] });
-  await call(allFailing.all);
-  await call(withBackup.all);
+  await call(allFailing);
+  await call(withBackup);
 
   assertEquals(withBackup.reports[0].outcome.sms, 'sent');
   assertEquals(allFailing.reports[0].outcome.sms, 'failed');
@@ -151,8 +220,8 @@ Deno.test('tries the next SMS provider when the first fails, and says why each f
 Deno.test('reports a channel with nowhere to go as none, and one with no settings as failed', async () => {
   const nowhere = deps([{ ...everything, push_tokens: [], phone_e164: null, email: null }]);
   const unset = deps([everything], { push: undefined, sms: [], email: undefined });
-  await call(nowhere.all);
-  await call(unset.all);
+  await call(nowhere);
+  await call(unset);
 
   assertEquals(nowhere.reports[0].outcome, { push: 'none', sms: 'none', email: 'none' });
   assertEquals(unset.reports[0].outcome, {
@@ -165,14 +234,14 @@ Deno.test('reports a channel with nowhere to go as none, and one with no setting
 
 Deno.test('fails a channel whose words are missing, so the gap is noticed', async () => {
   const d = deps([{ ...opsAlert, type: 'unknown.type' }]);
-  await call(d.all);
+  await call(d);
 
   assertEquals(d.reports[0].outcome, { email: 'failed', error: 'email:no_lines' });
 });
 
 Deno.test('records a failed run when the database is unreachable', async () => {
   const d = deps([], { claim: () => Promise.reject(new Error('connection refused')) });
-  const response = await call(d.all);
+  const response = await call(d);
 
   assertEquals(response.status, 503);
   assertEquals(d.runs[0].ok, false);

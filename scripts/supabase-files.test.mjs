@@ -52,6 +52,25 @@ describe('the refusal codes', () => {
   });
 });
 
+// Each code the send-sms hook refuses a sign-in code with reaches the app through Auth as its
+// error's message, and the app has a line for it (failures.ts), so a refusal never shows as
+// "Something went wrong". The list holds no code the hook doesn't send.
+describe('the send-sms refusal codes', () => {
+  const sent = new Set([...read('functions', 'send-sms', 'handler.ts').matchAll(/refuse\(\d+, '([a-z_]+)'\)/g)].map((match) => match[1]));
+  const failures = readFileSync(join(supabase, '..', 'apps', 'mobile', 'src', 'features', 'account', 'failures.ts'), 'utf8').replace(/\r\n/g, '\n');
+  const block = /const hookRefusalLines = \{\n([\s\S]*?)\n\} as const/.exec(failures)?.[1] ?? '';
+  const listed = new Set([...block.matchAll(/^\s+([a-z_]+): '/gm)].map((match) => match[1]));
+
+  it('can find the codes on both sides', () => {
+    assert.ok(sent.size > 0, 'found no refuse() calls in send-sms/handler.ts');
+    assert.ok(listed.size > 0, 'found no hookRefusalLines in failures.ts');
+  });
+
+  it('are the same on both sides', () => {
+    assert.deepEqual([...sent].sort(), [...listed].sort());
+  });
+});
+
 // Each Edge Function states verify_jwt in supabase/config.toml (PLAN.md section 7): false where a
 // signature or the shared secret authenticates the caller, true where people call it.
 describe('the Edge Functions', () => {

@@ -237,7 +237,7 @@
 
   "signIn.offline": "You're offline. Signing in needs signal.",
 
-  "welcome.slogan": "The work is proven, the pay is safe.",
+  "welcome.slogan": "The work is proven.",
   "welcome.question": "How will you use WorkFlow Pro?",
   "welcome.worker.title": "I work on site",
   "welcome.worker.detail": "Check in when you reach site and take photos of your work, so it's on record day by day.",
@@ -399,7 +399,7 @@
   "deleteAccount.keep": "Keep my account",
   "deleteAccount.checkCode": "To check it's you, enter the code we texted to {{phone}}.",
   "deleteAccount.checkPassword": "To check it's you, enter your password.",
-  "deleteAccount.confirmPassword": "Confirm and delete",
+  "deleteAccount.confirm": "Confirm and delete",
   "deleteAccount.offline": "You're offline. Deleting your account needs signal.",
   "deleteAccount.failed": "Your account couldn't be deleted. Try again.",
   "deleteAccount.done": "Your account was deleted."

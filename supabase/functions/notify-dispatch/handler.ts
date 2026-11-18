@@ -5,8 +5,10 @@ import type { PushSender } from '../_shared/push.ts';
 import type { SmsProvider } from '../_shared/sms.ts';
 
 // The notification dispatcher (PLAN.md sections 6, 7 and 11). The every-minute job calls it with a
-// single-use token; it claims the notices now due, sends each channel still to go, and reports each
-// channel's outcome, so a failure is retried by the next run and a lapsed claim returns to the queue.
+// single-use token; it claims the notices now due, answers, then sends each channel still to go and
+// reports each channel's outcome, so a failure is retried by the next run and a lapsed claim returns
+// to the queue. Each notice and each channel is handled on its own, so one that fails, throws or
+// can't be reported holds up no other (section 6, Each row on its own).
 export type DeliveryStatus = 'none' | 'pending' | 'sending' | 'sent' | 'failed';
 
 export type ClaimedNotice = {
@@ -38,7 +40,26 @@ export type NotifyDispatchDeps = {
   newClaimId: () => string;
   now: () => Date;
   log: Log;
+  /** Keeps the function running for work it goes on with after answering (EdgeRuntime.waitUntil). */
+  waitUntil: (work: Promise<unknown>) => void;
 };
+
+// A notice starts only this long after the claim, so the slowest one (every channel waiting its
+// full five seconds) still finishes inside the two-minute claim; the rest go back to the queue.
+export const sendBudgetMs = 75_000;
+
+type Channel = 'push' | 'sms' | 'email';
+
+// One channel's send. Anything it throws (a line that can't be written for this payload, say) fails
+// that channel alone, so a text already sent isn't reported as failed and sent again.
+async function onChannel(channel: Channel, errors: string[], send: () => Promise<DeliveryStatus>): Promise<DeliveryStatus> {
+  try {
+    return await send();
+  } catch {
+    errors.push(`${channel}:internal`);
+    return 'failed';
+  }
+}
 
 async function deliver(notice: ClaimedNotice, deps: NotifyDispatchDeps): Promise<Outcome> {
   const lines = messages[notice.type];
@@ -47,65 +68,93 @@ async function deliver(notice: ClaimedNotice, deps: NotifyDispatchDeps): Promise
   const errors: string[] = [];
 
   if (notice.push_status === 'sending') {
-    if (!lines?.push) {
-      outcome.push = 'failed';
-      errors.push('push:no_lines');
-    } else if (notice.push_tokens.length === 0) {
+    outcome.push = await onChannel('push', errors, async () => {
+      if (!lines?.push) {
+        errors.push('push:no_lines');
+        return 'failed';
+      }
       // No phone has registered for push: the inbox holds the notice.
-      outcome.push = 'none';
-    } else if (!deps.push) {
-      outcome.push = 'failed';
-      errors.push('push:not_configured');
-    } else {
+      if (notice.push_tokens.length === 0) return 'none';
+      if (!deps.push) {
+        errors.push('push:not_configured');
+        return 'failed';
+      }
       const result = await deps.push(notice.push_tokens, { ...lines.push(content), data: { notification_id: notice.id, type: notice.type } });
       for (const token of result.unregistered) await deps.dropPushToken(token);
-      outcome.push = result.ok ? 'sent' : 'failed';
       if (!result.ok) errors.push(`push:${result.reason}`);
-    }
+      return result.ok ? 'sent' : 'failed';
+    });
   }
 
   if (notice.sms_status === 'sending') {
-    if (!lines?.sms) {
-      outcome.sms = 'failed';
-      errors.push('sms:no_lines');
-    } else if (!notice.phone_e164) {
-      outcome.sms = 'none';
-    } else if (deps.sms.length === 0) {
-      outcome.sms = 'failed';
-      errors.push('sms:not_configured');
-    } else {
+    outcome.sms = await onChannel('sms', errors, async () => {
+      if (!lines?.sms) {
+        errors.push('sms:no_lines');
+        return 'failed';
+      }
+      if (!notice.phone_e164) return 'none';
+      if (deps.sms.length === 0) {
+        errors.push('sms:not_configured');
+        return 'failed';
+      }
       const text = lines.sms(content);
-      let sent = false;
       for (const provider of deps.sms) {
         const result = await provider.send(notice.phone_e164, text);
-        if (result.ok) {
-          sent = true;
-          break;
-        }
+        if (result.ok) return 'sent';
         errors.push(`sms:${provider.name}:${result.reason}`);
       }
-      outcome.sms = sent ? 'sent' : 'failed';
-    }
+      return 'failed';
+    });
   }
 
   if (notice.email_status === 'sending') {
-    if (!lines?.email) {
-      outcome.email = 'failed';
-      errors.push('email:no_lines');
-    } else if (!notice.email) {
-      outcome.email = 'none';
-    } else if (!deps.email) {
-      outcome.email = 'failed';
-      errors.push('email:not_configured');
-    } else {
+    outcome.email = await onChannel('email', errors, async () => {
+      if (!lines?.email) {
+        errors.push('email:no_lines');
+        return 'failed';
+      }
+      if (!notice.email) return 'none';
+      if (!deps.email) {
+        errors.push('email:not_configured');
+        return 'failed';
+      }
       const result = await deps.email({ to: notice.email, ...lines.email(content, deps.links) }, `${notice.id}:email`);
-      outcome.email = result.ok ? 'sent' : 'failed';
       if (!result.ok) errors.push(`email:${result.reason}`);
-    }
+      return result.ok ? 'sent' : 'failed';
+    });
   }
 
   if (errors.length > 0) outcome.error = errors.join(' ');
   return outcome;
+}
+
+// Sends the claimed notices one by one, after the answer has gone. A notice that can't be reported
+// is counted and left: its claim lapses and the next run takes it again, up to its third attempt.
+// Once the time budget is spent, the rest are reported with no outcome, which gives each back to
+// the queue untried, with its attempt returned.
+async function sendClaimed(notices: ClaimedNotice[], claimId: string, startedAt: Date, deps: NotifyDispatchDeps): Promise<void> {
+  const counts = { claimed: notices.length, sent: 0, failed: 0, released: 0, unreported: 0 };
+  for (const notice of notices) {
+    const late = deps.now().getTime() - startedAt.getTime() > sendBudgetMs;
+    const outcome = late ? {} : await deliver(notice, deps);
+    try {
+      await deps.report(notice.id, claimId, outcome);
+    } catch {
+      counts.unreported += 1;
+      deps.log('notify_dispatch.unreported', { code: 'report_failed' });
+    }
+    const statuses = [outcome.push, outcome.sms, outcome.email];
+    if (late) counts.released += 1;
+    else if (statuses.includes('failed')) counts.failed += 1;
+    else if (statuses.includes('sent')) counts.sent += 1;
+  }
+  const ok = counts.unreported === 0;
+  try {
+    await deps.recordRun(startedAt, ok, counts, ok ? undefined : 'report_failed');
+  } catch {
+    deps.log('notify_dispatch.unrecorded', { code: 'database_unavailable' });
+  }
+  deps.log('notify_dispatch.done', { code: `claimed_${counts.claimed}` });
 }
 
 export async function handleNotifyDispatch(request: Request, deps: NotifyDispatchDeps): Promise<Response> {
@@ -118,23 +167,17 @@ export async function handleNotifyDispatch(request: Request, deps: NotifyDispatc
 
   const startedAt = deps.now();
   const claimId = deps.newClaimId();
-  const counts = { claimed: 0, sent: 0, failed: 0 };
+  let notices: ClaimedNotice[];
   try {
-    const notices = await deps.claim(claimId);
-    counts.claimed = notices.length;
-    for (const notice of notices) {
-      const outcome = await deliver(notice, deps);
-      await deps.report(notice.id, claimId, outcome);
-      const statuses = [outcome.push, outcome.sms, outcome.email];
-      if (statuses.includes('failed')) counts.failed += 1;
-      else if (statuses.includes('sent')) counts.sent += 1;
-    }
+    notices = await deps.claim(claimId);
   } catch {
     deps.log('notify_dispatch.failed', { code: 'database_unavailable' });
-    await deps.recordRun(startedAt, false, counts, 'database_unavailable').catch(() => {});
+    await deps.recordRun(startedAt, false, { claimed: 0, sent: 0, failed: 0, released: 0, unreported: 0 }, 'database_unavailable').catch(() => {});
     return Response.json({ code: 'database_unavailable' }, { status: 503 });
   }
-  await deps.recordRun(startedAt, true, counts);
-  deps.log('notify_dispatch.done', { code: `claimed_${counts.claimed}` });
-  return Response.json(counts);
+  // Section 6, Explicit timeouts: the scheduler's call gives up after 10 seconds, so the function
+  // answers once the notices are claimed and sends them after answering; slow providers never make
+  // the call look failed.
+  deps.waitUntil(sendClaimed(notices, claimId, startedAt, deps));
+  return Response.json({ claimed: notices.length }, { status: 202 });
 }

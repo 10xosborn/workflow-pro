@@ -95,6 +95,18 @@ describe('the line for a failure', () => {
     expect(failureKey(new AuthApiError('Something new', 400, 'some_new_code'))).toBe('failure.unknown');
   });
 
+  // send-sms refuses through Auth, which passes on the hook's code as the message, with its status
+  // and Auth's own code "unknown" (or "unexpected_failure" for a 500).
+  it("maps the sign-in code hook's refusals to their lines", () => {
+    expect(failureKey(new AuthApiError('too_many_codes', 429, 'unknown'))).toBe('failure.tooManyCodes');
+    expect(failureKey(new AuthApiError('account_suspended', 403, 'unknown'))).toBe('failure.suspended');
+    expect(failureKey(new AuthApiError('phone_country_not_allowed', 400, 'unknown'))).toBe('phone.problem.notGhana');
+    expect(failureKey(new AuthApiError('sms_not_sent', 500, 'unexpected_failure'))).toBe('failure.codeNotSent');
+    expect(failureKey(new AuthApiError('sms_not_configured', 500, 'unexpected_failure'))).toBe('failure.codeNotSent');
+    expect(failureKey(new AuthApiError('database_unavailable', 500, 'unexpected_failure'))).toBe('failure.codeNotSent');
+    expect(failureKey(new AuthApiError('payload_invalid', 400, 'unknown'))).toBe('failure.codeNotSent');
+  });
+
   it("maps the database's refusals to theirs", () => {
     expect(failureKey({ code: 'phone_required', message: 'phone_required' })).toBe('refusal.phoneRequired');
     expect(failureKey({ code: 'profile_not_active', message: 'profile_not_active' })).toBe('refusal.profileNotActive');

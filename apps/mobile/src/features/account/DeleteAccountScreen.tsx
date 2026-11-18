@@ -17,7 +17,18 @@ import { codeLength } from './CodeScreen';
 export type DeleteAccountView =
   | { status: 'confirm'; deleting: boolean; error?: string }
   /** The sign-in is too old to delete with: a code went to the person's phone. */
-  | { status: 'code'; sentTo: string; code: string; working: boolean; error?: string }
+  | {
+      status: 'code';
+      sentTo: string;
+      code: string;
+      working: boolean;
+      error?: string;
+      /** Seconds before another code may be sent; 0 means now. */
+      resendIn: number;
+      resending: boolean;
+      /** Set after a new code went out, so the person knows to look again. */
+      resent?: boolean;
+    }
   /** The same for an email account: the password again. */
   | { status: 'password'; password: string; working: boolean; error?: string };
 
@@ -27,6 +38,7 @@ export type DeleteAccountScreenProps = {
   onDelete?: () => void;
   onChangeCode?: (code: string) => void;
   onConfirmCode?: (code: string) => void;
+  onResendCode?: () => void;
   onChangePassword?: (password: string) => void;
   onConfirmPassword?: () => void;
   onBack: () => void;
@@ -66,6 +78,18 @@ export function DeleteAccountScreen({ view, offline = false, ...on }: DeleteAcco
                 editable={!working}
                 autoFocus
               />
+              {view.resent ? <Text variant="body">{t('code.resent')}</Text> : null}
+              {view.resendIn > 0 ? (
+                <Text variant="body" color="ink-secondary">
+                  {t('code.resendIn', { count: view.resendIn })}
+                </Text>
+              ) : view.resending ? (
+                <Text variant="body" color="ink-secondary">
+                  {t('code.resending')}
+                </Text>
+              ) : (
+                <TextLink label={t('code.resend')} onPress={() => on.onResendCode?.()} />
+              )}
             </View>
           ) : null}
 
@@ -89,15 +113,19 @@ export function DeleteAccountScreen({ view, offline = false, ...on }: DeleteAcco
           {view.error ? <FormError message={view.error} /> : null}
 
           <View style={styles.actions}>
-            {view.status === 'code' ? null : (
-              <Button
-                kind="destructive"
-                label={view.status === 'password' ? t('deleteAccount.confirmPassword') : t('deleteAccount.delete')}
-                onPress={() => (view.status === 'password' ? on.onConfirmPassword?.() : on.onDelete?.())}
-                loading={working}
-                disabled={offline || (view.status === 'password' && view.password === '')}
-              />
-            )}
+            <Button
+              kind="destructive"
+              label={view.status === 'confirm' ? t('deleteAccount.delete') : t('deleteAccount.confirm')}
+              onPress={() => {
+                if (view.status === 'code') on.onConfirmCode?.(view.code);
+                else if (view.status === 'password') on.onConfirmPassword?.();
+                else on.onDelete?.();
+              }}
+              loading={working}
+              disabled={
+                offline || (view.status === 'password' && view.password === '') || (view.status === 'code' && view.code.length !== codeLength)
+              }
+            />
             <TextLink label={t('deleteAccount.keep')} onPress={on.onBack} />
           </View>
         </View>
