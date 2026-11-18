@@ -3,7 +3,7 @@ import { Webhook } from 'npm:standardwebhooks@1.0.0';
 
 import type { LogFields } from '../_shared/log.ts';
 import { codeMessage, handleSendSms, type HookPayload, type SendSmsDeps } from './handler.ts';
-import { arkesel, type SendResult, type SmsProvider } from './providers.ts';
+import { arkesel, type SendResult, type SmsProvider } from '../_shared/sms.ts';
 import { makeVerifier } from './verify.ts';
 
 const payload: HookPayload = { user: { id: 'user-1', phone: '+233241234567' }, sms: { otp: '482913' } };

@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.119.0';
 
 import { log } from '../_shared/log.ts';
 import { handleSendSms } from './handler.ts';
-import { arkesel, type SmsProvider } from './providers.ts';
+import { arkesel, type SmsProvider } from '../_shared/sms.ts';
 import { makeVerifier } from './verify.ts';
 
 // The function's secrets live in Supabase's Edge Function secrets only (PLAN.md section 7, Where

@@ -26,9 +26,16 @@ select is(
 -- test runner installed them.
 create temporary table allowed_functions (description text) on commit drop;
 insert into allowed_functions values
+  ('public.claim_notifications(p_claim_id uuid, p_limit integer) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.confirm_age() definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.custom_access_token_hook(event jsonb) definer=true config={"search_path=\"\""} callers={supabase_auth_admin}'),
   ('public.delete_account(p_profile_id uuid) definer=true config={"search_path=\"\""} callers={service_role}'),
+  ('public.drop_push_token(p_token text) definer=true config={"search_path=\"\""} callers={service_role}'),
+  ('public.record_job_run(p_job text, p_started_at timestamp with time zone, p_ok boolean, p_counts jsonb, p_error_code text) definer=true config={"search_path=\"\""} callers={service_role}'),
+  ('public.redeem_dispatch_token(p_token text, p_function text) definer=true config={"search_path=\"\""} callers={service_role}'),
+  ('public.register_push_token(p_token text, p_platform text) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.remove_push_token(p_token text) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.report_notification(p_id uuid, p_claim_id uuid, p_push delivery_status, p_sms delivery_status, p_email delivery_status, p_error text) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.switch_role(p_role app_role) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.take_rate_limit(p_bucket text, p_key_hash text, p_limit integer, p_window_seconds integer) definer=true config={"search_path=\"\""} callers={service_role}');
 
@@ -121,6 +128,9 @@ select set_eq(
   array[
     'authenticated SELECT public.admin_users',
     'authenticated SELECT public.consents',
+    'authenticated SELECT public.job_runs',
+    'authenticated SELECT public.notifications',
+    'authenticated UPDATE public.notifications(read_at)',
     'authenticated INSERT public.consents(kind)',
     'authenticated INSERT public.consents(profile_id)',
     'authenticated INSERT public.consents(version)',
@@ -130,6 +140,7 @@ select set_eq(
     'authenticated UPDATE public.profiles(quiet_end)',
     'authenticated UPDATE public.profiles(quiet_start)',
     'authenticated UPDATE public.profiles(time_zone)',
+    'authenticated SELECT public.push_tokens',
     'service_role SELECT public.profiles(id)',
     'service_role SELECT public.profiles(status)'
   ],

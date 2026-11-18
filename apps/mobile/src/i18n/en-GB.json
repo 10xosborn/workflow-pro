@@ -313,11 +313,13 @@
   "failure.suspended": "This account is suspended. Contact WorkFlow Pro.",
   "failure.unknown": "Something went wrong. Try again.",
 
+  "refusal.claimInvalid": "Something went wrong. Try again.",
   "refusal.notSignedIn": "You've been signed out. Sign in again.",
   "refusal.phoneRequired": "Workers sign in with a phone number. Sign out, then continue with your phone.",
   "refusal.profileMissing": "Your account isn't ready yet. Contact WorkFlow Pro.",
   "refusal.profileNotActive": "This account can't be changed. Contact WorkFlow Pro.",
   "refusal.profileRequired": "Something went wrong. Try again.",
+  "refusal.pushTokenInvalid": "Notifications couldn't be set up on this phone. Try again.",
   "refusal.rateLimitInvalid": "Something went wrong. Try again.",
   "refusal.roleRequired": "Choose how you'll use WorkFlow Pro.",
   "refusal.timeZoneUnknown": "That time zone isn't one we know. Choose another.",

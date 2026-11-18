@@ -1,5 +1,5 @@
 import type { Log } from '../_shared/log.ts';
-import type { SmsProvider } from './providers.ts';
+import type { SmsProvider } from '../_shared/sms.ts';
 
 // The Send SMS hook (PLAN.md section 7, P1 sign-in step 4): Auth calls this with the number and
 // the code, signed with the hook secret (Standard Webhooks). It sends Ghana numbers only, for now:

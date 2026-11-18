@@ -3,11 +3,13 @@
 // `refusal.<code>` in its strings; a test there checks every code has one. Add a code here in the
 // same change as the migration that sends it.
 export const refusalCodes = [
+  'claim_invalid',
   'not_signed_in',
   'phone_required',
   'profile_missing',
   'profile_not_active',
   'profile_required',
+  'push_token_invalid',
   'rate_limit_invalid',
   'role_required',
   'time_zone_unknown',

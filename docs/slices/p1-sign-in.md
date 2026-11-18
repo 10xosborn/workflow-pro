@@ -74,6 +74,15 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
 6. **The notification outbox.**
    - `notify-dispatch` with the push, SMS and email adapters.
    - Cron jobs that call Edge Functions put no reusable secret in pg_net's request queue (database review).
+   - Built (18 Nov 2026):
+     - `notifications`: one row per notice, with ids only in its payload, a dedupe key, and a delivery status per channel. Quiet hours run in each person's own time zone, from 21:00 to 06:00 by default; critical notices and admin alerts ignore them. Admins get email, never push.
+     - `push_tokens`, with `register_push_token` (moving a phone's token to whoever signs in) and `remove_push_token`. The app's push sign-up waits for the app ID (Firebase), and account deletion drops a person's tokens and unread notices.
+     - `job_runs`, which each run writes with its counts.
+     - The every-minute job `notify_dispatch` calls `notify-dispatch` only when notices are due, with a token that works once, for two minutes. The functions' URL comes from Vault (`functions_url`), never a migration. A pgTAP test reads pg_net's own queue to check the call carries nothing else.
+     - `notify-dispatch` claims due notices (`claim_notifications`), sends each channel through Expo push, Arkesel or Resend, and reports back (`report_notification`). A failed channel is retried twice more, and a critical SMS that fails for good files an ops issue. It drops push tokens Expo no longer knows.
+     - The first real notice: an ops issue emails each admin at once, at most once a minute.
+   - Waiting on the owner: real push (Firebase, with the app ID), real SMS (the sender ID) and real email (Resend's sending domain). Until then each channel reports failed, so nothing is dropped silently.
+   - For the owner, per environment: put the functions' base URL in Vault as `functions_url` (for dev, `https://<project-ref>.supabase.co/functions/v1`), once the functions are deployed there.
 7. **`/cso`** on sign-in and the database foundation together, before PR #1 merges.
 
 ## Carried in from the database review (17 Nov 2026)
