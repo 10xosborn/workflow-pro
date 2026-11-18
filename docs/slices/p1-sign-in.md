@@ -87,6 +87,9 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
    - Waiting on the owner: real push (Firebase, with the app ID), real SMS (the sender ID) and real email (Resend's sending domain). Until then each channel reports failed, so nothing is dropped silently.
    - For the owner, per environment: put the functions' base URL in Vault as `functions_url` (for dev, `https://<project-ref>.supabase.co/functions/v1`), once the functions are deployed there.
 7. **`/cso`** on sign-in and the database foundation together, before PR #1 merges. It checks that Auth's audit log is off on each hosted project (below).
+   - Ran 18 Nov 2026 (static, run `1794987409887-6451c04ac2662db0`): partial, because its secret, dependency and workflow scanners need Docker images that weren't set up, and the dev PC was short of memory. They run in a second pass.
+   - One supported finding, medium: the admin panel signs in from its own server, so Supabase Auth counts every sign-in attempt, an attacker's included, against one limit for that server's address (30 per 5 minutes). Once the panel is hosted, anyone could keep the admin locked out. TOTP still guards the account itself. The repair goes with the hosting decision (OPEN-12, below).
+   - No other supported findings in the assessed scope: RLS and grants, the three Edge Functions' caller checks, the Auth hooks, the admin panel's CSP, cookies and two-factor checks, and the app's session storage.
 
 ## Carried in from the database review (17 Nov 2026)
 
@@ -105,7 +108,7 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
 - **Turning on the Send SMS hook in the hosted dev project.** In the dashboard (Authentication, Hooks), point Send SMS at the `send-sms` function. Supabase then shows the hook secret. Put these in the project's Edge Function secrets: `SEND_SMS_HOOK_SECRETS` (that secret), `ARKESEL_API_KEY`, `SMS_SENDER_ID`, and `ARKESEL_SANDBOX` set to `true` until real texts should go out. None of these goes in a file, the repo, GitHub or the app.
 - **A Resend account for email.** Its sending domain waits for the domain purchase; until then, dev uses Supabase's built-in email.
 - **Push credentials (Firebase).** They wait for the app ID.
-- **Where the admin panel is hosted (OPEN-12).**
+- **Where the admin panel is hosted (OPEN-12),** with an access layer in front of it that only the team passes, such as Cloudflare Access or the host's IP allowlist. `/cso` found that the panel's sign-in attempts all share one Supabase limit, so without that layer anyone could keep the admin locked out (step 7).
 - **Auth's audit log, on each hosted project.** In the dashboard, Authentication, then Audit Logs under Configuration, turn off "Write audit logs to the database". Auth otherwise keeps a row for every sign-in and token refresh with the person's phone or email and IP address, and deleting an account leaves those rows. With it off, the events go only to Supabase's own logs, which the plan keeps for a day (Free) or a week (Pro). Rows already written stay until deleted, which for dev means clearing `auth.audit_log_entries` once (decided 18 Nov 2026; `/cso` checks it).
 - **The terms of use and the privacy notice.** Drafts are in the app's strings (`legal.terms.*` and `legal.privacy.*` in `apps/mobile/src/i18n/en-GB.json`). They say only what the plan has decided. The owner approves or changes them, with a lawyer's view or Data Protection Commission registration (PLAN.md section 13), before P5; then `documentsAreDrafts` in `apps/mobile/src/features/account/legal.ts` turns off the draft notice.
 
