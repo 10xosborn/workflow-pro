@@ -29,7 +29,7 @@ $$;
 
 -- People: a crew member in Accra (b1), the client abroad in London (b2), an admin (b3), a deleted account (b4).
 insert into auth.users (id, phone, phone_confirmed_at) values
-  ('00000000-0000-4000-8000-0000000000b1', '233200000041', now());
+  ('00000000-0000-4000-8000-0000000000b1', '233200900041', now());
 insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-4000-8000-0000000000b2', 'client.abroad@example.com', now()),
   ('00000000-0000-4000-8000-0000000000b3', 'admin@example.com', now()),
@@ -113,7 +113,7 @@ create temporary table claimed on commit drop as select * from public.claim_noti
 select is((select count(*) from claimed), 4::bigint, 'the dispatcher claims the four notices now due');
 select is(
   array[(select phone_e164 from claimed where type = 'payment.sent'), (select email from claimed where type = 'admin.ops_issue')],
-  array['+233200000041', 'admin@example.com'],
+  array['+233200900041', 'admin@example.com'],
   'with what the senders need: the number for the SMS, the address for the email'
 );
 select is(

@@ -78,3 +78,19 @@ describe('the Edge Functions', () => {
     );
   });
 });
+
+// pgTAP's fixture accounts never use a local test number from supabase/config.toml: signing in
+// locally with one makes a real account on it, and the next test run would clash with it.
+describe('the pgTAP fixture numbers', () => {
+  it('stay clear of the local test numbers', () => {
+    const config = read('config.toml');
+    const section = config.slice(config.indexOf('[auth.sms.test_otp]'));
+    const testNumbers = new Set([...section.slice(0, section.indexOf('\n\n')).matchAll(/^(\d{8,15}) = /gm)].map((match) => match[1]));
+    assert.ok(testNumbers.size > 0, 'found no test numbers in config.toml');
+    const tests = readdirSync(join(supabase, 'tests')).filter((name) => name.endsWith('.sql'));
+    const clashes = tests.flatMap((name) =>
+      [...read('tests', name).matchAll(/'(\d{8,15})'/g)].map((match) => match[1]).filter((number) => testNumbers.has(number)).map((number) => `${name}: ${number}`),
+    );
+    assert.deepEqual(clashes, []);
+  });
+});

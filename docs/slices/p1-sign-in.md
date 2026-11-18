@@ -88,9 +88,13 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
 ## Carried in from the database review (17 Nov 2026)
 
 - The error-code registry in `packages/shared`: each code with its i18n key per audience. Refusal parameters hold ids, states and times only, because refusals reach the Postgres log.
+  - Done: `packages/shared/src/refusals.ts`. The app's typecheck ties each code to its line, and a script test keeps the list in step with the codes the migrations send.
 - One real request through PostgREST once the first command exists, to show two things: the `x-request-id` survives Supabase's gateway and comes back, and `details` isn't dropped.
+  - Done (18 Nov 2026, local stack): `switch_role` with no role, sent with `x-request-id: req-check-7F3K`, answered 400 `role_required`, with the same id in the response header and in `details`, which arrived intact.
 - CI fails when an RPC's signature changes in place (PLAN.md section 15).
+  - Done: `scripts/rpc-signatures.mjs` compares the generated types' functions with the base branch's on every pull request, and fails on a change or a removal with the fix "add `<name>_v2`".
 - Whether pg_graphql stays on, given what it shows from the schemas on PostgREST's search path.
+  - Settled (18 Nov 2026): it stays off. It isn't enabled locally, the GraphQL endpoint answers "pg_graphql extension is not enabled", and the app uses PostgREST only. A pgTAP test fails if a migration turns it on. On each hosted project, check it's off under Database, Extensions.
 
 ## What only the owner can do
 

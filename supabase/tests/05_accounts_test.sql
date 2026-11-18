@@ -43,12 +43,12 @@ $$;
 --   05 someone whose token claims admin             11 has a token but no profile
 --   06 a stale profile, its Auth user long gone     12 suspended
 insert into auth.users (id, phone, phone_confirmed_at) values
-  ('00000000-0000-4000-8000-000000000001', '233200000001', now()),
-  ('00000000-0000-4000-8000-000000000005', '233200000005', now()),
-  ('00000000-0000-4000-8000-000000000008', '233200000008', now()),
-  ('00000000-0000-4000-8000-000000000012', '233200000012', now());
+  ('00000000-0000-4000-8000-000000000001', '233200900001', now()),
+  ('00000000-0000-4000-8000-000000000005', '233200900005', now()),
+  ('00000000-0000-4000-8000-000000000008', '233200900008', now()),
+  ('00000000-0000-4000-8000-000000000012', '233200900012', now());
 insert into auth.users (id, phone) values
-  ('00000000-0000-4000-8000-000000000003', '233200000003');
+  ('00000000-0000-4000-8000-000000000003', '233200900003');
 insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-4000-8000-000000000002', 'Client.Abroad@Example.com', now()),
   ('00000000-0000-4000-8000-000000000004', 'admin@example.com', now()),
@@ -73,7 +73,7 @@ select is(
 );
 select is(
   (select phone_e164 || ' ' || phone_region from public.profiles where id = '00000000-0000-4000-8000-000000000001'),
-  '+233200000001 GH',
+  '+233200900001 GH',
   'a confirmed phone is copied with its plus sign, and a +233 number is GH'
 );
 select is(
@@ -99,7 +99,7 @@ select is(
 update auth.users set phone_confirmed_at = now() where id = '00000000-0000-4000-8000-000000000003';
 select is(
   (select phone_e164 from public.profiles where id = '00000000-0000-4000-8000-000000000003'),
-  '+233200000003',
+  '+233200900003',
   'entering the code copies the phone'
 );
 update auth.users set phone = '447700900003', phone_confirmed_at = now() where id = '00000000-0000-4000-8000-000000000003';
@@ -109,9 +109,9 @@ select is(
   'a confirmed change of phone replaces the old number, and a number outside Ghana is other'
 );
 
-insert into public.profiles (id, phone_e164) values ('00000000-0000-4000-8000-000000000006', '+233200000006');
+insert into public.profiles (id, phone_e164) values ('00000000-0000-4000-8000-000000000006', '+233200900006');
 select lives_ok(
-  $$ insert into auth.users (id, phone, phone_confirmed_at) values ('00000000-0000-4000-8000-000000000007', '233200000006', now()) $$,
+  $$ insert into auth.users (id, phone, phone_confirmed_at) values ('00000000-0000-4000-8000-000000000007', '233200900006', now()) $$,
   'a number still held by a stale profile doesn''t stop the sign-up'
 );
 select is(
@@ -214,7 +214,7 @@ select is(
     )
     from (
       values
-        (1, 'phone_e164', $v$'+233200000099'$v$),
+        (1, 'phone_e164', $v$'+233200900099'$v$),
         (2, 'email', $v$'someone@example.com'$v$),
         (3, 'status', $v$'active'$v$),
         (4, 'is_worker', 'true'),
@@ -474,10 +474,10 @@ select throws_ok(
   'not even the table''s owner can put personal data back into a deleted profile'
 );
 delete from auth.users where id = '00000000-0000-4000-8000-000000000008';
-insert into auth.users (id, phone, phone_confirmed_at) values ('00000000-0000-4000-8000-000000000010', '233200000008', now());
+insert into auth.users (id, phone, phone_confirmed_at) values ('00000000-0000-4000-8000-000000000010', '233200900008', now());
 select is(
   (select phone_e164 from public.profiles where id = '00000000-0000-4000-8000-000000000010'),
-  '+233200000008',
+  '+233200900008',
   'once the Auth user is gone, the deleted account''s number is free for a new sign-up'
 );
 

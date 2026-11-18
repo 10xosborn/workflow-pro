@@ -3,7 +3,7 @@
 -- by name.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(18);
 
 -- The extensions, with PostGIS and pg_net out of `public`.
 select ok(exists (select from pg_extension where extname = 'postgis'), 'PostGIS is installed');
@@ -68,6 +68,10 @@ as $$
 $$;
 
 select is_empty('select * from pg_temp.unlisted_public_functions()', 'every function in public is on the allowlist, with its definer flag, settings and callers');
+
+-- pg_graphql stays off (the database review's open question, settled 18 Nov 2026): the app uses
+-- PostgREST only, and a second API over the same tables is more to secure for nothing.
+select ok(not exists (select from pg_extension where extname = 'pg_graphql'), 'pg_graphql is off: the app has one API, PostgREST');
 
 -- graphql_public holds Supabase's own function; none of ours goes there.
 select is_empty(
