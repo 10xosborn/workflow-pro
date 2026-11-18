@@ -51,6 +51,14 @@ npm run gen:types   # after a migration: the TypeScript types in packages/shared
 3. Sign in with a test number from `supabase/config.toml` (`[auth.sms.test_otp]`), such as `020 000 0001`, and its fixed code. Local Auth sends no SMS.
 4. Email sign-in sends a six-digit code by email. Locally, the emails land in the local mail viewer at http://127.0.0.1:54324 instead of a real inbox.
 
+### The admin panel locally
+
+With the local stack up:
+
+1. `npm run admin:local` makes a local admin with a password and an authenticator factor. It keeps their details in `supabase/.env.admin` and writes the panel's settings to `apps/admin/.env.local`; git ignores both.
+2. `npm run dev -w @workflow-pro/admin` starts the panel at http://localhost:3000.
+3. Sign in with the email and password from `supabase/.env.admin`. `npm run admin:totp` prints the current six-digit code for the second step.
+
 ## After cloning
 
 Install the repo's git hooks and turn on long-path support (needed on Windows):

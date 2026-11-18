@@ -60,6 +60,14 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
 5. **The admin panel's shell.**
    - Admin sign-in, TOTP enrolment, the `aal2` checks and the admin claim hook.
    - A local and dev admin whose TOTP secret sits in an untracked env file (`npm run admin:totp`).
+   - Built (17 and 18 Nov 2026):
+     - `custom_access_token_hook` adds `wfp_admin` for people in `admin_users`, removes it otherwise, and never fails a sign-in. pgTAP covers it.
+     - The panel (Next.js): sign-in with a password, then the authenticator code, with setup of an authenticator the first time. The first page lists the open ops issues, read with the admin's own session, so the database decides what shows. Without the code there's no two-factor session, and nothing loads.
+     - Security: `proxy.ts` sets a strict Content Security Policy with a fresh nonce on every response and refreshes the session. The session cookies are server-only (`httpOnly`), since the panel never calls Supabase from the browser. An admin is signed out after 30 minutes without activity.
+     - Cache Components are off in the panel, because their prerendered shell can't carry a CSP nonce.
+     - Next.js went from 16.4.4 to 16.4.6 for two moderate advisories, GHSA-mfr8-8qww-v76h and GHSA-vc7v-qv4w-wrv8. Both are cache leaks in `'use cache'`, which the panel doesn't use.
+     - `npm run admin:local` makes the local admin; `npm run admin:totp` prints the code. CI builds the panel and tests its access rule.
+   - Still to do: the panel's first end-to-end run against the local stack, which waits for Docker Desktop.
 6. **The notification outbox.**
    - `notify-dispatch` with the push, SMS and email adapters.
    - Cron jobs that call Edge Functions put no reusable secret in pg_net's request queue (database review).

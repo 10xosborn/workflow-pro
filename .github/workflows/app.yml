@@ -40,6 +40,13 @@ jobs:
       # Exports the app for the web as a release build; fails if it no longer bundles, or if a
       # dev-only file (the fixtures and the state pages) went into it.
       - run: npm run release:check
+      # The admin panel builds (P1 sign-in, step 5). Its public settings are placeholders: the build
+      # never calls Supabase.
+      - run: npm run build -w @workflow-pro/admin
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_build_check
+          NEXT_TELEMETRY_DISABLED: '1'
 
   # The database (PLAN.md, section 15, CI checks): the migrations apply, plpgsql_check and Supabase's
   # advisors pass, the pgTAP tests pass, and the generated types match. Postgres only, on the

@@ -316,12 +316,14 @@ uri = "http://host.docker.internal:54321/functions/v1/send-sms"
 secrets = "env(SEND_SMS_HOOK_SECRETS)"
 
 # Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
-# WorkFlow Pro uses none of them: the Send SMS hook above sends the codes.
+# WorkFlow Pro uses none of them: Auth sends through the Send SMS hook above whenever it's on. But
+# the CLI turns phone sign-in off unless one of these is on ("no SMS provider is enabled"), hook or
+# not, so local runs keep placeholder Twilio values that can send nothing.
 [auth.sms.twilio]
-enabled = false
-account_sid = ""
-message_service_sid = ""
-auth_token = "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
+enabled = true
+account_sid = "placeholder"
+message_service_sid = "placeholder"
+auth_token = "placeholder"
 
 # Multi-factor-authentication is available to Supabase Pro plan.
 [auth.mfa]

@@ -1,11 +1,194 @@
+/* The admin panel on DESIGN.md's tokens: "Operate, dense". Blue frames, one orange action with ink
+   words, white blocks on a hard base, 12 corners, content at most 1200 wide. No inline styles: the
+   Content Security Policy blocks them, so every style lives here. */
+:root {
+  --blue: #004e89;
+  --blue-50: #ebf1f6;
+  --orange: #ff6b35;
+  --orange-base: #b84d26;
+  --ink: #111111;
+  --ink-secondary: #4a5868;
+  --page: #eef2f5;
+  --white: #ffffff;
+  --block-base: #b4c1cc;
+  --line: #dce1e6;
+  --red: #b0173a;
+  --red-50: #fbe9ec;
+}
+
 html,
 body {
   margin: 0;
-  background: #ffffff;
-  color: #111111;
-  font-family: system-ui, sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-onest), "Fira Sans", sans-serif;
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 24px;
 }
 
-main {
+.bar {
+  background: var(--blue);
+  color: var(--white);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bar strong {
+  font-weight: 700;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
   padding: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.narrow {
+  max-width: 440px;
+}
+
+h1 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--ink-secondary);
+}
+
+.block {
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--block-base);
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+input {
+  font: inherit;
+  font-size: 17px;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 2px solid var(--block-base);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+input:focus-visible {
+  outline: none;
+  border-color: var(--blue);
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.code {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 56px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 0;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--orange);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--orange-base);
+}
+
+.secondary {
+  background: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  min-height: 48px;
+}
+
+.on-blue {
+  background: transparent;
+  color: var(--white);
+  border: 2px solid var(--white);
+  min-height: 40px;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  background: var(--page);
+  color: var(--ink-secondary);
+  box-shadow: none;
+  cursor: default;
+}
+
+.error {
+  color: var(--red);
+}
+
+.notice {
+  background: var(--blue-50);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.qr {
+  width: 200px;
+  height: 200px;
+  background: var(--white);
+}
+
+.key {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0 12px;
+  height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-weight: 700;
 }
