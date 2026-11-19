@@ -39,12 +39,15 @@ export function Button({ label, onPress, kind = 'secondary', size = 'large', tra
   const right = large ? (trailing ?? (kind === 'primary' && !disabled ? 'arrow' : 'none')) : 'none';
   const words: ColorToken = disabled ? 'ink-secondary' : ink;
 
-  const bordered = kind === 'secondary' && !disabled;
+  // Secondary has its 2 ink edge; any kind switched off has a 2 `line` edge (DESIGN.md, Components),
+  // so its shape still shows on the page, whose colour its face shares.
+  const edged = kind === 'secondary' || disabled;
   const faceStyle = [
     styles.face,
     large ? styles.large : styles.small,
     { backgroundColor: disabled ? colors.page : face.backgroundColor },
-    bordered && (large ? styles.borderedLarge : styles.borderedSmall),
+    edged && (large ? styles.borderedLarge : styles.borderedSmall),
+    disabled && styles.switchedOff,
     (loading || right !== 'none') && large ? styles.spread : styles.centred,
   ];
 
@@ -107,6 +110,7 @@ const styles = StyleSheet.create({
   // The 2 ink border is drawn inside the face, so the padding gives it room.
   borderedLarge: { borderWidth: 2, borderColor: components['button-secondary'].borderColor, paddingVertical: 12, paddingHorizontal: 16 },
   borderedSmall: { borderWidth: 2, borderColor: components['button-secondary'].borderColor, paddingVertical: 8, paddingHorizontal: 12 },
+  switchedOff: { borderColor: colors.line },
   spread: { justifyContent: 'space-between' },
   centred: { justifyContent: 'center' },
   hug: { alignSelf: 'flex-start' },

@@ -321,7 +321,7 @@ Every interactive component has these states:
 - default and pressed (the face sinks 4 onto its base)
 - hover, on web and admin only (the face lifts 2)
 - focus-visible (a 3 `blue` ring with a 3 offset)
-- disabled (`page` face and `ink-secondary` text, no base)
+- disabled (`page` face, a 2 `line` edge and `ink-secondary` text, no base; the edge keeps its shape on the page, whose colour the face shares)
 - loading (the label stays; a small plumb bob replaces the trailing icon)
 
 | Component (SUPER_PROMPT 6.3 name) | What it is here |
