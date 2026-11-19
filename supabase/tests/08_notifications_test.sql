@@ -27,6 +27,11 @@ exception
 end;
 $$;
 
+-- The test owns the admins and notices it counts: the local admin `npm run admin:local` makes, or
+-- notices from using the app locally, would otherwise join its counts. The rollback restores them.
+delete from public.notifications;
+delete from public.admin_users;
+
 -- People: a crew member in Accra (b1), the client abroad in London (b2), an admin (b3), a deleted account (b4).
 insert into auth.users (id, phone, phone_confirmed_at) values
   ('00000000-0000-4000-8000-0000000000b1', '233200900041', now());

@@ -71,6 +71,24 @@ describe('the send-sms refusal codes', () => {
   });
 });
 
+// Every notice type the migrations queue has its lines in _shared/messages.ts (PLAN.md section 11),
+// because notify-dispatch fails a channel whose type has no lines, which shows only once it sends.
+describe('the notice types', () => {
+  const queued = new Set(
+    migrations.flatMap((name) => [...read('migrations', name).matchAll(/private\.notify\(\s*[^,]+,\s*'([a-z][a-z_]*(?:\.[a-z][a-z_]*)+)'/g)].map((match) => match[1])),
+  );
+  const worded = new Set([...read('functions', '_shared', 'messages.ts').matchAll(/^\s+'([a-z][a-z_]*(?:\.[a-z][a-z_]*)+)': \{/gm)].map((match) => match[1]));
+
+  it('can find the types on both sides', () => {
+    assert.ok(queued.size > 0, 'found no private.notify calls in the migrations');
+    assert.ok(worded.size > 0, 'found no notice types in messages.ts');
+  });
+
+  it('each have their lines', () => {
+    assert.deepEqual([...queued].filter((type) => !worded.has(type)).sort(), []);
+  });
+});
+
 // Each Edge Function states verify_jwt in supabase/config.toml (PLAN.md section 7): false where a
 // signature or the shared secret authenticates the caller, true where people call it.
 describe('the Edge Functions', () => {

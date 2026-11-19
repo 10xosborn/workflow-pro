@@ -6,6 +6,11 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(8);
 
+-- The test owns the notices it counts: notices from using the app locally, or for the local admin
+-- `npm run admin:local` makes, would otherwise join them. The rollback restores them.
+delete from public.notifications;
+delete from public.admin_users;
+
 -- A crew member (b5), sent a critical notice by push and SMS.
 insert into auth.users (id, phone, phone_confirmed_at) values
   ('00000000-0000-4000-8000-0000000000b5', '233200900051', now());

@@ -28,19 +28,25 @@ create temporary table allowed_functions (description text) on commit drop;
 insert into allowed_functions values
   ('public.claim_notifications(p_claim_id uuid, p_limit integer) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.confirm_age() definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.confirm_crew_invite(p_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.create_project(p_id uuid, p_name text, p_place_id uuid, p_address_text text, p_ghanapost_gps text, p_working_days smallint, p_working_hours_start time without time zone, p_working_hours_end time without time zone, p_start_date date, p_your_name text) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.custom_access_token_hook(event jsonb) definer=true config={"search_path=\"\""} callers={supabase_auth_admin}'),
+  ('public.decline_crew_invite(p_id uuid, p_reason text) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.delete_account(p_profile_id uuid) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.drop_push_token(p_token text) definer=true config={"search_path=\"\""} callers={service_role}'),
+  ('public.invite_crew_member(p_id uuid, p_project_id uuid, p_phone_e164 text, p_name_given text, p_trade_id uuid, p_pay_basis pay_basis, p_daily_rate_pesewas bigint, p_weekly_wage_pesewas bigint, p_working_days smallint, p_hours_start time without time zone, p_hours_end time without time zone, p_start_date date) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.my_crew_invites() definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.record_job_run(p_job text, p_started_at timestamp with time zone, p_ok boolean, p_counts jsonb, p_error_code text) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.redeem_dispatch_token(p_token text, p_function text) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.register_push_token(p_token text, p_platform text) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.remove_push_token(p_token text) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.report_notification(p_id uuid, p_claim_id uuid, p_push delivery_status, p_sms delivery_status, p_email delivery_status, p_error text) definer=true config={"search_path=\"\""} callers={service_role}'),
+  ('public.resend_crew_invite(p_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.set_project_pilot(p_id uuid, p_is_pilot boolean) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.switch_role(p_role app_role) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.take_rate_limit(p_bucket text, p_key_hash text, p_limit integer, p_window_seconds integer) definer=true config={"search_path=\"\""} callers={service_role}'),
-  ('public.update_project(p_id uuid, p_name text, p_place_id uuid, p_address_text text, p_ghanapost_gps text, p_working_days smallint, p_working_hours_start time without time zone, p_working_hours_end time without time zone, p_start_date date) definer=true config={"search_path=\"\""} callers={authenticated}');
+  ('public.update_project(p_id uuid, p_name text, p_place_id uuid, p_address_text text, p_ghanapost_gps text, p_working_days smallint, p_working_hours_start time without time zone, p_working_hours_end time without time zone, p_start_date date) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.withdraw_crew_invite(p_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}');
 
 create function pg_temp.unlisted_public_functions() returns setof text
 language sql
@@ -87,6 +93,7 @@ select is_empty(
 create temporary table allowed_helpers (role text, signature text) on commit drop;
 insert into allowed_helpers values
   ('authenticated', 'private.auth_is_admin()'),
+  ('authenticated', 'private.my_hiring_project_ids()'),
   ('authenticated', 'private.my_org_ids()'),
   ('authenticated', 'private.my_project_ids()');
 
@@ -138,6 +145,9 @@ select set_eq(
   array[
     'authenticated SELECT public.admin_users',
     'authenticated SELECT public.consents',
+    'authenticated SELECT public.contract_events',
+    'authenticated SELECT public.contracts',
+    'authenticated SELECT public.crew_invites',
     'authenticated SELECT public.job_runs',
     'authenticated SELECT public.notifications',
     'authenticated UPDATE public.notifications(read_at)',

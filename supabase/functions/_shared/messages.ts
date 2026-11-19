@@ -11,6 +11,15 @@ export type Lines = {
 };
 
 export const messages: Record<string, Lines> = {
+  // The admin added someone who has an account to a pilot project (P2): they open the app to check
+  // and confirm the terms.
+  'crew.invited': {
+    push: () => ({ title: 'New work to confirm', body: 'You were added to a project. Open WorkFlow Pro to check the terms and confirm them.' }),
+  },
+  // A crew member confirmed their terms (P2): the client's hiring roles.
+  'crew.joined': {
+    push: () => ({ title: 'Crew update', body: 'A crew member confirmed their work. Open your project to see who.' }),
+  },
   // A job, function or trigger filed an ops issue (section 11): admins, by email, at once.
   'admin.ops_issue': {
     email: (_notice, links) => ({

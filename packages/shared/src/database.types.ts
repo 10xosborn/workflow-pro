@@ -51,6 +51,114 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"contract_events": {
+                  Row: {
+                    "actor_id": string | null,"contract_id": string,"created_at": string,"event": string,"id": string,"payload": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor_id"?: string | null,"contract_id": string,"created_at"?: string,"event": string,"id"?: string,"payload"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "actor_id"?: string | null,"contract_id"?: string,"created_at"?: string,"event"?: string,"id"?: string,"payload"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contract_events_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contract_events_contract_id_fkey"
+      columns: ["contract_id"]
+isOneToOne: false
+      referencedRelation: "contracts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"contracts": {
+                  Row: {
+                    "activated_at": string | null,"application_id": string | null,"created_at": string,"crew_invite_id": string | null,"daily_rate_pesewas": number | null,"employer_fee_bps": number,"end_date": string | null,"end_reason": string | null,"ended_at": string | null,"hours_end": string,"hours_start": string,"id": string,"mode": Database["public"]['Enums']["contract_mode"],"monthly_salary_pesewas": number | null,"offer_id": string | null,"org_id": string,"origin": Database["public"]['Enums']["contract_origin"],"pay_basis": Database["public"]['Enums']["pay_basis"],"project_id": string,"start_date": string,"status": Database["public"]['Enums']["contract_status"],"terms": NonNullable<Json>,"trade_id": string,"updated_at": string,"weekly_wage_pesewas": number | null,"worker_fee_bps": number,"worker_id": string,"working_days": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activated_at"?: string | null,"application_id"?: string | null,"created_at"?: string,"crew_invite_id"?: string | null,"daily_rate_pesewas"?: number | null,"employer_fee_bps"?: number,"end_date"?: string | null,"end_reason"?: string | null,"ended_at"?: string | null,"hours_end": string,"hours_start": string,"id"?: string,"mode": Database["public"]['Enums']["contract_mode"],"monthly_salary_pesewas"?: number | null,"offer_id"?: string | null,"org_id": string,"origin": Database["public"]['Enums']["contract_origin"],"pay_basis": Database["public"]['Enums']["pay_basis"],"project_id": string,"start_date": string,"status": Database["public"]['Enums']["contract_status"],"terms": NonNullable<Json>,"trade_id": string,"updated_at"?: string,"weekly_wage_pesewas"?: number | null,"worker_fee_bps"?: number,"worker_id": string,"working_days": number
+                  }
+                  Update: {
+                    "activated_at"?: string | null,"application_id"?: string | null,"created_at"?: string,"crew_invite_id"?: string | null,"daily_rate_pesewas"?: number | null,"employer_fee_bps"?: number,"end_date"?: string | null,"end_reason"?: string | null,"ended_at"?: string | null,"hours_end"?: string,"hours_start"?: string,"id"?: string,"mode"?: Database["public"]['Enums']["contract_mode"],"monthly_salary_pesewas"?: number | null,"offer_id"?: string | null,"org_id"?: string,"origin"?: Database["public"]['Enums']["contract_origin"],"pay_basis"?: Database["public"]['Enums']["pay_basis"],"project_id"?: string,"start_date"?: string,"status"?: Database["public"]['Enums']["contract_status"],"terms"?: NonNullable<Json>,"trade_id"?: string,"updated_at"?: string,"weekly_wage_pesewas"?: number | null,"worker_fee_bps"?: number,"worker_id"?: string,"working_days"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contracts_crew_invite_id_fkey"
+      columns: ["crew_invite_id"]
+isOneToOne: true
+      referencedRelation: "crew_invites"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contracts_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contracts_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contracts_trade_id_fkey"
+      columns: ["trade_id"]
+isOneToOne: false
+      referencedRelation: "trades"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contracts_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"crew_invites": {
+                  Row: {
+                    "created_at": string,"daily_rate_pesewas": number | null,"decline_reason": string | null,"ended_at": string | null,"expires_at": string,"hours_end": string,"hours_start": string,"id": string,"invited_by": string,"name_given": string | null,"pay_basis": Database["public"]['Enums']["pay_basis"],"phone_e164": string | null,"project_id": string,"sent_at": string,"start_date": string,"status": Database["public"]['Enums']["crew_invite_status"],"trade_id": string,"updated_at": string,"weekly_wage_pesewas": number | null,"worker_id": string | null,"working_days": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"daily_rate_pesewas"?: number | null,"decline_reason"?: string | null,"ended_at"?: string | null,"expires_at": string,"hours_end": string,"hours_start": string,"id": string,"invited_by": string,"name_given"?: string | null,"pay_basis": Database["public"]['Enums']["pay_basis"],"phone_e164"?: string | null,"project_id": string,"sent_at"?: string,"start_date": string,"status"?: Database["public"]['Enums']["crew_invite_status"],"trade_id": string,"updated_at"?: string,"weekly_wage_pesewas"?: number | null,"worker_id"?: string | null,"working_days": number
+                  }
+                  Update: {
+                    "created_at"?: string,"daily_rate_pesewas"?: number | null,"decline_reason"?: string | null,"ended_at"?: string | null,"expires_at"?: string,"hours_end"?: string,"hours_start"?: string,"id"?: string,"invited_by"?: string,"name_given"?: string | null,"pay_basis"?: Database["public"]['Enums']["pay_basis"],"phone_e164"?: string | null,"project_id"?: string,"sent_at"?: string,"start_date"?: string,"status"?: Database["public"]['Enums']["crew_invite_status"],"trade_id"?: string,"updated_at"?: string,"weekly_wage_pesewas"?: number | null,"worker_id"?: string | null,"working_days"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "crew_invites_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "crew_invites_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "crew_invites_trade_id_fkey"
+      columns: ["trade_id"]
+isOneToOne: false
+      referencedRelation: "trades"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "crew_invites_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"job_runs": {
                   Row: {
                     "counts": NonNullable<Json>,"created_at": string,"error_code": string | null,"finished_at": string,"id": string,"job": string,"ok": boolean,"started_at": string
@@ -289,6 +397,43 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"confirm_crew_invite":
+{ Args: { "p_id": string }; Returns: {
+              "activated_at": string | null,
+"application_id": string | null,
+"created_at": string,
+"crew_invite_id": string | null,
+"daily_rate_pesewas": number | null,
+"employer_fee_bps": number,
+"end_date": string | null,
+"end_reason": string | null,
+"ended_at": string | null,
+"hours_end": string,
+"hours_start": string,
+"id": string,
+"mode": Database["public"]['Enums']["contract_mode"],
+"monthly_salary_pesewas": number | null,
+"offer_id": string | null,
+"org_id": string,
+"origin": Database["public"]['Enums']["contract_origin"],
+"pay_basis": Database["public"]['Enums']["pay_basis"],
+"project_id": string,
+"start_date": string,
+"status": Database["public"]['Enums']["contract_status"],
+"terms": NonNullable<Json>,
+"trade_id": string,
+"updated_at": string,
+"weekly_wage_pesewas": number | null,
+"worker_fee_bps": number,
+"worker_id": string,
+"working_days": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "contracts"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "create_project":
 { Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string,"p_your_name"?: string }; Returns: {
               "address_text": string | null,
@@ -317,11 +462,76 @@ isOneToOne: false
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
                            },
+"decline_crew_invite":
+{ Args: { "p_id": string,"p_reason": string }; Returns: {
+              "created_at": string,
+"daily_rate_pesewas": number | null,
+"decline_reason": string | null,
+"ended_at": string | null,
+"expires_at": string,
+"hours_end": string,
+"hours_start": string,
+"id": string,
+"invited_by": string,
+"name_given": string | null,
+"pay_basis": Database["public"]['Enums']["pay_basis"],
+"phone_e164": string | null,
+"project_id": string,
+"sent_at": string,
+"start_date": string,
+"status": Database["public"]['Enums']["crew_invite_status"],
+"trade_id": string,
+"updated_at": string,
+"weekly_wage_pesewas": number | null,
+"worker_id": string | null,
+"working_days": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "crew_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "delete_account":
 { Args: { "p_profile_id": string }; Returns: undefined
                            },
 "drop_push_token":
 { Args: { "p_token": string }; Returns: undefined
+                           },
+"invite_crew_member":
+{ Args: { "p_daily_rate_pesewas": number,"p_hours_end": string,"p_hours_start": string,"p_id": string,"p_name_given": string,"p_pay_basis": Database["public"]['Enums']["pay_basis"],"p_phone_e164": string,"p_project_id": string,"p_start_date": string,"p_trade_id": string,"p_weekly_wage_pesewas": number,"p_working_days": number }; Returns: {
+              "created_at": string,
+"daily_rate_pesewas": number | null,
+"decline_reason": string | null,
+"ended_at": string | null,
+"expires_at": string,
+"hours_end": string,
+"hours_start": string,
+"id": string,
+"invited_by": string,
+"name_given": string | null,
+"pay_basis": Database["public"]['Enums']["pay_basis"],
+"phone_e164": string | null,
+"project_id": string,
+"sent_at": string,
+"start_date": string,
+"status": Database["public"]['Enums']["crew_invite_status"],
+"trade_id": string,
+"updated_at": string,
+"weekly_wage_pesewas": number | null,
+"worker_id": string | null,
+"working_days": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "crew_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"my_crew_invites":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "client_name": string,"daily_rate_pesewas": number,"expires_at": string,"hours_end": string,"hours_start": string,"id": string,"pay_basis": Database["public"]['Enums']["pay_basis"],"place_name": string,"project_id": string,"project_name": string,"region": string,"start_date": string,"trade_key": string,"weekly_wage_pesewas": number,"working_days": number
+            }[]
                            },
 "record_job_run":
 { Args: { "p_counts"?: Json,"p_error_code"?: string,"p_job": string,"p_ok": boolean,"p_started_at": string }; Returns: undefined
@@ -338,6 +548,36 @@ isOneToOne: false
 "report_notification":
 { Args: { "p_claim_id": string,"p_email"?: Database["public"]['Enums']["delivery_status"],"p_error"?: string,"p_id": string,"p_push"?: Database["public"]['Enums']["delivery_status"],"p_sms"?: Database["public"]['Enums']["delivery_status"] }; Returns: undefined
                            },
+"resend_crew_invite":
+{ Args: { "p_id": string }; Returns: {
+              "created_at": string,
+"daily_rate_pesewas": number | null,
+"decline_reason": string | null,
+"ended_at": string | null,
+"expires_at": string,
+"hours_end": string,
+"hours_start": string,
+"id": string,
+"invited_by": string,
+"name_given": string | null,
+"pay_basis": Database["public"]['Enums']["pay_basis"],
+"phone_e164": string | null,
+"project_id": string,
+"sent_at": string,
+"start_date": string,
+"status": Database["public"]['Enums']["crew_invite_status"],
+"trade_id": string,
+"updated_at": string,
+"weekly_wage_pesewas": number | null,
+"worker_id": string | null,
+"working_days": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "crew_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_project_pilot":
 { Args: { "p_id": string,"p_is_pilot": boolean }; Returns: {
               "address_text": string | null,
@@ -415,10 +655,40 @@ isOneToOne: false
         to: "projects"
         isOneToOne: true
         isSetofReturn: false
+      } },
+"withdraw_crew_invite":
+{ Args: { "p_id": string }; Returns: {
+              "created_at": string,
+"daily_rate_pesewas": number | null,
+"decline_reason": string | null,
+"ended_at": string | null,
+"expires_at": string,
+"hours_end": string,
+"hours_start": string,
+"id": string,
+"invited_by": string,
+"name_given": string | null,
+"pay_basis": Database["public"]['Enums']["pay_basis"],
+"phone_e164": string | null,
+"project_id": string,
+"sent_at": string,
+"start_date": string,
+"status": Database["public"]['Enums']["crew_invite_status"],
+"trade_id": string,
+"updated_at": string,
+"weekly_wage_pesewas": number | null,
+"worker_id": string | null,
+"working_days": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "crew_invites"
+        isOneToOne: true
+        isSetofReturn: false
       } }
           }
           Enums: {
-            "app_role": "worker"|"employer","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","org_member_status": "invited"|"active"|"removed","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed"
+            "app_role": "worker"|"employer","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","contract_mode": "standard"|"pilot","contract_origin": "offer"|"pilot_record","contract_status": "draft"|"awaiting_signatures"|"active"|"completed"|"terminated"|"voided","crew_invite_status": "sent"|"confirmed"|"declined"|"withdrawn"|"expired","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","org_member_status": "invited"|"active"|"removed","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","pay_basis": "daily"|"weekly"|"monthly"|"fixed","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -534,7 +804,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["worker", "employer"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"org_member_status": ["invited", "active", "removed"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"]
+            "app_role": ["worker", "employer"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"contract_mode": ["standard", "pilot"],"contract_origin": ["offer", "pilot_record"],"contract_status": ["draft", "awaiting_signatures", "active", "completed", "terminated", "voided"],"crew_invite_status": ["sent", "confirmed", "declined", "withdrawn", "expired"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"org_member_status": ["invited", "active", "removed"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"pay_basis": ["daily", "weekly", "monthly", "fixed"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"]
           }
         }
 } as const

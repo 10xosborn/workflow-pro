@@ -37,7 +37,7 @@ select is(
 );
 select is(
   (select counts from public.job_runs where job = 'housekeeping_purge'),
-  '{"job_runs": 1, "rate_limits": 1, "notifications_read": 1, "notifications_unread": 1}'::jsonb,
+  '{"job_runs": 1, "rate_limits": 1, "notifications_read": 1, "notifications_unread": 1, "crew_invites_expired": 0, "crew_invites_cleared": 0}'::jsonb,
   'and the cleanup records its own run, with what it removed'
 );
 select ok(exists (select from cron.job where jobname = 'housekeeping_purge' and schedule = '30 3 * * *'), 'it runs daily at 03:30, Ghana time');
