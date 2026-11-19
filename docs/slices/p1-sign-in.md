@@ -40,7 +40,9 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
        - Built: email and password, the email code, and forgot and reset password. The reset screen takes the code and the new password together.
        - Auth's emails come from `supabase/templates`: the confirmation code, the reset code, and a notice when a password changes.
        - Account deletion: a "Delete account" button on the account screen opens a screen that says what goes and what stays. If the sign-in is more than 10 minutes old, it asks for a fresh text code (or the password, for an email account) first. The welcome screen then says the account was deleted.
-       - Left: `/qa` and `/design-review` on the whole step. A first screenshot pass (17 Nov 2026) found and fixed a web-build crash, the browser's focus ring over field edges, and a stray code box.
+       - A first screenshot pass (17 Nov 2026) found and fixed a web-build crash, the browser's focus ring over field edges, and a stray code box.
+       - `/design-review` (19 Nov 2026), all 62 states at 390×844: two findings, both fixed. A disabled button on the page lost its shape, because DESIGN.md gave it the page's own colour; with the owner's yes, disabled buttons now have a light `line` edge (DESIGN.md changed). And each agreement's "Read the..." link floated between rows; the agreements now stand further apart. Design score A- to A.
+       - Left: `/qa` on the whole step, with the live sign-in on the local stack.
    - Email codes, not links: confirming an email and resetting a password both use a six-digit code from the email, so no deep link is needed before the app ID and domain exist.
    - The terms of use and the privacy notice are drafts. The app marks them as drafts until the owner approves the text (see What only the owner can do).
    - New components: Input and OTPInput.
