@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { workingDaysFrom, type ProjectValue } from '@workflow-pro/shared';
+import { crewStatus, workingDaysFrom, type ProjectValue } from '@workflow-pro/shared';
 
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
 import type { TradeKey } from './client-project';
 import { rankPlaces, type PlaceOption } from './project-form';
-import { crewStatus, type ProjectSetup } from './project-setup';
+import type { ProjectSetup } from './project-setup';
 import type { ProjectListItem } from './ProjectsScreen';
 
 export const projectsKey = (userId: string | null) => ['projects', userId] as const;
@@ -46,7 +46,8 @@ export async function fetchProjectSetup(supabase: AppSupabaseClient, id: string,
     .from('crew_invites')
     .select('id, name_given, status, pay_basis, daily_rate_pesewas, weekly_wage_pesewas, expires_at, trade:trades(glyph_key)')
     .eq('project_id', id)
-    .order('sent_at');
+    // In the order they were recorded: a resend moves sent_at, not the person's place in the list.
+    .order('created_at');
   if (crew.error) throw crew.error;
   const p = project.data;
   return {

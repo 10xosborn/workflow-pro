@@ -58,6 +58,7 @@ With the local stack up:
 1. `npm run admin:local` makes a local admin with a password and an authenticator factor. It keeps their details in `supabase/.env.admin` and writes the panel's settings to `apps/admin/.env.local`; git ignores both.
 2. `npm run dev -w @workflow-pro/admin` starts the panel at http://localhost:3000.
 3. Sign in with the email and password from `supabase/.env.admin`. `npm run admin:totp` prints the current six-digit code for the second step.
+4. The Projects page's crew invite texts end with the install page's address once `WFP_INSTALL_URL` (an `https://` address, read on the panel's server) is set. Until the install page exists, leave it unset; the panel then says the link is still to come.
 
 ## After cloning
 

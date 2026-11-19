@@ -1,10 +1,9 @@
 // What the client's project screen shows while the project is set up (P2 build sheet, step 3):
-// its details, and the crew WorkFlow Pro's admin has recorded, each with where they've got to.
-import { weekdays, type Weekday } from '@workflow-pro/shared';
+// its details, and the crew WorkFlow Pro's admin has recorded, each with where they've got to. The
+// statuses and the run of working days come from @workflow-pro/shared, which the admin panel shares.
+import type { CrewStatus, Weekday } from '@workflow-pro/shared';
 
 import type { TradeKey } from './client-project';
-
-export type CrewStatus = 'invited' | 'joined' | 'something_wrong' | 'withdrawn' | 'ran_out';
 
 export type CrewRow = {
   id: string;
@@ -34,30 +33,6 @@ export type ProjectSetupView =
   | { status: 'loading'; name?: string }
   | { status: 'error'; name?: string }
   | { status: 'ready'; project: ProjectSetup; offlineSince?: string };
-
-/** A crew record's status as the client reads it: an invite whose 14 days ran out counts as ended. */
-export function crewStatus(status: string, expiresAt: string, now: Date): CrewStatus {
-  switch (status) {
-    case 'confirmed':
-      return 'joined';
-    case 'declined':
-      return 'something_wrong';
-    case 'withdrawn':
-      return 'withdrawn';
-    case 'expired':
-      return 'ran_out';
-    default:
-      return new Date(expiresAt).getTime() <= now.getTime() ? 'ran_out' : 'invited';
-  }
-}
-
-/** The working days as a range ("Mon to Fri") when they run on, or one by one. */
-export function dayParts(days: readonly Weekday[]): { kind: 'range'; from: Weekday; to: Weekday } | { kind: 'list'; days: Weekday[] } {
-  const ordered = weekdays.filter((day) => days.includes(day));
-  const first = weekdays.indexOf(ordered[0]);
-  const runsOn = ordered.length >= 3 && ordered.every((day, index) => weekdays.indexOf(day) === first + index);
-  return runsOn ? { kind: 'range', from: ordered[0], to: ordered[ordered.length - 1] } : { kind: 'list', days: ordered };
-}
 
 /** The slab's fact while the project is set up (PLAN.md section 14: a fact and no orange action while the client waits). */
 export type SetupFact =

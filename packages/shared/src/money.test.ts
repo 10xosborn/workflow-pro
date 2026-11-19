@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { formatGhs, pesewasSchema } from './money.ts';
+import { formatGhs, parseCedis, pesewasSchema } from './money.ts';
 
 describe('formatGhs', () => {
   it('writes whole cedis without decimals', () => {
@@ -33,5 +33,22 @@ describe('pesewasSchema', () => {
   it('refuses fractions and negatives', () => {
     expect(pesewasSchema.safeParse(1.5).success).toBe(false);
     expect(pesewasSchema.safeParse(-1).success).toBe(false);
+  });
+});
+
+describe('parseCedis', () => {
+  it('reads cedis, with or without pesewas, as whole pesewas', () => {
+    expect(parseCedis('450')).toBe(45000);
+    expect(parseCedis(' 70 ')).toBe(7000);
+    expect(parseCedis('450.5')).toBe(45050);
+    expect(parseCedis('450.50')).toBe(45050);
+    expect(parseCedis('GHS 1,200')).toBe(120000);
+    expect(parseCedis('0')).toBe(0);
+  });
+
+  it('refuses anything that is not an amount', () => {
+    for (const input of ['', 'GHS', '-70', '+70', '70.505', '70,5.0.1', 'seventy', '1e3', '70 cedis']) {
+      expect(parseCedis(input)).toBeNull();
+    }
   });
 });

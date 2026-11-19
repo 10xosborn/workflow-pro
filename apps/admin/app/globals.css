@@ -192,3 +192,300 @@ td {
 th {
   font-weight: 700;
 }
+
+/* P2's pilot pages: the section links, project details, crew table, forms and the sticky bar. */
+a {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h2 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.nav a {
+  color: var(--white);
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.nav a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* DESIGN.md's active tab: a white bar under the word. */
+.nav a[aria-current="page"] {
+  box-shadow: inset 0 -4px 0 var(--white);
+  border-radius: 8px 8px 0 0;
+}
+
+.nav a:focus-visible {
+  outline-color: var(--white);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+}
+
+.facts dt {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-secondary);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+td {
+  vertical-align: middle;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Status chips pair a word with a tone: in review blue, a problem red, the rest neutral. */
+.pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill-invited {
+  background: var(--blue-50);
+  color: var(--blue);
+}
+
+.pill-joined,
+.pill-withdrawn,
+.pill-ran_out {
+  background: var(--page);
+  color: var(--ink);
+}
+
+.pill-something_wrong {
+  background: var(--red-50);
+  color: var(--red);
+}
+
+.detail {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-secondary);
+  max-width: 320px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.small {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 14px;
+  background: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.small:disabled {
+  border-color: var(--line);
+}
+
+.link {
+  background: none;
+  color: var(--blue);
+  text-decoration: underline;
+  min-height: 40px;
+  padding: 0 4px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+select {
+  font: inherit;
+  font-size: 17px;
+  height: 56px;
+  padding: 0 14px;
+  border: 2px solid var(--block-base);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+select:focus-visible {
+  outline: none;
+  border-color: var(--blue);
+}
+
+select[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+legend {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--block-base);
+  border-radius: 12px;
+  background: var(--white);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.choices label:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--blue-50);
+}
+
+.choices label:has(input:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.choices input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--blue);
+}
+
+.field-error {
+  color: var(--red);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+textarea {
+  font: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  padding: 12px 14px;
+  border: 2px solid var(--block-base);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  resize: vertical;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--blue);
+}
+
+.copy {
+  display: grid;
+  gap: 8px;
+}
+
+.copy + .copy {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+/* DESIGN.md: on a desktop detail page the slab becomes a sticky action bar. */
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  background: var(--blue);
+  color: var(--white);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -8px 24px rgba(0, 55, 96, 0.18);
+  padding: 16px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.action-bar p {
+  font-weight: 700;
+}
+
+.action-bar .error {
+  background: var(--red-50);
+  color: var(--red);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+
+.status-cell {
+  min-width: 190px;
+}

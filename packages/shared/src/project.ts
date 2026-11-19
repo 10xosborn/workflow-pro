@@ -14,6 +14,16 @@ export function workingDaysFrom(mask: number): Weekday[] {
   return weekdays.filter((_, index) => (mask & (1 << index)) !== 0);
 }
 
+export type DayParts = { kind: 'range'; from: Weekday; to: Weekday } | { kind: 'list'; days: Weekday[] };
+
+/** The working days as a run ("Mon to Fri") when three or more follow on, or one by one ("Mon, Wed, Fri"). */
+export function dayParts(days: readonly Weekday[]): DayParts {
+  const ordered = weekdays.filter((day) => days.includes(day));
+  const first = weekdays.indexOf(ordered[0]);
+  const runsOn = ordered.length >= 3 && ordered.every((day, index) => weekdays.indexOf(day) === first + index);
+  return runsOn ? { kind: 'range', from: ordered[0], to: ordered[ordered.length - 1] } : { kind: 'list', days: ordered };
+}
+
 /** "07:00" or "07:00:00", as Postgres writes a time, in minutes after midnight. */
 export function minutesOf(time: string): number {
   const match = /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(time);

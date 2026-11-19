@@ -5,7 +5,7 @@ import type { TabItem } from '@/components/TabBar';
 import { projectStates } from '@/dev/fixtures/projects';
 
 import { newProjectValues, rankPlaces, type ProjectFormView } from '../project-form';
-import { crewStatus, dayParts, setupFact, type CrewRow } from '../project-setup';
+import { setupFact, type CrewRow } from '../project-setup';
 import { ProjectFormScreen } from '../ProjectFormScreen';
 import { ProjectSetupScreen } from '../ProjectSetupScreen';
 import { ProjectsScreen } from '../ProjectsScreen';
@@ -145,23 +145,8 @@ describe('the Projects tab', () => {
   });
 });
 
+// A crew record's status and the run of working days are @workflow-pro/shared's, tested there.
 describe('the rules behind the screens', () => {
-  it("reads a crew record's status as the client does", () => {
-    const now = new Date('2026-11-20T12:00:00Z');
-    expect(crewStatus('sent', '2026-11-30T12:00:00Z', now)).toBe('invited');
-    expect(crewStatus('sent', '2026-11-19T12:00:00Z', now)).toBe('ran_out');
-    expect(crewStatus('expired', '2026-11-19T12:00:00Z', now)).toBe('ran_out');
-    expect(crewStatus('confirmed', '2026-11-19T12:00:00Z', now)).toBe('joined');
-    expect(crewStatus('declined', '2026-11-30T12:00:00Z', now)).toBe('something_wrong');
-    expect(crewStatus('withdrawn', '2026-11-30T12:00:00Z', now)).toBe('withdrawn');
-  });
-
-  it('writes the working days as a range only when they run on', () => {
-    expect(dayParts(['mon', 'tue', 'wed', 'thu', 'fri'])).toEqual({ kind: 'range', from: 'mon', to: 'fri' });
-    expect(dayParts(['mon', 'wed', 'fri'])).toEqual({ kind: 'list', days: ['mon', 'wed', 'fri'] });
-    expect(dayParts(['sat', 'sun'])).toEqual({ kind: 'list', days: ['sat', 'sun'] });
-  });
-
   it("picks the slab's fact from where setup has got to", () => {
     expect(setupFact({ pilot: false, crew: [row('joined')] })).toEqual({ kind: 'setting-up' });
     expect(setupFact({ pilot: true, crew: [row('withdrawn'), row('ran_out')] })).toEqual({ kind: 'waiting-for-crew' });

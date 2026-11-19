@@ -1,4 +1,4 @@
-import { signOut } from "@/app/actions";
+import { AdminBar } from "@/app/admin-bar";
 import { IdleSignOut } from "@/app/idle-sign-out";
 import { messages } from "@/lib/messages";
 import { requireAdmin } from "@/lib/session";
@@ -19,14 +19,7 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <header className="bar">
-        <strong>{messages.title}</strong>
-        <form action={signOut}>
-          <button type="submit" className="on-blue">
-            {messages.signOut}
-          </button>
-        </form>
-      </header>
+      <AdminBar admin={admin} current="issues" />
       <main className="page">
         {!admin ? (
           <p className="block">{messages.dashboard.notAdmin}</p>

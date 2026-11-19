@@ -1,4 +1,4 @@
-import { formatGhs } from '@workflow-pro/shared';
+import { dayParts, formatGhs, type CrewStatus } from '@workflow-pro/shared';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -19,7 +19,7 @@ import type { TabItem } from '@/components/TabBar';
 import { Text } from '@/components/Text';
 import { colors, spacing } from '@/theme/tokens';
 
-import { dayParts, setupFact, type CrewRow, type CrewStatus, type ProjectSetup, type ProjectSetupView, type SetupFact } from './project-setup';
+import { setupFact, type CrewRow, type ProjectSetup, type ProjectSetupView, type SetupFact } from './project-setup';
 
 export type ProjectSetupScreenProps = {
   view: ProjectSetupView;

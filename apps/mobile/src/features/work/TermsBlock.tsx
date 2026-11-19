@@ -1,9 +1,8 @@
-import { formatGhanaDay, formatGhs } from '@workflow-pro/shared';
+import { dayParts, formatGhanaDay, formatGhs } from '@workflow-pro/shared';
 import { useTranslation } from 'react-i18next';
 
 import { Block } from '@/components/Block';
 import { Detail } from '@/components/Detail';
-import { dayParts } from '@/features/projects/project-setup';
 
 import { ghanaNoon, type WorkTerms } from './my-work';
 

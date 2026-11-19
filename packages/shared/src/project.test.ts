@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { checkProject, minutesOf, parseGhanaPost, stepTime, workingDaysFrom, workingDaysMask, type ProjectInput } from './project.ts';
+import { checkProject, dayParts, minutesOf, parseGhanaPost, stepTime, workingDaysFrom, workingDaysMask, type ProjectInput } from './project.ts';
 
 const form: ProjectInput = {
   name: 'House at Kasoa',
@@ -83,5 +83,14 @@ describe('the project form', () => {
   it('asks for the name only when told to', () => {
     const result = checkProject({ ...form, yourName: ' Akosua  Mensah ' });
     expect(result.ok && result.value.yourName).toBe('Akosua Mensah');
+  });
+});
+
+describe('dayParts', () => {
+  it('writes the working days as a run only when three or more follow on', () => {
+    expect(dayParts(['mon', 'tue', 'wed', 'thu', 'fri'])).toEqual({ kind: 'range', from: 'mon', to: 'fri' });
+    expect(dayParts(['sat', 'mon', 'tue', 'wed', 'thu', 'fri'])).toEqual({ kind: 'range', from: 'mon', to: 'sat' });
+    expect(dayParts(['mon', 'wed', 'fri'])).toEqual({ kind: 'list', days: ['mon', 'wed', 'fri'] });
+    expect(dayParts(['sat', 'sun'])).toEqual({ kind: 'list', days: ['sat', 'sun'] });
   });
 });

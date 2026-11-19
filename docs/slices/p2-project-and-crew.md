@@ -61,6 +61,14 @@ P2 has no job post, application, offer or signing. The client makes the project;
 5. **The admin panel's pilot page.**
    - Projects (with the client's name), and each project's page: the pilot mark, and the crew: add a person with the terms, each one's status, resend, withdraw.
    - Until the SMS sender ID exists, the invite text and its link show there to copy into WhatsApp.
+   - Built (19 Nov 2026), in `apps/admin/app/projects/` (the list, each project's page, its server actions, and the add-a-crew-member form) and `apps/admin/lib/crew.ts`, tested by `apps/admin/lib/crew.test.ts`:
+     - The panel reads with the admin's own session and changes things only through the database's commands (`set_project_pilot`, `invite_crew_member`, `resend_crew_invite`, `withdraw_crew_invite`). Each server action checks the admin's access first, and the database checks again.
+     - The form reads every field with the database's rules, so the admin sees each problem at once in words: a Ghana mobile number, an amount in cedis with at most two decimals, at least one working day, a day that ends after it starts, a real first day. A refused form keeps what was typed. Each form carries an id made with the page, so a resubmit after a lost answer is a replay.
+     - Resend waits an hour after the last send, as the command does, and says until when. Withdrawing asks first. The pilot mark comes off only before the first crew record.
+     - Each waiting invite has its text to copy into WhatsApp. It ends with the install page's address once `WFP_INSTALL_URL` holds one; until then the panel says the link is still to come.
+     - On a detail page the slab becomes a sticky bar (DESIGN.md), with the project's fact and, before the mark, "Mark for the pilot".
+     - A crew record's status and the run of working days moved to `@workflow-pro/shared`, so the app and the panel read them the same way. The crew list keeps the order people were recorded in (`created_at`), since a resend moves `sent_at`.
+     - Checked live on the local stack (19 Nov 2026): the list, marking a project, adding two people, the problems of an empty form, a refused duplicate number, and withdrawing.
 6. **Checks:** `/review`, `/qa` and `/design-review` on the app and the panel, and `/cso`, because P2 adds data access (RLS) for organisations, projects, invites and contracts.
 
 ## What only the owner can do
