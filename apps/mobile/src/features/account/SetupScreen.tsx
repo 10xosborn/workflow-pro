@@ -118,10 +118,12 @@ export function SetupScreen({ view, offline = false, onRetry, onChooseRole, onSa
       action={offline ? needsSignal : { label: t('setup.agree'), onPress: () => onAgree?.(), disabled: !allTicked, loading: view.saving }}
     >
       <View style={styles.rows}>
-        <CheckRow label={t('setup.adult')} checked={ticked.adult} onPress={() => onTick?.('adult')} />
-        <Text variant="body" color="ink-secondary">
-          {t('setup.adultWhy')}
-        </Text>
+        <View style={styles.agreement}>
+          <CheckRow label={t('setup.adult')} checked={ticked.adult} onPress={() => onTick?.('adult')} />
+          <Text variant="body" color="ink-secondary" style={styles.why}>
+            {t('setup.adultWhy')}
+          </Text>
+        </View>
         <CheckRow
           label={t('setup.terms')}
           checked={ticked.terms}
@@ -143,5 +145,10 @@ export function SetupScreen({ view, offline = false, onRetry, onChooseRole, onSa
 const styles = StyleSheet.create({
   waiting: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing['2xl'] },
   options: { gap: spacing.md },
-  rows: { gap: spacing.sm },
+  // Each agreement keeps its explanation or link close and stands well apart from the next, so a
+  // "Read the..." link reads as part of the statement above it, not the one below.
+  rows: { gap: spacing.xl },
+  agreement: { gap: spacing.xs },
+  // Lines the explanation up with the statement, past the 24 box and its gap, as CheckRow does its link.
+  why: { paddingLeft: 24 + spacing.md },
 });
