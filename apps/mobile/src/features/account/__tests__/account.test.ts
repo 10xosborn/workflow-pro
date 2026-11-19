@@ -87,6 +87,18 @@ describe('the line for a failure', () => {
     expect(failureKey(new TypeError('Network request failed'))).toBe('failure.needsSignal');
   });
 
+  // Regression: ISSUE-004 — a server error answer said "Needs signal" to someone with signal
+  // Found by /qa on 2026-11-19
+  // Report: .gstack/qa-reports/run-20261119T140048Z/qa-report-127.0.0.1-2026-11-19.md
+  // auth-js 2.119 throws AuthRetryableFetchError for a 500-504 answer too, with its status and the
+  // server's message, so send-sms's 500 refusals arrive in this shape, not as AuthApiError.
+  it('keeps "needs signal" for no answer, and reads a server error answer by what it says', () => {
+    expect(failureKey(new AuthRetryableFetchError('sms_not_configured', 500))).toBe('failure.codeNotSent');
+    expect(failureKey(new AuthRetryableFetchError('sms_not_sent', 500))).toBe('failure.codeNotSent');
+    expect(failureKey(new AuthRetryableFetchError('database_unavailable', 500))).toBe('failure.codeNotSent');
+    expect(failureKey(new AuthRetryableFetchError('Bad Gateway', 502))).toBe('failure.unknown');
+  });
+
   it("maps Auth's codes to their lines", () => {
     expect(failureKey(new AuthApiError('Token has expired or is invalid', 403, 'otp_expired'))).toBe('failure.codeWrong');
     expect(failureKey(new AuthApiError('Too many', 429, 'over_sms_send_rate_limit'))).toBe('failure.tooManyCodes');
@@ -96,7 +108,8 @@ describe('the line for a failure', () => {
   });
 
   // send-sms refuses through Auth, which passes on the hook's code as the message, with its status
-  // and Auth's own code "unknown" (or "unexpected_failure" for a 500).
+  // and Auth's own code "unknown". A 4xx refusal reaches the app as AuthApiError; a 500 one as
+  // AuthRetryableFetchError (the ISSUE-004 rows above). These rows keep the AuthApiError mapping.
   it("maps the sign-in code hook's refusals to their lines", () => {
     expect(failureKey(new AuthApiError('too_many_codes', 429, 'unknown'))).toBe('failure.tooManyCodes');
     expect(failureKey(new AuthApiError('account_suspended', 403, 'unknown'))).toBe('failure.suspended');

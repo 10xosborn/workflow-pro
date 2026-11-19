@@ -49,7 +49,13 @@ const isHookRefusal = (message: string): message is keyof typeof hookRefusalLine
 // line). Auth's errors carry a stable code, the database's refusals carry ours, and a request that
 // never reached the server means no signal.
 export function failureKey(error: unknown): FailureKey {
-  if (isAuthRetryableFetchError(error)) return 'failure.needsSignal';
+  // No answer at all (status 0) is no signal. auth-js 2.119 also throws this error for a 500-504
+  // answer, with its status and the server's message: the server was reached, and send-sms's own
+  // 500 refusals keep their code as that message.
+  if (isAuthRetryableFetchError(error)) {
+    if (error.status === 0) return 'failure.needsSignal';
+    return isHookRefusal(error.message) ? hookRefusalLines[error.message] : 'failure.unknown';
+  }
   if (error instanceof TypeError && /network/i.test(error.message)) return 'failure.needsSignal';
   if (isAuthError(error)) {
     if (isHookRefusal(error.message)) return hookRefusalLines[error.message];
