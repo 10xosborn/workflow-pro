@@ -202,18 +202,23 @@ describe('.github/workflows', () => {
   const workflows = join(root, '.github/workflows');
   const read = (name) => readFileSync(join(workflows, name), 'utf8');
 
-  // Value: protects=every tracked *.test.mjs is named in a node --test run: step of a workflow, so
-  // CI runs it on every PR; fails_when=a new test file lands without a step, or a file survives only
-  // in a comment or a step name; why_new=nothing read the workflows, and the lanes stay green while
-  // a file never runs; seam=none; no_claim=GitHub running the workflows, a folded run: block or a
-  // glob step (a text check only)
+  // Value: protects=every tracked *.test.mjs is named in a node --test run: step, or in the root npm
+  // script a step runs, so CI runs it on every PR; fails_when=a new test file lands without a step,
+  // or a file survives only in a comment, a step name or a script no step runs; why_new=nothing read
+  // the workflows, and the lanes stay green while a file never runs; seam=none; no_claim=GitHub
+  // running the workflows, a folded run: block or a glob step (a text check only)
   it('run every tracked *.test.mjs file', () => {
+    const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts ?? {};
     const named = new Set(
       readdirSync(workflows)
         .filter((name) => /\.ya?ml$/.test(name))
         .flatMap((name) => read(name).split('\n'))
         .filter((line) => /^\s*(-\s+)?run:\s/.test(line))
         .map((line) => line.replace(/\s#.*$/, ''))
+        .map((line) => {
+          const script = /\bnpm run ([\w:-]+)/.exec(line)?.[1];
+          return script !== undefined && typeof scripts[script] === 'string' ? scripts[script] : line;
+        })
         .filter((line) => line.includes('node --test'))
         .flatMap((line) => line.replace(/["']/g, ' ').split(/\s+/))
         .map((token) => token.replace(/^\.\//, '')),
