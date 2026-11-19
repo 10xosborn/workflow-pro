@@ -39,6 +39,9 @@ describe('the local stack secrets', () => {
   });
 });
 
+// Regression: ISSUE-001 — npm run admin:local reused an admin a local database reset had removed
+// Found by /qa on 2026-11-19
+// Report: .gstack/qa-reports/run-20261119T130342Z/qa-report-127.0.0.1-2026-11-19.md
 describe('the saved local admin', () => {
   const saved = 'ADMIN_EMAIL="a@workflow-pro.test"\nADMIN_PASSWORD="pw"\nADMIN_USER_ID="id-1"\nADMIN_TOTP_SECRET="SECRET"\n';
 
