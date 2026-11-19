@@ -6,11 +6,10 @@
 // and keys it reads from `supabase status` without printing them. The admin's email, password,
 // user id and authenticator secret go in supabase/.env.admin, which git ignores; the admin panel's
 // public settings go in apps/admin/.env.local, also ignored.
-import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { envValue } from './lib/local-env.mjs';
+import { envValue, savedAdmin } from './lib/local-env.mjs';
 import { root, runSupabase } from './lib/supabase-cli.mjs';
 import { totp } from './lib/totp.mjs';
 
@@ -41,11 +40,21 @@ async function call(path, { key = publishableKey, token, method = 'POST', body }
   return { status: response.status, json };
 }
 
+// Whether local Auth still has the saved admin's account (savedAdmin in local-env.mjs).
+async function stillThere(id) {
+  if (id === undefined) return false;
+  if (!/^[0-9a-f-]{36}$/.test(id)) fail('admin_user_id_invalid', 'delete supabase/.env.admin and run npm run admin:local again');
+  const { status } = await call(`/auth/v1/admin/users/${id}`, { key: serviceKey, method: 'GET' });
+  if (status === 404) return false;
+  if (status !== 200) fail('local_stack_incomplete', 'npx supabase start, so Auth and the API gateway are running');
+  return true;
+}
+
 const saved = existsSync(adminFile) ? readFileSync(adminFile, 'utf8') : '';
-const email = envValue(saved, 'ADMIN_EMAIL') ?? 'admin@workflow-pro.test';
-const password = envValue(saved, 'ADMIN_PASSWORD') ?? `${randomBytes(18).toString('base64url')}9a`;
-let userId = envValue(saved, 'ADMIN_USER_ID');
-let secret = envValue(saved, 'ADMIN_TOTP_SECRET');
+const found = await stillThere(envValue(saved, 'ADMIN_USER_ID'));
+const admin = savedAdmin(saved, { found });
+const { email, password } = admin;
+let { userId, secret } = admin;
 
 // 1. The Auth user, with a confirmed email.
 if (!userId) {

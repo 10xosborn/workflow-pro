@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { ensureLocalEnv, envValue, hookSecretName, newHookSecret, withEnvValue } from './local-env.mjs';
+import { ensureLocalEnv, envValue, hookSecretName, newHookSecret, savedAdmin, withEnvValue } from './local-env.mjs';
 
 describe('the local stack secrets', () => {
   it('makes a hook secret in the form the CLI checks: v1,whsec_ and at least 32 characters of base64', () => {
@@ -36,5 +36,24 @@ describe('the local stack secrets', () => {
 
     ensureLocalEnv(root);
     assert.equal(envValue(readFileSync(join(root, 'supabase', '.env'), 'utf8'), hookSecretName), secret);
+  });
+});
+
+describe('the saved local admin', () => {
+  const saved = 'ADMIN_EMAIL="a@workflow-pro.test"\nADMIN_PASSWORD="pw"\nADMIN_USER_ID="id-1"\nADMIN_TOTP_SECRET="SECRET"\n';
+
+  it('keeps the account and its authenticator while local Auth still has them', () => {
+    assert.deepEqual(savedAdmin(saved, { found: true }), { email: 'a@workflow-pro.test', password: 'pw', userId: 'id-1', secret: 'SECRET' });
+  });
+
+  it('starts over after a database reset, dropping the old authenticator secret with the account', () => {
+    assert.deepEqual(savedAdmin(saved, { found: false }), { email: 'a@workflow-pro.test', password: 'pw', userId: undefined, secret: undefined });
+  });
+
+  it('makes a fresh password when nothing is saved', () => {
+    const first = savedAdmin('', { found: false });
+    assert.equal(first.email, 'admin@workflow-pro.test');
+    assert.match(first.password, /^[A-Za-z0-9_-]{24}9a$/);
+    assert.notEqual(savedAdmin('', { found: false }).password, first.password);
   });
 });

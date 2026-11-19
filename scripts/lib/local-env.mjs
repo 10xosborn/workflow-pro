@@ -28,6 +28,19 @@ export function withEnvValue(text, name, value) {
   return `${body}${name}="${value}"\n`;
 }
 
+// The local admin kept in supabase/.env.admin (scripts/admin-local.mjs). `found` says whether local
+// Auth still has their account: `npm run db:reset` rebuilds Auth as well, so the saved account can
+// outlive it. Then the admin starts over with a new account, and the authenticator secret goes too,
+// because it belonged to the old account's factor. The email and password stay.
+export function savedAdmin(text, { found }) {
+  return {
+    email: envValue(text, 'ADMIN_EMAIL') ?? 'admin@workflow-pro.test',
+    password: envValue(text, 'ADMIN_PASSWORD') ?? `${randomBytes(18).toString('base64url')}9a`,
+    userId: found ? envValue(text, 'ADMIN_USER_ID') : undefined,
+    secret: found ? envValue(text, 'ADMIN_TOTP_SECRET') : undefined,
+  };
+}
+
 export function ensureLocalEnv(root) {
   const supabaseEnv = join(root, 'supabase', '.env');
   const functionsEnv = join(root, 'supabase', 'functions', '.env');
