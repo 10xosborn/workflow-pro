@@ -2,5 +2,24 @@
 export type { Database, Json, Tables, TablesInsert, TablesUpdate } from './database.types.ts';
 export { formatGhs, pesewasSchema } from './money.ts';
 export { formatGhanaPhone, parseGhanaPhone, type GhanaPhoneProblem, type GhanaPhoneResult } from './phone.ts';
+export {
+  addressMax,
+  checkProject,
+  minutesOf,
+  parseGhanaPost,
+  projectNameMax,
+  stepTime,
+  timeOf,
+  weekdays,
+  workingDaysFrom,
+  workingDaysMask,
+  yourNameMax,
+  type GhanaPostResult,
+  type ProjectField,
+  type ProjectInput,
+  type ProjectProblems,
+  type ProjectValue,
+  type Weekday,
+} from './project.ts';
 export { isRefusalCode, refusalCodes, type RefusalCode } from './refusals.ts';
 export { formatGhanaDay, formatGhanaTime, formatTimeIn, ghanaTimeAgainst, ghanaTimeZone, zoneOffsetMinutes, type GhanaTimeAgainst } from './time.ts';

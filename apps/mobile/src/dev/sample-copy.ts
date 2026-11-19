@@ -8,7 +8,10 @@ export const sample = {
     status: 'Status',
     waiting: 'Waiting',
     banner: 'Banner',
+    choices: 'Chips and steppers',
   },
+  chips: { mon: 'Mon', sat: 'Sat', sun: 'Sun', monday: 'Monday', saturday: 'Saturday', sunday: 'Sunday' },
+  stepper: { starts: 'Starts', earlier: 'Start earlier', later: 'Start later' },
   approveAndPay: 'Approve and pay Kofi',
   approveWork: 'Approve work',
   sending: 'Sending',
@@ -47,5 +50,6 @@ export const sample = {
     checkIn: 'Check in',
     spotCamera: 'Spot camera',
     signIn: 'Sign-in, setup and account',
+    projects: 'Projects: the form, set-up and the Projects tab (P2)',
   },
 } as const;

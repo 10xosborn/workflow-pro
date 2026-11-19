@@ -40,6 +40,12 @@ P2 has no job post, application, offer or signing. The client makes the project;
    - Create and edit: name, area (search over `places`), GhanaPost GPS code (optional), working days, working hours, start date.
    - The project screen's setup state: the crew with each person's status (invited, joined, said something's wrong), and facts while the client waits on WorkFlow Pro ("WorkFlow Pro is setting up your project for the pilot", then "WorkFlow Pro is adding your crew").
    - Every state on the state pages, RNTL tests.
+   - Built (19 Nov 2026), in `apps/mobile/src/features/projects/` (`ProjectFormScreen`, `ProjectSetupScreen`, `ProjectsScreen`, their view models and `queries.ts`), the routes under `apps/mobile/src/app/(app)/projects/`, and the shared rules in `packages/shared/src/project.ts`:
+     - The form's rules are the database's (name, directions, GhanaPost GPS format, at least one day, hours in order), with every field's problem shown at once. A create sends an id the form made once, so a retry after no signal makes no second project.
+     - The project's start date is left out of the form: nothing in P2 reads it, and each crew record carries its own start date.
+     - Working hours change in half-hour steps and days by chip, with no native picker (D-NATIVE names none).
+     - An employer now lands on Projects, with Projects and Account tabs; the Account screen shows the same tabs.
+     - New components: `Chip` and `TimeStepper`, on the components state page.
 4. **The app: the crew's way in.**
    - After a worker signs in, a matched invite opens "Confirm your work": the client's name, the project and area, the trade, the pay ("GHS 70 a day" or "GHS 450 a week"), days, hours and start date, and "Your client pays you directly, outside the app." Then "Confirm" or "Something's not right" with a reason.
    - After confirming: the worker's contract screen in its before-the-first-check-in state.

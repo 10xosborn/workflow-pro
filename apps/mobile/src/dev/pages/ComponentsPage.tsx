@@ -5,10 +5,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Banner } from '@/components/Banner';
 import { Block } from '@/components/Block';
 import { Button, TextLink } from '@/components/Button';
+import { Chip } from '@/components/Chip';
 import { Money } from '@/components/Money';
 import { PlumbBob } from '@/components/PlumbBob';
 import { StatusPill } from '@/components/StatusPill';
 import { Text } from '@/components/Text';
+import { TimeStepper } from '@/components/TimeStepper';
 import { sample } from '@/dev/sample-copy';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -16,6 +18,8 @@ import { colors, spacing } from '@/theme/tokens';
 // and for /qa and /design-review at 390 by 844.
 export default function ComponentsPage() {
   const [fixed, setFixed] = useState(false);
+  const [saturday, setSaturday] = useState(true);
+  const [start, setStart] = useState('07:00');
   const nothing = () => {};
 
   return (
@@ -90,6 +94,23 @@ export default function ComponentsPage() {
             </View>
             <Button size="small" label={fixed ? sample.lookAgain : sample.fixArrives} onPress={() => setFixed(!fixed)} />
           </Block>
+        </Section>
+
+        <Section title={sample.headings.choices}>
+          <View style={styles.row}>
+            <Chip label={sample.chips.mon} accessibilityLabel={sample.chips.monday} selected onPress={nothing} />
+            <Chip label={sample.chips.sat} accessibilityLabel={sample.chips.saturday} selected={saturday} onPress={() => setSaturday(!saturday)} />
+            <Chip label={sample.chips.sun} accessibilityLabel={sample.chips.sunday} selected={false} disabled onPress={nothing} />
+          </View>
+          <TimeStepper
+            label={sample.stepper.starts}
+            value={start}
+            onEarlier={() => setStart(start === '07:00' ? '06:30' : '07:00')}
+            onLater={() => setStart(start === '07:00' ? '07:30' : '07:00')}
+            earlierLabel={sample.stepper.earlier}
+            laterLabel={sample.stepper.later}
+          />
+          <TimeStepper label={sample.stepper.starts} value="07:00" onEarlier={nothing} onLater={nothing} earlierLabel={sample.stepper.earlier} laterLabel={sample.stepper.later} disabled />
         </Section>
 
         <Section title={sample.headings.banner}>

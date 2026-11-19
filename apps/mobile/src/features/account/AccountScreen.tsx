@@ -10,6 +10,8 @@ import { FormError } from '@/components/FormError';
 import { RowSkeleton } from '@/components/RowSkeleton';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Section } from '@/components/Section';
+import { Slab } from '@/components/Slab';
+import type { TabItem } from '@/components/TabBar';
 import { Text } from '@/components/Text';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -36,10 +38,12 @@ export type AccountScreenProps = {
   onSignOut?: () => void;
   onOpenDocument?: (kind: DocumentKind) => void;
   onDeleteAccount?: () => void;
+  /** The role's tabs, once it has more than one screen to move between (P2). */
+  tabs?: TabItem[];
 };
 
 /** The signed-in person's account (P1 sign-in): who they are signed in as, the role switch and sign-out. */
-export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, onSignOut, onOpenDocument, onDeleteAccount }: AccountScreenProps) {
+export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, onSignOut, onOpenDocument, onDeleteAccount, tabs }: AccountScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
@@ -91,6 +95,7 @@ export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, on
           )}
         </View>
       </ScrollView>
+      {tabs ? <Slab tabs={tabs} /> : null}
     </View>
   );
 }

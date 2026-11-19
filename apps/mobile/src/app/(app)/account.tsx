@@ -6,6 +6,7 @@ import { AccountScreen, type AccountView } from '@/features/account/AccountScree
 import { failureKey } from '@/features/account/failures';
 import { useAccount, useSignOut, useSwitchRole } from '@/features/account/queries';
 import { useSession } from '@/lib/session';
+import { useRoleTabs } from '@/lib/tabs';
 import { useOnline } from '@/lib/use-online';
 
 export default function AccountRoute() {
@@ -22,6 +23,7 @@ function Account({ userId }: { userId: string }) {
   const account = useAccount(userId);
   const switchRole = useSwitchRole(userId);
   const signOut = useSignOut();
+  const tabs = useRoleTabs(account.data?.profile.active_role, 'account');
 
   const profile = account.data?.profile;
   let view: AccountView;
@@ -50,6 +52,7 @@ function Account({ userId }: { userId: string }) {
       onSignOut={() => signOut.mutate()}
       onOpenDocument={(kind) => router.push({ pathname: '/legal/[document]', params: { document: kind } })}
       onDeleteAccount={() => router.push('/delete-account')}
+      tabs={tabs}
     />
   );
 }

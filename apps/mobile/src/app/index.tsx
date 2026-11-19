@@ -21,6 +21,10 @@ function SessionStart() {
   if (session.status === 'loading') return null;
   if (userId === null) return <Redirect href="/welcome" />;
   // While the account loads, and if it can't, setup shows the wait or the error.
-  if (account.data && setupStep(account.data) === 'done') return <Redirect href="/account" />;
+  // An employer opens on their projects (P2); everyone else on their account, until the worker's
+  // contract screens arrive (P2, step 4).
+  if (account.data && setupStep(account.data) === 'done') {
+    return <Redirect href={account.data.profile.active_role === 'employer' ? '/projects' : '/account'} />;
+  }
   return <Redirect href="/setup" />;
 }
