@@ -107,6 +107,14 @@ describe('the line for a failure', () => {
     expect(failureKey(new AuthApiError('payload_invalid', 400, 'unknown'))).toBe('failure.codeNotSent');
   });
 
+  // Regression: ISSUE-002 — a send that Auth gave up on (the hook took over 5 s) showed the plain line
+  // Found by /qa on 2026-11-19
+  // Report: .gstack/qa-reports/run-20261119T130342Z/qa-report-127.0.0.1-2026-11-19.md
+  it("says the code wasn't sent when Auth gives up waiting for the hook", () => {
+    expect(failureKey(new AuthApiError('Failed to reach hook within maximum time of 5.000000 seconds', 422, 'hook_timeout'))).toBe('failure.codeNotSent');
+    expect(failureKey(new AuthApiError('Failed to reach hook after maximum retries', 422, 'hook_timeout_after_retry'))).toBe('failure.codeNotSent');
+  });
+
   it("maps the database's refusals to theirs", () => {
     expect(failureKey({ code: 'phone_required', message: 'phone_required' })).toBe('refusal.phoneRequired');
     expect(failureKey({ code: 'profile_not_active', message: 'profile_not_active' })).toBe('refusal.profileNotActive');

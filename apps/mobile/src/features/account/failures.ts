@@ -62,6 +62,10 @@ export function failureKey(error: unknown): FailureKey {
       case 'over_request_rate_limit':
         return 'failure.tooManyCodes';
       case 'sms_send_failed':
+      // Auth gives the send-sms hook 5 seconds, retries included (Supabase's auth hooks guide), and
+      // then answers with one of these: the code wasn't sent, or not in time.
+      case 'hook_timeout':
+      case 'hook_timeout_after_retry':
         return 'failure.codeNotSent';
       case 'invalid_credentials':
         return 'failure.wrongPassword';
