@@ -1,0 +1,55 @@
+# P2 Project and crew: build sheet
+
+From PLAN.md section 16 (the pilot track's P2, taken from slices 1.5, 1.8a and 2.2's pilot template; the owner's decision of 14 Nov 2026: "the crew added by the admin"). This sheet sets the order, the tests and the acceptance; PLAN.md stays the authority on what each part does, and this sheet names where P2 has to differ from it. Started 19 Nov 2026, after P1's quality gates.
+
+P2 has no job post, application, offer or signing. The client makes the project; WorkFlow Pro's admin marks it for the pilot and records each crew member with the terms the client and that person already agreed off the app; each crew member confirms those terms in the app. Check-ins, the site pin and photos are P3.
+
+## Where P2 differs from the plan's slices, and why
+
+- **Crew invites belong to the project, not a job.** PLAN.md's `invites` table hangs off a job (1.8a). P2 adds `crew_invites` (an ADDITION for the pilot track): the admin's record of one person, by phone, with the agreed terms. When invite-only jobs arrive (1.6, 1.8a), crew join through jobs as the plan says; `crew_invites` stays for the pilot projects recorded this way.
+- **A contract can start from a confirmed crew invite.** PLAN.md's `contracts` row has a unique `application_id` and the agreed `offer_id`. P2's contracts have neither: `origin` is `pilot_record`, `application_id` and `offer_id` stay empty (a check ties them to `origin`), and the contract starts `active` when the worker confirms the terms. No template is rendered and nothing is signed; 2.2's signing applies to contracts made through offers. Section 5.4's machine gains this entry path (an ADDITION).
+- **A weekly pay basis.** Section 4's pay bases are daily, monthly and fixed. As section 16's pilot track says, P2 records a day rate (`daily`) or a fixed weekly wage (`weekly`), whose day value is the wage divided by that week's scheduled days (used from P4). The client's answer decides per person.
+- **The approximate site point comes from the chosen place for now.** PLAN.md offers a map tap, a GhanaPost GPS code or the chosen place. The map needs the Google Maps key, which waits for the app ID (OPEN-10), and the client is abroad, so their phone's location isn't the site. P2 takes the town or area from `places` (its point is the approximate site point) and keeps a GhanaPost GPS code as text. The map tap joins once the key exists. P3's pin confirmation shows the distance from the approximate point, which catches a pin in the wrong town.
+- **`places` and `trades` come forward from 1.2**, because the project needs an area and the crew record needs a trade.
+
+## Steps, in order
+
+1. **Organisations, places, trades and projects in the database.**
+   - `organizations` and `org_members` (section 4.1). P2 makes only individual organisations: `create_project` makes the caller's organisation, with them as `owner`, on their first project. Employer setup and verification are 1.4.
+   - `places`, seeded once with Ghana's populated places from GeoNames (CC BY 4.0; the attribution goes on the legal screen), and `trades`, seeded with the building trades the app's trade glyphs draw (section 4.2).
+   - `projects` with P2's fields: `name`, `address_text`, `place_id`, `approx_point` (the place's point), `ghanapost_gps` (format-checked text), `working_days`, `working_hours_start` and `_end`, `start_date`, `is_pilot`, `status`. The pin fields arrive with P3.
+   - Commands: `create_project` and `update_project` (org owner); `set_project_pilot` (platform admin), which can't change the mark once the project has a crew invite or a contract (as section 10.1 holds it while offers are open).
+   - Access: section 8's rows for these tables. Tests: pgTAP for every policy, command and forbidden write.
+2. **The crew, recorded by the admin.**
+   - `crew_invites`: `project_id`, `invited_by`, `phone_e164`, `worker_id` (set when the person signs up and is matched), `name_given` (how the admin knows them, shown only to the admin and the client), `trade_id`, the terms (`pay_basis` `daily` or `weekly`, `daily_rate_pesewas` or `weekly_wage_pesewas`, `working_days`, `hours_start`, `hours_end`, `start_date`), `status` (`sent`, `confirmed`, `declined`, `withdrawn`, `expired`), `decline_reason`, `sent_at`, `expires_at` (14 days). One live invite per phone per project. A non-user's phone number is deleted 30 days after the invite ends (Decision 4), by `housekeeping_purge`.
+   - `contracts` and `contract_events` (section 4.5), P2's columns: `mode` `pilot`, `origin` `pilot_record`, `crew_invite_id` (unique), the terms snapshot and its typed columns, `status` `active`, `activated_at`.
+   - Commands: `invite_crew_member`, `withdraw_crew_invite`, `resend_crew_invite` (platform admin; the project must carry the pilot mark); `my_crew_invites()` (a worker's live invites, matched by verified phone); `confirm_crew_invite`, which creates the contract, and `decline_crew_invite` with a reason (the worker).
+   - Notifications through P1's outbox: the invite text to the invitee (SMS while they aren't a user; the outbox gains a phone recipient for it), "joined your project" to the client, and an ops issue for the admin when someone declines. Section 11's catalogue gains these events.
+   - Tests: pgTAP for the matching (verified phone only), each status move, the purge rule, and that a worker never reads another person's invite.
+3. **The app: the client's project.**
+   - Create and edit: name, area (search over `places`), GhanaPost GPS code (optional), working days, working hours, start date.
+   - The project screen's setup state: the crew with each person's status (invited, joined, said something's wrong), and facts while the client waits on WorkFlow Pro ("WorkFlow Pro is setting up your project for the pilot", then "WorkFlow Pro is adding your crew").
+   - Every state on the state pages, RNTL tests.
+4. **The app: the crew's way in.**
+   - After a worker signs in, a matched invite opens "Confirm your work": the client's name, the project and area, the trade, the pay ("GHS 70 a day" or "GHS 450 a week"), days, hours and start date, and "Your client pays you directly, outside the app." Then "Confirm" or "Something's not right" with a reason.
+   - After confirming: the worker's contract screen in its before-the-first-check-in state.
+   - Every state on the state pages, RNTL tests.
+5. **The admin panel's pilot page.**
+   - Projects (with the client's name), and each project's page: the pilot mark, and the crew: add a person with the terms, each one's status, resend, withdraw.
+   - Until the SMS sender ID exists, the invite text and its link show there to copy into WhatsApp.
+6. **Checks:** `/review`, `/qa` and `/design-review` on the app and the panel, and `/cso`, because P2 adds data access (RLS) for organisations, projects, invites and contracts.
+
+## What only the owner can do
+
+- **The SMS sender ID (from P1).** Invite texts go out once Arkesel's sender ID and key are in place; until then the admin copies the invite text from the panel.
+- **The install page and its link.** The invite links to an install page on the owner's domain serving the pilot build (section 10.2). Both wait for the app ID (OPEN-10), the EAS build and the domain; P2 builds the record, the matching and the confirmation, and the page comes with the first installable build.
+- **The client's answers, entered as data:** each person's pay form (day rate or weekly wage) and amount, the working days and hours, and the start date (`docs/pilot/client-follow-up.md`). The site lead is P3.
+- **The wording of "Confirm your work".** It records terms the parties already agreed and says WorkFlow Pro holds no money; it is not a signed contract. The owner approves it, with the legal drafts, before P5.
+
+## Acceptance
+
+- **The client:** makes a project with an area and working hours, and sees the crew's statuses as they change.
+- **The admin:** marks the project for the pilot, records four crew members with their terms, and can resend or withdraw an invite.
+- **The crew:** each person signs up with the invited number, sees their terms, and confirms them; a contract exists for each, in pilot mode. Someone who says something's wrong reaches the admin.
+- **Privacy:** a worker sees only their own invites; the client sees their project's crew; an uninvited worker sees nothing; a non-user's number goes 30 days after the invite ends.
+- **Checks:** pgTAP, RNTL and admin tests pass in CI, and `/review`, `/qa`, `/design-review` and `/cso` are done.
