@@ -431,8 +431,13 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# WorkFlow Pro: off (the owner, 19 Nov 2026; docs/DECISIONS.md). Local logs need the log collector
+# (vector) to read Docker's own socket, which on Windows means exposing the daemon on
+# tcp://localhost:2375 without TLS. Without it, vector restarts forever and `supabase start` never
+# reaches the edge functions (/qa ISSUE-003). Off, Studio has no local Logs page; `docker logs
+# supabase_<service>_workflow-pro` still shows each service's output. Hosted projects aren't affected.
 [analytics]
-enabled = true
+enabled = false
 port = 54327
 # Configure one of the supported backends: `postgres`, `bigquery`.
 backend = "postgres"

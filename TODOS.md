@@ -152,14 +152,6 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P4
 **Depends on:** OPEN-12 hosting
 
-### The full local stack on Windows
-**What:** Make `npx supabase start` finish on the owner's Windows PC. Today it stalls: the log shipper (vector) can't reach Docker over TCP, so it restarts in a loop, and the edge functions, Studio and postgres-meta never start. Local phone sign-up fails because the send-sms hook can't run.
-**Why:** README's Tier 1 tells you to run `npx supabase start`; on this PC that never brings up the edge functions.
-**Context:** Found by /qa on 19 Nov 2026 (ISSUE-003, medium, functional). Repro: Docker Desktop on Windows with default settings, `npx supabase start`, then `docker ps` shows `supabase_vector_*` restarting and no `supabase_edge_runtime_*`. Workaround: `npx supabase start -x vector,logflare,studio,postgres-meta,imgproxy,supavisor`. Options: `[analytics] enabled = false` in `supabase/config.toml` (loses Studio's local Logs page and saves memory), a Windows start script with those exclusions, or exposing Docker Desktop's daemon on tcp://localhost:2375 without TLS (not recommended: any local process could control Docker).
-**Effort:** S
-**Priority:** P2
-**Depends on:** the owner's choice of option
-
 ## Engineering
 
 ### An api schema of views
@@ -211,3 +203,7 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Depends on:** before any secret goes into GitHub (the first planned is DX-19's Sentry token)
 
 ## Completed
+
+### The full local stack on Windows
+**What:** `npx supabase start` stalled on the owner's Windows PC: the log collector (vector) couldn't reach Docker over TCP and restarted forever, so the edge functions, Studio and postgres-meta never started, and local phone sign-up failed (/qa ISSUE-003, medium).
+**Fixed by /qa on phase-0-scaffold, 2026-11-19:** with the owner's choice (docs/DECISIONS.md), `[analytics] enabled = false` in `supabase/config.toml`. A plain `supabase start` now brings up every service the app uses; Studio has no local Logs page.
