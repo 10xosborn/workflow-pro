@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Banner } from '@/components/Banner';
 import { Block } from '@/components/Block';
 import { TextLink } from '@/components/Button';
+import { Detail } from '@/components/Detail';
 import { EmptyState } from '@/components/EmptyState';
 import { RowSkeleton } from '@/components/RowSkeleton';
 import { ScreenError } from '@/components/ScreenError';
@@ -93,17 +94,6 @@ function Ready({ project, offline, onChangeDetails }: { project: ProjectSetup; o
   );
 }
 
-function Detail({ label, value, separated }: { label: string; value: string; separated?: boolean }) {
-  return (
-    <View style={[styles.detail, separated && styles.separated]}>
-      <Text variant="caption" color="ink-secondary">
-        {label}
-      </Text>
-      <Text variant="body">{value}</Text>
-    </View>
-  );
-}
-
 const pills: Record<CrewStatus, Omit<StatusPillProps, 'label' | 'testID'> & { label: 'project.crew.invited' | 'project.crew.joined' | 'project.crew.somethingWrong' | 'project.crew.withdrawn' | 'project.crew.ranOut' }> = {
   invited: { tone: 'in-review', icon: 'hourglass', label: 'project.crew.invited' },
   joined: { tone: 'neutral', icon: 'check-circle', label: 'project.crew.joined' },
@@ -151,7 +141,6 @@ function factLine(t: TFunction, fact: SetupFact): string {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.lg },
-  detail: { gap: 2, paddingVertical: spacing.sm },
   separated: { borderTopWidth: 1, borderTopColor: colors.line },
   crew: { gap: spacing.xs, minHeight: 64, justifyContent: 'center', paddingVertical: spacing.sm },
   crewTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

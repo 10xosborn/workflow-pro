@@ -1,0 +1,147 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+
+import WorkRoute from '@/app/(app)/work/index';
+
+type Answer = Promise<{ data: unknown; error: unknown }>;
+const mockRpc = jest.fn<(name: string, args?: Record<string, unknown>) => Answer>();
+const mockPush = jest.fn();
+
+jest.mock('@/lib/supabase', () => ({ getSupabase: () => ({ rpc: (name: string, args?: Record<string, unknown>) => mockRpc(name, args) }) }));
+jest.mock('@/lib/session', () => ({ useSession: () => ({ status: 'signed_in', session: { user: { id: 'worker-1' } } }) }));
+jest.mock('@/lib/use-online', () => ({ useOnline: () => true }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: (to: unknown) => mockPush(to), replace: () => {}, back: () => {}, canGoBack: () => true }),
+}));
+
+const terms = {
+  project_id: 'project-1',
+  project_name: 'House at Kasoa',
+  place_name: 'Kasoa',
+  region: 'Central',
+  client_name: 'Akosua Mensah',
+  trade_key: 'mason',
+  pay_basis: 'weekly',
+  daily_rate_pesewas: null,
+  weekly_wage_pesewas: 45000,
+  working_days: 63,
+  hours_start: '07:00:00',
+  hours_end: '16:00:00',
+  start_date: '2026-11-23',
+};
+const inviteRow = { id: 'invite-1', expires_at: '2026-12-03T09:00:00Z', ...terms };
+const workRow = { contract_id: 'contract-1', mode: 'pilot', ...terms };
+
+// What the database holds for this worker; the commands below change it as the real ones do.
+let invites: unknown[] = [];
+let work: unknown[] = [];
+let workFails = false;
+
+function database(name: string): Answer {
+  if (name === 'my_crew_invites') return Promise.resolve({ data: invites, error: null });
+  if (name === 'my_work') return Promise.resolve(workFails ? { data: null, error: new TypeError('Network request failed') } : { data: work, error: null });
+  return Promise.resolve({ data: null, error: { message: `unexpected call: ${name}` } });
+}
+
+function withQueries(children: ReactNode) {
+  // An endless cache time schedules no clean-up timer, so nothing is left running after a test.
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
+  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+}
+
+const calls = () => mockRpc.mock.calls.map(([name]) => name);
+
+describe("the worker's My work tab", () => {
+  beforeEach(() => {
+    invites = [];
+    work = [];
+    workFails = false;
+    mockRpc.mockReset();
+    mockRpc.mockImplementation(database);
+    mockPush.mockReset();
+  });
+
+  it('opens on terms waiting to be confirmed, and confirming opens the contract', async () => {
+    invites = [inviteRow];
+    mockRpc.mockImplementation((name, args) => {
+      if (name !== 'confirm_crew_invite') return database(name);
+      invites = [];
+      work = [workRow];
+      return Promise.resolve({ data: { id: 'contract-1', crew_invite_id: args?.p_id }, error: null });
+    });
+    await render(withQueries(<WorkRoute />));
+    expect(await screen.findByText('Confirm your work')).toBeOnTheScreen();
+    expect(screen.getByText('Akosua Mensah added you to their crew')).toBeOnTheScreen();
+
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Confirm' }));
+
+    expect(await screen.findByText('Your terms')).toBeOnTheScreen();
+    expect(screen.queryByText('Confirm your work')).toBeNull();
+    expect(mockRpc).toHaveBeenCalledWith('confirm_crew_invite', { p_id: 'invite-1' });
+    // My work reloads before the invites, so the screen never passes through an empty list.
+    expect(calls().slice(calls().indexOf('confirm_crew_invite'))).toEqual(['confirm_crew_invite', 'my_work', 'my_crew_invites']);
+  });
+
+  it('a note about terms that are not right needs words, goes trimmed, and My work says it went', async () => {
+    invites = [inviteRow];
+    mockRpc.mockImplementation((name) => {
+      if (name !== 'decline_crew_invite') return database(name);
+      invites = [];
+      return Promise.resolve({ data: { id: 'invite-1', status: 'declined' }, error: null });
+    });
+    await render(withQueries(<WorkRoute />));
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: "Something's not right" }));
+
+    await user.press(screen.getByRole('button', { name: 'Send your note' }));
+    expect(screen.getByText("Say what isn't right.")).toBeOnTheScreen();
+    expect(calls()).not.toContain('decline_crew_invite');
+
+    await fireEvent.changeText(screen.getByLabelText("What isn't right?"), '  We agreed GHS 500 a week.  ');
+    await user.press(screen.getByRole('button', { name: 'Send your note' }));
+
+    expect(await screen.findByText('Sent. WorkFlow Pro has your note.')).toBeOnTheScreen();
+    expect(screen.getByText('No work yet. When someone adds you to their crew, it shows here.')).toBeOnTheScreen();
+    expect(mockRpc).toHaveBeenCalledWith('decline_crew_invite', { p_id: 'invite-1', p_reason: 'We agreed GHS 500 a week.' });
+  });
+
+  it('shows a refusal in words, on the terms it answered', async () => {
+    invites = [inviteRow];
+    mockRpc.mockImplementation((name) =>
+      name === 'confirm_crew_invite' ? Promise.resolve({ data: null, error: { code: 'crew_invite_not_live', message: 'crew_invite_not_live' } }) : database(name),
+    );
+    await render(withQueries(<WorkRoute />));
+    await userEvent.setup().press(await screen.findByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByText('This invite has already been answered, withdrawn or has run out.')).toBeOnTheScreen();
+  });
+
+  it('with one engagement, opens on its contract', async () => {
+    work = [workRow];
+    await render(withQueries(<WorkRoute />));
+    expect(await screen.findByText('Your terms')).toBeOnTheScreen();
+    expect(screen.getByText('House at Kasoa')).toBeOnTheScreen();
+  });
+
+  it('with several, opens on the list, and each one opens its contract', async () => {
+    work = [workRow, { ...workRow, contract_id: 'contract-2', project_name: 'Shop at Weija' }];
+    await render(withQueries(<WorkRoute />));
+    expect(await screen.findByText("You're on 2 crews")).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByLabelText('Shop at Weija'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/work/[id]', params: { id: 'contract-2' } });
+  });
+
+  it("when the work can't load, says so, and trying again loads it", async () => {
+    workFails = true;
+    await render(withQueries(<WorkRoute />));
+    // The query tries once more on its own before it gives up.
+    expect(await screen.findByText("Your work couldn't load. Check your signal, then try again.", {}, { timeout: 5000 })).toBeOnTheScreen();
+
+    workFails = false;
+    work = [workRow];
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Your terms')).toBeOnTheScreen();
+    await waitFor(() => expect(calls().filter((name) => name === 'my_work').length).toBeGreaterThanOrEqual(3));
+  });
+});

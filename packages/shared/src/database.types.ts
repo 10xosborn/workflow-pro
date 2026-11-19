@@ -533,6 +533,11 @@ isOneToOne: false
               "client_name": string,"daily_rate_pesewas": number,"expires_at": string,"hours_end": string,"hours_start": string,"id": string,"pay_basis": Database["public"]['Enums']["pay_basis"],"place_name": string,"project_id": string,"project_name": string,"region": string,"start_date": string,"trade_key": string,"weekly_wage_pesewas": number,"working_days": number
             }[]
                            },
+"my_work":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "client_name": string,"contract_id": string,"daily_rate_pesewas": number,"hours_end": string,"hours_start": string,"mode": Database["public"]['Enums']["contract_mode"],"pay_basis": Database["public"]['Enums']["pay_basis"],"place_name": string,"project_id": string,"project_name": string,"region": string,"start_date": string,"trade_key": string,"weekly_wage_pesewas": number,"working_days": number
+            }[]
+                           },
 "record_job_run":
 { Args: { "p_counts"?: Json,"p_error_code"?: string,"p_job": string,"p_ok": boolean,"p_started_at": string }; Returns: undefined
                            },

@@ -36,6 +36,7 @@ insert into allowed_functions values
   ('public.drop_push_token(p_token text) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.invite_crew_member(p_id uuid, p_project_id uuid, p_phone_e164 text, p_name_given text, p_trade_id uuid, p_pay_basis pay_basis, p_daily_rate_pesewas bigint, p_weekly_wage_pesewas bigint, p_working_days smallint, p_hours_start time without time zone, p_hours_end time without time zone, p_start_date date) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.my_crew_invites() definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.my_work() definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.record_job_run(p_job text, p_started_at timestamp with time zone, p_ok boolean, p_counts jsonb, p_error_code text) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.redeem_dispatch_token(p_token text, p_function text) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.register_push_token(p_token text, p_platform text) definer=true config={"search_path=\"\""} callers={authenticated}'),

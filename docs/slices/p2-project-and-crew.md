@@ -50,6 +50,14 @@ P2 has no job post, application, offer or signing. The client makes the project;
    - After a worker signs in, a matched invite opens "Confirm your work": the client's name, the project and area, the trade, the pay ("GHS 70 a day" or "GHS 450 a week"), days, hours and start date, and "Your client pays you directly, outside the app." Then "Confirm" or "Something's not right" with a reason.
    - After confirming: the worker's contract screen in its before-the-first-check-in state.
    - Every state on the state pages, RNTL tests.
+   - Built (19 Nov 2026), in `apps/mobile/src/features/work/` (`ConfirmWorkScreen`, `MyWorkScreen`, the contract screen's state before its first check-in, `my-work.ts` and `queries.ts`), the routes under `apps/mobile/src/app/(app)/work/`, and `public.my_work()` in `supabase/migrations/20261119120000_my_work.sql`, tested by `supabase/tests/13_my_work_test.sql`:
+     - A worker now lands on My work, with My work and Account tabs; the Profile tab comes with the worker's profile. Terms waiting to be confirmed come first, one invite at a time; then one engagement opens on its contract, and several on the list (PLAN.md section 14's landing).
+     - `my_work()` returns the worker's active contracts with the client's name read live, as `my_crew_invites()` does, so deleting the client's account leaves no name behind.
+     - Before check-ins exist (P3), the contract screen shows the pilot notice and the terms, and its slab gives a fact with no action: "Your work starts Mon 23 Nov", "Working today, 07:00 to 16:00", or the next working day.
+     - Confirming reloads My work before the invites, so the screen goes from the terms straight to the contract. A note about terms that aren't right is checked as the database checks it (something to say, at most 500 characters), and My work then says "Sent. WorkFlow Pro has your note."
+     - The note screen tells the worker their client can read the note too: step 2's access lets the client's organisation read its crew records, `decline_reason` included. Whether the client should read it is for `/cso` in step 6.
+     - The empty list offers "Check again", because nothing refreshes My work while it's open.
+     - The Detail row (label above value) moved to `components/Detail.tsx`, shared by the client's details and the worker's terms.
 5. **The admin panel's pilot page.**
    - Projects (with the client's name), and each project's page: the pilot mark, and the crew: add a person with the terms, each one's status, resend, withdraw.
    - Until the SMS sender ID exists, the invite text and its link show there to copy into WhatsApp.

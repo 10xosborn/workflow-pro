@@ -51,5 +51,6 @@ export const sample = {
     spotCamera: 'Spot camera',
     signIn: 'Sign-in, setup and account',
     projects: 'Projects: the form, set-up and the Projects tab (P2)',
+    myWork: 'My work: confirming terms, the list, and the contract before check-ins (P2)',
   },
 } as const;

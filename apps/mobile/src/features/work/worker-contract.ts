@@ -1,5 +1,7 @@
 import type { Issue, TradeKey } from '@/features/projects/client-project';
 
+import type { WorkTerms } from './my-work';
+
 // The worker's active contract (PLAN.md, section 14): what a crew member opens every working
 // day. Times are ISO strings, shown in Ghana time; amounts are whole pesewas.
 
@@ -10,7 +12,10 @@ export type WorkerSlab =
   | { kind: 'changes-asked'; milestone: number }
   | { kind: 'can-submit'; milestone: number }
   | { kind: 'checked-out'; at: string }
-  | { kind: 'next-day'; on: string };
+  | { kind: 'next-day'; on: string }
+  // Before check-ins exist (P2): when the work starts, or today's hours. Facts, with no action.
+  | { kind: 'starts'; on: string }
+  | { kind: 'today'; start: string; end: string };
 
 export type TodayCheckIn =
   | { kind: 'not-in'; startsAt: string }
@@ -35,17 +40,22 @@ export type ContractItem = {
 
 export type WorkerContract = {
   projectName: string;
-  clientName: string;
+  /** None once the client has deleted their account. */
+  clientName: string | null;
   trade: TradeKey;
   pilot: boolean;
   now: string;
   slab: WorkerSlab;
-  today: TodayCheckIn;
+  /** Absent until check-ins exist (P3): the contract before its first check-in. */
+  today?: TodayCheckIn;
   spotsLeft: { spotId: string; name: string }[];
   prompts: PaymentPrompt[];
-  current: { milestone: number; title: string; amount: number; pegs: PegState };
+  /** The milestone on the mason's line; absent for a day-rate or weekly contract until its periods exist (P4). */
+  current?: { milestone: number; title: string; amount: number; pegs: PegState };
   items: ContractItem[];
   issues: Issue[];
+  /** The terms the worker confirmed, for a contract recorded by the admin (P2). */
+  terms?: WorkTerms;
 };
 
 export type WorkerContractView =

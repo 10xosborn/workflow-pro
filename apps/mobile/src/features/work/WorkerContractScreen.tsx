@@ -19,7 +19,9 @@ import type { TabItem } from '@/components/TabBar';
 import { Text } from '@/components/Text';
 import { colors, spacing } from '@/theme/tokens';
 
+import { TermsBlock } from './TermsBlock';
 import type { ContractItem, PaymentPrompt, TodayCheckIn, WorkerContract, WorkerContractView, WorkerSlab } from './worker-contract';
+import { plannedFact } from './work-fact';
 
 const day = (iso: string) => formatGhanaDay(new Date(iso));
 const time = (iso: string) => formatGhanaTime(new Date(iso));
@@ -29,6 +31,10 @@ export type PaymentAnswer = 'received' | 'not-received' | 'different';
 export type WorkerContractScreenProps = {
   view: WorkerContractView;
   tabs: TabItem[];
+  /** One sentence about what the worker just did, such as "Sent. WorkFlow Pro has your note." */
+  notice?: string;
+  /** Opened from the My work list, the way back to it. */
+  back?: { label: string; onPress: () => void };
   // Each control shows only when it has something to do.
   onSlabAction?: () => void;
   onTakePhoto?: (spotId: string) => void;
@@ -40,10 +46,11 @@ export type WorkerContractScreenProps = {
 /**
  * The worker's active contract (PLAN.md, section 14), in the worker's section order: the pilot
  * notice, today's check-in, the spots still to photograph, what waits for the worker, the
- * milestone on the mason's line, the milestones, and issues. Worker rows are at least 64 high.
+ * milestone on the mason's line, the milestones, issues, and the terms. Before its first check-in
+ * (P2) it has only the notice and the terms. Worker rows are at least 64 high.
  */
 export function WorkerContractScreen(props: WorkerContractScreenProps) {
-  const { view, tabs, onRetry } = props;
+  const { view, tabs, notice, back, onRetry } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
@@ -51,7 +58,7 @@ export function WorkerContractScreen(props: WorkerContractScreenProps) {
     return (
       <View style={styles.screen}>
         <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
-          <ScreenTitle title={t('work.context')} />
+          <ScreenTitle title={t('work.context')} back={back} />
           <View style={styles.body}>
             {view.status === 'loading' ? (
               <RowSkeleton rows={3} accessibilityLabel={t('work.loading')} />
@@ -67,21 +74,24 @@ export function WorkerContractScreen(props: WorkerContractScreenProps) {
 
   const { contract, offlineSince } = view;
   const offline = offlineSince !== undefined;
+  const trade = t(`trade.${contract.trade}`);
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
         <ScreenTitle
           context={t('work.context')}
           title={contract.projectName}
-          timeLine={t('work.subtitle', { trade: t(`trade.${contract.trade}`), client: contract.clientName })}
+          timeLine={contract.clientName === null ? trade : t('work.subtitle', { trade, client: contract.clientName })}
+          back={back}
         />
         <View style={styles.body}>
+          {notice ? <Banner message={notice} testID="work-notice" /> : null}
           {offline ? <Banner message={t('state.offline', { time: time(offlineSince) })} /> : null}
           {contract.pilot ? <Banner message={t('work.pilotNotice')} /> : null}
-          <Today today={contract.today} onCheckOut={props.onCheckOut} />
+          {contract.today ? <Today today={contract.today} onCheckOut={props.onCheckOut} /> : null}
           <SpotsLeft spots={contract.spotsLeft} onTakePhoto={props.onTakePhoto} />
           <Waiting prompts={contract.prompts} onAnswer={props.onAnswerPayment} />
-          <Line contract={contract} />
+          {contract.current ? <Line current={contract.current} pilot={contract.pilot} /> : null}
           <Items items={contract.items} />
           {contract.issues.length > 0 ? (
             <Section title={t('project.issues.heading')}>
@@ -98,6 +108,11 @@ export function WorkerContractScreen(props: WorkerContractScreenProps) {
                   </Text>
                 </Block>
               ))}
+            </Section>
+          ) : null}
+          {contract.terms ? (
+            <Section title={t('work.terms.heading')}>
+              <TermsBlock terms={contract.terms} />
             </Section>
           ) : null}
         </View>
@@ -127,7 +142,9 @@ function slabFor(t: TFunction, slab: WorkerSlab, offline: boolean, onPress?: () 
     case 'checked-out':
       return { fact: t('work.slab.checkedOut', { time: time(slab.at) }) };
     case 'next-day':
-      return { fact: t('work.slab.nextDay', { day: day(slab.on) }) };
+    case 'starts':
+    case 'today':
+      return { fact: plannedFact(t, slab) };
   }
 }
 
@@ -224,9 +241,8 @@ function Waiting({ prompts, onAnswer }: { prompts: PaymentPrompt[]; onAnswer?: (
   );
 }
 
-function Line({ contract }: { contract: WorkerContract }) {
+function Line({ current, pilot }: { current: NonNullable<WorkerContract['current']>; pilot: boolean }) {
   const { t } = useTranslation();
-  const { current } = contract;
   const pegs = [
     { label: t('work.line.agreed'), done: current.pegs.agreed },
     { label: t('work.line.submitted'), done: current.pegs.submitted },
@@ -239,13 +255,13 @@ function Line({ contract }: { contract: WorkerContract }) {
       <Block>
         <View style={styles.spread}>
           <Text variant="body" style={styles.grow}>
-            {contract.pilot ? t('work.line.pilot') : null}
+            {pilot ? t('work.line.pilot') : null}
           </Text>
           <Money pesewas={current.amount} />
         </View>
         <MasonsLine
           pegs={pegs}
-          pilot={contract.pilot}
+          pilot={pilot}
           accessibilityLabel={t('work.line.label', { number: current.milestone, done: pegs.filter((peg) => peg.done).length, total: pegs.length })}
         />
       </Block>
