@@ -5,12 +5,21 @@ import { isRefusalCode, type RefusalCode } from '@workflow-pro/shared';
 // makes a new code fail the typecheck until it has a line here, and t()'s typing makes a missing
 // line in en-GB.json fail it too.
 const refusalLines = {
+  admin_required: 'refusal.adminRequired',
   claim_invalid: 'refusal.claimInvalid',
+  command_id_required: 'refusal.commandIdRequired',
+  command_id_reused: 'refusal.commandIdReused',
+  employer_required: 'refusal.employerRequired',
+  name_required: 'refusal.nameRequired',
   not_signed_in: 'refusal.notSignedIn',
   phone_required: 'refusal.phoneRequired',
+  pilot_mark_required: 'refusal.pilotMarkRequired',
+  place_unknown: 'refusal.placeUnknown',
   profile_missing: 'refusal.profileMissing',
   profile_not_active: 'refusal.profileNotActive',
   profile_required: 'refusal.profileRequired',
+  project_closed: 'refusal.projectClosed',
+  project_missing: 'refusal.projectMissing',
   push_token_invalid: 'refusal.pushTokenInvalid',
   rate_limit_invalid: 'refusal.rateLimitInvalid',
   role_required: 'refusal.roleRequired',

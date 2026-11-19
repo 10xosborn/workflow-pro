@@ -28,6 +28,7 @@ create temporary table allowed_functions (description text) on commit drop;
 insert into allowed_functions values
   ('public.claim_notifications(p_claim_id uuid, p_limit integer) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.confirm_age() definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.create_project(p_id uuid, p_name text, p_place_id uuid, p_address_text text, p_ghanapost_gps text, p_working_days smallint, p_working_hours_start time without time zone, p_working_hours_end time without time zone, p_start_date date, p_your_name text) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.custom_access_token_hook(event jsonb) definer=true config={"search_path=\"\""} callers={supabase_auth_admin}'),
   ('public.delete_account(p_profile_id uuid) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.drop_push_token(p_token text) definer=true config={"search_path=\"\""} callers={service_role}'),
@@ -36,8 +37,10 @@ insert into allowed_functions values
   ('public.register_push_token(p_token text, p_platform text) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.remove_push_token(p_token text) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.report_notification(p_id uuid, p_claim_id uuid, p_push delivery_status, p_sms delivery_status, p_email delivery_status, p_error text) definer=true config={"search_path=\"\""} callers={service_role}'),
+  ('public.set_project_pilot(p_id uuid, p_is_pilot boolean) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.switch_role(p_role app_role) definer=true config={"search_path=\"\""} callers={authenticated}'),
-  ('public.take_rate_limit(p_bucket text, p_key_hash text, p_limit integer, p_window_seconds integer) definer=true config={"search_path=\"\""} callers={service_role}');
+  ('public.take_rate_limit(p_bucket text, p_key_hash text, p_limit integer, p_window_seconds integer) definer=true config={"search_path=\"\""} callers={service_role}'),
+  ('public.update_project(p_id uuid, p_name text, p_place_id uuid, p_address_text text, p_ghanapost_gps text, p_working_days smallint, p_working_hours_start time without time zone, p_working_hours_end time without time zone, p_start_date date) definer=true config={"search_path=\"\""} callers={authenticated}');
 
 create function pg_temp.unlisted_public_functions() returns setof text
 language sql
@@ -82,7 +85,10 @@ select is_empty(
 -- No Data API role may call a System function in `private`, except the RLS helpers that policies
 -- call, each for the role named here.
 create temporary table allowed_helpers (role text, signature text) on commit drop;
-insert into allowed_helpers values ('authenticated', 'private.auth_is_admin()');
+insert into allowed_helpers values
+  ('authenticated', 'private.auth_is_admin()'),
+  ('authenticated', 'private.my_org_ids()'),
+  ('authenticated', 'private.my_project_ids()');
 
 select is_empty(
   $$
@@ -139,7 +145,12 @@ select set_eq(
     'authenticated INSERT public.consents(profile_id)',
     'authenticated INSERT public.consents(version)',
     'authenticated SELECT public.ops_issues',
+    'authenticated SELECT public.org_members',
+    'authenticated SELECT public.organizations',
+    'authenticated SELECT public.places',
     'authenticated SELECT public.profiles',
+    'authenticated SELECT public.projects',
+    'authenticated SELECT public.trades',
     'authenticated UPDATE public.profiles(full_name)',
     'authenticated UPDATE public.profiles(quiet_end)',
     'authenticated UPDATE public.profiles(quiet_start)',

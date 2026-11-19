@@ -15,6 +15,7 @@ export const documents = {
       ['legal.terms.fair.heading', 'legal.terms.fair.body'],
       ['legal.terms.ending.heading', 'legal.terms.ending.body'],
       ['legal.terms.changes.heading', 'legal.terms.changes.body'],
+      ['legal.terms.credits.heading', 'legal.terms.credits.body'],
     ],
   },
   privacy: {

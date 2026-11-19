@@ -9,7 +9,7 @@
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "test:scripts": "node --test scripts/lib/tokens.test.mjs scripts/lib/release-export.test.mjs scripts/lib/bond-mark.test.mjs scripts/lib/local-env.test.mjs scripts/lib/totp.test.mjs scripts/lib/rpc-signatures.test.mjs scripts/dev-only.test.mjs scripts/supabase-files.test.mjs apps/admin/lib/access.test.ts apps/admin/lib/idle.test.ts",
+    "test:scripts": "node --test scripts/lib/tokens.test.mjs scripts/lib/release-export.test.mjs scripts/lib/bond-mark.test.mjs scripts/lib/local-env.test.mjs scripts/lib/totp.test.mjs scripts/lib/places.test.mjs scripts/lib/rpc-signatures.test.mjs scripts/dev-only.test.mjs scripts/supabase-files.test.mjs apps/admin/lib/access.test.ts apps/admin/lib/idle.test.ts",
     "icons": "node scripts/icons.mjs",
     "db:start": "node scripts/db.mjs start",
     "db:reset": "node scripts/db.mjs reset",

@@ -99,6 +99,66 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"org_members": {
+                  Row: {
+                    "created_at": string,"org_id": string,"profile_id": string,"role": Database["public"]['Enums']["org_role"],"status": Database["public"]['Enums']["org_member_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"org_id": string,"profile_id": string,"role": Database["public"]['Enums']["org_role"],"status"?: Database["public"]['Enums']["org_member_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"org_id"?: string,"profile_id"?: string,"role"?: Database["public"]['Enums']["org_role"],"status"?: Database["public"]['Enums']["org_member_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_members_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "org_members_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"organizations": {
+                  Row: {
+                    "created_at": string,"created_by": string,"id": string,"name": string | null,"type": Database["public"]['Enums']["org_type"],"updated_at": string,"verification_status": Database["public"]['Enums']["org_verification_status"],"verified_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by": string,"id"?: string,"name"?: string | null,"type": Database["public"]['Enums']["org_type"],"updated_at"?: string,"verification_status"?: Database["public"]['Enums']["org_verification_status"],"verified_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string,"id"?: string,"name"?: string | null,"type"?: Database["public"]['Enums']["org_type"],"updated_at"?: string,"verification_status"?: Database["public"]['Enums']["org_verification_status"],"verified_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "organizations_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"places": {
+                  Row: {
+                    "created_at": string,"district": string | null,"geonames_id": number | null,"id": string,"kind": Database["public"]['Enums']["place_kind"],"name": string,"point": unknown,"region": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"district"?: string | null,"geonames_id"?: number | null,"id"?: string,"kind": Database["public"]['Enums']["place_kind"],"name": string,"point": unknown,"region": string
+                  }
+                  Update: {
+                    "created_at"?: string,"district"?: string | null,"geonames_id"?: number | null,"id"?: string,"kind"?: Database["public"]['Enums']["place_kind"],"name"?: string,"point"?: unknown,"region"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"profiles": {
                   Row: {
                     "active_role": Database["public"]['Enums']["app_role"] | null,"age_confirmed_at": string | null,"created_at": string,"deleted_at": string | null,"email": string | null,"full_name": string | null,"id": string,"is_employer": boolean,"is_worker": boolean,"phone_e164": string | null,"phone_region": string | null,"quiet_end": string,"quiet_start": string,"status": Database["public"]['Enums']["profile_status"],"time_zone": string,"updated_at": string
@@ -112,6 +172,38 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"projects": {
+                  Row: {
+                    "address_text": string | null,"approx_point": unknown,"created_at": string,"created_by": string,"ghanapost_gps": string | null,"id": string,"is_pilot": boolean,"name": string,"org_id": string,"place_id": string | null,"start_date": string | null,"status": Database["public"]['Enums']["project_status"],"updated_at": string,"working_days": number,"working_hours_end": string,"working_hours_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address_text"?: string | null,"approx_point"?: unknown,"created_at"?: string,"created_by": string,"ghanapost_gps"?: string | null,"id": string,"is_pilot"?: boolean,"name": string,"org_id": string,"place_id"?: string | null,"start_date"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string,"working_days": number,"working_hours_end": string,"working_hours_start": string
+                  }
+                  Update: {
+                    "address_text"?: string | null,"approx_point"?: unknown,"created_at"?: string,"created_by"?: string,"ghanapost_gps"?: string | null,"id"?: string,"is_pilot"?: boolean,"name"?: string,"org_id"?: string,"place_id"?: string | null,"start_date"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string,"working_days"?: number,"working_hours_end"?: string,"working_hours_start"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "projects_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "projects_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "projects_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"push_tokens": {
                   Row: {
@@ -143,6 +235,20 @@ isOneToOne: false
                   }
                   Update: {
                     "bucket"?: string,"count"?: number,"created_at"?: string,"key_hash"?: string,"updated_at"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"trades": {
+                  Row: {
+                    "active": boolean,"aliases": (string)[],"created_at": string,"glyph_key": string,"id": string,"name_key": string,"slug": string,"sort": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"aliases"?: (string)[],"created_at"?: string,"glyph_key": string,"id"?: string,"name_key": string,"slug": string,"sort": number
+                  }
+                  Update: {
+                    "active"?: boolean,"aliases"?: (string)[],"created_at"?: string,"glyph_key"?: string,"id"?: string,"name_key"?: string,"slug"?: string,"sort"?: number
                   }
                   Relationships: [
                     
@@ -183,6 +289,31 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"create_project":
+{ Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string,"p_your_name"?: string }; Returns: {
+              "address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"place_id": string | null,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
                            },
@@ -207,6 +338,31 @@ isOneToOne: false
 "report_notification":
 { Args: { "p_claim_id": string,"p_email"?: Database["public"]['Enums']["delivery_status"],"p_error"?: string,"p_id": string,"p_push"?: Database["public"]['Enums']["delivery_status"],"p_sms"?: Database["public"]['Enums']["delivery_status"] }; Returns: undefined
                            },
+"set_project_pilot":
+{ Args: { "p_id": string,"p_is_pilot": boolean }; Returns: {
+              "address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"place_id": string | null,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "switch_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"] }; Returns: {
               "active_role": Database["public"]['Enums']["app_role"] | null,
@@ -234,10 +390,35 @@ isOneToOne: false
       } },
 "take_rate_limit":
 { Args: { "p_bucket": string,"p_key_hash": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
-                           }
+                           },
+"update_project":
+{ Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string }; Returns: {
+              "address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"place_id": string | null,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
-            "app_role": "worker"|"employer","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","profile_status": "active"|"suspended"|"deleted"
+            "app_role": "worker"|"employer","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","org_member_status": "invited"|"active"|"removed","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -353,7 +534,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["worker", "employer"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"profile_status": ["active", "suspended", "deleted"]
+            "app_role": ["worker", "employer"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"org_member_status": ["invited", "active", "removed"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"]
           }
         }
 } as const
