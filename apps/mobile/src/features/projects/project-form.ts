@@ -1,8 +1,11 @@
 // What the project form shows (P2 build sheet, step 3): making a project, or changing its details.
 import type { ProjectProblems, Weekday } from '@workflow-pro/shared';
 
-/** A town or area from `places`, as the area search offers it. */
-export type PlaceOption = { id: string; name: string; region: string };
+/**
+ * A town or area from `places`, as the area search offers it, best matches first (the database's
+ * `search_places` ranks them). Its GeoNames district, when it has one, tells same-named towns apart.
+ */
+export type PlaceOption = { id: string; name: string; region: string; district: string | null };
 
 export type PlaceResults =
   | { status: 'idle' }
@@ -31,6 +34,8 @@ export type ProjectFormView = {
   placeResults: PlaceResults;
   problems: ProjectProblems;
   saving: boolean;
+  /** The phone's own time zone, which the hours are shown against; null when it reports none. */
+  viewerZone: string | null;
   /** What went wrong saving, as its line. */
   error?: string;
 };
@@ -47,12 +52,18 @@ export const newProjectValues: ProjectFormValues = {
   yourName: '',
 };
 
-/** Exact names first, then names that start with the search, then the rest, each in A to Z order. */
-export function rankPlaces(places: PlaceOption[], query: string): PlaceOption[] {
-  const q = query.trim().toLowerCase();
-  const rank = (place: PlaceOption) => {
-    const name = place.name.toLowerCase();
-    return name === q ? 0 : name.startsWith(q) ? 1 : 2;
-  };
-  return [...places].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name) || a.region.localeCompare(b.region));
+/**
+ * The problems still shown after the person changes the form: the changed field's problem clears,
+ * and a change to either time clears the hours' problem. The others stay until the next save checks
+ * them again, so a fixed field doesn't hide what's still wrong elsewhere.
+ */
+export function problemsAfterChange(problems: ProjectProblems, before: ProjectFormValues, after: ProjectFormValues): ProjectProblems {
+  const left: ProjectProblems = { ...problems };
+  if (after.name !== before.name) delete left.name;
+  if (after.address !== before.address) delete left.address;
+  if (after.ghanaPost !== before.ghanaPost) delete left.ghanaPost;
+  if (after.days.join() !== before.days.join()) delete left.days;
+  if (after.start !== before.start || after.end !== before.end) delete left.hours;
+  if (after.yourName !== before.yourName) delete left.yourName;
+  return left;
 }

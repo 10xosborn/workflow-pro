@@ -5,6 +5,15 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(5);
 
+-- The test owns the tables the cleanup counts, as 08 and 09 own their notices: rows a local stack
+-- already holds (cron's own job runs, sign-in rate limits, crew records) go for this transaction,
+-- and the rollback at the end brings them back.
+delete from public.job_runs;
+delete from public.rate_limits;
+delete from public.contract_events;
+delete from public.contracts;
+delete from public.crew_invites;
+
 insert into auth.users (id, phone, phone_confirmed_at) values
   ('00000000-0000-4000-8000-0000000000b6', '233200900061', now());
 set local app.now = '2026-11-18 03:30:00+00';
@@ -31,7 +40,8 @@ select is(
   'read notices go after 90 days, and unread ones after 180'
 );
 select is(
-  array(select job || ' ' || finished_at::date from public.job_runs where job = 'notify_dispatch' order by 1),
+  -- Only the two runs this test made: the cron job keeps recording real ones while the test runs.
+  array(select job || ' ' || finished_at::date from public.job_runs where job = 'notify_dispatch' and started_at < '2026-10-01' order by 1),
   array['notify_dispatch 2026-09-01'],
   'job runs go after 90 days'
 );

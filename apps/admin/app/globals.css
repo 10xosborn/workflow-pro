@@ -13,6 +13,7 @@
   --block-base: #b4c1cc;
   --line: #dce1e6;
   --red: #b0173a;
+  --red-base: #6e0e24;
   --red-50: #fbe9ec;
 }
 
@@ -205,9 +206,10 @@ a:focus-visible {
   border-radius: 4px;
 }
 
+/* Section headings are body-strong (17/24, 700), so a page keeps to DESIGN.md's ramp under the 24/32 title. */
 h2 {
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 17px;
+  line-height: 24px;
   font-weight: 700;
   margin: 0;
 }
@@ -268,13 +270,23 @@ td {
   white-space: nowrap;
 }
 
-/* Status chips pair a word with a tone: in review blue, a problem red, the rest neutral. */
+/* Status chips pair an icon and a word with a tone: in review blue, a problem red, the rest neutral. */
+/* DESIGN.md's status chip corner (rounded.chip, 8). */
 .pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: 8px;
   font-weight: 700;
   white-space: nowrap;
+}
+
+/* The icon is drawn in currentColor, so it takes the chip's tone, and is sized to the chip's words. */
+.pill svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
 }
 
 .pill-invited {
@@ -283,6 +295,7 @@ td {
 }
 
 .pill-joined,
+.pill-ended,
 .pill-withdrawn,
 .pill-ran_out {
   background: var(--page);
@@ -315,8 +328,9 @@ td {
   gap: 8px;
 }
 
+/* DESIGN.md: 48 high for the small size inside rows, and every target at least 48. */
 .small {
-  min-height: 40px;
+  min-height: 48px;
   padding: 0 12px;
   font-size: 14px;
   background: var(--white);
@@ -328,11 +342,46 @@ td {
   border-color: var(--line);
 }
 
+/* DESIGN.md's destructive button: a red face with white words, standing on its red base. With
+   .small it keeps the row size; disabled and focus come from the rules every button shares. */
+.destructive {
+  background: var(--red);
+  color: var(--white);
+  border-color: var(--red);
+  box-shadow: 0 4px 0 var(--red-base);
+}
+
+/* DESIGN.md's hover and press for the buttons that stand on a base: hover lifts the face 2 to show
+   more base, and pressing sinks it 4 onto its base. Both are plain state changes, not animations,
+   and both are left out for anyone who asks for reduced motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .primary:hover:not(:disabled),
+  .destructive:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .primary:hover:not(:disabled) {
+    box-shadow: 0 6px 0 var(--orange-base);
+  }
+
+  .destructive:hover:not(:disabled) {
+    box-shadow: 0 6px 0 var(--red-base);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .primary:active:not(:disabled),
+  .destructive:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: none;
+  }
+}
+
 .link {
   background: none;
   color: var(--blue);
   text-decoration: underline;
-  min-height: 40px;
+  min-height: 48px;
   padding: 0 4px;
 }
 
@@ -432,8 +481,8 @@ legend {
 
 textarea {
   font: inherit;
-  font-size: 15px;
-  line-height: 22px;
+  font-size: 17px;
+  line-height: 24px;
   padding: 12px 14px;
   border: 2px solid var(--block-base);
   border-radius: 12px;
@@ -449,6 +498,10 @@ textarea:focus-visible {
   border-color: var(--blue);
 }
 
+textarea[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
 .copy {
   display: grid;
   gap: 8px;
@@ -457,6 +510,11 @@ textarea:focus-visible {
 .copy + .copy {
   border-top: 1px solid var(--line);
   padding-top: 16px;
+}
+
+/* A page with the sticky bar keeps a focused field (and anything scrolled into view) clear of it. */
+html:has(.action-bar) {
+  scroll-padding-bottom: 128px;
 }
 
 /* DESIGN.md: on a desktop detail page the slab becomes a sticky action bar. */
@@ -488,4 +546,32 @@ textarea:focus-visible {
 
 .status-cell {
   min-width: 190px;
+}
+
+/* "End this contract": the form opens in a full-width row under the person's, read as one with it. */
+tr.ending > td {
+  border-bottom-color: transparent;
+}
+
+.end-row > td {
+  height: auto;
+  padding: 8px 12px 24px;
+}
+
+.end-form {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.end-heading {
+  font-weight: 700;
+}
+
+.hint {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-secondary);
 }

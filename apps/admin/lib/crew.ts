@@ -1,6 +1,7 @@
-// The admin panel's pilot pages (P2 build sheet, step 5): the add-a-crew-member form read as the
-// database checks it (invite_crew_member and the crew_invites checks), and crew records, days, pay
-// and invite texts in the panel's words. Plain functions, so node:test checks them without Next.js.
+// The admin panel's pilot pages (P2 build sheet, step 5): the add-a-crew-member and end-a-contract
+// forms read as the database checks them (invite_crew_member, end_contract and the crew_invites
+// checks), and crew records, counts, days, pay and invite texts in the panel's words. Plain
+// functions, so node:test checks them without Next.js.
 import {
   crewStatus,
   dayParts,
@@ -8,6 +9,7 @@ import {
   formatGhanaPhone,
   formatGhanaTime,
   formatGhs,
+  hasControl,
   minutesOf,
   parseCedis,
   parseGhanaPhone,
@@ -74,9 +76,25 @@ export type CrewRecord = {
   start_date: string;
   sent_at: string;
   expires_at: string;
+  created_at: string;
   decline_reason: string | null;
   trade: { glyph_key: string } | null;
 };
+
+/** The contract a confirmed record started (its crew_invite_id), as the project page reads it. */
+export type CrewContract = { id: string; status: string; end_reason: string | null };
+
+/** DESIGN.md's status chips pair the word with one of these icons, the same ones the client's app shows. */
+export type StatusIconName = "hourglass" | "check-circle" | "x-circle" | "warning-circle";
+
+export const crewStatusIcon = {
+  invited: "hourglass",
+  joined: "check-circle",
+  ended: "x-circle",
+  something_wrong: "warning-circle",
+  withdrawn: "x-circle",
+  ran_out: "hourglass",
+} as const satisfies Record<CrewStatus, StatusIconName>;
 
 export type CrewLine = {
   id: string;
@@ -88,23 +106,39 @@ export type CrewLine = {
   when: string;
   starts: string;
   status: CrewStatus;
-  /** Under the status: when a waiting invite runs out, or the note of someone who said something's not right. */
+  /**
+   * Under the status: when a waiting invite runs out, the note of someone who said something's not
+   * right, or how an ended contract ended and why.
+   */
   detail: string | null;
   /** Waiting for an answer: it can be resent, withdrawn and sent by WhatsApp. */
   live: boolean;
   /** While a resend would be refused (once an hour at most), when it can go, in Ghana time. */
   resendAfter: string | null;
+  /** The contract "End this contract" ends: set only while the person's contract is active. */
+  activeContractId: string | null;
 };
 
 const hourMs = 60 * 60 * 1000;
 
-export function crewLine(record: CrewRecord, now: Date): CrewLine {
-  const status = crewStatus(record.status, record.expires_at, now);
+/** How an ended contract ended, and the admin's reason when there is one. */
+function endedDetail(contract: CrewContract): string | null {
+  const words = messages.project.crew.ended;
+  const reason = contract.end_reason;
+  if (contract.status === "completed") return reason ? words.completedBecause(reason) : words.completed;
+  if (contract.status === "terminated") return reason ? words.terminatedBecause(reason) : words.terminated;
+  return null;
+}
+
+/** One crew record in the panel's words. `contract` is the one the record started, when it has one. */
+export function crewLine(record: CrewRecord, now: Date, contract: CrewContract | null = null): CrewLine {
+  const status = crewStatus(record.status, record.expires_at, now, contract?.status);
   const live = status === "invited";
   const resendAt = new Date(new Date(record.sent_at).getTime() + hourMs);
   let detail: string | null = null;
   if (live) detail = messages.project.crew.runsOut(formatGhanaDay(new Date(record.expires_at)));
   else if (status === "something_wrong" && record.decline_reason) detail = messages.project.crew.note(record.decline_reason);
+  else if (status === "ended" && contract) detail = endedDetail(contract);
   return {
     id: record.id,
     name: record.name_given,
@@ -117,25 +151,66 @@ export function crewLine(record: CrewRecord, now: Date): CrewLine {
     detail,
     live,
     resendAfter: live && resendAt.getTime() > now.getTime() ? formatGhanaTime(resendAt) : null,
+    activeContractId: status === "joined" && contract?.status === "active" ? contract.id : null,
   };
 }
 
+/** What counting a project's crew reads from each record: where it stands, and the number and moment it was recorded with. */
+export type CrewTally = { status: CrewStatus; phone_e164: string | null; created_at: string };
+
+/** A record as the counts read it, its status read with its contract's (when it has one). */
+export function crewTally(
+  record: { status: string; expires_at: string; phone_e164: string | null; created_at: string },
+  now: Date,
+  contractStatus?: string | null,
+): CrewTally {
+  return { status: crewStatus(record.status, record.expires_at, now, contractStatus), phone_e164: record.phone_e164, created_at: record.created_at };
+}
+
+/** A project's records as the counts read them, each with the status of the contract it started (matched by crew_invite_id). */
+export function crewTallies(
+  records: { id: string; status: string; expires_at: string; phone_e164: string | null; created_at: string }[],
+  contracts: { crew_invite_id: string | null; status: string }[],
+  now: Date,
+): CrewTally[] {
+  const contractStatus = new Map(contracts.map((contract) => [contract.crew_invite_id, contract.status]));
+  return records.map((record) => crewTally(record, now, contractStatus.get(record.id)));
+}
+
+/**
+ * People, not records: a record whose number was recorded again later on the project (someone
+ * re-recorded after saying something wasn't right, say) gives way to the later one, as
+ * project_crew() marks it superseded. A cleared record has no number to match, so it stands alone.
+ */
+function people(records: CrewTally[]): CrewTally[] {
+  return records.filter(
+    (record) =>
+      record.phone_e164 === null ||
+      !records.some((later) => later.phone_e164 === record.phone_e164 && Date.parse(later.created_at) > Date.parse(record.created_at)),
+  );
+}
+
+/** Still in play: waiting, joined, or with a note about their terms. Withdrawn, run out and ended don't count. */
+const inPlay = (record: CrewTally) => record.status === "invited" || record.status === "joined" || record.status === "something_wrong";
+
 /** The sticky bar's fact on a project page, as the client's app counts the crew (setupFact). */
-export function projectFact(isPilot: boolean, statuses: CrewStatus[]): string {
+export function projectFact(isPilot: boolean, records: CrewTally[]): string {
   if (!isPilot) return messages.project.fact.notPilot;
-  const live = statuses.filter((status) => status === "invited" || status === "joined" || status === "something_wrong");
-  if (live.length === 0) return messages.project.fact.noCrew;
-  const joined = live.filter((status) => status === "joined").length;
+  const crew = people(records);
+  const live = crew.filter(inPlay);
+  if (live.length === 0) return crew.some((record) => record.status === "ended") ? messages.project.fact.ended : messages.project.fact.noCrew;
+  const joined = live.filter((record) => record.status === "joined").length;
   if (joined === 0) return messages.project.fact.waiting;
   if (joined === live.length) return messages.project.fact.allJoined;
   return messages.project.fact.joined(joined, live.length);
 }
 
 /** The projects list's crew column: who has joined of the crew still in play. */
-export function crewCount(statuses: CrewStatus[]): string {
-  const live = statuses.filter((status) => status === "invited" || status === "joined" || status === "something_wrong");
-  if (live.length === 0) return messages.projects.crewNone;
-  return messages.projects.crewJoined(live.filter((status) => status === "joined").length, live.length);
+export function crewCount(records: CrewTally[]): string {
+  const crew = people(records);
+  const live = crew.filter(inPlay);
+  if (live.length === 0) return crew.some((record) => record.status === "ended") ? messages.projects.crewEnded : messages.projects.crewNone;
+  return messages.projects.crewJoined(live.filter((record) => record.status === "joined").length, live.length);
 }
 
 export type CrewField = "name" | "phone" | "trade" | "amount" | "days" | "hours" | "startDate";
@@ -204,8 +279,9 @@ export function readCrewForm(form: FormFields): { ok: true; value: CrewInviteInp
 
   const problems: CrewField[] = [];
   const name = values.name.trim();
-  // Counted by character, as Postgres's char_length counts them.
-  if (name === "" || Array.from(name).length > 100) problems.push("name");
+  // Counted by character, as Postgres's char_length counts them; no control characters, as the
+  // command and the table refuse them.
+  if (name === "" || Array.from(name).length > 100 || hasControl(name)) problems.push("name");
   const phone = parseGhanaPhone(values.phone);
   if (!phone.ok) problems.push("phone");
   if (!uuidPattern.test(values.tradeId)) problems.push("trade");
@@ -239,6 +315,43 @@ export function readCrewForm(form: FormFields): { ok: true; value: CrewInviteInp
       startDate: values.startDate,
     },
   };
+}
+
+export type EndContractField = "outcome" | "reason";
+
+/** How a pilot contract ends: the work is finished, or it ended early. */
+export type ContractOutcome = "completed" | "terminated";
+
+/** What was typed, kept so a refused form shows it again. */
+export type EndContractValues = { outcome: ContractOutcome | ""; reason: string };
+
+export type EndContractInput = { contractId: string; outcome: ContractOutcome; reason: string };
+
+/** end_contract's limit on the reason, counted by character. */
+export const endReasonMax = 500;
+
+/**
+ * Reads the end-this-contract form with end_contract's rules (an outcome of completed or
+ * terminated, and a reason of 1 to 500 characters), naming every problem at once. `problems` empty
+ * with `ok: false` means the contract's id was tampered with, not anything the admin chose.
+ */
+export function readEndContractForm(form: FormFields): { ok: true; value: EndContractInput; values: EndContractValues } | { ok: false; problems: EndContractField[]; values: EndContractValues } {
+  const text = (name: string) => {
+    const value = form.get(name);
+    return typeof value === "string" ? value : "";
+  };
+  const chosen = text("outcome");
+  const outcome: ContractOutcome | null = chosen === "completed" || chosen === "terminated" ? chosen : null;
+  const values: EndContractValues = { outcome: outcome ?? "", reason: text("reason") };
+
+  const problems: EndContractField[] = [];
+  if (outcome === null) problems.push("outcome");
+  const reason = values.reason.trim();
+  if (reason === "" || Array.from(reason).length > endReasonMax) problems.push("reason");
+
+  const contractId = text("contractId");
+  if (problems.length > 0 || outcome === null || !uuidPattern.test(contractId)) return { ok: false, problems, values };
+  return { ok: true, values, value: { contractId, outcome, reason } };
 }
 
 export const isUuid = (value: unknown): value is string => typeof value === "string" && uuidPattern.test(value);

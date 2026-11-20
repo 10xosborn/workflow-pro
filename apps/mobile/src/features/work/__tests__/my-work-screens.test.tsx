@@ -29,7 +29,6 @@ describe('"Confirm your work"', () => {
       'House at Kasoa',
       'Kasoa, Central',
       'Mason',
-      'GHS 450 a week',
       'Mon to Sat',
       '07:00 to 16:00 Ghana time',
       'Mon 23 Nov',
@@ -39,11 +38,15 @@ describe('"Confirm your work"', () => {
     ]) {
       expect(screen.getByText(words)).toBeOnTheScreen();
     }
+    // The pay is set as money (the figure, then its unit in words) and read aloud as one phrase.
+    expect(screen.getByText('GHS 450')).toBeOnTheScreen();
+    expect(screen.getByText('a week')).toBeOnTheScreen();
+    expect(screen.getByLabelText('GHS 450 a week')).toBeOnTheScreen();
   });
 
   it('reads a day rate as a day, and lists days that do not run on', async () => {
     await showConfirm(myWorkStates['confirm-daily'].view).rendered;
-    expect(screen.getByText('GHS 70 a day')).toBeOnTheScreen();
+    expect(screen.getByLabelText('GHS 70 a day')).toBeOnTheScreen();
     expect(screen.getByText('Mon, Wed, Fri')).toBeOnTheScreen();
   });
 
@@ -77,7 +80,8 @@ describe('"Confirm your work"', () => {
   it('asks what is not right, says who reads the note before it is written, and sends it', async () => {
     const { handlers, rendered } = showConfirm(myWorkStates['reason-empty'].view);
     await rendered;
-    expect(screen.getByText('WorkFlow Pro gets your note. Your client can read it too.')).toBeOnTheScreen();
+    // Clients read the crew through project_crew(), which leaves the note out (the owner's narrow reads).
+    expect(screen.getByText('WorkFlow Pro gets your note.')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText("What isn't right?"), 'We agreed GHS 500 a week.');
     expect(handlers.onReasonChange).toHaveBeenCalledWith('We agreed GHS 500 a week.');
     const user = userEvent.setup();
@@ -134,7 +138,7 @@ describe('the contract before its first check-in', () => {
     expect(screen.getAllByRole('heading').map((heading) => heading.props.children)).toEqual(['House at Kasoa', 'Your terms']);
     expect(screen.getByText('Mason · for Akosua Mensah')).toBeOnTheScreen();
     expect(screen.getByText('Your client pays you directly, outside the app. WorkFlow Pro records your work.')).toBeOnTheScreen();
-    expect(screen.getByText('GHS 450 a week')).toBeOnTheScreen();
+    expect(screen.getByLabelText('GHS 450 a week')).toBeOnTheScreen();
     expect(screen.getByText('Your work starts Mon 23 Nov')).toBeOnTheScreen();
     expect(screen.queryByText('Today on site')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();

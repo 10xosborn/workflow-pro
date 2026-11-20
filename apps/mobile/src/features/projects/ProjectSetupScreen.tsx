@@ -1,4 +1,4 @@
-import { dayParts, formatGhs, type CrewStatus } from '@workflow-pro/shared';
+import { formatGhanaTime, type CrewStatus } from '@workflow-pro/shared';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -9,6 +9,7 @@ import { Block } from '@/components/Block';
 import { TextLink } from '@/components/Button';
 import { Detail } from '@/components/Detail';
 import { EmptyState } from '@/components/EmptyState';
+import { PayRate } from '@/components/PayRate';
 import { RowSkeleton } from '@/components/RowSkeleton';
 import { ScreenError } from '@/components/ScreenError';
 import { ScreenTitle } from '@/components/ScreenTitle';
@@ -17,13 +18,16 @@ import { Slab } from '@/components/Slab';
 import { StatusPill, type StatusPillProps } from '@/components/StatusPill';
 import type { TabItem } from '@/components/TabBar';
 import { Text } from '@/components/Text';
+import { workingDaysLine } from '@/lib/working-days';
 import { colors, spacing } from '@/theme/tokens';
 
+import { areaLine } from './area';
 import { setupFact, type CrewRow, type ProjectSetup, type ProjectSetupView, type SetupFact } from './project-setup';
 
 export type ProjectSetupScreenProps = {
   view: ProjectSetupView;
-  tabs: TabItem[];
+  /** The project's tab; none when it stands in behind a pushed screen, such as the edit form while it loads. */
+  tabs?: TabItem[];
   offline?: boolean;
   onRetry?: () => void;
   onChangeDetails?: () => void;
@@ -33,16 +37,23 @@ export type ProjectSetupScreenProps = {
  * The client's project while it's set up (P2 build sheet, step 3; PLAN.md section 14's setup
  * sequence): the details they gave, and the crew WorkFlow Pro's admin records, each with where
  * they've got to. The client waits on others here, so the slab shows a fact and no orange action.
+ * Offline, the saved copy stays readable and says when it was saved (DESIGN.md, States).
  */
 export function ProjectSetupScreen({ view, tabs, offline = false, onRetry, onChangeDetails }: ProjectSetupScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const title = view.status === 'ready' ? view.project.name : (view.name ?? t('project.context'));
+  const savedAt = view.status === 'ready' ? view.offlineSince : undefined;
 
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
         <ScreenTitle context={t('project.context')} title={title} />
+        {savedAt ? (
+          <Banner message={t('state.offline', { time: formatGhanaTime(new Date(savedAt)) })} testID="project-setup-offline" />
+        ) : offline ? (
+          <Banner message={t('failure.needsSignal')} testID="project-setup-offline" />
+        ) : null}
         {view.status === 'loading' ? <RowSkeleton rows={4} accessibilityLabel={t('project.loading')} /> : null}
         {view.status === 'error' && onRetry ? <ScreenError onRetry={onRetry} /> : null}
         {view.status === 'ready' ? <Ready project={view.project} offline={offline} onChangeDetails={onChangeDetails} /> : null}
@@ -54,26 +65,16 @@ export function ProjectSetupScreen({ view, tabs, offline = false, onRetry, onCha
 
 function Ready({ project, offline, onChangeDetails }: { project: ProjectSetup; offline: boolean; onChangeDetails?: () => void }) {
   const { t } = useTranslation();
-  const days = dayParts(project.days);
   return (
     <>
-      {offline ? <Banner message={t('failure.needsSignal')} testID="project-setup-offline" /> : null}
       {project.pilot ? <Banner message={t('project.pilotNotice')} testID="project-pilot-notice" /> : null}
 
       <Section title={t('project.setup.detailsHeading')}>
         <Block>
-          <Detail label={t('project.setup.area')} value={project.area ? t('project.form.areaChosen', project.area) : t('project.setup.noArea')} />
+          <Detail label={t('project.setup.area')} value={project.area ? areaLine(t, project.area) : t('project.setup.noArea')} />
           {project.ghanaPost ? <Detail label={t('project.setup.ghanaPost')} value={project.ghanaPost} separated /> : null}
           {project.address ? <Detail label={t('project.setup.address')} value={project.address} separated /> : null}
-          <Detail
-            label={t('project.setup.days')}
-            value={
-              days.kind === 'range'
-                ? t('project.setup.dayRange', { from: t(`weekday.short.${days.from}`), to: t(`weekday.short.${days.to}`) })
-                : days.days.map((day) => t(`weekday.short.${day}`)).join(', ')
-            }
-            separated
-          />
+          <Detail label={t('project.setup.days')} value={workingDaysLine(t, project.days)} separated />
           <Detail label={t('project.setup.hours')} value={t('project.setup.hoursValue', { start: project.start, end: project.end })} separated />
           {onChangeDetails && !offline ? <TextLink label={t('project.setup.change')} onPress={onChangeDetails} testID="project-change-details" /> : null}
         </Block>
@@ -94,9 +95,12 @@ function Ready({ project, offline, onChangeDetails }: { project: ProjectSetup; o
   );
 }
 
-const pills: Record<CrewStatus, Omit<StatusPillProps, 'label' | 'testID'> & { label: 'project.crew.invited' | 'project.crew.joined' | 'project.crew.somethingWrong' | 'project.crew.withdrawn' | 'project.crew.ranOut' }> = {
+type PillLabel = 'project.crew.invited' | 'project.crew.joined' | 'project.crew.ended' | 'project.crew.somethingWrong' | 'project.crew.withdrawn' | 'project.crew.ranOut';
+
+const pills: Record<CrewStatus, Omit<StatusPillProps, 'label' | 'testID'> & { label: PillLabel }> = {
   invited: { tone: 'in-review', icon: 'hourglass', label: 'project.crew.invited' },
   joined: { tone: 'neutral', icon: 'check-circle', label: 'project.crew.joined' },
+  ended: { tone: 'neutral', icon: 'check-square', label: 'project.crew.ended' },
   something_wrong: { tone: 'error', icon: 'warning-circle', label: 'project.crew.somethingWrong' },
   withdrawn: { tone: 'neutral', icon: 'x-circle', label: 'project.crew.withdrawn' },
   ran_out: { tone: 'neutral', icon: 'hourglass', label: 'project.crew.ranOut' },
@@ -105,20 +109,27 @@ const pills: Record<CrewStatus, Omit<StatusPillProps, 'label' | 'testID'> & { la
 function CrewLine({ row, separated }: { row: CrewRow; separated: boolean }) {
   const { t } = useTranslation();
   const pill = pills[row.status];
-  const trade = t(`trade.${row.trade}`);
-  const money = formatGhs(row.pay.pesewas);
   return (
     <View style={[styles.crew, separated && styles.separated]} testID={`crew-${row.id}`}>
-      {/* The status sits on the name's line, so the pay line below keeps the full width. */}
+      {/* The status sits on the name's line, so the trade and the pay below keep the full width. */}
       <View style={styles.crewTop}>
         <Text variant="body-strong" style={styles.grow}>
           {row.name}
         </Text>
         <StatusPill tone={pill.tone} icon={pill.icon} label={t(pill.label)} testID={`crew-${row.id}-status`} />
       </View>
-      <Text variant="body" color="ink-secondary">
-        {row.pay.basis === 'daily' ? t('project.setup.payDaily', { trade, money }) : t('project.setup.payWeekly', { trade, money })}
-      </Text>
+      <View style={styles.crewWork}>
+        <Text variant="body" color="ink-secondary" style={styles.grow}>
+          {t(`trade.${row.trade}`)}
+        </Text>
+        <PayRate pay={row.pay} testID={`crew-${row.id}-pay`} />
+      </View>
+      {/* A record the admin made again later is history; the person's newer record is further down. */}
+      {row.superseded ? (
+        <Text variant="caption" color="ink-secondary" testID={`crew-${row.id}-recorded-again`}>
+          {t('project.crew.recordedAgain')}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -144,5 +155,7 @@ const styles = StyleSheet.create({
   separated: { borderTopWidth: 1, borderTopColor: colors.line },
   crew: { gap: spacing.xs, minHeight: 64, justifyContent: 'center', paddingVertical: spacing.sm },
   crewTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  // The trade and the pay share a baseline; a long trade name wraps rather than pushing the pay off.
+  crewWork: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: spacing.md },
   grow: { flex: 1 },
 });

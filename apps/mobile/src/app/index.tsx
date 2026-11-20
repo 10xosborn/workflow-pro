@@ -21,9 +21,10 @@ function SessionStart() {
   if (session.status === 'loading') return null;
   if (userId === null) return <Redirect href="/welcome" />;
   // While the account loads, and if it can't, setup shows the wait or the error.
-  // An employer opens on their projects, and a worker on My work (P2).
+  // An employer opens on their projects, straight into the one when there's only one; a worker
+  // opens on My work (P2).
   if (account.data && setupStep(account.data) === 'done') {
-    return <Redirect href={account.data.profile.active_role === 'employer' ? '/projects' : '/work'} />;
+    return <Redirect href={account.data.profile.active_role === 'employer' ? { pathname: '/projects', params: { from: 'start' } } : '/work'} />;
   }
   return <Redirect href="/setup" />;
 }

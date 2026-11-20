@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/Banner';
@@ -70,13 +70,14 @@ function Terms({ view, tabs, offline = false, onConfirm, onSomethingWrong }: Ste
 function Reason({ view, offline = false, onReasonChange, onSend, onKeep }: StepProps<'reason'>) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  // The slab rides above the keyboard, so "Send your note" stays in reach while typing.
   return (
-    <View style={styles.screen}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]} keyboardShouldPersistTaps="handled">
         <ScreenTitle context={t('work.confirm.title')} title={t('work.confirm.somethingWrong')} back={{ label: t('work.confirm.keep'), onPress: onKeep }} />
         <View style={styles.body}>
           {offline ? <Banner message={t('failure.needsSignal')} testID="confirm-reason-offline" /> : null}
-          {/* Who reads the note is said before it's written: the client's organisation can read it too. */}
+          {/* Who reads the note is said before it's written: only WorkFlow Pro does. */}
           <Text variant="body">{t('work.confirm.reasonHint')}</Text>
           <Input
             label={t('work.confirm.reasonLabel')}
@@ -84,6 +85,7 @@ function Reason({ view, offline = false, onReasonChange, onSend, onKeep }: StepP
             onChangeText={onReasonChange}
             error={view.problem && t(view.problem === 'empty' ? 'work.confirm.reasonEmpty' : 'work.confirm.reasonLong')}
             autoCapitalize="sentences"
+            multiline
             testID="confirm-reason"
           />
           {view.error ? <FormError message={view.error} testID="confirm-reason-error" /> : null}
@@ -91,7 +93,7 @@ function Reason({ view, offline = false, onReasonChange, onSend, onKeep }: StepP
       </ScrollView>
       {/* A secondary flow, like a pushed screen: the slab without tabs. */}
       <Slab action={{ label: t('work.confirm.send'), onPress: onSend, loading: view.sending, disabled: offline, testID: 'confirm-send' }} />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

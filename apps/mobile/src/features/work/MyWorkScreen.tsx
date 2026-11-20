@@ -1,3 +1,4 @@
+import { formatGhanaTime } from '@workflow-pro/shared';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,7 +21,10 @@ export type MyWorkScreenProps = {
   view: MyWorkView;
   tabs: TabItem[];
   offline?: boolean;
-  /** One sentence about what the worker just did, such as "Sent. WorkFlow Pro has your note." */
+  /**
+   * One sentence about what the worker just did, such as "Sent. WorkFlow Pro has your note.", or
+   * why terms they answered have gone from the screen.
+   */
   notice?: string;
   onRetry?: () => void;
   onOpen?: (contractId: string) => void;
@@ -29,18 +33,24 @@ export type MyWorkScreenProps = {
 /**
  * The worker's My work tab when it isn't one contract (PLAN.md section 14: one active contract
  * opens on it, several on My work): each engagement with when its work happens, or, before the
- * first, one sentence and a way to look again.
+ * first, one sentence and a way to look again. Offline, the saved list stays readable and says
+ * when it was saved (DESIGN.md, States).
  */
 export function MyWorkScreen({ view, tabs, offline = false, notice, onRetry, onOpen }: MyWorkScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const savedAt = view.status === 'ready' ? view.offlineSince : undefined;
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
         <ScreenTitle title={t('work.context')} />
         <View style={styles.body}>
           {notice ? <Banner message={notice} testID="work-notice" /> : null}
-          {offline ? <Banner message={t('failure.needsSignal')} testID="work-offline" /> : null}
+          {savedAt ? (
+            <Banner message={t('state.offline', { time: formatGhanaTime(new Date(savedAt)) })} testID="work-offline" />
+          ) : offline ? (
+            <Banner message={t('failure.needsSignal')} testID="work-offline" />
+          ) : null}
           {view.status === 'loading' ? <RowSkeleton rows={2} accessibilityLabel={t('work.loading')} /> : null}
           {view.status === 'error' ? (
             <EmptyState message={t('work.loadFailed')} action={onRetry ? { label: t('state.retry'), onPress: onRetry } : undefined} testID="work-error" />

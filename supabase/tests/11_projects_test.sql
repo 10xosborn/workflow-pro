@@ -189,7 +189,8 @@ select is(
   'a worker with no contract reads none'
 );
 select is(
-  pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000025', $$ select 1 from public.projects $$, '{"aal": "aal2", "wfp_admin": true}'),
+  -- This test's own projects only, so rows the local stack already holds don't change the count.
+  pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000025', $$ select 1 from public.projects where id::text like '10000000-0000-4000-8000-%' $$, '{"aal": "aal2", "wfp_admin": true}'),
   'ok 3',
   'the admin reads every project'
 );

@@ -4,7 +4,7 @@ import { fireEvent, render, screen, userEvent } from '@testing-library/react-nat
 import type { TabItem } from '@/components/TabBar';
 import { projectStates } from '@/dev/fixtures/projects';
 
-import { newProjectValues, rankPlaces, type ProjectFormView } from '../project-form';
+import { newProjectValues, problemsAfterChange, type ProjectFormView } from '../project-form';
 import { setupFact, type CrewRow } from '../project-setup';
 import { ProjectFormScreen } from '../ProjectFormScreen';
 import { ProjectSetupScreen } from '../ProjectSetupScreen';
@@ -14,6 +14,7 @@ const tabs: TabItem[] = [
   { key: 'projects', label: 'Projects', icon: 'house', active: true, onPress: () => {} },
   { key: 'account', label: 'Account', icon: 'user-circle', onPress: () => {} },
 ];
+// Lagos keeps one hour ahead of Ghana all year, so the hours line doesn't move with the date.
 const view = (patch: Partial<ProjectFormView> = {}): ProjectFormView => ({
   mode: 'create',
   values: newProjectValues,
@@ -22,9 +23,11 @@ const view = (patch: Partial<ProjectFormView> = {}): ProjectFormView => ({
   placeResults: { status: 'idle' },
   problems: {},
   saving: false,
+  viewerZone: 'Africa/Lagos',
   ...patch,
 });
-const row = (status: CrewRow['status']): CrewRow => ({ id: status, name: status, trade: 'mason', pay: { basis: 'daily', pesewas: 7000 }, status });
+const row = (status: CrewRow['status'], superseded = false): CrewRow => ({ id: status, name: status, trade: 'mason', pay: { basis: 'daily', pesewas: 7000 }, status, superseded });
+const savedAtLine = "You're offline. Showing what was saved at 07:40.";
 
 describe('the project form', () => {
   it('toggles a working day, keeping the week in order', async () => {
@@ -45,11 +48,34 @@ describe('the project form', () => {
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ end: '16:30' }));
   });
 
-  it('offers the places found and takes the one chosen', async () => {
+  it("says the hours are Ghana time, with the viewer's own clock beside them when it differs", async () => {
+    const { rerender } = await render(<ProjectFormScreen view={view()} onChange={() => {}} onPlaceQuery={() => {}} onSave={() => {}} onBack={() => {}} />);
+    expect(screen.getByText("Hours are Ghana time. That's 08:00 to 17:00 in Lagos today.")).toBeOnTheScreen();
+    await rerender(<ProjectFormScreen view={view({ viewerZone: 'Africa/Accra' })} onChange={() => {}} onPlaceQuery={() => {}} onSave={() => {}} onBack={() => {}} />);
+    expect(screen.getByText('Hours are Ghana time.')).toBeOnTheScreen();
+  });
+
+  it('offers the places found, each with its district, and takes the one chosen', async () => {
     const onChange = jest.fn();
     await render(<ProjectFormScreen view={projectStates['form-area-results'].view} onChange={onChange} onPlaceQuery={() => {}} onSave={() => {}} onBack={() => {}} />);
-    await userEvent.setup().press(screen.getByRole('button', { name: 'Kasoa, Central' }));
-    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ place: { id: 'kasoa', name: 'Kasoa', region: 'Central' } }));
+    // Two towns called Nkaso in the Western region, told apart by their districts.
+    expect(screen.getByRole('button', { name: 'Nkaso, Prestea-Huni Valley, Western' })).toBeOnTheScreen();
+    expect(screen.getByText('Wassa Amenfi East, Western')).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Kasoa, Awutu Senya East Municipal, Central' }));
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ place: { id: 'kasoa', name: 'Kasoa', region: 'Central', district: 'Awutu Senya East Municipal' } }),
+    );
+  });
+
+  it('names a place without a district by its region alone', async () => {
+    await render(<ProjectFormScreen view={projectStates['form-area-no-district'].view} onChange={() => {}} onPlaceQuery={() => {}} onSave={() => {}} onBack={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Ada, Greater Accra' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Ada, Gomoa West, Central' })).toBeOnTheScreen();
+  });
+
+  it('shows the area chosen with its district', async () => {
+    await render(<ProjectFormScreen view={projectStates['form-filled'].view} onChange={() => {}} onPlaceQuery={() => {}} onSave={() => {}} onBack={() => {}} />);
+    expect(screen.getByText('Kasoa, Awutu Senya East Municipal, Central')).toBeOnTheScreen();
   });
 
   it('says when no place matches, and passes the search on', async () => {
@@ -77,23 +103,42 @@ describe('the project form', () => {
     expect(screen.getByText('Add your name.')).toBeOnTheScreen();
   });
 
+  it('says how long each field can be, in characters, and which characters it takes', async () => {
+    const { rerender } = await render(
+      <ProjectFormScreen view={projectStates['form-problems-long'].view} onChange={() => {}} onPlaceQuery={() => {}} onSave={() => {}} onBack={() => {}} />,
+    );
+    expect(screen.getByText('Use up to 80 characters for the name.')).toBeOnTheScreen();
+    expect(screen.getByText('Use up to 200 characters for the directions.')).toBeOnTheScreen();
+    expect(screen.getByText('Use up to 100 characters for your name.')).toBeOnTheScreen();
+
+    await rerender(
+      <ProjectFormScreen view={projectStates['form-problems-hidden-character'].view} onChange={() => {}} onPlaceQuery={() => {}} onSave={() => {}} onBack={() => {}} />,
+    );
+    expect(screen.getByText('Use only letters, numbers, spaces and punctuation. Retype the name if you pasted it.')).toBeOnTheScreen();
+    expect(screen.getByText('Use only letters, numbers, spaces and punctuation. Retype the directions if you pasted them.')).toBeOnTheScreen();
+    expect(screen.getByText('Use only letters, numbers, spaces and punctuation. Retype your name if you pasted it.')).toBeOnTheScreen();
+  });
+
   it('saves from the slab, and waits for signal offline', async () => {
     const onSave = jest.fn();
     const { rerender } = await render(<ProjectFormScreen view={view()} onChange={() => {}} onPlaceQuery={() => {}} onSave={onSave} onBack={() => {}} />);
     await userEvent.setup().press(screen.getByRole('button', { name: 'Save project' }));
     expect(onSave).toHaveBeenCalledTimes(1);
     await rerender(<ProjectFormScreen view={view()} offline onChange={() => {}} onPlaceQuery={() => {}} onSave={onSave} onBack={() => {}} />);
+    expect(screen.getByText("Needs signal. Try again when you're online.")).toBeOnTheScreen();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Save project' }));
     expect(onSave).toHaveBeenCalledTimes(1);
   });
 });
 
 describe("the project while it's set up", () => {
-  it("shows each crew member's status in words", async () => {
+  it("shows each crew member's status in words, and their pay as money", async () => {
     await render(<ProjectSetupScreen view={projectStates['setup-mixed'].view} tabs={tabs} />);
     expect(screen.getByText('Kofi Mensah')).toBeOnTheScreen();
-    expect(screen.getByText('Mason · GHS 600 a week')).toBeOnTheScreen();
-    expect(screen.getAllByText('Labourer · GHS 60 a day')).toHaveLength(2);
+    expect(screen.getByText('Mason')).toBeOnTheScreen();
+    expect(screen.getByLabelText('GHS 600 a week')).toBeOnTheScreen();
+    expect(screen.getAllByText('Labourer')).toHaveLength(2);
+    expect(screen.getAllByLabelText('GHS 60 a day')).toHaveLength(2);
     expect(screen.getByText('Joined')).toBeOnTheScreen();
     expect(screen.getAllByText('Invited')).toHaveLength(2);
     expect(screen.getByText("Something's not right")).toBeOnTheScreen();
@@ -110,13 +155,40 @@ describe("the project while it's set up", () => {
     expect(screen.getByText('No crew yet. WorkFlow Pro adds the people you work with once it has set up your project for the pilot.')).toBeOnTheScreen();
   });
 
-  it('shows the working days as a range and opens the details to change', async () => {
+  it('counts someone recorded again once, so the whole crew can have joined', async () => {
+    await render(<ProjectSetupScreen view={projectStates['setup-recorded-again'].view} tabs={tabs} />);
+    expect(screen.getByText('Your whole crew has joined')).toBeOnTheScreen();
+    expect(screen.getByText("Something's not right")).toBeOnTheScreen();
+    expect(screen.getByText('Recorded again below')).toBeOnTheScreen();
+    expect(screen.getAllByText('Yaw Boateng')).toHaveLength(2);
+  });
+
+  it('says when work has ended, and leaves it out of the count', async () => {
+    await render(<ProjectSetupScreen view={projectStates['setup-work-ended'].view} tabs={tabs} />);
+    expect(screen.getByText('Work ended')).toBeOnTheScreen();
+    expect(screen.getByText('Your whole crew has joined')).toBeOnTheScreen();
+  });
+
+  it('shows the area with its district, the working days as a range, and opens the details to change', async () => {
     const onChangeDetails = jest.fn();
     await render(<ProjectSetupScreen view={projectStates['setup-mixed'].view} tabs={tabs} onChangeDetails={onChangeDetails} />);
+    expect(screen.getByText('Kasoa, Awutu Senya East Municipal, Central')).toBeOnTheScreen();
     expect(screen.getByText('Mon to Sat')).toBeOnTheScreen();
     expect(screen.getByText('07:00 to 16:00 Ghana time')).toBeOnTheScreen();
     await userEvent.setup().press(screen.getByRole('link', { name: 'Change details' }));
     expect(onChangeDetails).toHaveBeenCalledTimes(1);
+  });
+
+  it('names an area without a district by its region alone', async () => {
+    await render(<ProjectSetupScreen view={projectStates['setup-no-district'].view} tabs={tabs} />);
+    expect(screen.getByText('Ada, Greater Accra')).toBeOnTheScreen();
+  });
+
+  it('offline, keeps the saved project readable, says when it was saved, and holds changes', async () => {
+    await render(<ProjectSetupScreen view={projectStates['setup-offline'].view} tabs={tabs} offline onChangeDetails={() => {}} />);
+    expect(screen.getByText(savedAtLine)).toBeOnTheScreen();
+    expect(screen.getByText('Kofi Mensah')).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'Change details' })).toBeNull();
   });
 
   it("offers Try again when the project can't load", async () => {
@@ -139,9 +211,25 @@ describe('the Projects tab', () => {
   it('opens a project from the list', async () => {
     const onOpen = jest.fn();
     await render(<ProjectsScreen view={projectStates['list-several'].view} tabs={tabs} onOpen={onOpen} />);
+    expect(screen.getByText('Kasoa, Awutu Senya East Municipal, Central')).toBeOnTheScreen();
+    expect(screen.getByText('Ada, Greater Accra')).toBeOnTheScreen();
     expect(screen.getByText('No area chosen')).toBeOnTheScreen();
-    await userEvent.setup().press(screen.getByRole('button', { name: 'Shop at Weija' }));
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Shop at Ada' }));
     expect(onOpen).toHaveBeenCalledWith('shop');
+  });
+
+  it('offline, keeps the saved list readable, says when it was saved, and holds making one', async () => {
+    const onMake = jest.fn();
+    await render(<ProjectsScreen view={projectStates['list-offline'].view} tabs={tabs} offline onMake={onMake} />);
+    expect(screen.getByText(savedAtLine)).toBeOnTheScreen();
+    expect(screen.getByText('House at Kasoa')).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Make a project' }));
+    expect(onMake).not.toHaveBeenCalled();
+  });
+
+  it("offline with nothing saved, says it needs signal", async () => {
+    await render(<ProjectsScreen view={{ status: 'loading' }} tabs={tabs} offline />);
+    expect(screen.getByText("Needs signal. Try again when you're online.")).toBeOnTheScreen();
   });
 });
 
@@ -155,12 +243,20 @@ describe('the rules behind the screens', () => {
     expect(setupFact({ pilot: true, crew: [row('joined'), row('ran_out')] })).toEqual({ kind: 'all-joined' });
   });
 
-  it('puts exact and leading matches first', () => {
-    const places = [
-      { id: '3', name: 'Nyanyano Kasoa', region: 'Central' },
-      { id: '2', name: 'Kasoa New Town', region: 'Central' },
-      { id: '1', name: 'Kasoa', region: 'Central' },
-    ];
-    expect(rankPlaces(places, 'kasoa').map((p) => p.id)).toEqual(['1', '2', '3']);
+  it('counts each person once: a record made again later, and work that ended, are left out', () => {
+    expect(setupFact({ pilot: true, crew: [row('something_wrong', true), row('joined')] })).toEqual({ kind: 'all-joined' });
+    expect(setupFact({ pilot: true, crew: [row('ended'), row('joined'), row('invited')] })).toEqual({ kind: 'joined', joined: 1, total: 2 });
+    expect(setupFact({ pilot: true, crew: [row('ended')] })).toEqual({ kind: 'waiting-for-crew' });
+  });
+
+  it("clears only the changed field's problem, and a change to either time clears the hours'", () => {
+    const problems = { name: 'empty', days: 'none_chosen', hours: 'end_before_start', yourName: 'empty' } as const;
+    const before = { ...newProjectValues, days: [], start: '16:00', end: '07:00' };
+    expect(problemsAfterChange(problems, before, { ...before, name: 'House at Kasoa' })).toEqual({ days: 'none_chosen', hours: 'end_before_start', yourName: 'empty' });
+    expect(problemsAfterChange(problems, before, { ...before, start: '06:30' })).toEqual({ name: 'empty', days: 'none_chosen', yourName: 'empty' });
+    expect(problemsAfterChange(problems, before, { ...before, end: '16:30' })).toEqual({ name: 'empty', days: 'none_chosen', yourName: 'empty' });
+    expect(problemsAfterChange(problems, before, { ...before, days: ['mon'] })).toEqual({ name: 'empty', hours: 'end_before_start', yourName: 'empty' });
+    // Choosing an area has no problem of its own to clear.
+    expect(problemsAfterChange(problems, before, { ...before, place: { id: 'kasoa', name: 'Kasoa', region: 'Central', district: null } })).toEqual(problems);
   });
 });

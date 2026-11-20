@@ -1,22 +1,25 @@
-import { crewStatus, formatGhanaDay } from "@workflow-pro/shared";
+import { formatGhanaDay } from "@workflow-pro/shared";
 import Link from "next/link";
 
 import { AdminBar } from "@/app/admin-bar";
 import { IdleSignOut } from "@/app/idle-sign-out";
-import { areaText, clientName, crewCount } from "@/lib/crew";
+import { areaText, clientName, crewCount, crewTallies } from "@/lib/crew";
 import { messages } from "@/lib/messages";
 import { requireAdmin } from "@/lib/session";
 
-// Every client's project (P2 build sheet, step 5), newest first, read with the admin's own session:
-// the database's policies let an admin on a two-factor session read them all.
+// Every client's project (P2 build sheet, step 5), read with the admin's own session: the
+// database's policies let an admin on a two-factor session read them all. Pilot projects come
+// first (the owner's choice of 20 Nov 2026), newest first within each group, so the limit never
+// hides one.
 export default async function ProjectsPage() {
   const { admin, supabase } = await requireAdmin();
   const projects = admin
     ? await supabase
         .from("projects")
         .select(
-          "id, name, is_pilot, created_at, place:places(name, region), organization:organizations(name, org_members(role, status, created_at, profile:profiles(full_name))), crew_invites(status, expires_at)",
+          "id, name, is_pilot, created_at, place:places(name, region), organization:organizations(name, org_members(role, status, created_at, profile:profiles(full_name))), crew_invites(id, status, expires_at, phone_e164, created_at), contracts(crew_invite_id, status)",
         )
+        .order("is_pilot", { ascending: false })
         .order("created_at", { ascending: false })
         .limit(200)
     : null;
@@ -60,7 +63,8 @@ export default async function ProjectsPage() {
                         <td>{clientName(project.organization) ?? messages.project.noClientName}</td>
                         <td>{areaText(project.place) ?? messages.project.noArea}</td>
                         <td>{project.is_pilot ? messages.projects.pilotYes : messages.projects.pilotNo}</td>
-                        <td>{crewCount(project.crew_invites.map((invite) => crewStatus(invite.status, invite.expires_at, now)))}</td>
+                        {/* People, not records, and only those still in play (lib/crew.ts). */}
+                        <td>{crewCount(crewTallies(project.crew_invites, project.contracts, now))}</td>
                         <td>{formatGhanaDay(new Date(project.created_at))}</td>
                       </tr>
                     ))}

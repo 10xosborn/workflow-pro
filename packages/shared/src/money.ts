@@ -8,10 +8,11 @@ export const pesewasSchema = z.int().nonnegative();
  * a positive amount says so.
  */
 export function parseCedis(input: string): number | null {
-  const compact = input.trim().replace(/^GHS\s*/i, '').replace(/,/g, '');
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(compact);
+  const compact = input.trim().replace(/^GHS\s*/i, '');
+  // A comma only groups thousands ("1,200", "12,500.50"): "70,50" is refused, never read as GHS 7,050.
+  const match = /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/.exec(compact);
   if (!match) return null;
-  const pesewas = Number(match[1]) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
+  const pesewas = Number(match[1].replaceAll(',', '')) * 100 + Number((match[2] ?? '').padEnd(2, '0'));
   return Number.isSafeInteger(pesewas) ? pesewas : null;
 }
 

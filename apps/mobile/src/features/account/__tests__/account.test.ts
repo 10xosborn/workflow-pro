@@ -87,6 +87,23 @@ describe('the line for a failure', () => {
     expect(failureKey(new TypeError('Network request failed'))).toBe('failure.needsSignal');
   });
 
+  // postgrest-js 2.119 doesn't pass on the TypeError fetch threw: a read or a command that never
+  // reached the database answers with a plain object, "<Name>: <message>" and an empty code, and
+  // status 0 (PostgrestBuilder's catch).
+  it('says signal is needed when a database request never arrived', () => {
+    const noAnswer = (message: string) => ({ message, details: `${message}\n    at fetch`, hint: '', code: '' });
+    expect(failureKey(noAnswer('TypeError: Network request failed'))).toBe('failure.needsSignal');
+    expect(failureKey(noAnswer('TypeError: Failed to fetch'))).toBe('failure.needsSignal');
+    expect(failureKey(noAnswer('FetchError: undefined'))).toBe('failure.needsSignal');
+  });
+
+  it("doesn't take the database's own answers for no signal", () => {
+    // A proxy's error page comes with no code at all.
+    expect(failureKey({ message: '<html>502 Bad Gateway</html>' })).toBe('failure.unknown');
+    expect(failureKey({ message: 'Something else', details: '', hint: '', code: '' })).toBe('failure.unknown');
+    expect(failureKey({ message: 'JWT expired', details: null, hint: null, code: 'PGRST301' })).toBe('failure.unknown');
+  });
+
   // Regression: ISSUE-004 — a server error answer said "Needs signal" to someone with signal
   // Found by /qa on 2026-11-19
   // Report: .gstack/qa-reports/run-20261119T140048Z/qa-report-127.0.0.1-2026-11-19.md
@@ -131,6 +148,17 @@ describe('the line for a failure', () => {
   it("maps the database's refusals to theirs", () => {
     expect(failureKey({ code: 'phone_required', message: 'phone_required' })).toBe('refusal.phoneRequired');
     expect(failureKey({ code: 'profile_not_active', message: 'profile_not_active' })).toBe('refusal.profileNotActive');
+  });
+
+  // The P2 review's refusals: deletion while a contract is live, the admin's end_contract, and the
+  // daily cap on new projects.
+  it('has a line for each refusal the review added', () => {
+    expect(failureKey({ code: 'contract_live' })).toBe('refusal.contractLive');
+    expect(failureKey({ code: 'owner_contract_live' })).toBe('refusal.ownerContractLive');
+    expect(failureKey({ code: 'project_limit_reached' })).toBe('refusal.projectLimitReached');
+    expect(failureKey({ code: 'contract_missing' })).toBe('refusal.contractMissing');
+    expect(failureKey({ code: 'contract_not_live' })).toBe('refusal.contractNotLive');
+    expect(failureKey({ code: 'contract_outcome_invalid' })).toBe('refusal.contractOutcomeInvalid');
   });
 
   it('falls back to a plain line for anything else', () => {

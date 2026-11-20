@@ -12,7 +12,7 @@ import { routeGuards, setupStep } from '@/features/account/account';
 import { useAccount } from '@/features/account/queries';
 import { useSignInIntent } from '@/features/account/sign-in-intent';
 import { fixturesMode } from '@/lib/app-env';
-import { queryClient } from '@/lib/query-client';
+import { queryClient, useAppStateFocus } from '@/lib/query-client';
 import { SessionProvider, useSession } from '@/lib/session';
 import { useAppFonts } from '@/theme/use-app-fonts';
 
@@ -21,6 +21,7 @@ SplashScreen.setOptions({ fade: false });
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useAppFonts();
+  useAppStateFocus();
 
   if (!fontsLoaded && !fontError) {
     return null;

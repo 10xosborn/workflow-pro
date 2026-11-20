@@ -1,3 +1,4 @@
+import { formatGhanaTime } from '@workflow-pro/shared';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,9 +15,15 @@ import type { TabItem } from '@/components/TabBar';
 import { Text } from '@/components/Text';
 import { colors, spacing } from '@/theme/tokens';
 
-export type ProjectListItem = { id: string; name: string; area: { place: string; region: string } | null };
+import { areaLine, type Area } from './area';
 
-export type ProjectsView = { status: 'loading' } | { status: 'error' } | { status: 'ready'; projects: ProjectListItem[] };
+export type ProjectListItem = { id: string; name: string; area: Area | null };
+
+export type ProjectsView =
+  | { status: 'loading' }
+  | { status: 'error' }
+  /** `offlineSince` is when the saved copy was taken, while the phone has no signal. */
+  | { status: 'ready'; projects: ProjectListItem[]; offlineSince?: string };
 
 export type ProjectsScreenProps = {
   view: ProjectsView;
@@ -29,16 +36,22 @@ export type ProjectsScreenProps = {
 
 /**
  * The employer's Projects tab (P2 build sheet, step 3): their projects, or, before the first one,
- * one sentence and the action to make it.
+ * one sentence and the action to make it. Offline, the saved list stays readable and says when it
+ * was saved (DESIGN.md, States); making a project waits for signal.
  */
 export function ProjectsScreen({ view, tabs, offline = false, onRetry, onOpen, onMake }: ProjectsScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const savedAt = view.status === 'ready' ? view.offlineSince : undefined;
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
         <ScreenTitle title={t('projects.title')} />
-        {offline ? <Banner message={t('failure.needsSignal')} testID="projects-offline" /> : null}
+        {savedAt ? (
+          <Banner message={t('state.offline', { time: formatGhanaTime(new Date(savedAt)) })} testID="projects-offline" />
+        ) : offline ? (
+          <Banner message={t('failure.needsSignal')} testID="projects-offline" />
+        ) : null}
         {view.status === 'loading' ? <RowSkeleton rows={2} accessibilityLabel={t('projects.loading')} /> : null}
         {view.status === 'error' && onRetry ? <ScreenError onRetry={onRetry} /> : null}
         {view.status === 'ready' && view.projects.length === 0 ? <EmptyState message={t('projects.empty')} testID="projects-empty" /> : null}
@@ -49,7 +62,7 @@ export function ProjectsScreen({ view, tabs, offline = false, onRetry, onOpen, o
                   <View style={styles.grow}>
                     <Text variant="body-strong">{project.name}</Text>
                     <Text variant="body" color="ink-secondary">
-                      {project.area ? t('project.form.areaChosen', project.area) : t('project.setup.noArea')}
+                      {project.area ? areaLine(t, project.area) : t('project.setup.noArea')}
                     </Text>
                   </View>
                   <Icon name="arrow-right" />

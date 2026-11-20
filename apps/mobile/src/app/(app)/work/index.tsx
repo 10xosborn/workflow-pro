@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { TabItem } from '@/components/TabBar';
-import { failureKey } from '@/features/account/failures';
+import { failureKey, type FailureKey } from '@/features/account/failures';
 import { ConfirmWorkScreen } from '@/features/work/ConfirmWorkScreen';
 import { checkReason, engagementContract, type ConfirmWorkView, type CrewInvite, type MyWorkView, type ReasonProblem } from '@/features/work/my-work';
 import { MyWorkScreen } from '@/features/work/MyWorkScreen';
@@ -23,7 +23,7 @@ export default function WorkRoute() {
 /**
  * The worker's My work tab (P2 build sheet, step 4; PLAN.md section 14's landing): terms waiting
  * to be confirmed come first, one at a time; then one engagement opens on its contract, and
- * several, or none, on the list.
+ * several, or none, on the list. Terms that ended while on screen leave it, and My work says why.
  */
 function Work({ userId }: { userId: string }) {
   const { t } = useTranslation();
@@ -32,11 +32,13 @@ function Work({ userId }: { userId: string }) {
   const tabs = useRoleTabs('worker', 'my-work') ?? [];
   const invites = useMyCrewInvites(userId);
   const work = useMyWork(userId);
-  const [sent, setSent] = useState(false);
+  // What the worker's last answer came to: the note went, or the terms had ended.
+  const [notice, setNotice] = useState<'work.confirm.sent' | FailureKey>();
+  const ended = (error: unknown) => setNotice(failureKey(error));
   // The answers belong to this screen, not the terms on it, so they finish even as the terms leave.
-  const confirm = useConfirmInvite(userId);
-  const decline = useDeclineInvite(userId, { onSent: () => setSent(true) });
-  const notice = sent ? t('work.confirm.sent') : undefined;
+  const confirm = useConfirmInvite(userId, { onEnded: ended });
+  const decline = useDeclineInvite(userId, { onSent: () => setNotice('work.confirm.sent'), onEnded: ended });
+  const noticeLine = notice ? t(notice) : undefined;
   const savedAt = online ? undefined : new Date(work.dataUpdatedAt).toISOString();
 
   const invite = invites.data?.[0];
@@ -53,20 +55,23 @@ function Work({ userId }: { userId: string }) {
         confirmError={confirm.isError && confirm.variables === invite.id ? t(failureKey(confirm.error)) : undefined}
         sendError={decline.isError && decline.variables.id === invite.id ? t(failureKey(decline.error)) : undefined}
         onConfirm={() => {
-          setSent(false);
+          setNotice(undefined);
           confirm.mutate(invite.id);
         }}
-        onSend={(reason) => decline.mutate({ id: invite.id, reason })}
+        onSend={(reason) => {
+          setNotice(undefined);
+          decline.mutate({ id: invite.id, reason });
+        }}
       />
     );
   }
 
   if (invites.data && work.data?.length === 1) {
-    return <WorkerContractScreen view={{ status: 'ready', contract: engagementContract(work.data[0], new Date()), offlineSince: savedAt }} tabs={tabs} notice={notice} />;
+    return <WorkerContractScreen view={{ status: 'ready', contract: engagementContract(work.data[0], new Date()), offlineSince: savedAt }} tabs={tabs} notice={noticeLine} />;
   }
 
   let view: MyWorkView;
-  if (invites.data && work.data) view = { status: 'ready', engagements: work.data, now: new Date().toISOString() };
+  if (invites.data && work.data) view = { status: 'ready', engagements: work.data, now: new Date().toISOString(), offlineSince: savedAt };
   else if (invites.isError || work.isError) view = { status: 'error' };
   else view = { status: 'loading' };
 
@@ -75,7 +80,7 @@ function Work({ userId }: { userId: string }) {
       view={view}
       tabs={tabs}
       offline={!online}
-      notice={notice}
+      notice={noticeLine}
       onRetry={() => {
         void invites.refetch();
         void work.refetch();

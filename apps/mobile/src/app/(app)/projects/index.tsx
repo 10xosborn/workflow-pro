@@ -1,4 +1,4 @@
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { useMyProjects } from '@/features/projects/queries';
 import { ProjectsScreen, type ProjectsView } from '@/features/projects/ProjectsScreen';
@@ -15,15 +15,18 @@ export default function ProjectsRoute() {
 
 function Projects({ userId }: { userId: string }) {
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
   const online = useOnline();
   const projects = useMyProjects(userId);
   const tabs = useRoleTabs('employer', 'projects') ?? [];
 
-  // A client with one project goes straight to it, as the pilot's clients do.
-  if (projects.data?.length === 1) return <Redirect href={{ pathname: '/projects/[id]', params: { id: projects.data[0].id } }} />;
+  // Opening the app, a client with one project goes straight to it, as the pilot's clients do. The
+  // Projects tab always shows the list, so a second project can be made from it.
+  if (from === 'start' && projects.data?.length === 1) return <Redirect href={{ pathname: '/projects/[id]', params: { id: projects.data[0].id } }} />;
 
   let view: ProjectsView;
-  if (projects.data) view = { status: 'ready', projects: projects.data };
+  // Offline, the saved list stays readable, with when it was saved (DESIGN.md, States).
+  if (projects.data) view = { status: 'ready', projects: projects.data, offlineSince: online ? undefined : new Date(projects.dataUpdatedAt).toISOString() };
   else if (projects.isError) view = { status: 'error' };
   else view = { status: 'loading' };
 

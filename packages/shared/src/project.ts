@@ -64,12 +64,12 @@ export const yourNameMax = 100;
 
 /** What can be wrong with each field, so a form's line for each one exists. */
 export type ProjectProblems = {
-  name?: 'empty' | 'long';
-  address?: 'long';
+  name?: 'empty' | 'long' | 'control';
+  address?: 'long' | 'control';
   ghanaPost?: 'invalid';
   days?: 'none_chosen';
   hours?: 'end_before_start';
-  yourName?: 'empty' | 'long';
+  yourName?: 'empty' | 'long' | 'control';
 };
 export type ProjectField = keyof ProjectProblems;
 
@@ -97,18 +97,22 @@ export type ProjectValue = {
 };
 
 const tidy = (text: string) => text.trim().replace(/\s+/g, ' ');
-// Postgres's [[:cntrl:]]: no control characters in a name or address.
-const hasControl = (text: string) => [...text].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127);
+// Counted by character, as Postgres's char_length counts them, not in UTF-16 units.
+const characters = (text: string) => Array.from(text).length;
+/** Postgres's [[:cntrl:]]: the database refuses control characters in names and addresses. */
+export const hasControl = (text: string) => [...text].some((ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127);
 
 /** Checks a project form. Every field's problem is reported at once, so the form can mark them all. */
 export function checkProject(input: ProjectInput): { ok: true; value: ProjectValue } | { ok: false; problems: ProjectProblems } {
   const problems: ProjectProblems = {};
   const name = tidy(input.name);
   if (name === '') problems.name = 'empty';
-  else if (name.length > projectNameMax || hasControl(name)) problems.name = 'long';
+  else if (hasControl(name)) problems.name = 'control';
+  else if (characters(name) > projectNameMax) problems.name = 'long';
 
   const address = tidy(input.address);
-  if (address.length > addressMax || hasControl(address)) problems.address = 'long';
+  if (hasControl(address)) problems.address = 'control';
+  else if (characters(address) > addressMax) problems.address = 'long';
 
   let ghanapostGps: string | null = null;
   if (input.ghanaPost.trim() !== '') {
@@ -124,7 +128,8 @@ export function checkProject(input: ProjectInput): { ok: true; value: ProjectVal
   if (input.yourName !== null) {
     yourName = tidy(input.yourName);
     if (yourName === '') problems.yourName = 'empty';
-    else if (yourName.length > yourNameMax || hasControl(yourName)) problems.yourName = 'long';
+    else if (hasControl(yourName)) problems.yourName = 'control';
+    else if (characters(yourName) > yourNameMax) problems.yourName = 'long';
   }
 
   if (Object.keys(problems).length > 0) return { ok: false, problems };

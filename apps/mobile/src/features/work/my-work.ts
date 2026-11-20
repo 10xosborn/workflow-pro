@@ -114,7 +114,11 @@ export function checkReason(reason: string): ReasonProblem | undefined {
   return undefined;
 }
 
-export type MyWorkView = { status: 'loading' } | { status: 'error' } | { status: 'ready'; engagements: Engagement[]; now: string };
+export type MyWorkView =
+  | { status: 'loading' }
+  | { status: 'error' }
+  /** `offlineSince` is when the saved copy was taken, while the phone has no signal. */
+  | { status: 'ready'; engagements: Engagement[]; now: string; offlineSince?: string };
 
 export type ConfirmWorkView =
   | { step: 'terms'; invite: CrewInvite; confirming: boolean; error?: string }

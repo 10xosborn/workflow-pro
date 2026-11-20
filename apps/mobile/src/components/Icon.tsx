@@ -15,7 +15,6 @@ import { HardHatIcon } from 'phosphor-react-native/src/icons/HardHat';
 import { HourglassMediumIcon } from 'phosphor-react-native/src/icons/HourglassMedium';
 import { HouseIcon } from 'phosphor-react-native/src/icons/House';
 import { InfoIcon } from 'phosphor-react-native/src/icons/Info';
-import { MagnifyingGlassIcon } from 'phosphor-react-native/src/icons/MagnifyingGlass';
 import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
 import { MinusIcon } from 'phosphor-react-native/src/icons/Minus';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
@@ -50,7 +49,6 @@ const icons = {
   hourglass: HourglassMediumIcon,
   house: HouseIcon,
   info: InfoIcon,
-  'magnifying-glass': MagnifyingGlassIcon,
   'map-pin': MapPinIcon,
   minus: MinusIcon,
   plus: PlusIcon,

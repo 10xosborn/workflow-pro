@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { failureKey } from '@/features/account/failures';
+import { phoneTimeZone } from '@/lib/phone-zone';
 
-import type { PlaceResults, ProjectFormValues, ProjectFormView } from './project-form';
+import { problemsAfterChange, type PlaceResults, type ProjectFormValues, type ProjectFormView } from './project-form';
 import { usePlaceSearch } from './queries';
 
 /** How long typing pauses before the area search runs. */
@@ -12,8 +13,8 @@ export const placeSearchDelayMs = 300;
 
 /**
  * The project form's state for making and changing a project (P2 build sheet, step 3): the values,
- * the area search (after a pause in typing), each field's problem from the shared rules, and the
- * line for a save that failed.
+ * the area search (after a pause in typing), each field's problem from the shared rules, the line
+ * for a save that failed, and the phone's time zone for the hours.
  */
 export function useProjectForm({
   initial,
@@ -49,9 +50,9 @@ export function useProjectForm({
   }
 
   const change = (next: ProjectFormValues) => {
+    // A field's problem clears once the person changes that field; the rest wait for the next save.
+    setProblems(problemsAfterChange(problems, values, next));
     setValues(next);
-    // A field's problem clears once the person changes it.
-    setProblems({});
     setError(undefined);
   };
 
@@ -79,6 +80,6 @@ export function useProjectForm({
     }
   };
 
-  const view: ProjectFormView = { mode, values, askName, placeQuery, placeResults, problems, saving, error };
+  const view: ProjectFormView = { mode, values, askName, placeQuery, placeResults, problems, saving, viewerZone: phoneTimeZone(), error };
   return { view, change, setPlaceQuery, save };
 }

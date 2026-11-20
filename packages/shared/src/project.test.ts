@@ -78,6 +78,22 @@ describe('the project form', () => {
     expect(checkProject({ ...form, name: 'x'.repeat(81) })).toEqual({ ok: false, problems: { name: 'long' } });
     expect(checkProject({ ...form, address: 'x'.repeat(201) })).toEqual({ ok: false, problems: { address: 'long' } });
     expect(checkProject({ ...form, yourName: 'x'.repeat(101) })).toEqual({ ok: false, problems: { yourName: 'long' } });
+    expect(checkProject({ ...form, name: 'x'.repeat(80) }).ok).toBe(true);
+  });
+
+  it('counts characters as the database does, not UTF-16 units', () => {
+    // 41 characters from outside the basic plane are 82 UTF-16 units, and fit in 80 characters.
+    expect('𠀀'.repeat(41)).toHaveLength(82);
+    expect(checkProject({ ...form, name: '𠀀'.repeat(41) }).ok).toBe(true);
+    expect(checkProject({ ...form, name: '𠀀'.repeat(81) })).toEqual({ ok: false, problems: { name: 'long' } });
+  });
+
+  it('names a control character as its own problem, not as length', () => {
+    expect(checkProject({ ...form, name: 'House\u0007' })).toEqual({ ok: false, problems: { name: 'control' } });
+    expect(checkProject({ ...form, address: 'Behind\u0000the school' })).toEqual({ ok: false, problems: { address: 'control' } });
+    expect(checkProject({ ...form, yourName: 'Akosua\u001b' })).toEqual({ ok: false, problems: { yourName: 'control' } });
+    // Tabs and line breaks are spacing, tidied to one space.
+    expect(checkProject({ ...form, name: 'House\tat\nKasoa' })).toMatchObject({ ok: true, value: { name: 'House at Kasoa' } });
   });
 
   it('asks for the name only when told to', () => {

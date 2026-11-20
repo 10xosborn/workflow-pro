@@ -3,17 +3,25 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
+import WorkContractRoute from '@/app/(app)/work/[id]';
 import WorkRoute from '@/app/(app)/work/index';
 
 type Answer = Promise<{ data: unknown; error: unknown }>;
 const mockRpc = jest.fn<(name: string, args?: Record<string, unknown>) => Answer>();
 const mockPush = jest.fn();
+const mockRedirect = jest.fn();
+let mockParams: { id?: string } = {};
 
 jest.mock('@/lib/supabase', () => ({ getSupabase: () => ({ rpc: (name: string, args?: Record<string, unknown>) => mockRpc(name, args) }) }));
 jest.mock('@/lib/session', () => ({ useSession: () => ({ status: 'signed_in', session: { user: { id: 'worker-1' } } }) }));
 jest.mock('@/lib/use-online', () => ({ useOnline: () => true }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: (to: unknown) => mockPush(to), replace: () => {}, back: () => {}, canGoBack: () => true }),
+  useLocalSearchParams: () => mockParams,
+  Redirect: ({ href }: { href: unknown }) => {
+    mockRedirect(href);
+    return null;
+  },
 }));
 
 const terms = {
@@ -34,6 +42,10 @@ const terms = {
 const inviteRow = { id: 'invite-1', expires_at: '2026-12-03T09:00:00Z', ...terms };
 const workRow = { contract_id: 'contract-1', mode: 'pilot', ...terms };
 
+// What postgrest-js 2.119 answers when a request never reaches the database: a plain object, not
+// the TypeError fetch threw, with status 0.
+const noSignal = { message: 'TypeError: Network request failed', details: 'TypeError: Network request failed', hint: '', code: '' };
+
 // What the database holds for this worker; the commands below change it as the real ones do.
 let invites: unknown[] = [];
 let work: unknown[] = [];
@@ -41,7 +53,7 @@ let workFails = false;
 
 function database(name: string): Answer {
   if (name === 'my_crew_invites') return Promise.resolve({ data: invites, error: null });
-  if (name === 'my_work') return Promise.resolve(workFails ? { data: null, error: new TypeError('Network request failed') } : { data: work, error: null });
+  if (name === 'my_work') return Promise.resolve(workFails ? { data: null, error: noSignal } : { data: work, error: null });
   return Promise.resolve({ data: null, error: { message: `unexpected call: ${name}` } });
 }
 
@@ -89,7 +101,8 @@ describe("the worker's My work tab", () => {
     mockRpc.mockImplementation((name) => {
       if (name !== 'decline_crew_invite') return database(name);
       invites = [];
-      return Promise.resolve({ data: { id: 'invite-1', status: 'declined' }, error: null });
+      // decline_crew_invite returns nothing.
+      return Promise.resolve({ data: null, error: null });
     });
     await render(withQueries(<WorkRoute />));
     const user = userEvent.setup();
@@ -110,11 +123,62 @@ describe("the worker's My work tab", () => {
   it('shows a refusal in words, on the terms it answered', async () => {
     invites = [inviteRow];
     mockRpc.mockImplementation((name) =>
-      name === 'confirm_crew_invite' ? Promise.resolve({ data: null, error: { code: 'crew_invite_not_live', message: 'crew_invite_not_live' } }) : database(name),
+      name === 'confirm_crew_invite' ? Promise.resolve({ data: null, error: { code: 'worker_required', message: 'worker_required' } }) : database(name),
     );
     await render(withQueries(<WorkRoute />));
     await userEvent.setup().press(await screen.findByRole('button', { name: 'Confirm' }));
-    expect(await screen.findByText('This invite has already been answered, withdrawn or has run out.')).toBeOnTheScreen();
+    expect(await screen.findByText('Switch to worker on your account to confirm this work.')).toBeOnTheScreen();
+    expect(screen.getByText('Confirm your work')).toBeOnTheScreen();
+  });
+
+  it('without signal, says so on the terms and keeps them', async () => {
+    invites = [inviteRow];
+    mockRpc.mockImplementation((name) => (name === 'confirm_crew_invite' ? Promise.resolve({ data: null, error: noSignal }) : database(name)));
+    await render(withQueries(<WorkRoute />));
+    await userEvent.setup().press(await screen.findByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByText("Needs signal. Try again when you're online.")).toBeOnTheScreen();
+    expect(screen.getByText('Confirm your work')).toBeOnTheScreen();
+    expect(calls().slice(calls().indexOf('confirm_crew_invite') + 1)).toEqual([]);
+  });
+
+  // The admin withdrew the terms or cleared the record, they ran out, or the project closed, while
+  // they were on screen.
+  it.each([
+    ['crew_invite_not_live', 'This invite has already been answered, withdrawn or has run out.'],
+    ['crew_invite_missing', "This invite isn't available to you."],
+    ['project_closed', "This project is closed, so it can't be changed."],
+  ])('terms that ended (%s) leave the screen when confirming is refused, and My work says why', async (code, line) => {
+    invites = [inviteRow];
+    mockRpc.mockImplementation((name) => {
+      if (name !== 'confirm_crew_invite') return database(name);
+      invites = [];
+      return Promise.resolve({ data: null, error: { code, message: code } });
+    });
+    await render(withQueries(<WorkRoute />));
+    await userEvent.setup().press(await screen.findByRole('button', { name: 'Confirm' }));
+
+    expect(await screen.findByText('No work yet. When someone adds you to their crew, it shows here.')).toBeOnTheScreen();
+    expect(screen.getByText(line)).toBeOnTheScreen();
+    expect(screen.queryByText('Confirm your work')).toBeNull();
+    expect(calls().slice(calls().indexOf('confirm_crew_invite'))).toEqual(['confirm_crew_invite', 'my_crew_invites']);
+  });
+
+  it('terms that ended leave the screen when the note is refused, and My work says why', async () => {
+    invites = [inviteRow];
+    mockRpc.mockImplementation((name) => {
+      if (name !== 'decline_crew_invite') return database(name);
+      invites = [];
+      return Promise.resolve({ data: null, error: { code: 'crew_invite_missing', message: 'crew_invite_missing' } });
+    });
+    await render(withQueries(<WorkRoute />));
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: "Something's not right" }));
+    await fireEvent.changeText(screen.getByLabelText("What isn't right?"), 'We agreed GHS 500 a week.');
+    await user.press(screen.getByRole('button', { name: 'Send your note' }));
+
+    expect(await screen.findByText('No work yet. When someone adds you to their crew, it shows here.')).toBeOnTheScreen();
+    expect(screen.getByText("This invite isn't available to you.")).toBeOnTheScreen();
+    expect(screen.queryByText('Sent. WorkFlow Pro has your note.')).toBeNull();
   });
 
   it('with one engagement, opens on its contract', async () => {
@@ -143,5 +207,27 @@ describe("the worker's My work tab", () => {
     await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Your terms')).toBeOnTheScreen();
     await waitFor(() => expect(calls().filter((name) => name === 'my_work').length).toBeGreaterThanOrEqual(3));
+  });
+});
+
+describe('one engagement, opened from the list', () => {
+  beforeEach(() => {
+    work = [workRow, { ...workRow, contract_id: 'contract-2', project_name: 'Shop at Weija' }];
+    mockRpc.mockReset();
+    mockRpc.mockImplementation(database);
+    mockRedirect.mockReset();
+  });
+
+  it('shows the contract it names', async () => {
+    mockParams = { id: 'contract-2' };
+    await render(withQueries(<WorkContractRoute />));
+    expect(await screen.findByText('Shop at Weija')).toBeOnTheScreen();
+    expect(mockRedirect).not.toHaveBeenCalled();
+  });
+
+  it('goes back to My work when the contract is no longer active', async () => {
+    mockParams = { id: 'contract-9' };
+    await render(withQueries(<WorkContractRoute />));
+    await waitFor(() => expect(mockRedirect).toHaveBeenCalledWith('/work'));
   });
 });

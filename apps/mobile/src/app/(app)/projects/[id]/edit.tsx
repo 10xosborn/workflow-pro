@@ -16,14 +16,15 @@ export default function EditProjectRoute() {
   const setup = useProjectSetup(id);
   // The guard opens the app only with a session.
   if (session.status !== 'signed_in') return null;
-  // Until the project loads, the screen behind waits with it; a failure offers Try again there.
+  // Until the project loads, the screen behind waits with it; a failure offers Try again there. A
+  // pushed screen carries the slab without tabs (DESIGN.md, Layout).
   if (!setup.data) {
-    return <ProjectSetupScreen view={setup.isError ? { status: 'error' } : { status: 'loading' }} tabs={[]} onRetry={() => void setup.refetch()} />;
+    return <ProjectSetupScreen view={setup.isError ? { status: 'error' } : { status: 'loading' }} onRetry={() => void setup.refetch()} />;
   }
   const project = setup.data;
   const initial: ProjectFormValues = {
     name: project.name,
-    place: project.placeId && project.area ? { id: project.placeId, name: project.area.place, region: project.area.region } : null,
+    place: project.placeId && project.area ? { id: project.placeId, name: project.area.place, region: project.area.region, district: project.area.district } : null,
     address: project.address ?? '',
     ghanaPost: project.ghanaPost ?? '',
     days: project.days,

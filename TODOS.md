@@ -202,6 +202,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P1
 **Depends on:** before any secret goes into GitHub (the first planned is DX-19's Sentry token)
 
+### Team rows by role (section 8's site supervisor)
+**What:** Narrow `org_members_select` so a site supervisor reads only their own team row, and the owner, admin and hiring manager read their organisation's rows, with a pgTAP case for a supervisor.
+**Why:** P2's policy lets every active member read all of their organisation's members. Section 8 gives a site supervisor their own row only.
+**Context:** Found by P2's `/review` (database reviewer, 20 Nov 2026). No supervisor can exist until slice 1.4's team invites, so the owner chose to leave it until then (docs/DECISIONS.md, 20 Nov 2026).
+**Effort:** S
+**Priority:** P2
+**Depends on:** slice 1.4 (team invites)
+
 ## Completed
 
 ### The full local stack on Windows

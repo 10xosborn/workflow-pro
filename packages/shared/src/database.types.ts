@@ -255,14 +255,14 @@ isOneToOne: false
                   ]
                 },"places": {
                   Row: {
-                    "created_at": string,"district": string | null,"geonames_id": number | null,"id": string,"kind": Database["public"]['Enums']["place_kind"],"name": string,"point": unknown,"region": string
+                    "created_at": string,"district": string | null,"geonames_id": number | null,"id": string,"kind": Database["public"]['Enums']["place_kind"],"name": string,"point": unknown,"population": number | null,"region": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"district"?: string | null,"geonames_id"?: number | null,"id"?: string,"kind": Database["public"]['Enums']["place_kind"],"name": string,"point": unknown,"region": string
+                    "created_at"?: string,"district"?: string | null,"geonames_id"?: number | null,"id"?: string,"kind": Database["public"]['Enums']["place_kind"],"name": string,"point": unknown,"population"?: number | null,"region": string
                   }
                   Update: {
-                    "created_at"?: string,"district"?: string | null,"geonames_id"?: number | null,"id"?: string,"kind"?: Database["public"]['Enums']["place_kind"],"name"?: string,"point"?: unknown,"region"?: string
+                    "created_at"?: string,"district"?: string | null,"geonames_id"?: number | null,"id"?: string,"kind"?: Database["public"]['Enums']["place_kind"],"name"?: string,"point"?: unknown,"population"?: number | null,"region"?: string
                   }
                   Relationships: [
                     
@@ -463,41 +463,51 @@ isOneToOne: false
 { Args: { "event": Json }; Returns: Json
                            },
 "decline_crew_invite":
-{ Args: { "p_id": string,"p_reason": string }; Returns: {
-              "created_at": string,
-"daily_rate_pesewas": number | null,
-"decline_reason": string | null,
-"ended_at": string | null,
-"expires_at": string,
-"hours_end": string,
-"hours_start": string,
-"id": string,
-"invited_by": string,
-"name_given": string | null,
-"pay_basis": Database["public"]['Enums']["pay_basis"],
-"phone_e164": string | null,
-"project_id": string,
-"sent_at": string,
-"start_date": string,
-"status": Database["public"]['Enums']["crew_invite_status"],
-"trade_id": string,
-"updated_at": string,
-"weekly_wage_pesewas": number | null,
-"worker_id": string | null,
-"working_days": number
-            }
-                          SetofOptions: {
-        from: "*"
-        to: "crew_invites"
-        isOneToOne: true
-        isSetofReturn: false
-      } },
+{ Args: { "p_id": string,"p_reason": string }; Returns: undefined
+                           },
 "delete_account":
 { Args: { "p_profile_id": string }; Returns: undefined
                            },
 "drop_push_token":
 { Args: { "p_token": string }; Returns: undefined
                            },
+"end_contract":
+{ Args: { "p_id": string,"p_outcome": Database["public"]['Enums']["contract_status"],"p_reason": string }; Returns: {
+              "activated_at": string | null,
+"application_id": string | null,
+"created_at": string,
+"crew_invite_id": string | null,
+"daily_rate_pesewas": number | null,
+"employer_fee_bps": number,
+"end_date": string | null,
+"end_reason": string | null,
+"ended_at": string | null,
+"hours_end": string,
+"hours_start": string,
+"id": string,
+"mode": Database["public"]['Enums']["contract_mode"],
+"monthly_salary_pesewas": number | null,
+"offer_id": string | null,
+"org_id": string,
+"origin": Database["public"]['Enums']["contract_origin"],
+"pay_basis": Database["public"]['Enums']["pay_basis"],
+"project_id": string,
+"start_date": string,
+"status": Database["public"]['Enums']["contract_status"],
+"terms": NonNullable<Json>,
+"trade_id": string,
+"updated_at": string,
+"weekly_wage_pesewas": number | null,
+"worker_fee_bps": number,
+"worker_id": string,
+"working_days": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "contracts"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "invite_crew_member":
 { Args: { "p_daily_rate_pesewas": number,"p_hours_end": string,"p_hours_start": string,"p_id": string,"p_name_given": string,"p_pay_basis": Database["public"]['Enums']["pay_basis"],"p_phone_e164": string,"p_project_id": string,"p_start_date": string,"p_trade_id": string,"p_weekly_wage_pesewas": number,"p_working_days": number }; Returns: {
               "created_at": string,
@@ -536,6 +546,11 @@ isOneToOne: false
 "my_work":
 { Args: Record<PropertyKey, never>; Returns: {
               "client_name": string,"contract_id": string,"daily_rate_pesewas": number,"hours_end": string,"hours_start": string,"mode": Database["public"]['Enums']["contract_mode"],"pay_basis": Database["public"]['Enums']["pay_basis"],"place_name": string,"project_id": string,"project_name": string,"region": string,"start_date": string,"trade_key": string,"weekly_wage_pesewas": number,"working_days": number
+            }[]
+                           },
+"project_crew":
+{ Args: { "p_project_id": string }; Returns: {
+              "contract_status": Database["public"]['Enums']["contract_status"],"created_at": string,"daily_rate_pesewas": number,"expires_at": string,"id": string,"name_given": string,"pay_basis": Database["public"]['Enums']["pay_basis"],"status": Database["public"]['Enums']["crew_invite_status"],"superseded": boolean,"trade_key": string,"weekly_wage_pesewas": number
             }[]
                            },
 "record_job_run":
@@ -583,6 +598,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"search_places":
+{ Args: { "p_query": string }; Returns: {
+              "district": string,"id": string,"name": string,"region": string
+            }[]
+                           },
 "set_project_pilot":
 { Args: { "p_id": string,"p_is_pilot": boolean }; Returns: {
               "address_text": string | null,

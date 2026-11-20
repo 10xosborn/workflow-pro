@@ -786,6 +786,10 @@ This table is the complete event catalogue: every notification a section 5 trans
 | New matching jobs (batched by `alerts_dispatch`, at most 3 a day by default); an urgent job within the worker's travel radius | worker | yes | urgent alerts only, opt-in | no | same |
 | Invited to apply | invitee | yes | yes, if not yet a user (with the install link) | no | same |
 | Invited to join a team (`org_invites`) | invitee | yes | yes, if not yet a user (with the install link) | yes, if invited by email | same |
+| Added to a pilot crew (`crew_invites`, P2: `crew.invited`, again on resend) | the person, if they already have an account | yes | yes, if not yet a user, once the sender ID exists (with the install link); until then the admin sends the panel's invite text by WhatsApp | no | pilot only |
+| A crew member confirmed their work (P2: `crew.joined`) | the organisation's owner, admin and hiring manager | yes | no | no | pilot only |
+| A crew member said something about their terms isn't right (P2: ops issue `crew_invite_declined`) | admin | panel inbox | no | admin alert | pilot only |
+| WorkFlow Pro ended a pilot contract (P2 review: `contract.ended`, from the panel's "End this contract") | worker | yes | no | no | pilot only |
 | Application viewed, shortlisted, not selected or expired | worker | yes | no | no | same |
 | Application withdrawn by the worker | org editors | yes | no | no | same |
 | Job updated (material edit), filled, closed or expired | its applicants | yes | no | no | same |

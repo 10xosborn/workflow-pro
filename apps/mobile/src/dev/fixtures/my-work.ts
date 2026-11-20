@@ -81,7 +81,7 @@ export const myWorkStates = {
   'list-empty': { screen: 'list', view: { status: 'ready', engagements: [], now: beforeStart.toISOString() } },
   'list-empty-sent': { screen: 'list', view: { status: 'ready', engagements: [], now: beforeStart.toISOString() }, notice: true },
   'list-several': { screen: 'list', view: { status: 'ready', engagements: [house, shop], now: beforeStart.toISOString() } },
-  'list-offline': { screen: 'list', view: { status: 'ready', engagements: [house, shop], now: beforeStart.toISOString() }, offline: true },
+  'list-offline': { screen: 'list', view: { status: 'ready', engagements: [house, shop], now: beforeStart.toISOString(), offlineSince: '2026-11-19T07:40:00Z' }, offline: true },
   'contract-starts': { screen: 'contract', view: contract(house, beforeStart) },
   'contract-today': { screen: 'contract', view: contract(house, workingMorning), back: true },
   'contract-next-day': { screen: 'contract', view: contract(house, evening) },

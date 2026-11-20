@@ -29,11 +29,24 @@ export function useMyWork(userId: string) {
   return useQuery({ queryKey: myWorkKey(userId), queryFn: () => fetchMyWork(getSupabase()), retry: 1 });
 }
 
+// The refusals that mean the terms on screen have ended: answered elsewhere, withdrawn or run out
+// (crew_invite_not_live), no longer this person's (crew_invite_missing), or on a project that has
+// closed (project_closed). my_crew_invites() no longer returns such terms.
+const endedTermsCodes: ReadonlySet<unknown> = new Set(['crew_invite_not_live', 'crew_invite_missing', 'project_closed']);
+
+export const termsEnded = (error: unknown) => endedTermsCodes.has((error as { code?: unknown } | null)?.code);
+
+type AnswerCallbacks = {
+  /** The terms had ended; runs before the invites reload, so the next screen can say why they went. */
+  onEnded?: (error: unknown) => void;
+};
+
 /**
  * Confirms the terms, which starts the contract. My work reloads before the invites do, so the
- * screen goes from the terms straight to the contract, never through an empty list.
+ * screen goes from the terms straight to the contract, never through an empty list. Terms that had
+ * ended reload the invites, so they leave the screen.
  */
-export function useConfirmInvite(userId: string) {
+export function useConfirmInvite(userId: string, { onEnded }: AnswerCallbacks = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
@@ -45,20 +58,32 @@ export function useConfirmInvite(userId: string) {
       await queryClient.invalidateQueries({ queryKey: myWorkKey(userId) });
       await queryClient.invalidateQueries({ queryKey: crewInvitesKey(userId) });
     },
+    onError: async (error) => {
+      if (!termsEnded(error)) return;
+      onEnded?.(error);
+      await queryClient.invalidateQueries({ queryKey: crewInvitesKey(userId) });
+    },
   });
 }
 
-/** Sends the worker's note about the terms; `onSent` runs before the invites reload, so the next screen can say it went. */
-export function useDeclineInvite(userId: string, { onSent }: { onSent?: () => void } = {}) {
+/**
+ * Sends the worker's note about the terms; `onSent` runs before the invites reload, so the next
+ * screen can say it went. Terms that had ended reload the invites, as confirming does.
+ */
+export function useDeclineInvite(userId: string, { onSent, onEnded }: AnswerCallbacks & { onSent?: () => void } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, reason }: { id: string; reason: string }) => {
-      const { data, error } = await getSupabase().rpc('decline_crew_invite', { p_id: id, p_reason: reason });
+      const { error } = await getSupabase().rpc('decline_crew_invite', { p_id: id, p_reason: reason });
       if (error) throw error;
-      return data;
     },
     onSuccess: async () => {
       onSent?.();
+      await queryClient.invalidateQueries({ queryKey: crewInvitesKey(userId) });
+    },
+    onError: async (error) => {
+      if (!termsEnded(error)) return;
+      onEnded?.(error);
       await queryClient.invalidateQueries({ queryKey: crewInvitesKey(userId) });
     },
   });

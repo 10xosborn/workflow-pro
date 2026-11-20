@@ -3,7 +3,7 @@
 -- verified number, confirming and declining, who reads what, and the personal data that goes.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(49);
+select plan(60);
 
 -- As in 05_accounts_test.sql: one statement as a Data API role. Returns 'ok' and the row count, a
 -- wfp_refuse code, or the SQLSTATE of any other error.
@@ -111,10 +111,18 @@ select is(
   'someone with an account is told by push'
 );
 select is(pg_temp.as_admin($$ select public.set_project_pilot('20000000-0000-4000-8000-000000000001', false) $$), 'pilot_mark_locked', 'the pilot mark can''t change once the project has crew records');
+select is(pg_temp.as_admin($$ select public.set_project_pilot('20000000-0000-4000-8000-000000000001', true) $$), 'ok 1', 'marking it again is a replay, crew records or not');
+-- Before any crew record, the mark comes off again: the shop, marked and cleared.
+do $$ begin perform pg_temp.as_admin($q$ select public.set_project_pilot('20000000-0000-4000-8000-000000000002', true) $q$); end $$;
+select is(pg_temp.as_admin($$ select public.set_project_pilot('20000000-0000-4000-8000-000000000002', false) $$), 'ok 1', 'the admin clears the mark before the first crew record');
+select is(pg_temp.invite('30000000-0000-4000-8000-000000000016', '20000000-0000-4000-8000-000000000002', '+233200900046', 'daily', 7000, null), 'project_not_pilot', 'and the project takes no crew record');
 
--- Who reads the records (section 8).
-select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000031', $$ select 1 from public.crew_invites $$), 'ok 2', 'the client reads their project''s crew records');
-select is(pg_temp.as_admin($$ select 1 from public.crew_invites $$), 'ok 2', 'the admin reads them');
+-- Who reads the records (section 8; the P2 review's narrow reads): the client through
+-- project_crew(), never the records themselves, which hold phone numbers OPEN-2 hides.
+select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000031', $$ select 1 from public.project_crew('20000000-0000-4000-8000-000000000001') $$), 'ok 2', 'the client reads their project''s crew');
+select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000031', $$ select 1 from public.crew_invites $$), 'ok 0', 'but not the records, with their numbers, directly');
+-- This test's own records only, so rows the local stack already holds don't change the count.
+select is(pg_temp.as_admin($$ select 1 from public.crew_invites where id::text like '30000000-0000-4000-8000-%' $$), 'ok 2', 'the admin reads them');
 select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000034', $$ select 1 from public.crew_invites $$), 'ok 0', 'an invitee doesn''t read the table before answering');
 select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000036', $$ select 1 from public.crew_invites $$), 'ok 0', 'a worker nobody invited reads nothing');
 select is(
@@ -154,6 +162,7 @@ select is(
   '(confirmed,00000000-0000-4000-8000-000000000033)',
   'the invite is confirmed, by them'
 );
+select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000033', $$ select 1 from public.crew_invites $$), 'ok 0', 'having answered, the worker still doesn''t read the record (my_work() shows their terms)');
 select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000033', $$ select public.confirm_crew_invite('30000000-0000-4000-8000-000000000001') $$), 'ok 1', 'confirming again is a replay');
 select is((select count(*) from public.contracts where worker_id = '00000000-0000-4000-8000-000000000033'), 1::bigint, 'still one contract');
 select is(
@@ -183,6 +192,12 @@ select is(
   1::bigint,
   'the admin hears through an ops issue that names only the invite'
 );
+select is(
+  (select row(status, worker_id = '00000000-0000-4000-8000-000000000034', decline_reason, ended_at is not null)::text from public.crew_invites where id = '30000000-0000-4000-8000-000000000003'),
+  '(declined,t,"The pay is GHS 500 a week, not 450.",t)',
+  'the record is declined, by them, with their note'
+);
+select is((select count(*) from public.contracts where crew_invite_id = '30000000-0000-4000-8000-000000000003'), 0::bigint, 'and no contract starts');
 select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000034', $$ select public.confirm_crew_invite('30000000-0000-4000-8000-000000000003') $$), 'crew_invite_not_live', 'a declined invite can''t then be confirmed');
 
 -- Withdrawing and sending again.
@@ -190,6 +205,11 @@ do $$ begin perform pg_temp.invite('30000000-0000-4000-8000-000000000005', '2000
 select is(pg_temp.as_admin($$ select public.resend_crew_invite('30000000-0000-4000-8000-000000000005') $$), 'resend_too_soon', 'an invite goes again at most once an hour');
 do $$ begin perform set_config('app.now', (now() + interval '2 hours')::text, true); end $$;
 select is(pg_temp.as_admin($$ select public.resend_crew_invite('30000000-0000-4000-8000-000000000005') $$), 'ok 1', 'after an hour, the admin sends it again');
+select is(
+  (select row(status, sent_at = private.app_now(), expires_at = private.app_now() + interval '14 days')::text from public.crew_invites where id = '30000000-0000-4000-8000-000000000005'),
+  '(sent,t,t)',
+  'a resend gives the invite a fresh 14 days'
+);
 select is(pg_temp.as_admin($$ select public.withdraw_crew_invite('30000000-0000-4000-8000-000000000005') $$), 'ok 1', 'the admin withdraws an unanswered invite');
 
 -- Expiry and the purge (Decision 4): 15 days on, an unanswered invite has expired; 31 days after an
@@ -200,7 +220,19 @@ insert into auth.users (id, phone, phone_confirmed_at) values ('00000000-0000-40
 update public.profiles set is_worker = true, active_role = 'worker' where id = '00000000-0000-4000-8000-000000000038';
 select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000038', $$ select 1 from public.my_crew_invites() $$), 'ok 0', 'an invite whose 14 days ran out isn''t offered');
 select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000038', $$ select public.confirm_crew_invite('30000000-0000-4000-8000-000000000006') $$), 'crew_invite_not_live', 'nor can it be confirmed');
+-- A refused command rolls back its own expiry; the daily job marks it.
+do $$ begin perform private.housekeeping_purge(); end $$;
+select is(
+  (select row(status, ended_at = expires_at, phone_e164 is not null)::text from public.crew_invites where id = '30000000-0000-4000-8000-000000000006'),
+  '(expired,t,t)',
+  'the daily job marks the run-out invite expired, keeping the number for now'
+);
 do $$ begin perform set_config('app.now', (now() + interval '50 days')::text, true); perform private.housekeeping_purge(); end $$;
+select is(
+  (select row(status, phone_e164, name_given)::text from public.crew_invites where id = '30000000-0000-4000-8000-000000000006'),
+  '(expired,,)',
+  'and 30 days after it ran out, its name and number go'
+);
 select is(
   (select row(phone_e164, name_given, status)::text from public.crew_invites where id = '30000000-0000-4000-8000-000000000005'),
   '(,,withdrawn)',
@@ -218,6 +250,16 @@ select is(
   (select row(phone_e164, name_given, status)::text from public.crew_invites where id = '30000000-0000-4000-8000-000000000001'),
   '(,,confirmed)',
   'deleting the account clears their name and number from the crew record'
+);
+
+-- Someone with an account deletes it while their invite still waits: it ends, and goes blank.
+insert into auth.users (id, phone, phone_confirmed_at) values ('00000000-0000-4000-8000-000000000040', '233200900040', now());
+do $$ begin perform pg_temp.invite('30000000-0000-4000-8000-000000000015', '20000000-0000-4000-8000-000000000001', '+233200900040', 'daily', 7000, null); end $$;
+do $$ begin perform private.anonymise_profile('00000000-0000-4000-8000-000000000040'); end $$;
+select is(
+  (select row(status, phone_e164, name_given, ended_at is not null)::text from public.crew_invites where id = '30000000-0000-4000-8000-000000000015'),
+  '(withdrawn,,,t)',
+  'their deletion withdraws the waiting invite and clears it'
 );
 
 select * from finish();

@@ -14,7 +14,8 @@ export default function ProjectRoute() {
   const tabs = useRoleTabs('employer', 'projects') ?? [];
 
   let view: ProjectSetupView;
-  if (setup.data) view = { status: 'ready', project: setup.data };
+  // Offline, the saved copy stays readable, with when it was saved (DESIGN.md, States).
+  if (setup.data) view = { status: 'ready', project: setup.data, offlineSince: online ? undefined : new Date(setup.dataUpdatedAt).toISOString() };
   else if (setup.isError) view = { status: 'error' };
   else view = { status: 'loading' };
 

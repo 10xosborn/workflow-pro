@@ -11,6 +11,8 @@ P2 has no job post, application, offer or signing. The client makes the project;
 - **A weekly pay basis.** Section 4's pay bases are daily, monthly and fixed. As section 16's pilot track says, P2 records a day rate (`daily`) or a fixed weekly wage (`weekly`), whose day value is the wage divided by that week's scheduled days (used from P4). The client's answer decides per person.
 - **The approximate site point comes from the chosen place for now.** PLAN.md offers a map tap, a GhanaPost GPS code or the chosen place. The map needs the Google Maps key, which waits for the app ID (OPEN-10), and the client is abroad, so their phone's location isn't the site. P2 takes the town or area from `places` (its point is the approximate site point) and keeps a GhanaPost GPS code as text. The map tap joins once the key exists. P3's pin confirmation shows the distance from the approximate point, which catches a pin in the wrong town.
 - **`places` and `trades` come forward from 1.2**, because the project needs an area and the crew record needs a trade.
+- **The admin can end a pilot contract** (an ADDITION from P2's `/review`, the owner's answer of 20 Nov 2026). Section 5.10 refuses account deletion while a contract is live, and P2 has no other way for a pilot contract to end, so the panel's "End this contract" (`end_contract`: the work finished, or it ended early, with a reason) keeps a way out for everyone. The worker is told.
+- **Clients read their crew through `project_crew()`** (the same review): names, trades, pay and statuses, never phone numbers or notes, so OPEN-2's hidden numbers stay hidden in the database too. Crew records themselves are the admin's to read.
 
 ## Steps, in order
 
@@ -55,7 +57,7 @@ P2 has no job post, application, offer or signing. The client makes the project;
      - `my_work()` returns the worker's active contracts with the client's name read live, as `my_crew_invites()` does, so deleting the client's account leaves no name behind.
      - Before check-ins exist (P3), the contract screen shows the pilot notice and the terms, and its slab gives a fact with no action: "Your work starts Mon 23 Nov", "Working today, 07:00 to 16:00", or the next working day.
      - Confirming reloads My work before the invites, so the screen goes from the terms straight to the contract. A note about terms that aren't right is checked as the database checks it (something to say, at most 500 characters), and My work then says "Sent. WorkFlow Pro has your note."
-     - The note screen tells the worker their client can read the note too: step 2's access lets the client's organisation read its crew records, `decline_reason` included. Whether the client should read it is for `/cso` in step 6.
+     - The note goes to WorkFlow Pro, and the note screen says so: since the review's narrow reads (step 6), the client reads its crew through `project_crew()`, which leaves notes and numbers out.
      - The empty list offers "Check again", because nothing refreshes My work while it's open.
      - The Detail row (label above value) moved to `components/Detail.tsx`, shared by the client's details and the worker's terms.
 5. **The admin panel's pilot page.**
@@ -70,6 +72,9 @@ P2 has no job post, application, offer or signing. The client makes the project;
      - A crew record's status and the run of working days moved to `@workflow-pro/shared`, so the app and the panel read them the same way. The crew list keeps the order people were recorded in (`created_at`), since a resend moves `sent_at`.
      - Checked live on the local stack (19 Nov 2026): the list, marking a project, adding two people, the problems of an empty form, a refused duplicate number, and withdrawing.
 6. **Checks:** `/review`, `/qa` and `/design-review` on the app and the panel, and `/cso`, because P2 adds data access (RLS) for organisations, projects, invites and contracts.
+   - `/review` (19 and 20 Nov 2026): the core pass, four focused readers and the adversarial reader (the owner's answer D1). The owner's answers D2 to D9 are in `docs/DECISIONS.md`. Fixed in `supabase/migrations/20261120090000_review_fixes.sql`: account deletion refused while a contract is live, and `end_contract` as the way to end one; deleting an account clears only the records the person answered or that still wait on their number, and their notes; one active contract per person on a project; at most 20 new projects a day per person; `project_crew()` for the client, and crew records for the admin only; `search_places()`. Then `20261120090100_places_districts.sql` (each place's district, written by `scripts/places-districts-from-geonames.mjs`, and the bigger towns' sizes) and `20261120090200_places_ranking.sql` (exact names first, then names that start with the text, then the bigger towns), tested by `supabase/tests/14_review_fixes_test.sql`. The app and the panel fixes came with their tests.
+   - Left open by the owner's choice: section 8's team reads by role wait for the site supervisor (`TODOS.md`, 1.4), and a retry with changed details still returns the first record (section 3's rule).
+   - Its functional checks passed on the final code (20 Nov 2026): P2's commands as the app and the panel call them, pgTAP, the admin and scripts tests, the shared rules and RNTL. Checked live in the panel: ending a contract, and adding a person again after their contract ended.
 
 ## What only the owner can do
 

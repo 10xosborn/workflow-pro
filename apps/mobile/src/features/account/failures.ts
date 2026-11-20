@@ -9,6 +9,10 @@ const refusalLines = {
   claim_invalid: 'refusal.claimInvalid',
   command_id_required: 'refusal.commandIdRequired',
   command_id_reused: 'refusal.commandIdReused',
+  contract_live: 'refusal.contractLive',
+  contract_missing: 'refusal.contractMissing',
+  contract_not_live: 'refusal.contractNotLive',
+  contract_outcome_invalid: 'refusal.contractOutcomeInvalid',
   crew_invite_exists: 'refusal.crewInviteExists',
   crew_invite_missing: 'refusal.crewInviteMissing',
   crew_invite_not_live: 'refusal.crewInviteNotLive',
@@ -16,6 +20,7 @@ const refusalLines = {
   employer_required: 'refusal.employerRequired',
   name_required: 'refusal.nameRequired',
   not_signed_in: 'refusal.notSignedIn',
+  owner_contract_live: 'refusal.ownerContractLive',
   pay_invalid: 'refusal.payInvalid',
   phone_invalid: 'refusal.phoneInvalid',
   phone_required: 'refusal.phoneRequired',
@@ -26,6 +31,7 @@ const refusalLines = {
   profile_not_active: 'refusal.profileNotActive',
   profile_required: 'refusal.profileRequired',
   project_closed: 'refusal.projectClosed',
+  project_limit_reached: 'refusal.projectLimitReached',
   project_missing: 'refusal.projectMissing',
   project_not_pilot: 'refusal.projectNotPilot',
   push_token_invalid: 'refusal.pushTokenInvalid',
@@ -67,6 +73,16 @@ const hookRefusalLines = {
 
 const isHookRefusal = (message: string): message is keyof typeof hookRefusalLines => Object.hasOwn(hookRefusalLines, message);
 
+// postgrest-js 2.119 doesn't pass on what fetch threw: a read or a command that never reached the
+// database answers with a plain object whose message is "<Name>: <message>" ("TypeError: Network
+// request failed"), whose code is empty, and whose status is 0. The database's own answers always
+// carry a code, and a proxy's error page carries none at all.
+function isUnanswered(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const { code, message } = error as { code?: unknown; message?: unknown };
+  return code === '' && typeof message === 'string' && /^\w+: /.test(message);
+}
+
 // What went wrong, as the key of the line the app shows (PLAN.md section 3: every code maps to its
 // line). Auth's errors carry a stable code, the database's refusals carry ours, and a request that
 // never reached the server means no signal.
@@ -79,6 +95,7 @@ export function failureKey(error: unknown): FailureKey {
     return isHookRefusal(error.message) ? hookRefusalLines[error.message] : 'failure.unknown';
   }
   if (error instanceof TypeError && /network/i.test(error.message)) return 'failure.needsSignal';
+  if (isUnanswered(error)) return 'failure.needsSignal';
   if (isAuthError(error)) {
     if (isHookRefusal(error.message)) return hookRefusalLines[error.message];
     switch (error.code) {

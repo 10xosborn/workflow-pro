@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { colors, spacing } from '@/theme/tokens';
@@ -6,20 +7,23 @@ import { Text } from './Text';
 
 export type DetailProps = {
   label: string;
-  value: string;
+  /** The value in words, such as "07:00 to 16:00 Ghana time". */
+  value?: string;
+  /** A value that isn't only words, such as pay set as money; it takes the place of `value`. */
+  children?: ReactNode;
   /** Rows after the first in a block get a 1 px line above them (DESIGN.md, Layout). */
   separated?: boolean;
   testID?: string;
 };
 
 /** One row of a details block: a caption label above its value, such as "Hours" and "07:00 to 16:00 Ghana time". */
-export function Detail({ label, value, separated = false, testID }: DetailProps) {
+export function Detail({ label, value, children, separated = false, testID }: DetailProps) {
   return (
     <View style={[styles.detail, separated && styles.separated]} testID={testID}>
       <Text variant="caption" color="ink-secondary">
         {label}
       </Text>
-      <Text variant="body">{value}</Text>
+      {children ?? <Text variant="body">{value}</Text>}
     </View>
   );
 }

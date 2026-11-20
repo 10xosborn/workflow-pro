@@ -51,4 +51,14 @@ describe('parseCedis', () => {
       expect(parseCedis(input)).toBeNull();
     }
   });
+
+  it('reads a comma only as a thousands separator, never as a decimal point', () => {
+    expect(parseCedis('1,200.50')).toBe(120050);
+    expect(parseCedis('12,500')).toBe(1250000);
+    expect(parseCedis('1,000,000')).toBe(100000000);
+    // "70,50" meant GHS 70.50 to whoever typed it: refused, not recorded as GHS 7,050.
+    for (const input of ['70,50', '450,00', '1,20', '1,2,0,0', ',500', '1200,']) {
+      expect(parseCedis(input)).toBeNull();
+    }
+  });
 });

@@ -1,6 +1,6 @@
 import { stepTime, weekdays, type Weekday } from '@workflow-pro/shared';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/Banner';
@@ -15,8 +15,10 @@ import { Section } from '@/components/Section';
 import { Slab } from '@/components/Slab';
 import { Text } from '@/components/Text';
 import { TimeStepper } from '@/components/TimeStepper';
+import { hoursLine } from '@/lib/time-line';
 import { colors, spacing } from '@/theme/tokens';
 
+import { areaLine, areaOf } from './area';
 import type { PlaceOption, ProjectFormValues, ProjectFormView } from './project-form';
 
 export type ProjectFormScreenProps = {
@@ -31,8 +33,9 @@ export type ProjectFormScreenProps = {
 /**
  * Making a project, or changing its details (P2 build sheet, step 3; PLAN.md section 4.3): its
  * name, its town or area (the approximate site point, while the map waits for the app ID), a
- * GhanaPost GPS code and directions, and its working days and hours. A client whose profile has no
- * name also gives the one their crew will see.
+ * GhanaPost GPS code and directions, and its working days and hours, which are Ghana time, with
+ * the phone's own beside them when it differs. A client whose profile has no name also gives the
+ * one their crew will see. The slab rides above the keyboard.
  */
 export function ProjectFormScreen({ view, offline = false, onChange, onPlaceQuery, onSave, onBack }: ProjectFormScreenProps) {
   const { t } = useTranslation();
@@ -43,7 +46,7 @@ export function ProjectFormScreen({ view, offline = false, onChange, onPlaceQuer
     set({ days: values.days.includes(day) ? values.days.filter((d) => d !== day) : weekdays.filter((d) => d === day || values.days.includes(d)) });
 
   return (
-    <View style={styles.screen}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]} keyboardShouldPersistTaps="handled">
         <ScreenTitle
           context={t('project.context')}
@@ -68,7 +71,7 @@ export function ProjectFormScreen({ view, offline = false, onChange, onPlaceQuer
                   <View style={styles.chosenRow}>
                     <Icon name="map-pin" />
                     <Text variant="body-strong" style={styles.grow}>
-                      {t('project.form.areaChosen', { place: values.place.name, region: values.place.region })}
+                      {areaLine(t, areaOf(values.place))}
                     </Text>
                   </View>
                   <TextLink label={t('project.form.areaChange')} onPress={() => set({ place: null })} testID="project-area-change" />
@@ -135,6 +138,9 @@ export function ProjectFormScreen({ view, offline = false, onChange, onPlaceQuer
               laterLabel={t('project.form.endLater')}
               testID="project-end"
             />
+            <Text variant="caption" color="ink-secondary" style={styles.hoursLine} testID="project-hours-line">
+              {hoursLine(t, view.viewerZone, values, new Date())}
+            </Text>
             {problems.hours ? <FormError message={t(`project.problem.hours.${problems.hours}`)} /> : null}
           </Block>
         </Section>
@@ -170,7 +176,7 @@ export function ProjectFormScreen({ view, offline = false, onChange, onPlaceQuer
           testID: 'project-save',
         }}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -199,7 +205,7 @@ function PlaceList({ view, onChoose }: { view: ProjectFormView; onChoose: (place
         <Pressable
           key={place.id}
           role="button"
-          accessibilityLabel={t('project.form.areaChosen', { place: place.name, region: place.region })}
+          accessibilityLabel={areaLine(t, areaOf(place))}
           onPress={() => onChoose(place)}
           style={({ pressed }) => [styles.place, index > 0 && styles.separated, pressed && styles.pressed]}
           testID={`project-place-${place.id}`}
@@ -207,8 +213,9 @@ function PlaceList({ view, onChoose }: { view: ProjectFormView; onChoose: (place
           <Icon name="map-pin" />
           <View style={styles.grow}>
             <Text variant="body-strong">{place.name}</Text>
+            {/* The district tells apart the towns that share a name within a region. */}
             <Text variant="caption" color="ink-secondary">
-              {place.region}
+              {place.district ? t('project.form.placeDistrict', { district: place.district, region: place.region }) : place.region}
             </Text>
           </View>
         </Pressable>
@@ -226,6 +233,7 @@ const styles = StyleSheet.create({
   chosenRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 48 },
   grow: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
+  hoursLine: { marginTop: spacing.sm },
   place: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 56, paddingVertical: spacing.sm },
   separated: { borderTopWidth: 1, borderTopColor: colors.line },
   pressed: { opacity: 0.7 },

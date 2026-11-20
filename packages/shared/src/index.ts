@@ -7,6 +7,7 @@ export {
   addressMax,
   checkProject,
   dayParts,
+  hasControl,
   minutesOf,
   parseGhanaPost,
   projectNameMax,
