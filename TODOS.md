@@ -126,21 +126,21 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P2
 **Depends on:** slice 2.5
 
-### The area line repeats a town named like its district
-**What:** Leave the district out of the area line when it is the town's own name, so "Wa, Upper West" doesn't read "Wa, Wa, Upper West", with a unit case in `area.ts`'s tests.
-**Why:** Regional capitals and many municipal towns share their district's name, so the client's project screen, the Projects list and the form will often stutter.
-**Context:** Found by P2's `/qa` (ISSUE-001, low, content, 20 Nov 2026): choose Wa in Change details and save. Cause: `areaLine` in apps/mobile/src/features/projects/area.ts adds any district. Report: .gstack/qa-reports/run-20261120T215619Z/.
+### The district in the worker's terms and the panel
+**What:** Return each place's district from `my_work()` and `my_crew_invites()` and show it in the worker's terms, and show it in the panel's project list and page, as the client's screens do (through the same rule that drops a district named like its town).
+**Why:** The worker and the admin read "Kasoa, Central" where the client reads "Kasoa, Awutu Senya East Municipal, Central"; the district tells same-named towns in one region apart.
+**Context:** Found by P2's `/qa` (ISSUE-002, low, content) and `/design-review` (FINDING-006, polish), 20 Nov 2026. TermsBlock uses the line without a district because the two read functions carry the place and region only; the panel embeds `places(name, region)`. Changing the functions' returned columns is free until the first release (PLAN.md section 15, rule 7).
 **Effort:** S
 **Priority:** P2
 **Depends on:** None
 
-### The district in the worker's terms
-**What:** Return each place's district from `my_work()` and `my_crew_invites()` and show it in the worker's terms, as the client's screens do.
-**Why:** The worker reads "Kasoa, Central" where the client reads "Kasoa, Awutu Senya East Municipal, Central"; the district tells same-named towns in one region apart.
-**Context:** Found by P2's `/qa` (ISSUE-002, low, content, 20 Nov 2026). TermsBlock uses the line without a district because the two read functions carry the place and region only. Changing their returned columns is free until the first release (PLAN.md section 15, rule 7).
+### The client's fact after a worker's note
+**What:** When someone in the crew has said their terms aren't right, give the client's project fact (and the panel's) its own line instead of "Crew invited · waiting for them to join", in wording the owner approves.
+**Why:** The crew line shows a red "Something's not right" while the fact below it says the client is only waiting; the one sentence the slab holds should own the problem the screen shows.
+**Context:** Found by P2's `/design-review` (FINDING-005, medium, content, 20 Nov 2026). Both apps count a note as still in play (`setupFact` in apps/mobile/src/features/projects/project-setup.ts, `projectFact` in apps/admin/lib/crew.ts), so the change is a new fact kind with its strings and tests. The note itself stays the admin's (review D5).
 **Effort:** S
 **Priority:** P2
-**Depends on:** None
+**Depends on:** the owner's wording
 
 ## Developer experience
 
@@ -227,6 +227,10 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Depends on:** slice 1.4 (team invites)
 
 ## Completed
+
+### The area line repeats a town named like its district
+**What:** After choosing Wa, the client's project screen, the Projects list and the form read "Wa, Wa, Upper West", because the GeoNames district is named Wa too (/qa ISSUE-001, low).
+**Fixed by /design-review on phase-0-scaffold, 2026-11-20 (FINDING-001, da193e1, test fdb2f62):** `areaOf` in apps/mobile/src/features/projects/area.ts drops a district named like its place, and the search list's second line uses the same rule, so it reads "Wa, Upper West".
 
 ### The full local stack on Windows
 **What:** `npx supabase start` stalled on the owner's Windows PC: the log collector (vector) couldn't reach Docker over TCP and restarted forever, so the edge functions, Studio and postgres-meta never started, and local phone sign-up failed (/qa ISSUE-003, medium).
