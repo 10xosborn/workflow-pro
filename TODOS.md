@@ -126,6 +126,22 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P2
 **Depends on:** slice 2.5
 
+### The area line repeats a town named like its district
+**What:** Leave the district out of the area line when it is the town's own name, so "Wa, Upper West" doesn't read "Wa, Wa, Upper West", with a unit case in `area.ts`'s tests.
+**Why:** Regional capitals and many municipal towns share their district's name, so the client's project screen, the Projects list and the form will often stutter.
+**Context:** Found by P2's `/qa` (ISSUE-001, low, content, 20 Nov 2026): choose Wa in Change details and save. Cause: `areaLine` in apps/mobile/src/features/projects/area.ts adds any district. Report: .gstack/qa-reports/run-20261120T215619Z/.
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+### The district in the worker's terms
+**What:** Return each place's district from `my_work()` and `my_crew_invites()` and show it in the worker's terms, as the client's screens do.
+**Why:** The worker reads "Kasoa, Central" where the client reads "Kasoa, Awutu Senya East Municipal, Central"; the district tells same-named towns in one region apart.
+**Context:** Found by P2's `/qa` (ISSUE-002, low, content, 20 Nov 2026). TermsBlock uses the line without a district because the two read functions carry the place and region only. Changing their returned columns is free until the first release (PLAN.md section 15, rule 7).
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
 ## Developer experience
 
 ### On-device diagnostics screen
