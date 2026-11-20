@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Stack, type ErrorBoundaryProps } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -14,10 +14,15 @@ import { useSignInIntent } from '@/features/account/sign-in-intent';
 import { fixturesMode } from '@/lib/app-env';
 import { queryClient, useAppStateFocus } from '@/lib/query-client';
 import { SessionProvider, useSession } from '@/lib/session';
+import { colors } from '@/theme/tokens';
 import { useAppFonts } from '@/theme/use-app-fonts';
 
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: false });
+
+// Every screen stands on DESIGN.md's page colour, behind and between screens too, where React
+// Navigation would otherwise show its own grey (#F2F2F2) as screens move.
+const navigationTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.page } };
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useAppFonts();
@@ -30,15 +35,17 @@ export default function RootLayout() {
   // Gestures such as scrubbing through a spot's days need the gesture root around the app.
   return (
     <GestureHandlerRootView style={styles.root}>
-      {fixturesMode ? (
-        <FixturesNavigator />
-      ) : (
-        <QueryClientProvider client={queryClient}>
-          <SessionProvider>
-            <AppNavigator />
-          </SessionProvider>
-        </QueryClientProvider>
-      )}
+      <ThemeProvider value={navigationTheme}>
+        {fixturesMode ? (
+          <FixturesNavigator />
+        ) : (
+          <QueryClientProvider client={queryClient}>
+            <SessionProvider>
+              <AppNavigator />
+            </SessionProvider>
+          </QueryClientProvider>
+        )}
+      </ThemeProvider>
     </GestureHandlerRootView>
   );
 }
