@@ -31,7 +31,8 @@ body {
 .bar {
   background: var(--blue);
   color: var(--white);
-  padding: 14px 24px;
+  /* 10 above and below the 48-high links keep the bar 68 high. */
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -139,7 +140,7 @@ button {
   background: transparent;
   color: var(--white);
   border: 2px solid var(--white);
-  min-height: 40px;
+  min-height: 48px;
 }
 
 button:focus-visible {
@@ -223,7 +224,8 @@ h2 {
 .nav a {
   color: var(--white);
   text-decoration: none;
-  padding: 8px 12px;
+  /* DESIGN.md: every target at least 48, the header links included. */
+  padding: 12px 12px;
   border-radius: 8px;
 }
 
