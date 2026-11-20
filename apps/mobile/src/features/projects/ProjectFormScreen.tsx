@@ -18,7 +18,7 @@ import { TimeStepper } from '@/components/TimeStepper';
 import { hoursLine } from '@/lib/time-line';
 import { colors, spacing } from '@/theme/tokens';
 
-import { areaLine, areaOf } from './area';
+import { areaLine, areaOf, placeContext } from './area';
 import type { PlaceOption, ProjectFormValues, ProjectFormView } from './project-form';
 
 export type ProjectFormScreenProps = {
@@ -215,7 +215,7 @@ function PlaceList({ view, onChoose }: { view: ProjectFormView; onChoose: (place
             <Text variant="body-strong">{place.name}</Text>
             {/* The district tells apart the towns that share a name within a region. */}
             <Text variant="caption" color="ink-secondary">
-              {place.district ? t('project.form.placeDistrict', { district: place.district, region: place.region }) : place.region}
+              {placeContext(t, place)}
             </Text>
           </View>
         </Pressable>
