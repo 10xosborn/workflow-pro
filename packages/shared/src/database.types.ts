@@ -887,6 +887,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"contract_overview":
+{ Args: { "p_contract_id": string }; Returns: Json
+                           },
 "create_project":
 { Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string,"p_your_name"?: string }; Returns: {
               "accuracy_threshold_m": number,
@@ -1076,6 +1079,9 @@ isOneToOne: false
 { Args: { "p_project_id": string }; Returns: {
               "contract_status": Database["public"]['Enums']["contract_status"],"created_at": string,"daily_rate_pesewas": number,"expires_at": string,"id": string,"name_given": string,"pay_basis": Database["public"]['Enums']["pay_basis"],"status": Database["public"]['Enums']["crew_invite_status"],"superseded": boolean,"trade_key": string,"weekly_wage_pesewas": number
             }[]
+                           },
+"project_overview":
+{ Args: { "p_ghana_date": string,"p_project_id": string }; Returns: Json
                            },
 "propose_photo_spot":
 { Args: { "p_id": string,"p_name": string,"p_project_id": string }; Returns: {
