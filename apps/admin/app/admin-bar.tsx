@@ -4,7 +4,7 @@ import { signOut } from "@/app/actions";
 import { messages } from "@/lib/messages";
 
 /** The panel's blue bar: its name, the sections an admin can open, and signing out. */
-export function AdminBar({ admin, current }: { admin: boolean; current?: "issues" | "projects" }) {
+export function AdminBar({ admin, current }: { admin: boolean; current?: "issues" | "projects" | "review" }) {
   return (
     <header className="bar">
       <strong>{messages.title}</strong>
@@ -15,6 +15,9 @@ export function AdminBar({ admin, current }: { admin: boolean; current?: "issues
           </Link>
           <Link href="/projects" aria-current={current === "projects" ? "page" : undefined}>
             {messages.nav.projects}
+          </Link>
+          <Link href="/review" aria-current={current === "review" ? "page" : undefined}>
+            {messages.nav.review}
           </Link>
         </nav>
       ) : null}

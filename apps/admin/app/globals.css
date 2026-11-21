@@ -579,3 +579,78 @@ tr.ending > td {
   line-height: 20px;
   color: var(--ink-secondary);
 }
+
+/* The review queue (P3 step 8): one block per crew member's stretch, each item with its reasons,
+   facts and photos, then its decision. */
+.stretch {
+  display: grid;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.stretch h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.review-item {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.review-item p {
+  margin: 0;
+}
+
+.reasons {
+  margin: 0;
+  padding-left: 20px;
+  font-weight: 700;
+}
+
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.thumb {
+  width: 160px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.decision {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+}
+
+.undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
