@@ -788,6 +788,11 @@ isOneToOne: false
               "attempts": number,"critical": boolean,"email": string,"email_status": Database["public"]['Enums']["delivery_status"],"id": string,"payload": Json,"phone_e164": string,"push_status": Database["public"]['Enums']["delivery_status"],"push_tokens": (string)[],"sms_status": Database["public"]['Enums']["delivery_status"],"type": string
             }[]
                            },
+"claim_storage_deletions":
+{ Args: { "p_claim_id": string,"p_limit"?: number }; Returns: {
+              "bucket_id": string,"name": string
+            }[]
+                           },
 "complete_photo":
 { Args: { "p_device_at_upload": string,"p_id": string,"p_uptime_ms_upload": number }; Returns: {
               "bytes": number,"caption": string,"check_in_id": string,"clock_minutes_out": number,"contract_id": string,"device_at": string,"ghana_date": string,"id": string,"is_reference": boolean,"notices": (string)[],"project_id": string,"received_at": string,"review_status": Database["public"]['Enums']["capture_review_status"],"spot_id": string,"storage_path": string,"upload_status": Database["public"]['Enums']["photo_upload_status"]
@@ -1268,6 +1273,9 @@ isOneToOne: false
                            },
 "report_notification":
 { Args: { "p_claim_id": string,"p_email"?: Database["public"]['Enums']["delivery_status"],"p_error"?: string,"p_id": string,"p_push"?: Database["public"]['Enums']["delivery_status"],"p_sms"?: Database["public"]['Enums']["delivery_status"] }; Returns: undefined
+                           },
+"report_storage_deletions":
+{ Args: { "p_claim_id": string }; Returns: number
                            },
 "resend_crew_invite":
 { Args: { "p_id": string }; Returns: {

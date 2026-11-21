@@ -98,7 +98,7 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.9.6
-      - run: deno check --config supabase/functions/deno.json supabase/functions/send-sms/index.ts supabase/functions/account-delete/index.ts supabase/functions/notify-dispatch/index.ts
+      - run: deno check --config supabase/functions/deno.json supabase/functions/send-sms/index.ts supabase/functions/account-delete/index.ts supabase/functions/notify-dispatch/index.ts supabase/functions/storage-sweep/index.ts
       - run: deno test --config supabase/functions/deno.json --allow-env supabase/functions
 
   # README Tier 0 on the owner's platform: a fresh install, the release web export and the unit

@@ -417,6 +417,10 @@ verify_jwt = true
 [functions.notify-dispatch]
 verify_jwt = false
 
+# Called by the every-15-minutes storage_sweep job with a single-use token (the storage-sweep migration).
+[functions.storage-sweep]
+verify_jwt = false
+
 [edge_runtime]
 enabled = true
 # Supported request policies: `oneshot`, `per_worker`.
