@@ -85,7 +85,7 @@ as $$
     p_id, (select contract_id from fixture), (select project_id from fixture), p_passed, p_review)
 $$;
 
--- 1. Locked until step 2: RLS is on for every new table, and the Data API roles hold no grant.
+-- 1. RLS is on for every new table, and no Data API role writes one directly: the commands do.
 select is(
   (select count(*) from pg_class c join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relrowsecurity and c.relname in (
@@ -95,16 +95,16 @@ select is(
   'RLS is on for every site-record table'
 );
 select is(
-  pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000071', $$ select 1 from public.check_ins $$),
+  pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000071', $$ delete from public.check_ins $$),
   '42501',
-  'no signed-in user reads check-ins before step 2''s rules'
+  'no signed-in user writes check-ins directly'
 );
 
--- 2. A new project takes its limits from `settings`.
+-- 2. A project takes its limits from `settings`: marked for the pilot, the pilot geofence.
 select is(
   (select row(geofence_m, accuracy_threshold_m, site_pin_status, pin_version)::text from public.projects where id = '61000000-0000-4000-8000-000000000001'),
-  '(200,30,none,0)',
-  'a new project starts with the settings'' geofence and accuracy limit, and no pin'
+  '(50,30,none,0)',
+  'a pilot project starts with the pilot geofence, the settings'' accuracy limit, and no pin'
 );
 select is(
   pg_temp.try($$ update public.projects set site_pin_status = 'confirmed' where id = '61000000-0000-4000-8000-000000000001' $$),

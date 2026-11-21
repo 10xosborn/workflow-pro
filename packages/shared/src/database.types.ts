@@ -800,6 +800,38 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"confirm_site_pin":
+{ Args: { "p_command_id": string,"p_expected_version": number,"p_id": string }; Returns: {
+              "accuracy_threshold_m": number,
+"address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"geofence_m": number,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"pin_version": number,
+"place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "create_project":
 { Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string,"p_your_name"?: string }; Returns: {
               "accuracy_threshold_m": number,
@@ -911,6 +943,38 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"move_site_pin":
+{ Args: { "p_command_id": string,"p_expected_version": number,"p_id": string,"p_lat": number,"p_lng": number,"p_reason": string }; Returns: {
+              "accuracy_threshold_m": number,
+"address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"geofence_m": number,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"pin_version": number,
+"place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "my_crew_invites":
 { Args: Record<PropertyKey, never>; Returns: {
               "client_name": string,"daily_rate_pesewas": number,"expires_at": string,"hours_end": string,"hours_start": string,"id": string,"pay_basis": Database["public"]['Enums']["pay_basis"],"place_name": string,"project_id": string,"project_name": string,"region": string,"start_date": string,"trade_key": string,"weekly_wage_pesewas": number,"working_days": number
@@ -921,16 +985,112 @@ isOneToOne: false
               "client_name": string,"contract_id": string,"daily_rate_pesewas": number,"hours_end": string,"hours_start": string,"mode": Database["public"]['Enums']["contract_mode"],"pay_basis": Database["public"]['Enums']["pay_basis"],"place_name": string,"project_id": string,"project_name": string,"region": string,"start_date": string,"trade_key": string,"weekly_wage_pesewas": number,"working_days": number
             }[]
                            },
+"place_pin_by_hand":
+{ Args: { "p_command_id": string,"p_expected_version": number,"p_id": string,"p_lat": number,"p_lng": number }; Returns: {
+              "accuracy_threshold_m": number,
+"address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"geofence_m": number,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"pin_version": number,
+"place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "project_crew":
 { Args: { "p_project_id": string }; Returns: {
               "contract_status": Database["public"]['Enums']["contract_status"],"created_at": string,"daily_rate_pesewas": number,"expires_at": string,"id": string,"name_given": string,"pay_basis": Database["public"]['Enums']["pay_basis"],"status": Database["public"]['Enums']["crew_invite_status"],"superseded": boolean,"trade_key": string,"weekly_wage_pesewas": number
             }[]
                            },
+"propose_site_pin":
+{ Args: { "p_accuracy_m": number,"p_command_id": string,"p_expected_version": number,"p_fix_count": number,"p_id": string,"p_lat": number,"p_lng": number }; Returns: {
+              "accuracy_threshold_m": number,
+"address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"geofence_m": number,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"pin_version": number,
+"place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "public_settings":
 { Args: Record<PropertyKey, never>; Returns: {
               "key": string,"value": Json
             }[]
                            },
+"record_failed_pin_capture":
+{ Args: { "p_accuracy_m": number,"p_command_id": string,"p_fix_count": number,"p_id": string }; Returns: {
+              "accuracy_threshold_m": number,
+"address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"geofence_m": number,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"pin_version": number,
+"place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "record_job_run":
 { Args: { "p_counts"?: Json,"p_error_code"?: string,"p_job": string,"p_ok": boolean,"p_started_at": string }; Returns: undefined
                            },
@@ -940,6 +1100,38 @@ isOneToOne: false
 "register_push_token":
 { Args: { "p_platform": string,"p_token": string }; Returns: undefined
                            },
+"reject_site_pin":
+{ Args: { "p_command_id": string,"p_expected_version": number,"p_id": string,"p_reason": string }; Returns: {
+              "accuracy_threshold_m": number,
+"address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"geofence_m": number,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"pin_version": number,
+"place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "remove_push_token":
 { Args: { "p_token": string }; Returns: undefined
                            },
@@ -976,13 +1168,53 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"review_status":
+{ Args: { "p_id": string,"p_subject": Database["public"]['Enums']["capture_subject"] }; Returns: {
+              "decision_note": string,"status": Database["public"]['Enums']["review_item_status"]
+            }[]
+                           },
 "search_places":
 { Args: { "p_query": string }; Returns: {
               "district": string,"id": string,"name": string,"region": string
             }[]
                            },
+"server_time":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "set_project_pilot":
 { Args: { "p_id": string,"p_is_pilot": boolean }; Returns: {
+              "accuracy_threshold_m": number,
+"address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"geofence_m": number,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"pin_version": number,
+"place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"set_site_lead":
+{ Args: { "p_command_id": string,"p_contract_id": string,"p_expected_lead": string,"p_id": string }; Returns: {
               "accuracy_threshold_m": number,
 "address_text": string | null,
 "approx_point": unknown,
@@ -1073,6 +1305,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"withdraw_consent":
+{ Args: { "p_kind": Database["public"]['Enums']["consent_kind"] }; Returns: undefined
+                           },
 "withdraw_crew_invite":
 { Args: { "p_id": string }; Returns: {
               "created_at": string,

@@ -24,6 +24,32 @@ export const messages: Record<string, Lines> = {
   'contract.ended': {
     push: () => ({ title: 'Work update', body: 'One of your contracts has ended. Open WorkFlow Pro to see which.' }),
   },
+  // The client made a crew member the site lead, or no longer (P3; section 11): that worker.
+  'site_lead.assigned': {
+    push: () => ({ title: 'Site update', body: "You're now the site lead on a project. Open WorkFlow Pro to place the site pin." }),
+  },
+  'site_lead.removed': {
+    push: () => ({ title: 'Site update', body: "You're no longer the site lead on a project. Open WorkFlow Pro to see which." }),
+  },
+  // The site lead proposed the site pin, or the client moved it (P3; section 11): the client's
+  // owners and admins, and the workers on the project.
+  'site_pin.proposed': {
+    push: () => ({ title: 'Site update', body: 'A site pin was proposed. Open WorkFlow Pro to check it.' }),
+  },
+  'site_pin.moved': {
+    push: () => ({ title: 'Site update', body: 'The site pin was moved. Open WorkFlow Pro to see where.' }),
+  },
+  // The client confirmed or rejected the proposed pin (P3; section 11): the site lead.
+  'site_pin.confirmed': {
+    push: () => ({ title: 'Site update', body: 'The site pin was confirmed. Check-ins are now measured from it.' }),
+  },
+  'site_pin.rejected': {
+    push: () => ({ title: 'Site update', body: 'The site pin was turned down. Open WorkFlow Pro to see why and try again.' }),
+  },
+  // A crew member withdrew location or photo consent (P3; section 11): the client's owners and admins.
+  'consent.withdrawn': {
+    push: () => ({ title: 'Crew update', body: 'A crew member changed what they share. Open your project to see who.' }),
+  },
   // A job, function or trigger filed an ops issue (section 11): admins, by email, at once.
   'admin.ops_issue': {
     email: (_notice, links) => ({
