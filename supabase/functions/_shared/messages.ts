@@ -51,6 +51,11 @@ export const messages: Record<string, Lines> = {
   'capture.held': {
     push: () => ({ title: 'Waiting for review', body: 'A check-in or photo will be checked before it counts. Open WorkFlow Pro to see which.' }),
   },
+  // WorkFlow Pro's admin decided a held check-in or photo, after the decision's 10-second undo (P3;
+  // section 11): the worker who took it. The result, and why for a rejection, shows in the app.
+  'review.decided': {
+    push: () => ({ title: 'Review update', body: 'A check-in or photo was reviewed. Open WorkFlow Pro to see the result.' }),
+  },
   // The site lead's reference photo for a new spot or a re-base is uploaded (P3; section 11): the
   // client's owners and admins, who approve it.
   'photo_spot.proposed': {

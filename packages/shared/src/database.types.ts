@@ -930,6 +930,32 @@ isOneToOne: false
 "custom_access_token_hook":
 { Args: { "event": Json }; Returns: Json
                            },
+"decide_review_item":
+{ Args: { "p_command_id": string,"p_decision": Database["public"]['Enums']["review_item_status"],"p_expected_version": number,"p_id": string,"p_note": string }; Returns: {
+              "check_in_id": string | null,
+"contract_id": string,
+"created_at": string,
+"decided_at": string | null,
+"decided_by": string | null,
+"decision_note": string | null,
+"id": string,
+"photo_id": string | null,
+"project_id": string,
+"reasons": (string)[],
+"status": Database["public"]['Enums']["review_item_status"],
+"subject": Database["public"]['Enums']["capture_subject"],
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "review_items"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"decide_review_stretch":
+{ Args: { "p_command_id": string,"p_decision": Database["public"]['Enums']["review_item_status"],"p_items": Json,"p_note": string }; Returns: number
+                           },
 "decline_crew_invite":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
@@ -1006,6 +1032,12 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"lenient_week_readout":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"marked_check_ins":
+{ Args: { "p_since": string }; Returns: Json
+                           },
 "move_site_pin":
 { Args: { "p_command_id": string,"p_expected_version": number,"p_id": string,"p_lat": number,"p_lng": number,"p_reason": string }; Returns: {
               "accuracy_threshold_m": number,
@@ -1271,6 +1303,29 @@ isOneToOne: false
 "remove_push_token":
 { Args: { "p_token": string }; Returns: undefined
                            },
+"reopen_review_item":
+{ Args: { "p_command_id": string,"p_expected_version": number,"p_id": string,"p_reason": string }; Returns: {
+              "check_in_id": string | null,
+"contract_id": string,
+"created_at": string,
+"decided_at": string | null,
+"decided_by": string | null,
+"decision_note": string | null,
+"id": string,
+"photo_id": string | null,
+"project_id": string,
+"reasons": (string)[],
+"status": Database["public"]['Enums']["review_item_status"],
+"subject": Database["public"]['Enums']["capture_subject"],
+"updated_at": string,
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "review_items"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "report_notification":
 { Args: { "p_claim_id": string,"p_email"?: Database["public"]['Enums']["delivery_status"],"p_error"?: string,"p_id": string,"p_push"?: Database["public"]['Enums']["delivery_status"],"p_sms"?: Database["public"]['Enums']["delivery_status"] }; Returns: undefined
                            },
@@ -1327,6 +1382,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"review_queue":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "review_status":
 { Args: { "p_id": string,"p_subject": Database["public"]['Enums']["capture_subject"] }; Returns: {
               "decision_note": string,"status": Database["public"]['Enums']["review_item_status"]
