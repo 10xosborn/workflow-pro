@@ -91,4 +91,24 @@ export const messages: Record<string, Lines> = {
       ].join('\n\n'),
     }),
   },
+  // Captures wait in the review queue (P3; section 11; ENG-21): admins, by email, at most one in each
+  // 15-minute window, with how many items opened in it.
+  'admin.review_waiting': {
+    email: (notice, links) => {
+      const count = typeof notice.payload.count === 'number' && notice.payload.count > 1 ? notice.payload.count : 1;
+      return {
+        subject: 'WorkFlow Pro: captures are waiting for review',
+        text: [
+          count === 1 ? 'A check-in or photo is waiting for review.' : `${count} check-ins or photos are waiting for review.`,
+          links.adminPanel ? `Open the review queue: ${links.adminPanel.replace(/\/$/, '')}/review` : 'Open the admin panel to review them.',
+          'This email holds no names, numbers or places; the panel shows the details.',
+        ].join('\n\n'),
+      };
+    },
+  },
+  // A project's first crew member started with no site lead and no site pin (P3; SR-61): the
+  // client's owners and admins.
+  'project.site_lead_needed': {
+    push: () => ({ title: 'Site update', body: 'Your crew has started. Name a site lead so the site pin can be placed.' }),
+  },
 };
