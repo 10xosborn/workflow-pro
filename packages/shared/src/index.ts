@@ -26,4 +26,5 @@ export {
   type Weekday,
 } from './project.ts';
 export { isRefusalCode, refusalCodes, type RefusalCode } from './refusals.ts';
+export { checkSetting, isSettingKey, settingKeys, settingSchemas, type SettingKey } from './settings.ts';
 export { formatGhanaDay, formatGhanaTime, formatTimeIn, ghanaTimeAgainst, ghanaTimeZone, zoneOffsetMinutes, type GhanaTimeAgainst } from './time.ts';

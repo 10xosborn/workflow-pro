@@ -31,6 +31,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"audit_log": {
+                  Row: {
+                    "action": string,"actor_id": string | null,"actor_kind": Database["public"]['Enums']["audit_actor_kind"],"changed_columns": (string)[],"created_at": string,"entity": string,"entity_id": string,"id": number,"reason": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor_id"?: string | null,"actor_kind": Database["public"]['Enums']["audit_actor_kind"],"changed_columns"?: (string)[],"created_at"?: string,"entity": string,"entity_id": string,"id"?: never,"reason"?: string | null
+                  }
+                  Update: {
+                    "action"?: string,"actor_id"?: string | null,"actor_kind"?: Database["public"]['Enums']["audit_actor_kind"],"changed_columns"?: (string)[],"created_at"?: string,"entity"?: string,"entity_id"?: string,"id"?: never,"reason"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "audit_log_actor_id_fkey"
+      columns: ["actor_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"consents": {
                   Row: {
                     "accepted_at": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["consent_kind"],"profile_id": string,"updated_at": string,"version": number,"withdrawn_at": string | null
@@ -313,6 +333,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"public_holidays": {
+                  Row: {
+                    "day": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"name": string
+                  }
+                  Update: {
+                    "day"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"push_tokens": {
                   Row: {
                     "created_at": string,"last_seen_at": string,"platform": string,"profile_id": string,"token": string,"updated_at": string
@@ -346,6 +380,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"settings": {
+                  Row: {
+                    "created_at": string,"key": string,"public": boolean,"updated_at": string,"updated_by": string | null,"value": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"key": string,"public"?: boolean,"updated_at"?: string,"updated_by"?: string | null,"value": NonNullable<Json>
+                  }
+                  Update: {
+                    "created_at"?: string,"key"?: string,"public"?: boolean,"updated_at"?: string,"updated_by"?: string | null,"value"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "settings_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"trades": {
                   Row: {
@@ -553,6 +607,11 @@ isOneToOne: false
               "contract_status": Database["public"]['Enums']["contract_status"],"created_at": string,"daily_rate_pesewas": number,"expires_at": string,"id": string,"name_given": string,"pay_basis": Database["public"]['Enums']["pay_basis"],"status": Database["public"]['Enums']["crew_invite_status"],"superseded": boolean,"trade_key": string,"weekly_wage_pesewas": number
             }[]
                            },
+"public_settings":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "key": string,"value": Json
+            }[]
+                           },
 "record_job_run":
 { Args: { "p_counts"?: Json,"p_error_code"?: string,"p_job": string,"p_ok": boolean,"p_started_at": string }; Returns: undefined
                            },
@@ -713,7 +772,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "app_role": "worker"|"employer","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","contract_mode": "standard"|"pilot","contract_origin": "offer"|"pilot_record","contract_status": "draft"|"awaiting_signatures"|"active"|"completed"|"terminated"|"voided","crew_invite_status": "sent"|"confirmed"|"declined"|"withdrawn"|"expired","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","org_member_status": "invited"|"active"|"removed","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","pay_basis": "daily"|"weekly"|"monthly"|"fixed","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed"
+            "app_role": "worker"|"employer","audit_actor_kind": "user"|"admin"|"system","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","contract_mode": "standard"|"pilot","contract_origin": "offer"|"pilot_record","contract_status": "draft"|"awaiting_signatures"|"active"|"completed"|"terminated"|"voided","crew_invite_status": "sent"|"confirmed"|"declined"|"withdrawn"|"expired","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","org_member_status": "invited"|"active"|"removed","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","pay_basis": "daily"|"weekly"|"monthly"|"fixed","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -829,7 +888,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["worker", "employer"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"contract_mode": ["standard", "pilot"],"contract_origin": ["offer", "pilot_record"],"contract_status": ["draft", "awaiting_signatures", "active", "completed", "terminated", "voided"],"crew_invite_status": ["sent", "confirmed", "declined", "withdrawn", "expired"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"org_member_status": ["invited", "active", "removed"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"pay_basis": ["daily", "weekly", "monthly", "fixed"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"]
+            "app_role": ["worker", "employer"],"audit_actor_kind": ["user", "admin", "system"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"contract_mode": ["standard", "pilot"],"contract_origin": ["offer", "pilot_record"],"contract_status": ["draft", "awaiting_signatures", "active", "completed", "terminated", "voided"],"crew_invite_status": ["sent", "confirmed", "declined", "withdrawn", "expired"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"org_member_status": ["invited", "active", "removed"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"pay_basis": ["daily", "weekly", "monthly", "fixed"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"]
           }
         }
 } as const

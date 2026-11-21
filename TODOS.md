@@ -142,6 +142,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P2
 **Depends on:** the owner's wording
 
+### Ghana's moving public holidays for the pilot
+**What:** Add each public holiday the seed leaves out once the Ministry of the Interior announces it, by migration until slice 2.5's holidays page: Farmers' Day 2026 (sources disagree between Saturday 5 December and Friday 4 December, the first Friday), Constitution Day 2027 (Thursday 7 January, which may move to Friday 8 January), Eid-ul-Fitr and Shaqq Day 2027 (set by the moon), and any declared substitute day, such as a Monday after Independence Day (Saturday 6 March 2027).
+**Why:** P3 counts gaps on scheduled days, and a public holiday isn't one. A holiday missing from `public_holidays` shows the crew's day off as "No check-in received".
+**Context:** Since the Public Holidays and Commemorative Days (Amendment) Act, 2025 (Act 1142), the President may move a Tuesday-to-Thursday holiday to the Monday or Friday and give the Monday after a weekend one, announced days ahead; Eid-ul-Fitr, Shaqq Day, Eid-ul-Adha, Christmas Day and Boxing Day don't move. The seed (`supabase/migrations/20261121090000_settings_audit_holidays.sql`) holds only the pilot's dates that can't move.
+**Effort:** S each time
+**Priority:** P2, before the pilot week each falls in
+**Depends on:** the Ministry's announcement
+
 ## Developer experience
 
 ### On-device diagnostics screen
