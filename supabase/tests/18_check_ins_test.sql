@@ -4,7 +4,7 @@
 -- UTC all year.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(71);
+select plan(72);
 
 -- As in 12_crew_test.sql: one statement as a Data API role, returning 'ok <rows>', a refusal code or
 -- a SQLSTATE.
@@ -598,12 +598,11 @@ select is((select out_device_at from public.check_ins where id = 'b2000000-0000-
   'a check-out stamped ahead of its arrival counts from when it arrived');
 do $$ begin perform pg_temp.done(pg_temp.check_in('a3', 'b2000000-0000-4000-8000-000000000008', (select x from ct), 'site+18', 6, pg_temp.online('2026-12-04 07:05:00+00'))); end $$;
 do $$ begin perform pg_temp.done(pg_temp.check_out('a3', 'b2000000-0000-4000-8000-000000000008', '2026-12-04 12:00+00', '2026-12-04 12:00:02+00', 'c3000000-0000-4000-8000-000000000005')); end $$;
-select is(
-  pg_temp.check_out('a3', 'b2000000-0000-4000-8000-000000000008', '2026-12-04 12:00+00', '2026-12-04 12:05+00', 'c3000000-0000-4000-8000-000000000005')
-    || ' ' || (select out_received_at from public.check_ins where id = 'b2000000-0000-4000-8000-000000000008')::text,
-  'ok 1 2026-12-04 12:00:02+00',
-  'a resent check-out answers again and changes nothing'
-);
+-- A command's effects are read in the next statement: one statement sees the data as it began.
+select is(pg_temp.check_out('a3', 'b2000000-0000-4000-8000-000000000008', '2026-12-04 12:00+00', '2026-12-04 12:05+00', 'c3000000-0000-4000-8000-000000000005'),
+  'ok 1', 'a resent check-out answers again');
+select is((select out_received_at from public.check_ins where id = 'b2000000-0000-4000-8000-000000000008'), '2026-12-04 12:00:02+00'::timestamptz,
+  'and changes nothing');
 select is(pg_temp.check_out('a3', 'b2000000-0000-4000-8000-000000000008', '2026-12-04 11:00+00', '2026-12-04 12:06+00', 'c3000000-0000-4000-8000-000000000005'),
   'command_id_reused', 'the same command id with another time is refused');
 select is(pg_temp.check_out('a2', 'b2000000-0000-4000-8000-000000000008', '2026-12-04 12:00+00', '2026-12-04 12:07+00'),

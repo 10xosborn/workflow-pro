@@ -51,6 +51,26 @@ export const messages: Record<string, Lines> = {
   'capture.held': {
     push: () => ({ title: 'Waiting for review', body: 'A check-in or photo will be checked before it counts. Open WorkFlow Pro to see which.' }),
   },
+  // The site lead's reference photo for a new spot or a re-base is uploaded (P3; section 11): the
+  // client's owners and admins, who approve it.
+  'photo_spot.proposed': {
+    push: () => ({ title: 'Site update', body: 'A photo spot is waiting for you. Open WorkFlow Pro to check it.' }),
+  },
+  // A spot went live, was re-based or was retired (P3; sections 5.10 and 11): the client's owners and
+  // admins, and the project's workers.
+  'photo_spot.live': {
+    push: () => ({ title: 'Site update', body: 'A new photo spot is ready. Open WorkFlow Pro to see it.' }),
+  },
+  'photo_spot.rebased': {
+    push: () => ({ title: 'Site update', body: 'A photo spot has a new reference photo. Open WorkFlow Pro to see it.' }),
+  },
+  'photo_spot.retired': {
+    push: () => ({ title: 'Site update', body: 'A photo spot is no longer in use. Open WorkFlow Pro to see which.' }),
+  },
+  // The client turned down a spot or its new reference photo (P3; section 5.10): the site lead.
+  'photo_spot.rejected': {
+    push: () => ({ title: 'Site update', body: 'A photo spot was turned down. Open WorkFlow Pro to see why.' }),
+  },
   // A crew member withdrew location or photo consent (P3; section 11): the client's owners and admins.
   'consent.withdrawn': {
     push: () => ({ title: 'Crew update', body: 'A crew member changed what they share. Open your project to see who.' }),

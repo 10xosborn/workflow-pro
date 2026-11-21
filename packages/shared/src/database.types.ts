@@ -335,14 +335,14 @@ isOneToOne: false
                   ]
                 },"photo_spot_references": {
                   Row: {
-                    "approved_by": string | null,"created_at": string,"id": string,"photo_id": string,"spot_id": string,"status": Database["public"]['Enums']["spot_reference_status"],"updated_at": string,"valid_from": string | null,"valid_to": string | null
+                    "approved_by": string | null,"created_at": string,"id": string,"photo_id": string,"reason": string | null,"spot_id": string,"status": Database["public"]['Enums']["spot_reference_status"],"updated_at": string,"valid_from": string | null,"valid_to": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_by"?: string | null,"created_at"?: string,"id"?: string,"photo_id": string,"spot_id": string,"status"?: Database["public"]['Enums']["spot_reference_status"],"updated_at"?: string,"valid_from"?: string | null,"valid_to"?: string | null
+                    "approved_by"?: string | null,"created_at"?: string,"id"?: string,"photo_id": string,"reason"?: string | null,"spot_id": string,"status"?: Database["public"]['Enums']["spot_reference_status"],"updated_at"?: string,"valid_from"?: string | null,"valid_to"?: string | null
                   }
                   Update: {
-                    "approved_by"?: string | null,"created_at"?: string,"id"?: string,"photo_id"?: string,"spot_id"?: string,"status"?: Database["public"]['Enums']["spot_reference_status"],"updated_at"?: string,"valid_from"?: string | null,"valid_to"?: string | null
+                    "approved_by"?: string | null,"created_at"?: string,"id"?: string,"photo_id"?: string,"reason"?: string | null,"spot_id"?: string,"status"?: Database["public"]['Enums']["spot_reference_status"],"updated_at"?: string,"valid_from"?: string | null,"valid_to"?: string | null
                   }
                   Relationships: [
                     {
@@ -733,9 +733,64 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "claim_notifications":
+            "approve_photo_spot":
+{ Args: { "p_command_id": string,"p_expected_status": Database["public"]['Enums']["photo_spot_status"],"p_id": string }; Returns: {
+              "approved_by": string | null,
+"created_at": string,
+"current_reference_id": string | null,
+"id": string,
+"name": string,
+"project_id": string,
+"proposed_by": string,
+"reason": string | null,
+"sort": number,
+"status": Database["public"]['Enums']["photo_spot_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "photo_spots"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"approve_spot_reference":
+{ Args: { "p_command_id": string,"p_expected_status": Database["public"]['Enums']["spot_reference_status"],"p_id": string }; Returns: {
+              "approved_by": string | null,
+"created_at": string,
+"current_reference_id": string | null,
+"id": string,
+"name": string,
+"project_id": string,
+"proposed_by": string,
+"reason": string | null,
+"sort": number,
+"status": Database["public"]['Enums']["photo_spot_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "photo_spots"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"begin_photo":
+{ Args: { "p_anchor_device_at": string,"p_anchor_server_at": string,"p_anchor_uptime_ms": number,"p_bytes": number,"p_caption": string,"p_check_in_id": string,"p_device_at": string,"p_height": number,"p_id": string,"p_sha256": string,"p_spot_id": string,"p_uptime_ms_capture": number,"p_width": number }; Returns: {
+              "bytes": number,"caption": string,"check_in_id": string,"clock_minutes_out": number,"contract_id": string,"device_at": string,"ghana_date": string,"id": string,"is_reference": boolean,"notices": (string)[],"project_id": string,"received_at": string,"review_status": Database["public"]['Enums']["capture_review_status"],"spot_id": string,"storage_path": string,"upload_status": Database["public"]['Enums']["photo_upload_status"]
+            }[]
+                           },
+"begin_reference_photo":
+{ Args: { "p_anchor_device_at": string,"p_anchor_server_at": string,"p_anchor_uptime_ms": number,"p_bytes": number,"p_device_at": string,"p_height": number,"p_id": string,"p_sha256": string,"p_spot_id": string,"p_uptime_ms_capture": number,"p_width": number }; Returns: {
+              "bytes": number,"caption": string,"check_in_id": string,"clock_minutes_out": number,"contract_id": string,"device_at": string,"ghana_date": string,"id": string,"is_reference": boolean,"notices": (string)[],"project_id": string,"received_at": string,"review_status": Database["public"]['Enums']["capture_review_status"],"spot_id": string,"storage_path": string,"upload_status": Database["public"]['Enums']["photo_upload_status"]
+            }[]
+                           },
+"claim_notifications":
 { Args: { "p_claim_id": string,"p_limit"?: number }; Returns: {
               "attempts": number,"critical": boolean,"email": string,"email_status": Database["public"]['Enums']["delivery_status"],"id": string,"payload": Json,"phone_e164": string,"push_status": Database["public"]['Enums']["delivery_status"],"push_tokens": (string)[],"sms_status": Database["public"]['Enums']["delivery_status"],"type": string
+            }[]
+                           },
+"complete_photo":
+{ Args: { "p_device_at_upload": string,"p_id": string,"p_uptime_ms_upload": number }; Returns: {
+              "bytes": number,"caption": string,"check_in_id": string,"clock_minutes_out": number,"contract_id": string,"device_at": string,"ghana_date": string,"id": string,"is_reference": boolean,"notices": (string)[],"project_id": string,"received_at": string,"review_status": Database["public"]['Enums']["capture_review_status"],"spot_id": string,"storage_path": string,"upload_status": Database["public"]['Enums']["photo_upload_status"]
             }[]
                            },
 "confirm_age":
@@ -1022,6 +1077,26 @@ isOneToOne: false
               "contract_status": Database["public"]['Enums']["contract_status"],"created_at": string,"daily_rate_pesewas": number,"expires_at": string,"id": string,"name_given": string,"pay_basis": Database["public"]['Enums']["pay_basis"],"status": Database["public"]['Enums']["crew_invite_status"],"superseded": boolean,"trade_key": string,"weekly_wage_pesewas": number
             }[]
                            },
+"propose_photo_spot":
+{ Args: { "p_id": string,"p_name": string,"p_project_id": string }; Returns: {
+              "approved_by": string | null,
+"created_at": string,
+"current_reference_id": string | null,
+"id": string,
+"name": string,
+"project_id": string,
+"proposed_by": string,
+"reason": string | null,
+"sort": number,
+"status": Database["public"]['Enums']["photo_spot_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "photo_spots"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "propose_site_pin":
 { Args: { "p_accuracy_m": number,"p_command_id": string,"p_expected_version": number,"p_fix_count": number,"p_id": string,"p_lat": number,"p_lng": number }; Returns: {
               "accuracy_threshold_m": number,
@@ -1110,6 +1185,26 @@ isOneToOne: false
 "register_push_token":
 { Args: { "p_platform": string,"p_token": string }; Returns: undefined
                            },
+"reject_photo_spot":
+{ Args: { "p_command_id": string,"p_expected_status": Database["public"]['Enums']["photo_spot_status"],"p_id": string,"p_reason": string }; Returns: {
+              "approved_by": string | null,
+"created_at": string,
+"current_reference_id": string | null,
+"id": string,
+"name": string,
+"project_id": string,
+"proposed_by": string,
+"reason": string | null,
+"sort": number,
+"status": Database["public"]['Enums']["photo_spot_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "photo_spots"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "reject_site_pin":
 { Args: { "p_command_id": string,"p_expected_version": number,"p_id": string,"p_reason": string }; Returns: {
               "accuracy_threshold_m": number,
@@ -1139,6 +1234,26 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"reject_spot_reference":
+{ Args: { "p_command_id": string,"p_expected_status": Database["public"]['Enums']["spot_reference_status"],"p_id": string,"p_reason": string }; Returns: {
+              "approved_by": string | null,
+"created_at": string,
+"current_reference_id": string | null,
+"id": string,
+"name": string,
+"project_id": string,
+"proposed_by": string,
+"reason": string | null,
+"sort": number,
+"status": Database["public"]['Enums']["photo_spot_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "photo_spots"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -1175,6 +1290,26 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "crew_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"retire_photo_spot":
+{ Args: { "p_command_id": string,"p_expected_status": Database["public"]['Enums']["photo_spot_status"],"p_id": string,"p_reason": string }; Returns: {
+              "approved_by": string | null,
+"created_at": string,
+"current_reference_id": string | null,
+"id": string,
+"name": string,
+"project_id": string,
+"proposed_by": string,
+"reason": string | null,
+"sort": number,
+"status": Database["public"]['Enums']["photo_spot_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "photo_spots"
         isOneToOne: true
         isSetofReturn: false
       } },
