@@ -1,7 +1,7 @@
 // What a crew member sees in P2 (build sheet, step 4): the terms WorkFlow Pro's admin recorded for
 // them, to confirm, and the work they've confirmed. Dates are Ghana dates ("2026-11-23"), times are
 // "07:00" in Ghana time, and amounts are whole pesewas.
-import { weekdays, workingDaysFrom, type Weekday } from '@workflow-pro/shared';
+import { formatGhanaTime, ghanaDate, ghanaWeekday, workingDaysFrom, type Weekday } from '@workflow-pro/shared';
 
 import type { TradeKey } from '@/features/projects/client-project';
 
@@ -61,10 +61,9 @@ export function termsFrom(row: TermsRow): WorkTerms {
 /** A Ghana date as noon that day, so showing it as a Ghana day can't slip to the day before or after. */
 export const ghanaNoon = (date: string) => `${date}T12:00:00Z`;
 
-// Ghana keeps GMT all year, so its date, clock and weekday are UTC's.
-const ghanaDate = (at: Date) => at.toISOString().slice(0, 10);
-const ghanaClock = (at: Date) => at.toISOString().slice(11, 16);
-const weekdayOf = (at: Date): Weekday => weekdays[(at.getUTCDay() + 6) % 7];
+// The Ghana date, clock and weekday by the named zone (PLAN.md section 3), never an assumed offset.
+const ghanaClock = formatGhanaTime;
+const weekdayOf = ghanaWeekday;
 const dayMs = 24 * 60 * 60 * 1000;
 
 /** The facts a contract's slab can show before check-ins exist. */

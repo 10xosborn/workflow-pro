@@ -1,6 +1,17 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { formatGhanaDay, formatGhanaTime, formatTimeIn, ghanaTimeAgainst, ghanaTimeZone, zoneOffsetMinutes } from './time.ts';
+import {
+  formatGhanaDay,
+  formatGhanaDayMonth,
+  formatGhanaTime,
+  formatTimeIn,
+  ghanaDate,
+  ghanaTimeAgainst,
+  ghanaTimeZone,
+  ghanaWeekday,
+  sentLater,
+  zoneOffsetMinutes,
+} from './time.ts';
 
 describe('Ghana time', () => {
   it('is UTC all year', () => {
@@ -44,5 +55,34 @@ describe('Ghana time', () => {
     expect(formatGhanaDay(at)).toBe('Mon 26 Oct');
     // Just after midnight in Ghana is still the next day there, whatever the viewer's zone.
     expect(formatGhanaDay(new Date('2026-10-27T00:10:00Z'))).toBe('Tue 27 Oct');
+    expect(formatGhanaDayMonth(at)).toBe('26 Oct');
+  });
+});
+
+describe('the Ghana date', () => {
+  it("turns at midnight Ghana time, as the database's does", () => {
+    expect(ghanaDate(new Date('2026-11-23T23:59:59Z'))).toBe('2026-11-23');
+    expect(ghanaDate(new Date('2026-11-24T00:00:01Z'))).toBe('2026-11-24');
+    expect(ghanaDate(new Date('2026-01-05T08:00:00Z'))).toBe('2026-01-05');
+  });
+
+  it('gives the weekday as working days are kept', () => {
+    expect(ghanaWeekday(new Date('2026-11-23T12:00:00Z'))).toBe('mon');
+    expect(ghanaWeekday(new Date('2026-11-29T23:30:00Z'))).toBe('sun');
+    expect(ghanaWeekday(new Date('2026-11-30T00:30:00Z'))).toBe('mon');
+  });
+});
+
+describe('a capture sent later (R3-11)', () => {
+  it('says nothing for one sent within 2 minutes', () => {
+    expect(sentLater(new Date('2026-11-23T07:40:00Z'), new Date('2026-11-23T07:42:00Z'))).toEqual({ kind: 'at-once' });
+  });
+
+  it('gives both times on the same Ghana day', () => {
+    expect(sentLater(new Date('2026-11-23T07:40:00Z'), new Date('2026-11-23T09:55:00Z'))).toEqual({ kind: 'same-day', taken: '07:40', sent: '09:55' });
+  });
+
+  it('gives both dates when it arrived on a later day', () => {
+    expect(sentLater(new Date('2026-10-23T15:00:00Z'), new Date('2026-10-24T07:30:00Z'))).toEqual({ kind: 'other-day', taken: '23 Oct', received: '24 Oct' });
   });
 });

@@ -1,6 +1,8 @@
 // Ghana time for every record, with the viewer's own time beside it when it differs (DESIGN.md,
 // Copy Voice). Ghana keeps no daylight saving, but the code always names the zone (PLAN.md,
 // section 3), so no figure here assumes an offset.
+import { weekdays, type Weekday } from './project.ts';
+
 export const ghanaTimeZone = 'Africa/Accra';
 
 const partsIn = (timeZone: string, at: Date, options: Intl.DateTimeFormatOptions) =>
@@ -69,4 +71,43 @@ export function formatTimeIn(timeZone: string, at: Date): string {
 export function formatGhanaDay(at: Date): string {
   const parts = partsIn(ghanaTimeZone, at, { weekday: 'short', day: 'numeric', month: 'short' });
   return `${part(parts, 'weekday')} ${part(parts, 'day')} ${part(parts, 'month')}`;
+}
+
+/** The Ghana date without its weekday, such as "23 Oct". */
+export function formatGhanaDayMonth(at: Date): string {
+  const parts = partsIn(ghanaTimeZone, at, { day: 'numeric', month: 'short' });
+  return `${part(parts, 'day')} ${part(parts, 'month')}`;
+}
+
+/** The Ghana date as the database keeps it, such as "2026-11-23": the date that days, gaps and timesheets follow (section 9.2). */
+export function ghanaDate(at: Date): string {
+  const parts = partsIn(ghanaTimeZone, at, { year: 'numeric', month: '2-digit', day: '2-digit' });
+  return `${part(parts, 'year')}-${part(parts, 'month')}-${part(parts, 'day')}`;
+}
+
+/** The Ghana weekday, as working days are kept. */
+export function ghanaWeekday(at: Date): Weekday {
+  const name = part(partsIn(ghanaTimeZone, at, { weekday: 'short' }), 'weekday').toLowerCase();
+  const day = weekdays.find((weekday) => weekday === name);
+  if (day === undefined) throw new Error(`unexpected weekday ${name}`);
+  return day;
+}
+
+/** Within this long of its capture, a send counts as at once, as section 9.2's "sent within 2 minutes" does. */
+export const sentAtOnceMs = 2 * 60 * 1000;
+
+/**
+ * How a capture sent later reads to the client (section 9.2; R3-11): the same Ghana day gives the
+ * two times ("Taken 07:40, sent 09:55"), different days the two dates ("Taken 23 Oct, received 24
+ * Oct"). The app words them; this gives the parts.
+ */
+export type SentLater =
+  | { kind: 'at-once' }
+  | { kind: 'same-day'; taken: string; sent: string }
+  | { kind: 'other-day'; taken: string; received: string };
+
+export function sentLater(takenAt: Date, receivedAt: Date): SentLater {
+  if (receivedAt.getTime() - takenAt.getTime() <= sentAtOnceMs) return { kind: 'at-once' };
+  if (ghanaDate(takenAt) === ghanaDate(receivedAt)) return { kind: 'same-day', taken: formatGhanaTime(takenAt), sent: formatGhanaTime(receivedAt) };
+  return { kind: 'other-day', taken: formatGhanaDayMonth(takenAt), received: formatGhanaDayMonth(receivedAt) };
 }

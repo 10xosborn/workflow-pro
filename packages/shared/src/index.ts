@@ -28,4 +28,19 @@ export {
 export { isRefusalCode, refusalCodes, type RefusalCode } from './refusals.ts';
 export { checkSetting, isSettingKey, settingKeys, settingSchemas, type SettingKey } from './settings.ts';
 export { allows, movesFrom, transitions, type Machine, type Transition, type TransitionActor } from './transitions.ts';
-export { formatGhanaDay, formatGhanaTime, formatTimeIn, ghanaTimeAgainst, ghanaTimeZone, zoneOffsetMinutes, type GhanaTimeAgainst } from './time.ts';
+export {
+  formatGhanaDay,
+  formatGhanaDayMonth,
+  formatGhanaTime,
+  formatTimeIn,
+  ghanaDate,
+  ghanaTimeAgainst,
+  ghanaTimeZone,
+  ghanaWeekday,
+  sentAtOnceMs,
+  sentLater,
+  zoneOffsetMinutes,
+  type GhanaTimeAgainst,
+  type SentLater,
+} from './time.ts';
+export { bearingDegrees, distanceMetres, isLatLng, pinCapture, pinFixesNeeded, pinFixLimitM, type Fix, type LatLng, type PinCapture } from './geo.ts';
