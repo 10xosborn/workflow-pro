@@ -27,4 +27,5 @@ export {
 } from './project.ts';
 export { isRefusalCode, refusalCodes, type RefusalCode } from './refusals.ts';
 export { checkSetting, isSettingKey, settingKeys, settingSchemas, type SettingKey } from './settings.ts';
+export { allows, movesFrom, transitions, type Machine, type Transition, type TransitionActor } from './transitions.ts';
 export { formatGhanaDay, formatGhanaTime, formatTimeIn, ghanaTimeAgainst, ghanaTimeZone, zoneOffsetMinutes, type GhanaTimeAgainst } from './time.ts';

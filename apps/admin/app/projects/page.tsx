@@ -17,7 +17,7 @@ export default async function ProjectsPage() {
     ? await supabase
         .from("projects")
         .select(
-          "id, name, is_pilot, created_at, place:places(name, region), organization:organizations(name, org_members(role, status, created_at, profile:profiles(full_name))), crew_invites(id, status, expires_at, phone_e164, created_at), contracts(crew_invite_id, status)",
+          "id, name, is_pilot, created_at, place:places(name, region), organization:organizations(name, org_members(role, status, created_at, profile:profiles(full_name))), crew_invites(id, status, expires_at, phone_e164, created_at), contracts!contracts_project_id_fkey(crew_invite_id, status)",
         )
         .order("is_pilot", { ascending: false })
         .order("created_at", { ascending: false })

@@ -51,6 +51,66 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"capture_flags": {
+                  Row: {
+                    "approx_distance_m": number | null,"clock_skew_s": number | null,"created_at": string,"flags": (string)[],"subject": Database["public"]['Enums']["capture_subject"],"subject_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approx_distance_m"?: number | null,"clock_skew_s"?: number | null,"created_at"?: string,"flags"?: (string)[],"subject": Database["public"]['Enums']["capture_subject"],"subject_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "approx_distance_m"?: number | null,"clock_skew_s"?: number | null,"created_at"?: string,"flags"?: (string)[],"subject"?: Database["public"]['Enums']["capture_subject"],"subject_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"capture_review_transitions": {
+                  Row: {
+                    "actor": string,"command": string,"from_state": Database["public"]['Enums']["capture_review_status"],"to_state": Database["public"]['Enums']["capture_review_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor": string,"command": string,"from_state": Database["public"]['Enums']["capture_review_status"],"to_state": Database["public"]['Enums']["capture_review_status"]
+                  }
+                  Update: {
+                    "actor"?: string,"command"?: string,"from_state"?: Database["public"]['Enums']["capture_review_status"],"to_state"?: Database["public"]['Enums']["capture_review_status"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"check_ins": {
+                  Row: {
+                    "accuracy_m": number | null,"anchor_device_at": string | null,"anchor_server_at": string | null,"anchor_uptime_ms": number | null,"contract_id": string,"created_at": string,"device_at": string,"device_at_upload": string | null,"distance_m": number | null,"fix_at": string | null,"ghana_date": string,"id": string,"mocked": boolean | null,"out_device_at": string | null,"out_kind": Database["public"]['Enums']["check_out_kind"] | null,"out_received_at": string | null,"passed": boolean,"payload_hash": string,"photo_window_ends_at": string,"pin_version": number | null,"point": unknown,"project_id": string,"received_at": string,"review_status": Database["public"]['Enums']["capture_review_status"],"updated_at": string,"uptime_ms_capture": number | null,"uptime_ms_upload": number | null,"worker_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accuracy_m"?: number | null,"anchor_device_at"?: string | null,"anchor_server_at"?: string | null,"anchor_uptime_ms"?: number | null,"contract_id": string,"created_at"?: string,"device_at": string,"device_at_upload"?: string | null,"distance_m"?: number | null,"fix_at"?: string | null,"ghana_date": string,"id": string,"mocked"?: boolean | null,"out_device_at"?: string | null,"out_kind"?: Database["public"]['Enums']["check_out_kind"] | null,"out_received_at"?: string | null,"passed": boolean,"payload_hash": string,"photo_window_ends_at": string,"pin_version"?: number | null,"point"?: unknown,"project_id": string,"received_at"?: string,"review_status": Database["public"]['Enums']["capture_review_status"],"updated_at"?: string,"uptime_ms_capture"?: number | null,"uptime_ms_upload"?: number | null,"worker_id": string
+                  }
+                  Update: {
+                    "accuracy_m"?: number | null,"anchor_device_at"?: string | null,"anchor_server_at"?: string | null,"anchor_uptime_ms"?: number | null,"contract_id"?: string,"created_at"?: string,"device_at"?: string,"device_at_upload"?: string | null,"distance_m"?: number | null,"fix_at"?: string | null,"ghana_date"?: string,"id"?: string,"mocked"?: boolean | null,"out_device_at"?: string | null,"out_kind"?: Database["public"]['Enums']["check_out_kind"] | null,"out_received_at"?: string | null,"passed"?: boolean,"payload_hash"?: string,"photo_window_ends_at"?: string,"pin_version"?: number | null,"point"?: unknown,"project_id"?: string,"received_at"?: string,"review_status"?: Database["public"]['Enums']["capture_review_status"],"updated_at"?: string,"uptime_ms_capture"?: number | null,"uptime_ms_upload"?: number | null,"worker_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "check_ins_contract_id_fkey"
+      columns: ["contract_id"]
+isOneToOne: false
+      referencedRelation: "contracts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "check_ins_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "check_ins_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"consents": {
                   Row: {
                     "accepted_at": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["consent_kind"],"profile_id": string,"updated_at": string,"version": number,"withdrawn_at": string | null
@@ -273,6 +333,128 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"photo_spot_references": {
+                  Row: {
+                    "approved_by": string | null,"created_at": string,"id": string,"photo_id": string,"spot_id": string,"status": Database["public"]['Enums']["spot_reference_status"],"updated_at": string,"valid_from": string | null,"valid_to": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_by"?: string | null,"created_at"?: string,"id"?: string,"photo_id": string,"spot_id": string,"status"?: Database["public"]['Enums']["spot_reference_status"],"updated_at"?: string,"valid_from"?: string | null,"valid_to"?: string | null
+                  }
+                  Update: {
+                    "approved_by"?: string | null,"created_at"?: string,"id"?: string,"photo_id"?: string,"spot_id"?: string,"status"?: Database["public"]['Enums']["spot_reference_status"],"updated_at"?: string,"valid_from"?: string | null,"valid_to"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "photo_spot_references_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photo_spot_references_photo_id_fkey"
+      columns: ["photo_id"]
+isOneToOne: true
+      referencedRelation: "photos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photo_spot_references_spot_id_fkey"
+      columns: ["spot_id"]
+isOneToOne: false
+      referencedRelation: "photo_spots"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"photo_spot_transitions": {
+                  Row: {
+                    "actor": string,"command": string,"from_state": Database["public"]['Enums']["photo_spot_status"],"to_state": Database["public"]['Enums']["photo_spot_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor": string,"command": string,"from_state": Database["public"]['Enums']["photo_spot_status"],"to_state": Database["public"]['Enums']["photo_spot_status"]
+                  }
+                  Update: {
+                    "actor"?: string,"command"?: string,"from_state"?: Database["public"]['Enums']["photo_spot_status"],"to_state"?: Database["public"]['Enums']["photo_spot_status"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"photo_spots": {
+                  Row: {
+                    "approved_by": string | null,"created_at": string,"current_reference_id": string | null,"id": string,"name": string,"project_id": string,"proposed_by": string,"reason": string | null,"sort": number,"status": Database["public"]['Enums']["photo_spot_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approved_by"?: string | null,"created_at"?: string,"current_reference_id"?: string | null,"id"?: string,"name": string,"project_id": string,"proposed_by": string,"reason"?: string | null,"sort"?: number,"status"?: Database["public"]['Enums']["photo_spot_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "approved_by"?: string | null,"created_at"?: string,"current_reference_id"?: string | null,"id"?: string,"name"?: string,"project_id"?: string,"proposed_by"?: string,"reason"?: string | null,"sort"?: number,"status"?: Database["public"]['Enums']["photo_spot_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "photo_spots_approved_by_fkey"
+      columns: ["approved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photo_spots_current_reference_id_fkey"
+      columns: ["current_reference_id"]
+isOneToOne: false
+      referencedRelation: "photo_spot_references"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photo_spots_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photo_spots_proposed_by_fkey"
+      columns: ["proposed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"photos": {
+                  Row: {
+                    "anchor_device_at": string | null,"anchor_server_at": string | null,"anchor_uptime_ms": number | null,"bytes": number,"caption": string | null,"check_in_id": string,"completed_at": string | null,"contract_id": string,"created_at": string,"device_at": string,"device_at_upload": string | null,"ghana_date": string,"height": number,"id": string,"is_reference": boolean,"payload_hash": string,"payment_item_id": string | null,"project_id": string,"received_at": string,"review_status": Database["public"]['Enums']["capture_review_status"],"sha256": string,"spot_id": string | null,"storage_path": string,"updated_at": string,"upload_status": Database["public"]['Enums']["photo_upload_status"],"uptime_ms_capture": number | null,"uptime_ms_upload": number | null,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anchor_device_at"?: string | null,"anchor_server_at"?: string | null,"anchor_uptime_ms"?: number | null,"bytes": number,"caption"?: string | null,"check_in_id": string,"completed_at"?: string | null,"contract_id": string,"created_at"?: string,"device_at": string,"device_at_upload"?: string | null,"ghana_date": string,"height": number,"id": string,"is_reference"?: boolean,"payload_hash": string,"payment_item_id"?: string | null,"project_id": string,"received_at"?: string,"review_status"?: Database["public"]['Enums']["capture_review_status"],"sha256": string,"spot_id"?: string | null,"storage_path": string,"updated_at"?: string,"upload_status"?: Database["public"]['Enums']["photo_upload_status"],"uptime_ms_capture"?: number | null,"uptime_ms_upload"?: number | null,"width": number
+                  }
+                  Update: {
+                    "anchor_device_at"?: string | null,"anchor_server_at"?: string | null,"anchor_uptime_ms"?: number | null,"bytes"?: number,"caption"?: string | null,"check_in_id"?: string,"completed_at"?: string | null,"contract_id"?: string,"created_at"?: string,"device_at"?: string,"device_at_upload"?: string | null,"ghana_date"?: string,"height"?: number,"id"?: string,"is_reference"?: boolean,"payload_hash"?: string,"payment_item_id"?: string | null,"project_id"?: string,"received_at"?: string,"review_status"?: Database["public"]['Enums']["capture_review_status"],"sha256"?: string,"spot_id"?: string | null,"storage_path"?: string,"updated_at"?: string,"upload_status"?: Database["public"]['Enums']["photo_upload_status"],"uptime_ms_capture"?: number | null,"uptime_ms_upload"?: number | null,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "photos_check_in_id_fkey"
+      columns: ["check_in_id"]
+isOneToOne: false
+      referencedRelation: "check_ins"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photos_contract_id_fkey"
+      columns: ["contract_id"]
+isOneToOne: false
+      referencedRelation: "contracts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photos_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photos_spot_id_fkey"
+      columns: ["spot_id"]
+isOneToOne: false
+      referencedRelation: "photo_spots"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"places": {
                   Row: {
                     "created_at": string,"district": string | null,"geonames_id": number | null,"id": string,"kind": Database["public"]['Enums']["place_kind"],"name": string,"point": unknown,"population": number | null,"region": string
@@ -303,14 +485,14 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
-                    "address_text": string | null,"approx_point": unknown,"created_at": string,"created_by": string,"ghanapost_gps": string | null,"id": string,"is_pilot": boolean,"name": string,"org_id": string,"place_id": string | null,"start_date": string | null,"status": Database["public"]['Enums']["project_status"],"updated_at": string,"working_days": number,"working_hours_end": string,"working_hours_start": string
+                    "accuracy_threshold_m": number,"address_text": string | null,"approx_point": unknown,"created_at": string,"created_by": string,"geofence_m": number,"ghanapost_gps": string | null,"id": string,"is_pilot": boolean,"name": string,"org_id": string,"pin_version": number,"place_id": string | null,"site_lead_contract_id": string | null,"site_pin_accuracy_m": number | null,"site_pin_status": Database["public"]['Enums']["site_pin_status"],"site_point": unknown,"start_date": string | null,"status": Database["public"]['Enums']["project_status"],"updated_at": string,"working_days": number,"working_hours_end": string,"working_hours_start": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address_text"?: string | null,"approx_point"?: unknown,"created_at"?: string,"created_by": string,"ghanapost_gps"?: string | null,"id": string,"is_pilot"?: boolean,"name": string,"org_id": string,"place_id"?: string | null,"start_date"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string,"working_days": number,"working_hours_end": string,"working_hours_start": string
+                    "accuracy_threshold_m"?: number,"address_text"?: string | null,"approx_point"?: unknown,"created_at"?: string,"created_by": string,"geofence_m"?: number,"ghanapost_gps"?: string | null,"id": string,"is_pilot"?: boolean,"name": string,"org_id": string,"pin_version"?: number,"place_id"?: string | null,"site_lead_contract_id"?: string | null,"site_pin_accuracy_m"?: number | null,"site_pin_status"?: Database["public"]['Enums']["site_pin_status"],"site_point"?: unknown,"start_date"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string,"working_days": number,"working_hours_end": string,"working_hours_start": string
                   }
                   Update: {
-                    "address_text"?: string | null,"approx_point"?: unknown,"created_at"?: string,"created_by"?: string,"ghanapost_gps"?: string | null,"id"?: string,"is_pilot"?: boolean,"name"?: string,"org_id"?: string,"place_id"?: string | null,"start_date"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string,"working_days"?: number,"working_hours_end"?: string,"working_hours_start"?: string
+                    "accuracy_threshold_m"?: number,"address_text"?: string | null,"approx_point"?: unknown,"created_at"?: string,"created_by"?: string,"geofence_m"?: number,"ghanapost_gps"?: string | null,"id"?: string,"is_pilot"?: boolean,"name"?: string,"org_id"?: string,"pin_version"?: number,"place_id"?: string | null,"site_lead_contract_id"?: string | null,"site_pin_accuracy_m"?: number | null,"site_pin_status"?: Database["public"]['Enums']["site_pin_status"],"site_point"?: unknown,"start_date"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string,"working_days"?: number,"working_hours_end"?: string,"working_hours_start"?: string
                   }
                   Relationships: [
                     {
@@ -330,6 +512,12 @@ isOneToOne: false
       columns: ["place_id"]
 isOneToOne: false
       referencedRelation: "places"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "projects_site_lead_contract_id_fkey"
+      columns: ["site_lead_contract_id"]
+isOneToOne: false
+      referencedRelation: "contracts"
       referencedColumns: ["id"]
     }
                   ]
@@ -381,6 +569,64 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"review_item_transitions": {
+                  Row: {
+                    "actor": string,"command": string,"from_state": Database["public"]['Enums']["review_item_status"],"to_state": Database["public"]['Enums']["review_item_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor": string,"command": string,"from_state": Database["public"]['Enums']["review_item_status"],"to_state": Database["public"]['Enums']["review_item_status"]
+                  }
+                  Update: {
+                    "actor"?: string,"command"?: string,"from_state"?: Database["public"]['Enums']["review_item_status"],"to_state"?: Database["public"]['Enums']["review_item_status"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"review_items": {
+                  Row: {
+                    "check_in_id": string | null,"contract_id": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"id": string,"photo_id": string | null,"project_id": string,"reasons": (string)[],"status": Database["public"]['Enums']["review_item_status"],"subject": Database["public"]['Enums']["capture_subject"],"updated_at": string,"version": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "check_in_id"?: string | null,"contract_id": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"photo_id"?: string | null,"project_id": string,"reasons": (string)[],"status"?: Database["public"]['Enums']["review_item_status"],"subject": Database["public"]['Enums']["capture_subject"],"updated_at"?: string,"version"?: number
+                  }
+                  Update: {
+                    "check_in_id"?: string | null,"contract_id"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"id"?: string,"photo_id"?: string | null,"project_id"?: string,"reasons"?: (string)[],"status"?: Database["public"]['Enums']["review_item_status"],"subject"?: Database["public"]['Enums']["capture_subject"],"updated_at"?: string,"version"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "review_items_check_in_id_fkey"
+      columns: ["check_in_id"]
+isOneToOne: false
+      referencedRelation: "check_ins"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_items_contract_id_fkey"
+      columns: ["contract_id"]
+isOneToOne: false
+      referencedRelation: "contracts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_items_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_items_photo_id_fkey"
+      columns: ["photo_id"]
+isOneToOne: false
+      referencedRelation: "photos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_items_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"settings": {
                   Row: {
                     "created_at": string,"key": string,"public": boolean,"updated_at": string,"updated_by": string | null,"value": NonNullable<Json>
@@ -400,6 +646,72 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"site_pin_changes": {
+                  Row: {
+                    "accuracy_m": number | null,"confirmed_by": string | null,"created_at": string,"fix_count": number | null,"id": string,"method": Database["public"]['Enums']["pin_method"],"new_point": unknown,"old_point": unknown,"pin_version": number,"project_id": string,"proposed_by": string | null,"reason": string | null,"rejected_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accuracy_m"?: number | null,"confirmed_by"?: string | null,"created_at"?: string,"fix_count"?: number | null,"id"?: string,"method": Database["public"]['Enums']["pin_method"],"new_point"?: unknown,"old_point"?: unknown,"pin_version": number,"project_id": string,"proposed_by"?: string | null,"reason"?: string | null,"rejected_by"?: string | null
+                  }
+                  Update: {
+                    "accuracy_m"?: number | null,"confirmed_by"?: string | null,"created_at"?: string,"fix_count"?: number | null,"id"?: string,"method"?: Database["public"]['Enums']["pin_method"],"new_point"?: unknown,"old_point"?: unknown,"pin_version"?: number,"project_id"?: string,"proposed_by"?: string | null,"reason"?: string | null,"rejected_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_pin_changes_confirmed_by_fkey"
+      columns: ["confirmed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_pin_changes_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_pin_changes_proposed_by_fkey"
+      columns: ["proposed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_pin_changes_rejected_by_fkey"
+      columns: ["rejected_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"site_pin_transitions": {
+                  Row: {
+                    "actor": string,"command": string,"from_state": Database["public"]['Enums']["site_pin_status"],"to_state": Database["public"]['Enums']["site_pin_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor": string,"command": string,"from_state": Database["public"]['Enums']["site_pin_status"],"to_state": Database["public"]['Enums']["site_pin_status"]
+                  }
+                  Update: {
+                    "actor"?: string,"command"?: string,"from_state"?: Database["public"]['Enums']["site_pin_status"],"to_state"?: Database["public"]['Enums']["site_pin_status"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"spot_reference_transitions": {
+                  Row: {
+                    "actor": string,"command": string,"from_state": Database["public"]['Enums']["spot_reference_status"],"to_state": Database["public"]['Enums']["spot_reference_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor": string,"command": string,"from_state": Database["public"]['Enums']["spot_reference_status"],"to_state": Database["public"]['Enums']["spot_reference_status"]
+                  }
+                  Update: {
+                    "actor"?: string,"command"?: string,"from_state"?: Database["public"]['Enums']["spot_reference_status"],"to_state"?: Database["public"]['Enums']["spot_reference_status"]
+                  }
+                  Relationships: [
+                    
                   ]
                 },"trades": {
                   Row: {
@@ -490,16 +802,23 @@ isOneToOne: false
       } },
 "create_project":
 { Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string,"p_your_name"?: string }; Returns: {
-              "address_text": string | null,
+              "accuracy_threshold_m": number,
+"address_text": string | null,
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
 "is_pilot": boolean,
 "name": string,
 "org_id": string,
+"pin_version": number,
 "place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
 "start_date": string | null,
 "status": Database["public"]['Enums']["project_status"],
 "updated_at": string,
@@ -664,16 +983,23 @@ isOneToOne: false
                            },
 "set_project_pilot":
 { Args: { "p_id": string,"p_is_pilot": boolean }; Returns: {
-              "address_text": string | null,
+              "accuracy_threshold_m": number,
+"address_text": string | null,
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
 "is_pilot": boolean,
 "name": string,
 "org_id": string,
+"pin_version": number,
 "place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
 "start_date": string | null,
 "status": Database["public"]['Enums']["project_status"],
 "updated_at": string,
@@ -717,16 +1043,23 @@ isOneToOne: false
                            },
 "update_project":
 { Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string }; Returns: {
-              "address_text": string | null,
+              "accuracy_threshold_m": number,
+"address_text": string | null,
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
 "is_pilot": boolean,
 "name": string,
 "org_id": string,
+"pin_version": number,
 "place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
 "start_date": string | null,
 "status": Database["public"]['Enums']["project_status"],
 "updated_at": string,
@@ -772,7 +1105,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "app_role": "worker"|"employer","audit_actor_kind": "user"|"admin"|"system","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","contract_mode": "standard"|"pilot","contract_origin": "offer"|"pilot_record","contract_status": "draft"|"awaiting_signatures"|"active"|"completed"|"terminated"|"voided","crew_invite_status": "sent"|"confirmed"|"declined"|"withdrawn"|"expired","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","org_member_status": "invited"|"active"|"removed","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","pay_basis": "daily"|"weekly"|"monthly"|"fixed","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed"
+            "app_role": "worker"|"employer","audit_actor_kind": "user"|"admin"|"system","capture_review_status": "none"|"held"|"accepted"|"kept_flagged"|"rejected","capture_subject": "check_in"|"photo","check_out_kind": "manual"|"auto_end_of_hours"|"auto_12h","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","contract_mode": "standard"|"pilot","contract_origin": "offer"|"pilot_record","contract_status": "draft"|"awaiting_signatures"|"active"|"completed"|"terminated"|"voided","crew_invite_status": "sent"|"confirmed"|"declined"|"withdrawn"|"expired","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","org_member_status": "invited"|"active"|"removed","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","pay_basis": "daily"|"weekly"|"monthly"|"fixed","photo_spot_status": "proposed"|"live"|"rejected"|"retired","photo_upload_status": "pending"|"complete","pin_method": "gps"|"map"|"ghanapost","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed","review_item_status": "open"|"accepted"|"kept_flagged"|"rejected","site_pin_status": "none"|"proposed"|"confirmed","spot_reference_status": "proposed"|"approved"|"rejected"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -888,7 +1221,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["worker", "employer"],"audit_actor_kind": ["user", "admin", "system"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"contract_mode": ["standard", "pilot"],"contract_origin": ["offer", "pilot_record"],"contract_status": ["draft", "awaiting_signatures", "active", "completed", "terminated", "voided"],"crew_invite_status": ["sent", "confirmed", "declined", "withdrawn", "expired"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"org_member_status": ["invited", "active", "removed"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"pay_basis": ["daily", "weekly", "monthly", "fixed"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"]
+            "app_role": ["worker", "employer"],"audit_actor_kind": ["user", "admin", "system"],"capture_review_status": ["none", "held", "accepted", "kept_flagged", "rejected"],"capture_subject": ["check_in", "photo"],"check_out_kind": ["manual", "auto_end_of_hours", "auto_12h"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"contract_mode": ["standard", "pilot"],"contract_origin": ["offer", "pilot_record"],"contract_status": ["draft", "awaiting_signatures", "active", "completed", "terminated", "voided"],"crew_invite_status": ["sent", "confirmed", "declined", "withdrawn", "expired"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"org_member_status": ["invited", "active", "removed"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"pay_basis": ["daily", "weekly", "monthly", "fixed"],"photo_spot_status": ["proposed", "live", "rejected", "retired"],"photo_upload_status": ["pending", "complete"],"pin_method": ["gps", "map", "ghanapost"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"],"review_item_status": ["open", "accepted", "kept_flagged", "rejected"],"site_pin_status": ["none", "proposed", "confirmed"],"spot_reference_status": ["proposed", "approved", "rejected"]
           }
         }
 } as const
