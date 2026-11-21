@@ -53,14 +53,14 @@ isOneToOne: false
                   ]
                 },"capture_flags": {
                   Row: {
-                    "approx_distance_m": number | null,"clock_skew_s": number | null,"created_at": string,"flags": (string)[],"subject": Database["public"]['Enums']["capture_subject"],"subject_id": string,"updated_at": string
+                    "approx_distance_m": number | null,"clock_skew_s": number | null,"created_at": string,"device_model": string | null,"flags": (string)[],"subject": Database["public"]['Enums']["capture_subject"],"subject_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approx_distance_m"?: number | null,"clock_skew_s"?: number | null,"created_at"?: string,"flags"?: (string)[],"subject": Database["public"]['Enums']["capture_subject"],"subject_id": string,"updated_at"?: string
+                    "approx_distance_m"?: number | null,"clock_skew_s"?: number | null,"created_at"?: string,"device_model"?: string | null,"flags"?: (string)[],"subject": Database["public"]['Enums']["capture_subject"],"subject_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "approx_distance_m"?: number | null,"clock_skew_s"?: number | null,"created_at"?: string,"flags"?: (string)[],"subject"?: Database["public"]['Enums']["capture_subject"],"subject_id"?: string,"updated_at"?: string
+                    "approx_distance_m"?: number | null,"clock_skew_s"?: number | null,"created_at"?: string,"device_model"?: string | null,"flags"?: (string)[],"subject"?: Database["public"]['Enums']["capture_subject"],"subject_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -81,14 +81,14 @@ isOneToOne: false
                   ]
                 },"check_ins": {
                   Row: {
-                    "accuracy_m": number | null,"anchor_device_at": string | null,"anchor_server_at": string | null,"anchor_uptime_ms": number | null,"contract_id": string,"created_at": string,"device_at": string,"device_at_upload": string | null,"distance_m": number | null,"fix_at": string | null,"ghana_date": string,"id": string,"mocked": boolean | null,"out_device_at": string | null,"out_kind": Database["public"]['Enums']["check_out_kind"] | null,"out_received_at": string | null,"passed": boolean,"payload_hash": string,"photo_window_ends_at": string,"pin_version": number | null,"point": unknown,"project_id": string,"received_at": string,"review_status": Database["public"]['Enums']["capture_review_status"],"updated_at": string,"uptime_ms_capture": number | null,"uptime_ms_upload": number | null,"worker_id": string
+                    "accuracy_m": number | null,"anchor_device_at": string | null,"anchor_server_at": string | null,"anchor_uptime_ms": number | null,"contract_id": string,"created_at": string,"device_at": string,"device_at_upload": string | null,"distance_m": number | null,"fix_at": string | null,"ghana_date": string,"id": string,"mocked": boolean | null,"out_device_at": string | null,"out_kind": Database["public"]['Enums']["check_out_kind"] | null,"out_received_at": string | null,"passed": boolean,"payload_hash": string,"photo_window_ends_at": string,"pin_method": Database["public"]['Enums']["pin_method"] | null,"pin_status": Database["public"]['Enums']["site_pin_status"] | null,"pin_version": number | null,"point": unknown,"project_id": string,"received_at": string,"review_status": Database["public"]['Enums']["capture_review_status"],"updated_at": string,"uptime_ms_capture": number | null,"uptime_ms_upload": number | null,"worker_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accuracy_m"?: number | null,"anchor_device_at"?: string | null,"anchor_server_at"?: string | null,"anchor_uptime_ms"?: number | null,"contract_id": string,"created_at"?: string,"device_at": string,"device_at_upload"?: string | null,"distance_m"?: number | null,"fix_at"?: string | null,"ghana_date": string,"id": string,"mocked"?: boolean | null,"out_device_at"?: string | null,"out_kind"?: Database["public"]['Enums']["check_out_kind"] | null,"out_received_at"?: string | null,"passed": boolean,"payload_hash": string,"photo_window_ends_at": string,"pin_version"?: number | null,"point"?: unknown,"project_id": string,"received_at"?: string,"review_status": Database["public"]['Enums']["capture_review_status"],"updated_at"?: string,"uptime_ms_capture"?: number | null,"uptime_ms_upload"?: number | null,"worker_id": string
+                    "accuracy_m"?: number | null,"anchor_device_at"?: string | null,"anchor_server_at"?: string | null,"anchor_uptime_ms"?: number | null,"contract_id": string,"created_at"?: string,"device_at": string,"device_at_upload"?: string | null,"distance_m"?: number | null,"fix_at"?: string | null,"ghana_date": string,"id": string,"mocked"?: boolean | null,"out_device_at"?: string | null,"out_kind"?: Database["public"]['Enums']["check_out_kind"] | null,"out_received_at"?: string | null,"passed": boolean,"payload_hash": string,"photo_window_ends_at": string,"pin_method"?: Database["public"]['Enums']["pin_method"] | null,"pin_status"?: Database["public"]['Enums']["site_pin_status"] | null,"pin_version"?: number | null,"point"?: unknown,"project_id": string,"received_at"?: string,"review_status": Database["public"]['Enums']["capture_review_status"],"updated_at"?: string,"uptime_ms_capture"?: number | null,"uptime_ms_upload"?: number | null,"worker_id": string
                   }
                   Update: {
-                    "accuracy_m"?: number | null,"anchor_device_at"?: string | null,"anchor_server_at"?: string | null,"anchor_uptime_ms"?: number | null,"contract_id"?: string,"created_at"?: string,"device_at"?: string,"device_at_upload"?: string | null,"distance_m"?: number | null,"fix_at"?: string | null,"ghana_date"?: string,"id"?: string,"mocked"?: boolean | null,"out_device_at"?: string | null,"out_kind"?: Database["public"]['Enums']["check_out_kind"] | null,"out_received_at"?: string | null,"passed"?: boolean,"payload_hash"?: string,"photo_window_ends_at"?: string,"pin_version"?: number | null,"point"?: unknown,"project_id"?: string,"received_at"?: string,"review_status"?: Database["public"]['Enums']["capture_review_status"],"updated_at"?: string,"uptime_ms_capture"?: number | null,"uptime_ms_upload"?: number | null,"worker_id"?: string
+                    "accuracy_m"?: number | null,"anchor_device_at"?: string | null,"anchor_server_at"?: string | null,"anchor_uptime_ms"?: number | null,"contract_id"?: string,"created_at"?: string,"device_at"?: string,"device_at_upload"?: string | null,"distance_m"?: number | null,"fix_at"?: string | null,"ghana_date"?: string,"id"?: string,"mocked"?: boolean | null,"out_device_at"?: string | null,"out_kind"?: Database["public"]['Enums']["check_out_kind"] | null,"out_received_at"?: string | null,"passed"?: boolean,"payload_hash"?: string,"photo_window_ends_at"?: string,"pin_method"?: Database["public"]['Enums']["pin_method"] | null,"pin_status"?: Database["public"]['Enums']["site_pin_status"] | null,"pin_version"?: number | null,"point"?: unknown,"project_id"?: string,"received_at"?: string,"review_status"?: Database["public"]['Enums']["capture_review_status"],"updated_at"?: string,"uptime_ms_capture"?: number | null,"uptime_ms_upload"?: number | null,"worker_id"?: string
                   }
                   Relationships: [
                     {
@@ -1057,6 +1057,16 @@ isOneToOne: false
 "public_settings":
 { Args: Record<PropertyKey, never>; Returns: {
               "key": string,"value": Json
+            }[]
+                           },
+"record_check_in":
+{ Args: { "p_accuracy_m": number,"p_anchor_device_at": string,"p_anchor_server_at": string,"p_anchor_uptime_ms": number,"p_contract_id": string,"p_device_at": string,"p_device_at_upload": string,"p_device_model": string,"p_fix_at": string,"p_id": string,"p_lat": number,"p_lng": number,"p_mocked": boolean,"p_uptime_ms_capture": number,"p_uptime_ms_upload": number }; Returns: {
+              "accuracy_m": number,"clock_minutes_out": number,"contract_id": string,"device_at": string,"distance_m": number,"ghana_date": string,"id": string,"notices": (string)[],"out_device_at": string,"out_kind": Database["public"]['Enums']["check_out_kind"],"out_received_at": string,"passed": boolean,"photo_window_ends_at": string,"pin_method": Database["public"]['Enums']["pin_method"],"pin_status": Database["public"]['Enums']["site_pin_status"],"pin_version": number,"project_id": string,"received_at": string,"review_status": Database["public"]['Enums']["capture_review_status"]
+            }[]
+                           },
+"record_check_out":
+{ Args: { "p_command_id": string,"p_device_at": string,"p_id": string }; Returns: {
+              "accuracy_m": number,"clock_minutes_out": number,"contract_id": string,"device_at": string,"distance_m": number,"ghana_date": string,"id": string,"notices": (string)[],"out_device_at": string,"out_kind": Database["public"]['Enums']["check_out_kind"],"out_received_at": string,"passed": boolean,"photo_window_ends_at": string,"pin_method": Database["public"]['Enums']["pin_method"],"pin_status": Database["public"]['Enums']["site_pin_status"],"pin_version": number,"project_id": string,"received_at": string,"review_status": Database["public"]['Enums']["capture_review_status"]
             }[]
                            },
 "record_failed_pin_capture":

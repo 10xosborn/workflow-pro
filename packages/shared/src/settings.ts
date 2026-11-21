@@ -23,7 +23,11 @@ export const settingSchemas = {
   /** "Far from the site": from a point placed by hand, and from a town's or an area's centre (section 9.2). */
   far_from_site_m: metres(100, 50_000),
   far_from_site_place_m: metres(100, 50_000),
-  /** The lenient first week (SR-70; the owner's answer P3-2): its length, and the labels it measures against. */
+  /**
+   * The lenient first week (SR-70; the owner's answer P3-2): its first day (null: the first pilot
+   * contract's start date), its length, and the labels it measures against.
+   */
+  lenient_week_start: z.iso.date().nullable(),
   lenient_week_days: z.int().min(1).max(28),
   lenient_label_geofence_m: metres(20, 2000),
   lenient_label_accuracy_m: metres(5, 500),

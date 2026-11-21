@@ -202,6 +202,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** D-NATIVE; pilot review data
 
+### Offline captures from before a contract ended
+**What:** Decide whether a check-in captured while its contract was active, but sent after the admin's `end_contract`, is taken (judged by its capture time against `ended_at`) or refused as now, and build the answer with its photos.
+**Why:** `record_check_in` refuses any check-in on a contract that isn't active (`contract_not_live`), so a last offline day that syncs after the contract ends lands in "Not accepted" with its evidence.
+**Context:** P3 step 3 (`supabase/migrations/20261121090300_check_ins.sql`). Section 5.10 judges windows by capture time but doesn't say what happens after a contract ends; P4 settles what an ended contract's last pay week counts. A capture's clock is the phone's, so a taken one still passes every time rule.
+**Effort:** S
+**Priority:** P2
+**Depends on:** P4 (the last pay week of an ended contract)
+
 ### Materialised candidate table
 **What:** Move matching scores to a materialised candidate table refreshed on change.
 **Why:** On-read scoring costs more as the marketplace grows.

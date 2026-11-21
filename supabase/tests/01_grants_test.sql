@@ -44,6 +44,8 @@ insert into allowed_functions values
   ('public.project_crew(p_project_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.propose_site_pin(p_id uuid, p_expected_version integer, p_command_id uuid, p_lat double precision, p_lng double precision, p_accuracy_m numeric, p_fix_count smallint) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.public_settings() definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.record_check_in(p_id uuid, p_contract_id uuid, p_device_at timestamp with time zone, p_fix_at timestamp with time zone, p_lat double precision, p_lng double precision, p_accuracy_m numeric, p_mocked boolean, p_uptime_ms_capture bigint, p_uptime_ms_upload bigint, p_device_at_upload timestamp with time zone, p_anchor_server_at timestamp with time zone, p_anchor_device_at timestamp with time zone, p_anchor_uptime_ms bigint, p_device_model text) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.record_check_out(p_id uuid, p_command_id uuid, p_device_at timestamp with time zone) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.record_failed_pin_capture(p_id uuid, p_command_id uuid, p_accuracy_m numeric, p_fix_count smallint) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.record_job_run(p_job text, p_started_at timestamp with time zone, p_ok boolean, p_counts jsonb, p_error_code text) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.redeem_dispatch_token(p_token text, p_function text) definer=true config={"search_path=\"\""} callers={service_role}'),

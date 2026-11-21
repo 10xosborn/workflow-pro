@@ -46,6 +46,11 @@ export const messages: Record<string, Lines> = {
   'site_pin.rejected': {
     push: () => ({ title: 'Site update', body: 'The site pin was turned down. Open WorkFlow Pro to see why and try again.' }),
   },
+  // A check-in or photo was held for review (P3; section 11): the worker who took it. Which one, and
+  // why, shows in the app.
+  'capture.held': {
+    push: () => ({ title: 'Waiting for review', body: 'A check-in or photo will be checked before it counts. Open WorkFlow Pro to see which.' }),
+  },
   // A crew member withdrew location or photo consent (P3; section 11): the client's owners and admins.
   'consent.withdrawn': {
     push: () => ({ title: 'Crew update', body: 'A crew member changed what they share. Open your project to see who.' }),

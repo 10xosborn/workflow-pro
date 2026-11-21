@@ -67,8 +67,8 @@ select is(
   'a signed-in user reads no settings rows directly'
 );
 select is(
-  pg_temp.as_admin($$ select 1 from public.settings where key like 'lenient%' $$),
-  'ok 3',
+  pg_temp.as_admin($$ select 1 from public.settings $$),
+  'ok ' || (select count(*) from public.settings),
   'the admin reads every row'
 );
 select is(
