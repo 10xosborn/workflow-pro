@@ -1,10 +1,11 @@
--- Check-ins, check-outs and the rules that judge them (supabase/migrations/20261121090300_check_ins.sql;
--- P3 build sheet, step 3; PLAN.md sections 5.10, 9.2 and 14). Each time rule runs over one table of
+-- Check-ins, check-outs and the rules that judge them (supabase/migrations/20261121090300_check_ins.sql,
+-- and 20261122090000_late_check_ins.sql for check-ins that arrive after their day; P3 build sheet,
+-- steps 3 and 6; PLAN.md sections 5.10, 9.2 and 14). Each time rule runs over one table of
 -- vectors, then record_check_in and record_check_out run end to end. Times are Ghana time, which is
 -- UTC all year.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(72);
+select plan(79);
 
 -- As in 12_crew_test.sql: one statement as a Data API role, returning 'ok <rows>', a refusal code or
 -- a SQLSTATE.
@@ -610,6 +611,33 @@ select is(pg_temp.check_out('a2', 'b2000000-0000-4000-8000-000000000008', '2026-
 do $$ begin perform pg_temp.done(pg_temp.check_in('a3', 'b2000000-0000-4000-8000-000000000009', (select x from ct), 'site+18', 6, pg_temp.online('2026-12-07 07:05:00+00'))); end $$;
 select is(pg_temp.check_out('a3', 'b2000000-0000-4000-8000-000000000009', '2026-12-07 07:00+00', '2026-12-07 07:10+00'),
   'capture_invalid', 'a check-out from before its check-in is refused');
+
+-- 13. Check-ins that arrive after their day (20261122090000_late_check_ins.sql). The one above, left
+-- open, has a window that ended at 16:00 on 7 Dec; checkins_autoclose never ran in this test.
+select is(pg_temp.check_in('a3', 'b2000000-0000-4000-8000-000000000010', (select x from ct), 'site+18', 6, pg_temp.online('2026-12-08 07:05:00+00')),
+  'ok 1', 'a check-in the day after one left open is recorded');
+select is(
+  (select row(out_kind, out_device_at, out_received_at)::text from public.check_ins where id = 'b2000000-0000-4000-8000-000000000009'),
+  row('auto_end_of_hours', '2026-12-07 16:00+00'::timestamptz, '2026-12-08 07:05:03+00'::timestamptz)::text,
+  'and the one left open closes at the end of its working day, as the job would have closed it'
+);
+-- Taken offline on Thursday 26 Nov, with the clock right all along, and sent on 8 Dec.
+select is(pg_temp.check_in('a3', 'b2000000-0000-4000-8000-000000000011', (select x from ct), 'site+18', 6,
+    pg_temp.t('2026-11-26 07:05:00+00', '2026-12-08 10:00:00+00', 10000000, 1057300000, '2026-12-08 10:00:00+00',
+              '2026-11-26 07:00:00+00', '2026-11-26 07:00:00+00', 9700000)),
+  'ok 1', 'a check-in sent long after its day is recorded while another is open');
+select is(
+  (select row(out_kind, out_device_at, out_received_at, review_status)::text from public.check_ins where id = 'b2000000-0000-4000-8000-000000000011'),
+  row('auto_end_of_hours', '2026-11-26 16:00+00'::timestamptz, '2026-12-08 10:00+00'::timestamptz, 'held')::text,
+  'closed at once at the end of its own working day, and held, as every late capture is'
+);
+select is((select array_agg(id) from public.check_ins where contract_id = (select x from ct) and out_kind is null),
+  array['b2000000-0000-4000-8000-000000000010'::uuid], 'the check-in open now stays the only open one');
+do $$ begin perform pg_temp.done(pg_temp.check_out('a3', 'b2000000-0000-4000-8000-000000000011', '2026-11-26 15:00+00', '2026-12-08 10:00:05+00')); end $$;
+select is((select row(out_kind, out_device_at)::text from public.check_ins where id = 'b2000000-0000-4000-8000-000000000011'),
+  row('manual', '2026-11-26 15:00+00'::timestamptz)::text, 'its check-out by hand, sent after it, replaces the automatic one');
+select is(pg_temp.check_in('a3', 'b2000000-0000-4000-8000-000000000012', (select x from ct), 'site+18', 6, pg_temp.online('2026-12-08 11:00:00+00')),
+  'check_in_open', 'a second check-in while one is open, its window not yet ended, is still refused');
 
 select * from finish();
 rollback;
