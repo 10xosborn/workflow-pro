@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -39,15 +40,21 @@ export type AccountScreenProps = {
   onOpenDocument?: (kind: DocumentKind) => void;
   /** Location and photo consent (SR-39). */
   onOpenConsents?: () => void;
+  /** Check-ins, check-outs and photos still on this phone: waiting to send, and not accepted (section 12). */
+  sending?: { waiting: number; notAccepted: number };
+  onOpenSending?: () => void;
   onDeleteAccount?: () => void;
   /** The role's tabs, once it has more than one screen to move between (P2). */
   tabs?: TabItem[];
 };
 
 /** The signed-in person's account (P1 sign-in): who they are signed in as, the role switch and sign-out. */
-export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, onSignOut, onOpenDocument, onOpenConsents, onDeleteAccount, tabs }: AccountScreenProps) {
+export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, onSignOut, onOpenDocument, onOpenConsents, sending, onOpenSending, onDeleteAccount, tabs }: AccountScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  // Signing out with commands still to send warns first: they stay for this account (SR-60).
+  const [warning, setWarning] = useState(false);
+  const waiting = sending?.waiting ?? 0;
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
@@ -77,9 +84,30 @@ export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, on
                     disabled={offline}
                   />
                 ) : null}
-                {onSignOut ? <Button label={t('account.signOut')} onPress={onSignOut} loading={view.signingOut} /> : null}
+                {onSignOut && warning && waiting > 0 ? (
+                  <View style={styles.warning}>
+                    <Text variant="body-strong">{t('account.signOutWaiting', { count: waiting })}</Text>
+                    <Button label={t('account.signOutAnyway')} onPress={onSignOut} loading={view.signingOut} />
+                    <TextLink label={t('account.staySignedIn')} onPress={() => setWarning(false)} />
+                  </View>
+                ) : onSignOut ? (
+                  <Button label={t('account.signOut')} onPress={waiting > 0 ? () => setWarning(true) : onSignOut} loading={view.signingOut} />
+                ) : null}
                 {view.error ? <FormError message={view.error} /> : null}
               </View>
+              {onOpenSending && sending && (sending.waiting > 0 || sending.notAccepted > 0) ? (
+                <Section title={t('account.sending')}>
+                  <View style={styles.links}>
+                    {sending.notAccepted > 0 ? <FormError message={t('account.notAccepted', { count: sending.notAccepted })} /> : null}
+                    {sending.waiting > 0 ? (
+                      <Text variant="body" color="ink-secondary">
+                        {t('account.waiting', { count: sending.waiting })}
+                      </Text>
+                    ) : null}
+                    <TextLink label={t('account.openSending')} onPress={onOpenSending} />
+                  </View>
+                </Section>
+              ) : null}
               {onOpenConsents ? (
                 <Section title={t('account.consents')}>
                   <TextLink label={t('account.openConsents')} onPress={onOpenConsents} />
@@ -114,4 +142,5 @@ const styles = StyleSheet.create({
   facts: { gap: spacing.xs },
   actions: { gap: spacing.md },
   links: { gap: spacing.sm },
+  warning: { gap: spacing.md },
 });

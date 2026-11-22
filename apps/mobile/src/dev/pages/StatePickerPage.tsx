@@ -10,6 +10,7 @@ import { checkInStates } from '@/dev/fixtures/check-in';
 import { clientProjectStates } from '@/dev/fixtures/client-project';
 import { myWorkStates } from '@/dev/fixtures/my-work';
 import { projectStates } from '@/dev/fixtures/projects';
+import { sendingStates } from '@/dev/fixtures/sending';
 import { signInStates } from '@/dev/fixtures/sign-in';
 import { spotCameraStates } from '@/dev/fixtures/spot-camera';
 import { spotSeriesStates } from '@/dev/fixtures/spot-series';
@@ -76,6 +77,11 @@ export default function StatePickerPage() {
         <Section title={sample.picker.spotCamera}>
           {Object.keys(spotCameraStates).map((state) => (
             <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/spot-camera', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.sending}>
+          {Object.keys(sendingStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/sending', params: { state } })} />
           ))}
         </Section>
         <Section title={sample.picker.spotSeries}>

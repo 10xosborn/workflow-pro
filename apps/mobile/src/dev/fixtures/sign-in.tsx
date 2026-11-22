@@ -117,10 +117,12 @@ const setup = (view: Parameters<typeof SetupScreen>[0]['view'], offline = false)
   />
 );
 
-const account = (view: Parameters<typeof AccountScreen>[0]['view'], offline = false) => (go: Go) => (
+const account = (view: Parameters<typeof AccountScreen>[0]['view'], offline = false, sending = { waiting: 0, notAccepted: 0 }) => (go: Go) => (
   <AccountScreen
     view={view}
     offline={offline}
+    sending={sending}
+    onOpenSending={() => go('account-worker')}
     onRetry={() => go('account-worker')}
     onSwitchRole={(role) => go(role === 'worker' ? 'account-worker' : 'account-employer')}
     onSignOut={() => go('welcome-none')}
@@ -234,6 +236,7 @@ export const signInStates = {
   'account-loading': account({ status: 'loading' }),
   'account-error': account({ status: 'error', message: t('account.loadFailed') }),
   'account-offline': account({ ...ready, role: 'worker' }, true),
+  'account-sending': account({ ...ready, role: 'worker' }, false, { waiting: 3, notAccepted: 1 }),
 
   'consents-on': consentsScreen({ status: 'ready', consents: { location: consent(true), photos: consent(true) } }),
   'consents-location-off': consentsScreen({ status: 'ready', consents: { location: consent(false), photos: consent(true) } }),

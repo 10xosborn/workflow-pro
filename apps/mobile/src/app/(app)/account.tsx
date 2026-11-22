@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AccountScreen, type AccountView } from '@/features/account/AccountScreen';
 import { failureKey } from '@/features/account/failures';
 import { useAccount, useSignOut, useSwitchRole } from '@/features/account/queries';
+import { useOutbox } from '@/features/outbox/OutboxProvider';
 import { useSession } from '@/lib/session';
 import { useRoleTabs } from '@/lib/tabs';
 import { useOnline } from '@/lib/use-online';
@@ -24,6 +25,7 @@ function Account({ userId }: { userId: string }) {
   const switchRole = useSwitchRole(userId);
   const signOut = useSignOut();
   const tabs = useRoleTabs(account.data?.profile.active_role, 'account');
+  const outbox = useOutbox();
 
   const profile = account.data?.profile;
   let view: AccountView;
@@ -52,6 +54,8 @@ function Account({ userId }: { userId: string }) {
       onSignOut={() => signOut.mutate()}
       onOpenDocument={(kind) => router.push({ pathname: '/legal/[document]', params: { document: kind } })}
       onOpenConsents={() => router.push('/settings/consents')}
+      sending={{ waiting: outbox.waiting.length, notAccepted: outbox.notAccepted.length }}
+      onOpenSending={() => router.push('/sending')}
       onDeleteAccount={() => router.push('/delete-account')}
       tabs={tabs}
     />

@@ -9,6 +9,7 @@ import { Banner } from '@/components/Banner';
 import { Block } from '@/components/Block';
 import { Button, TextLink } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
+import { FormError } from '@/components/FormError';
 import { MasonsLine } from '@/components/MasonsLine';
 import { Money } from '@/components/Money';
 import { RowSkeleton } from '@/components/RowSkeleton';
@@ -42,6 +43,9 @@ export type WorkerContractScreenProps = {
   onCheckOut?: () => void;
   onAnswerPayment?: (promptId: string, answer: PaymentAnswer) => void;
   onRetry?: () => void;
+  /** Check-ins, check-outs and photos the server didn't accept, kept on the phone with the reason (section 12). */
+  notAccepted?: number;
+  onOpenSending?: () => void;
 };
 
 /**
@@ -87,6 +91,14 @@ export function WorkerContractScreen(props: WorkerContractScreenProps) {
         />
         <View style={styles.body}>
           {notice ? <Banner message={notice} testID="work-notice" /> : null}
+          {props.notAccepted && props.onOpenSending ? (
+            <Block>
+              <View style={styles.prompt}>
+                <FormError message={t('work.notAccepted', { count: props.notAccepted })} />
+                <TextLink label={t('work.seeWhy')} onPress={props.onOpenSending} />
+              </View>
+            </Block>
+          ) : null}
           {offline ? <Banner message={t('state.offline', { time: time(offlineSince) })} /> : null}
           {contract.pilot ? <Banner message={t('work.pilotNotice')} /> : null}
           {contract.today ? <Today today={contract.today} onCheckOut={props.onCheckOut} /> : null}

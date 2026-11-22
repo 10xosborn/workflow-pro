@@ -95,6 +95,8 @@ export function ActiveContract({ engagement, workUpdatedAt, tabs, notice, back, 
       onSlabAction={slabAction}
       onTakePhoto={open !== null && outbox.ready ? takePhoto : undefined}
       onCheckOut={open !== null && outbox.ready ? () => void checkOut(open.id) : undefined}
+      notAccepted={outbox.notAccepted.length}
+      onOpenSending={() => router.push('/sending')}
       onRetry={() => {
         onRetryWork?.();
         void overview.refetch();
