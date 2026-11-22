@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import { AccountScreen } from '@/features/account/AccountScreen';
 import { CodeScreen } from '@/features/account/CodeScreen';
+import { ConsentsScreen, type ConsentsView } from '@/features/account/ConsentsScreen';
 import { DeleteAccountScreen, type DeleteAccountView } from '@/features/account/DeleteAccountScreen';
 import { EmailScreen, type EmailMode } from '@/features/account/EmailScreen';
 import { LegalScreen } from '@/features/account/LegalScreen';
@@ -124,9 +125,24 @@ const account = (view: Parameters<typeof AccountScreen>[0]['view'], offline = fa
     onSwitchRole={(role) => go(role === 'worker' ? 'account-worker' : 'account-employer')}
     onSignOut={() => go('welcome-none')}
     onOpenDocument={(kind) => go(kind === 'terms' ? 'legal-terms' : 'legal-privacy')}
+    onOpenConsents={() => go('consents-on')}
     onDeleteAccount={() => go('delete-confirm')}
   />
 );
+
+const consentsScreen = (view: ConsentsView, offline = false) => (go: Go) => (
+  <ConsentsScreen
+    view={view}
+    offline={offline}
+    onBack={() => go('account-worker')}
+    onRetry={() => go('consents-on')}
+    onTurnOn={() => go('consents-on')}
+    onTurnOff={() => go('consents-location-off')}
+    onOpenPrivacy={() => go('legal-privacy')}
+  />
+);
+
+const consent = (on: boolean) => ({ on, given: true });
 
 const deleteScreen = (view: DeleteAccountView, offline = false) => (go: Go) => (
   <DeleteAccountScreen
@@ -218,6 +234,18 @@ export const signInStates = {
   'account-loading': account({ status: 'loading' }),
   'account-error': account({ status: 'error', message: t('account.loadFailed') }),
   'account-offline': account({ ...ready, role: 'worker' }, true),
+
+  'consents-on': consentsScreen({ status: 'ready', consents: { location: consent(true), photos: consent(true) } }),
+  'consents-location-off': consentsScreen({ status: 'ready', consents: { location: consent(false), photos: consent(true) } }),
+  'consents-changing': consentsScreen({ status: 'ready', consents: { location: consent(true), photos: consent(false) }, changing: 'photos' }),
+  'consents-failed': consentsScreen({
+    status: 'ready',
+    consents: { location: consent(true), photos: consent(false) },
+    failed: { consent: 'photos', message: t('failure.needsSignal') },
+  }),
+  'consents-offline': consentsScreen({ status: 'ready', consents: { location: consent(true), photos: consent(true) } }, true),
+  'consents-loading': consentsScreen({ status: 'loading' }),
+  'consents-error': consentsScreen({ status: 'error' }),
 
   'delete-confirm': deleteScreen({ status: 'confirm', deleting: false }),
   'delete-deleting': deleteScreen({ status: 'confirm', deleting: true }),

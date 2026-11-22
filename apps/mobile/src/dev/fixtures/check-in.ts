@@ -28,6 +28,15 @@ export const checkInStates = {
     status: 'ready',
     checkIn: { ...base, clockMinutesOut: 4, outcome: { kind: 'checked-in', at: '2026-10-30T07:12:00Z', fix: { metres: 18, bearing: 40, accuracy: 6 } } },
   },
+  'clock-held': {
+    status: 'ready',
+    checkIn: { ...base, clockMinutesOut: 25, outcome: { kind: 'ready', fix: { metres: 18, bearing: 40, accuracy: 6 } } },
+  },
+  'not-started': { status: 'ready', checkIn: { ...base, outcome: { kind: 'not-started', on: '2026-11-23' } } },
+  'already-in': { status: 'ready', checkIn: { ...base, outcome: { kind: 'already-in', at: '2026-10-30T07:12:00Z' } } },
+  'consent-off': { status: 'ready', checkIn: { ...base, outcome: { kind: 'consent-off' } } },
+  'permission-off': { status: 'ready', checkIn: { ...base, outcome: { kind: 'permission-off' } } },
+  approximate: { status: 'ready', checkIn: { ...base, outcome: { kind: 'approximate' } } },
   offline: {
     status: 'ready',
     checkIn: { ...base, outcome: { kind: 'checked-in', at: '2026-10-30T07:12:00Z', fix: { metres: 18, bearing: 40, accuracy: 6 }, queued: true } },

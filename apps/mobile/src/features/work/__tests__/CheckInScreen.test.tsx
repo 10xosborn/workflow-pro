@@ -116,6 +116,45 @@ describe('check-in', () => {
     expect(success).not.toHaveBeenCalled();
   });
 
+  it('before measuring, says why there is nothing to check in yet, with no drawing', async () => {
+    await show('not-started', { onCheckIn: jest.fn() });
+    expect(screen.getByText('Check-ins start on Mon 23 Nov')).toBeOnTheScreen();
+    expect(screen.queryByRole('img')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Check in' })).toBeNull();
+
+    await show('already-in');
+    expect(screen.getByText('You checked in at 07:12.')).toBeOnTheScreen();
+    expect(screen.getByText('Checked in 07:12')).toBeOnTheScreen();
+  });
+
+  it('with consent off, leads to the consent settings; with the permission off or approximate, to the phone settings', async () => {
+    const onOpenConsent = jest.fn();
+    const onOpenSettings = jest.fn();
+    const user = userEvent.setup();
+
+    await show('consent-off', { onOpenConsent, onOpenSettings });
+    expect(screen.getByText('Turn on location for check-ins in Settings')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Turn on location' }));
+    expect(onOpenConsent).toHaveBeenCalledTimes(1);
+
+    await show('permission-off', { onOpenConsent, onOpenSettings });
+    expect(screen.getByText("Let WorkFlow Pro use your location in your phone's settings, then check in.")).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Open phone settings' }));
+
+    await show('approximate', { onOpenConsent, onOpenSettings });
+    expect(screen.getByText('Turn on precise location to check in')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Open phone settings' }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(2);
+  });
+
+  it('a clock more than 10 minutes out says the check-in will be checked', async () => {
+    await show('clock-held');
+    expect(screen.getByText("Your phone's clock is 25 minutes out. This check-in will be checked before it counts.")).toBeOnTheScreen();
+
+    await show('clock-out');
+    expect(screen.getByText("Your phone's clock is 4 minutes out. Turn on automatic date and time.")).toBeOnTheScreen();
+  });
+
   it("when check-in can't load, says so and offers to try again", async () => {
     const onRetry = jest.fn();
     await show('error', { onRetry });

@@ -1,4 +1,4 @@
-import { formatGhanaTime } from '@workflow-pro/shared';
+import { formatGhanaDay, formatGhanaTime } from '@workflow-pro/shared';
 import * as Haptics from 'expo-haptics';
 import type { TFunction } from 'i18next';
 import { useEffect, useRef } from 'react';
@@ -18,7 +18,8 @@ import { StatusPill } from '@/components/StatusPill';
 import { Text } from '@/components/Text';
 import { colors, spacing } from '@/theme/tokens';
 
-import type { CheckIn, CheckInView, Outcome } from './check-in';
+import { blockedKinds, type CheckIn, type CheckInView, type Outcome } from './check-in';
+import { ghanaNoon } from './my-work';
 
 export type CheckInScreenProps = {
   view: CheckInView;
@@ -28,6 +29,10 @@ export type CheckInScreenProps = {
   onTryAgain?: () => void;
   onCheckInAnyway?: () => void;
   onOpenMaps?: () => void;
+  /** The app's own setting for location consent. */
+  onOpenConsent?: () => void;
+  /** The phone's settings, for its location permission or precise location. */
+  onOpenSettings?: () => void;
   onRetry?: () => void;
 };
 
@@ -46,6 +51,16 @@ function sentenceFor(t: TFunction, checkIn: CheckIn): string {
       return t('checkIn.outside', { metres: outcome.fix.metres });
     case 'test-location':
       return t('checkIn.testLocation');
+    case 'not-started':
+      return t('checkIn.notStarted', { day: formatGhanaDay(new Date(ghanaNoon(outcome.on))) });
+    case 'already-in':
+      return t('checkIn.alreadyIn', { time: formatGhanaTime(new Date(outcome.at)) });
+    case 'consent-off':
+      return t('checkIn.consentOff');
+    case 'permission-off':
+      return t('checkIn.permissionOff');
+    case 'approximate':
+      return t('checkIn.approximate');
     case 'ready':
     case 'checked-in': {
       const { metres, accuracy } = outcome.fix;
@@ -66,7 +81,7 @@ function fixOf(outcome: Outcome) {
  * the fix is good and inside the ring, the bob settles, the dot settles inside the ring and the
  * phone gives a success tick: DESIGN.md's one authored moment. A pushed screen, so no tabs.
  */
-export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAnyway, onOpenMaps, onRetry }: CheckInScreenProps) {
+export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAnyway, onOpenMaps, onOpenConsent, onOpenSettings, onRetry }: CheckInScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const outcome = view.status === 'ready' ? view.checkIn.outcome.kind : undefined;
@@ -109,6 +124,23 @@ export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAn
   const settled = kind !== 'improving';
   const queued = checkIn.outcome.kind === 'checked-in' && checkIn.outcome.queued;
 
+  // Section 14's last rows draw nothing: there's no reading to show.
+  if (blockedKinds.has(kind)) {
+    return (
+      <View style={styles.screen}>
+        <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
+          <ScreenTitle context={project} title={t('checkIn.title')} back={back} />
+          <View style={styles.body}>
+            <Block>
+              <Text variant="body-strong">{sentence}</Text>
+            </Block>
+          </View>
+        </ScrollView>
+        <Slab {...slabFor(t, checkIn, { onCheckIn, onTryAgain, onCheckInAnyway, onOpenConsent, onOpenSettings })} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
@@ -132,7 +164,11 @@ export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAn
                   </Text>
                 ) : null}
                 {checkIn.clockMinutesOut ? (
-                  <Text variant="caption">{t('checkIn.clockOut', { count: checkIn.clockMinutesOut })}</Text>
+                  <Text variant="caption">
+                    {checkIn.clockMinutesOut > 10
+                      ? t('checkIn.clockHeld', { count: checkIn.clockMinutesOut })
+                      : t('checkIn.clockOut', { count: checkIn.clockMinutesOut })}
+                  </Text>
                 ) : null}
               </View>
             </View>
@@ -151,10 +187,13 @@ export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAn
 function slabFor(
   t: TFunction,
   checkIn: CheckIn,
-  handlers: Pick<CheckInScreenProps, 'onCheckIn' | 'onTryAgain' | 'onCheckInAnyway'>,
+  handlers: Pick<CheckInScreenProps, 'onCheckIn' | 'onTryAgain' | 'onCheckInAnyway' | 'onOpenConsent' | 'onOpenSettings'>,
 ): SlabProps {
   const { outcome } = checkIn;
-  const fact = outcome.kind === 'checked-in' ? t('checkIn.checkedIn', { time: formatGhanaTime(new Date(outcome.at)) }) : t('checkIn.notYet');
+  const fact =
+    outcome.kind === 'checked-in' || outcome.kind === 'already-in'
+      ? t('checkIn.checkedIn', { time: formatGhanaTime(new Date(outcome.at)) })
+      : t('checkIn.notYet');
   const action = (label: string, onPress: (() => void) | undefined, extra: { loading?: boolean } = {}) =>
     onPress ? { action: { label, onPress, ...extra } } : {};
   switch (outcome.kind) {
@@ -169,7 +208,14 @@ function slabFor(
     case 'outside':
     case 'test-location':
       return { fact, ...action(t('checkIn.anyway'), handlers.onCheckInAnyway) };
+    case 'consent-off':
+      return { fact, ...action(t('checkIn.turnOnLocation'), handlers.onOpenConsent) };
+    case 'permission-off':
+    case 'approximate':
+      return { fact, ...action(t('checkIn.openPhoneSettings'), handlers.onOpenSettings) };
     case 'checked-in':
+    case 'already-in':
+    case 'not-started':
       return { fact };
   }
 }

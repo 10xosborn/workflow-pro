@@ -37,13 +37,15 @@ export type AccountScreenProps = {
   onSwitchRole?: (role: AppRole) => void;
   onSignOut?: () => void;
   onOpenDocument?: (kind: DocumentKind) => void;
+  /** Location and photo consent (SR-39). */
+  onOpenConsents?: () => void;
   onDeleteAccount?: () => void;
   /** The role's tabs, once it has more than one screen to move between (P2). */
   tabs?: TabItem[];
 };
 
 /** The signed-in person's account (P1 sign-in): who they are signed in as, the role switch and sign-out. */
-export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, onSignOut, onOpenDocument, onDeleteAccount, tabs }: AccountScreenProps) {
+export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, onSignOut, onOpenDocument, onOpenConsents, onDeleteAccount, tabs }: AccountScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
@@ -78,6 +80,11 @@ export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, on
                 {onSignOut ? <Button label={t('account.signOut')} onPress={onSignOut} loading={view.signingOut} /> : null}
                 {view.error ? <FormError message={view.error} /> : null}
               </View>
+              {onOpenConsents ? (
+                <Section title={t('account.consents')}>
+                  <TextLink label={t('account.openConsents')} onPress={onOpenConsents} />
+                </Section>
+              ) : null}
               {onOpenDocument ? (
                 <Section title={t('account.documents')}>
                   <View style={styles.links}>

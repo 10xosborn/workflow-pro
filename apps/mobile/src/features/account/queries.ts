@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupabase } from '@/lib/supabase';
 
 import { documentVersions, fetchAccount, type Account, type AppRole, type DocumentKind } from './account';
+import { fetchConsents, giveConsent, withdrawConsent, type CaptureConsent } from './consents';
 
 export const accountKey = (userId: string | null) => ['account', userId] as const;
 
@@ -61,5 +62,44 @@ export function useSignOut() {
       if (error) throw error;
     },
     onSuccess: () => queryClient.clear(),
+  });
+}
+
+export const consentsKey = (userId: string) => ['consents', userId] as const;
+
+/** Location and photo consent: on now, and whether ever given. */
+export function useConsents(userId: string) {
+  return useQuery({ queryKey: consentsKey(userId), queryFn: () => fetchConsents(getSupabase(), userId), retry: 1 });
+}
+
+// Each change reads the consents and the contract screens again, after a failure too: an answer
+// lost on the way back may hide a change the database made.
+function useRereadConsents(userId: string) {
+  const queryClient = useQueryClient();
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: consentsKey(userId) }),
+      queryClient.invalidateQueries({ queryKey: ['contract-overview'] }),
+    ]);
+}
+
+/** Gives each consent in turn, as the first check-in's consent step or a settings switch does. */
+export function useGiveConsents(userId: string) {
+  const reread = useRereadConsents(userId);
+  return useMutation({
+    mutationFn: async (consents: readonly CaptureConsent[]) => {
+      const supabase = getSupabase();
+      for (const consent of consents) await giveConsent(supabase, userId, consent);
+    },
+    onSettled: reread,
+  });
+}
+
+/** Withdraws one consent (`withdraw_consent`), which tells the clients the worker works for. */
+export function useWithdrawConsent(userId: string) {
+  const reread = useRereadConsents(userId);
+  return useMutation({
+    mutationFn: (consent: CaptureConsent) => withdrawConsent(getSupabase(), consent),
+    onSettled: reread,
   });
 }

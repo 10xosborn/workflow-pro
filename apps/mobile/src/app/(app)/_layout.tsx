@@ -13,6 +13,7 @@ export default function AppLayout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="account" />
       <Stack.Screen name="delete-account" />
+      <Stack.Screen name="settings/consents" />
       <Stack.Screen name="projects/index" />
       <Stack.Screen name="projects/new" />
       <Stack.Screen name="projects/[id]/index" />

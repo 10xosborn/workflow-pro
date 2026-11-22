@@ -47,6 +47,7 @@ export const sample = {
     spotSeries: 'One spot, day by day (Front wall)',
     approval: 'Approve work, pilot mode',
     workerContract: "Worker's active contract, pilot mode",
+    wayIn: 'Before the first check-in',
     checkIn: 'Check in',
     spotCamera: 'Spot camera',
     signIn: 'Sign-in, setup and account',

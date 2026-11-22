@@ -13,6 +13,7 @@ import { projectStates } from '@/dev/fixtures/projects';
 import { signInStates } from '@/dev/fixtures/sign-in';
 import { spotCameraStates } from '@/dev/fixtures/spot-camera';
 import { spotSeriesStates } from '@/dev/fixtures/spot-series';
+import { wayInStates } from '@/dev/fixtures/way-in';
 import { workerContractStates } from '@/dev/fixtures/worker-contract';
 import { sample } from '@/dev/sample-copy';
 import { colors, spacing } from '@/theme/tokens';
@@ -60,6 +61,11 @@ export default function StatePickerPage() {
         <Section title={sample.picker.workerContract}>
           {Object.keys(workerContractStates).map((state) => (
             <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/worker-contract', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.wayIn}>
+          {Object.keys(wayInStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/way-in', params: { state } })} />
           ))}
         </Section>
         <Section title={sample.picker.checkIn}>
