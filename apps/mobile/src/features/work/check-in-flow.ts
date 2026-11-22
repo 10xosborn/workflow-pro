@@ -15,6 +15,17 @@ export type Reading = LatLng & { accuracy: number; mocked: boolean | null; at: n
 /** How long the phone looks for a good fix before it says what it found (section 9.2). */
 export const fixWindowMs = 30_000;
 
+/** Where the phone's look for its location has got to (use-location-sampling.ts). */
+export type Sampling =
+  /** Asking the phone for its location permission. */
+  | { phase: 'asking' }
+  | { phase: 'denied' }
+  /** Allowed, but only an approximate location (Android 12+, iOS 14+). */
+  | { phase: 'approximate' }
+  | { phase: 'sampling'; best: Reading | null; elapsedMs: number }
+  /** The 30 seconds are up; `best` is the most accurate reading, if any came. */
+  | { phase: 'done'; best: Reading | null };
+
 type Rules = ContractOverview['rules'];
 
 /** The pin as the drawing shows it: its ring dashed while proposed, wider when placed by hand. */
@@ -66,6 +77,25 @@ export function outcomeOf(rules: Rules, best: Reading | null, elapsedMs: number)
   if (rules.pin?.status === 'confirmed' && !rules.lenient_week && fix.metres > rules.geofence_m) return { kind: 'outside', fix };
   return { kind: 'ready', fix };
 }
+
+/** The row while the phone looks for its location, or once it has stopped looking. */
+export function outcomeOfSampling(rules: Rules, sampling: Sampling): Outcome {
+  switch (sampling.phase) {
+    case 'asking':
+      return { kind: 'improving' };
+    case 'denied':
+      return { kind: 'permission-off' };
+    case 'approximate':
+      return { kind: 'approximate' };
+    case 'sampling':
+      return outcomeOf(rules, sampling.best, sampling.elapsedMs);
+    case 'done':
+      return outcomeOf(rules, sampling.best, fixWindowMs);
+  }
+}
+
+/** The best reading so far, once the phone is reading its location. */
+export const bestOf = (sampling: Sampling): Reading | null => (sampling.phase === 'sampling' || sampling.phase === 'done' ? sampling.best : null);
 
 /** Minutes the phone's clock was out at its last anchor, when past 2 (section 14's clock rows). */
 export function clockMinutesOut(anchor: Anchor | null): number | undefined {

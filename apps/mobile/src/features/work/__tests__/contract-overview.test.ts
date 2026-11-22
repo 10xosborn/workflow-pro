@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { contractOverviewSchema, slabOf, todayOf, withSiteRecord, type ContractOverview } from '../contract-overview';
+import type { QueuedCommand } from '@/features/outbox/outbox';
+
+import { contractOverviewSchema, onPhone, slabOf, todayOf, withSiteRecord, type ContractOverview } from '../contract-overview';
 import { engagementContract, type Engagement } from '../my-work';
 
 // contract_overview()'s answer for Kofi on Monday 23 November, before he checks in, as the database gives it.
@@ -125,5 +127,66 @@ describe('the active contract from contract_overview()', () => {
     expect(before.terms?.projectName).toBe('House at Kasoa');
     const after = withSiteRecord(engagementContract(engagement, now), overview({ check_in: checkIn }));
     expect(after.spotsLeft.map((spot) => spot.name)).toEqual(['Front wall', 'Back wall']);
+  });
+});
+
+// What the outbox holds for Kofi: a check-in taken offline at 07:12, and its check-out at 15:30.
+const queuedCheckIn = (id: string, deviceAt: string): QueuedCommand => ({
+  id,
+  userId: 'worker-1',
+  kind: 'check_in',
+  createdAt: Date.parse(deviceAt),
+  expiresAt: Date.parse(deviceAt) + 14 * 86_400_000,
+  // 18 m north of the pin, a thousandth of a degree of latitude being 111.2 m.
+  args: { p_id: id, p_contract_id: 'contract-1', p_device_at: deviceAt, p_lat: 5.5345 + 18 / 111_195.08, p_lng: -0.4168, p_accuracy_m: 6 },
+  needs: null,
+  attempts: 0,
+  nextAttemptAt: 0,
+});
+const queuedCheckOut = (checkInId: string, deviceAt: string): QueuedCommand => ({
+  ...queuedCheckIn('check-out-1', deviceAt),
+  kind: 'check_out',
+  args: { p_id: checkInId, p_command_id: 'check-out-1', p_device_at: deviceAt },
+  needs: checkInId,
+});
+const morning = Date.parse('2026-11-23T08:00:00Z');
+
+describe('the contract as the phone sees it', () => {
+  it('shows a check-in still on the phone as checked in, saved on the phone', () => {
+    const seen = onPhone(overview(), [queuedCheckIn('ci-1', '2026-11-23T07:12:00.000Z')], morning);
+    expect(seen.check_in).toMatchObject({ id: 'ci-1', ghana_date: '2026-11-23', photo_window_ends_at: '2026-11-23T16:00:00.000Z', queued: true });
+    expect(slabOf(seen)).toMatchObject({ kind: 'photos-to-take', checkedInAt: '2026-11-23T07:12:00.000Z', nextSpot: 'Front wall' });
+    expect(todayOf(seen)).toEqual({ kind: 'in', at: '2026-11-23T07:12:00.000Z', metres: 18, accuracy: 6, queued: true, pinned: true });
+  });
+
+  it("lays a check-out still on the phone over the server's check-in", () => {
+    const seen = onPhone(overview({ check_in: checkIn }), [queuedCheckOut('check-in-1', '2026-11-23T15:30:00.000Z')], Date.parse('2026-11-23T15:31:00Z'));
+    expect(todayOf(seen)).toEqual({ kind: 'out', at: '2026-11-23T15:30:00.000Z', queued: true });
+    expect(slabOf(seen)).toEqual({ kind: 'checked-out', at: '2026-11-23T15:30:00.000Z' });
+  });
+
+  it("a check-out captured after the window's end finds the automatic one there first", () => {
+    const seen = onPhone(overview({ check_in: checkIn }), [queuedCheckOut('check-in-1', '2026-11-23T16:20:00.000Z')], Date.parse('2026-11-23T16:21:00Z'));
+    expect(seen.check_in).toMatchObject({ out_kind: 'auto_end_of_hours', out_device_at: '2026-11-23T16:00:00+00:00', outQueued: true });
+  });
+
+  it('a check-in past its window counts as checked out at its end, before the server closes it', () => {
+    const seen = onPhone(overview({ check_in: checkIn }), [], Date.parse('2026-11-23T16:05:00Z'));
+    expect(seen.check_in).toMatchObject({ out_kind: 'auto_end_of_hours', out_device_at: '2026-11-23T16:00:00+00:00' });
+    expect(slabOf(seen)).toEqual({ kind: 'checked-out', at: '2026-11-23T16:00:00+00:00' });
+  });
+
+  it('keeps the newer of the two: a check-in still on the phone after the recorded one replaces it, an older one does not', () => {
+    const closed = { ...checkIn, out_kind: 'manual', out_device_at: '2026-11-23T10:00:00+00:00' };
+    expect(onPhone(overview({ check_in: closed }), [queuedCheckIn('ci-2', '2026-11-23T11:00:00.000Z')], morning).check_in?.id).toBe('ci-2');
+    expect(onPhone(overview({ check_in: closed }), [queuedCheckIn('ci-0', '2026-11-23T06:00:00.000Z')], morning).check_in?.id).toBe('check-in-1');
+  });
+
+  it("leaves other contracts' commands alone, and a resend of the recorded check-in", () => {
+    const elsewhere = { ...queuedCheckIn('ci-9', '2026-11-23T07:30:00.000Z'), args: { ...queuedCheckIn('ci-9', '2026-11-23T07:30:00.000Z').args, p_contract_id: 'contract-2' } };
+    expect(onPhone(overview(), [elsewhere], morning).check_in).toBeNull();
+    const resent = onPhone(overview({ check_in: checkIn }), [queuedCheckIn('check-in-1', '2026-11-23T07:12:00.000Z')], morning).check_in;
+    expect(resent).toMatchObject({ id: 'check-in-1' });
+    expect(resent).not.toHaveProperty('queued');
   });
 });

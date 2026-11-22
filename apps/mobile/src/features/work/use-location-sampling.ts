@@ -1,17 +1,7 @@
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useState } from 'react';
 
-import { fixWindowMs, type Reading } from './check-in-flow';
-
-export type Sampling =
-  /** Asking the phone for its location permission. */
-  | { phase: 'asking' }
-  | { phase: 'denied' }
-  /** Allowed, but only an approximate location (Android 12+, iOS 14+). */
-  | { phase: 'approximate' }
-  | { phase: 'sampling'; best: Reading | null; elapsedMs: number }
-  /** The 30 seconds are up; `best` is the most accurate reading, if any came. */
-  | { phase: 'done'; best: Reading | null };
+import { fixWindowMs, type Reading, type Sampling } from './check-in-flow';
 
 /**
  * The phone's location for a check-in (PLAN.md section 9.2): foreground only and precise, readings

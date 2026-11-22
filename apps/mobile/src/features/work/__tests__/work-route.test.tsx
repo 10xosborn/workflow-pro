@@ -1,10 +1,13 @@
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
 import WorkContractRoute from '@/app/(app)/work/[id]/index';
 import WorkRoute from '@/app/(app)/work/index';
+import { memoryStore } from '@/features/outbox/outbox';
+import { OutboxProvider, type OutboxDeps } from '@/features/outbox/OutboxProvider';
+import type { RpcAnswer } from '@/features/outbox/transport';
 
 type Answer = Promise<{ data: unknown; error: unknown }>;
 const mockRpc = jest.fn<(name: string, args?: Record<string, unknown>) => Answer>();
@@ -15,6 +18,9 @@ let mockParams: { id?: string } = {};
 jest.mock('@/lib/supabase', () => ({ getSupabase: () => ({ rpc: (name: string, args?: Record<string, unknown>) => mockRpc(name, args) }) }));
 jest.mock('@/lib/session', () => ({ useSession: () => ({ status: 'signed_in', session: { user: { id: 'worker-1' } } }) }));
 jest.mock('@/lib/use-online', () => ({ useOnline: () => true }));
+let mockConnected = true;
+jest.mock('expo-network', () => ({ useNetworkState: () => ({ isConnected: mockConnected, isInternetReachable: mockConnected }) }));
+jest.mock('expo-crypto', () => ({ randomUUID: () => 'c0000000-0000-4000-8000-000000000001' }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: (to: unknown) => mockPush(to), replace: () => {}, back: () => {}, canGoBack: () => true }),
   useLocalSearchParams: () => mockParams,
@@ -57,6 +63,8 @@ function database(name: string): Answer {
   if (name === 'my_crew_invites') return Promise.resolve({ data: invites, error: null });
   if (name === 'my_work') return Promise.resolve(workFails ? { data: null, error: noSignal } : { data: work, error: null });
   if (name === 'contract_overview') return Promise.resolve(overview ? { data: overview, error: null } : { data: null, error: noSignal });
+  if (name === 'server_time') return Promise.resolve({ data: new Date().toISOString(), error: null });
+  if (name === 'record_check_out') return Promise.resolve({ data: [], error: null });
   return Promise.resolve({ data: null, error: { message: `unexpected call: ${name}` } });
 }
 
@@ -106,13 +114,62 @@ const checkedIn = {
   site_lead: null,
 };
 
+// The outbox as the signed-in app has it, with the phone's parts kept here.
+function outboxDeps(): OutboxDeps {
+  let anchor: string | null = null;
+  const store = memoryStore();
+  return {
+    openStore: () => Promise.resolve(store),
+    client: () => ({ rpc: (fn, args) => mockRpc(fn, args) as Promise<RpcAnswer>, upload: () => Promise.resolve({ error: null }) }),
+    clock: { deviceNow: () => new Date(), uptimeMs: () => Promise.resolve(50_000_000) },
+    anchors: {
+      read: () => Promise.resolve(anchor),
+      write: (value) => {
+        anchor = value;
+        return Promise.resolve();
+      },
+    },
+    readFile: () => Promise.resolve(new ArrayBuffer(4)),
+    deleteFile: () => Promise.resolve(),
+  };
+}
+
 function withQueries(children: ReactNode) {
   // An endless cache time schedules no clean-up timer, so nothing is left running after a test.
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={client}>
+      <OutboxProvider userId="worker-1" deps={outboxDeps()}>
+        {children}
+      </OutboxProvider>
+    </QueryClientProvider>
+  );
 }
 
-const calls = () => mockRpc.mock.calls.map(([name]) => name);
+// The outbox's clock anchor is no part of what these tests follow.
+const calls = () => mockRpc.mock.calls.map(([name]) => name).filter((name) => name !== 'server_time');
+
+// The phone's clock on the fixtures' Monday morning. Only Date is faked, so timers and promises run.
+const onMondayMorning = () =>
+  jest.useFakeTimers({
+    now: new Date('2026-11-23T08:00:00Z'),
+    doNotFake: [
+      'hrtime',
+      'nextTick',
+      'performance',
+      'queueMicrotask',
+      'requestAnimationFrame',
+      'cancelAnimationFrame',
+      'requestIdleCallback',
+      'cancelIdleCallback',
+      'setImmediate',
+      'clearImmediate',
+      'setInterval',
+      'clearInterval',
+      'setTimeout',
+      'clearTimeout',
+    ],
+  });
 
 describe("the worker's My work tab", () => {
   beforeEach(() => {
@@ -239,6 +296,7 @@ describe("the worker's My work tab", () => {
   });
 
   it("lays today's check-in and the spots still to photograph over the contract, once its site record loads", async () => {
+    onMondayMorning();
     work = [workRow];
     overview = checkedIn;
     await render(withQueries(<WorkRoute />));
@@ -268,6 +326,73 @@ describe("the worker's My work tab", () => {
     await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Your terms')).toBeOnTheScreen();
     await waitFor(() => expect(calls().filter((name) => name === 'my_work').length).toBeGreaterThanOrEqual(3));
+  });
+});
+
+describe('checking in and out from the contract', () => {
+  beforeEach(() => {
+    onMondayMorning();
+    invites = [];
+    work = [workRow];
+    workFails = false;
+    mockConnected = true;
+    mockRpc.mockReset();
+    mockRpc.mockImplementation(database);
+    mockPush.mockReset();
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('"Check in" on the slab opens the check-in', async () => {
+    overview = { ...checkedIn, check_in: null };
+    await render(withQueries(<WorkRoute />));
+    expect(await screen.findByText('Not checked in today')).toBeOnTheScreen();
+    await userEvent.setup().press(await screen.findByRole('button', { name: 'Check in' }));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/work/[id]/check-in', params: { id: 'contract-1' } });
+  });
+
+  it('"Check out" asks first, then sends the check-out for the open check-in', async () => {
+    overview = checkedIn;
+    await render(withQueries(<WorkRoute />));
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Check out' }));
+    expect(screen.getByText('Check out at 08:00? Your hours on site today end then.')).toBeOnTheScreen();
+    await user.press(screen.getByRole('link', { name: 'Not yet' }));
+    expect(screen.queryByText(/^Check out at/)).toBeNull();
+    expect(calls()).not.toContain('record_check_out');
+
+    await user.press(screen.getByRole('button', { name: 'Check out' }));
+    await user.press(screen.getByRole('button', { name: 'Check out' }));
+    await waitFor(() =>
+      expect(mockRpc).toHaveBeenCalledWith('record_check_out', {
+        p_id: 'check-in-1',
+        p_command_id: 'c0000000-0000-4000-8000-000000000001',
+        p_device_at: '2026-11-23T08:00:00.000Z',
+      }),
+    );
+  });
+
+  it('without signal, the check-out shows at once, saved on the phone', async () => {
+    mockConnected = false;
+    mockRpc.mockImplementation((name) => (name === 'record_check_out' ? Promise.resolve({ data: null, error: noSignal }) : database(name)));
+    overview = checkedIn;
+    await render(withQueries(<WorkRoute />));
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Check out' }));
+    await user.press(screen.getByRole('button', { name: 'Check out' }));
+    expect(await screen.findAllByText('Checked out 08:00')).toHaveLength(2);
+    expect(screen.getByText('Saved on your phone. It will send when you have signal.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Check out' })).toBeNull();
+  });
+
+  it('a check-in left open past its window counts as checked out at its end', async () => {
+    jest.setSystemTime(new Date('2026-11-23T16:30:00Z'));
+    overview = checkedIn;
+    await render(withQueries(<WorkRoute />));
+    // On the day's block and on the slab.
+    expect(await screen.findAllByText('Checked out 16:00')).toHaveLength(2);
+    expect(screen.queryByRole('button', { name: 'Check out' })).toBeNull();
   });
 });
 

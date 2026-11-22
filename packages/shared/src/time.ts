@@ -118,3 +118,34 @@ export function sentLater(takenAt: Date, receivedAt: Date): SentLater {
   if (ghanaDate(takenAt) === ghanaDate(receivedAt)) return { kind: 'same-day', taken: formatGhanaTime(takenAt), sent: formatGhanaTime(receivedAt) };
   return { kind: 'other-day', taken: formatGhanaDayMonth(takenAt), received: formatGhanaDayMonth(receivedAt) };
 }
+
+const hourMs = 60 * 60 * 1000;
+
+/**
+ * The end of a contract's working hours on an instant's Ghana day, when the contract works that day
+ * and the instant comes before the end; null otherwise, which is outside working hours (SR-25). As
+ * private.working_hours_end has it: `workingDays` is the contract's mask, bit 0 Monday, and
+ * `hoursEnd` its "16:00" or "16:00:00".
+ */
+export function workingHoursEnd(workingDays: number, hoursEnd: string, at: Date): Date | null {
+  if ((workingDays & (1 << weekdays.indexOf(ghanaWeekday(at)))) === 0) return null;
+  const end = ghanaInstant(ghanaDate(at), hoursEnd);
+  return at.getTime() < end.getTime() ? end : null;
+}
+
+/**
+ * When a check-in's photo window ends and it checks out by itself (section 5.10; R3-44): at the end
+ * of that day's working hours if it began before them, or 12 hours after it, whichever comes first,
+ * as private.check_in_window_end has it.
+ */
+export function checkInWindowEnd(workingDays: number, hoursEnd: string, at: Date): Date {
+  const limit = at.getTime() + 12 * hourMs;
+  const end = workingHoursEnd(workingDays, hoursEnd, at);
+  return end !== null && end.getTime() < limit ? end : new Date(limit);
+}
+
+/** How that automatic check-out is recorded, as private.auto_check_out_kind has it. */
+export function autoCheckOutKind(workingDays: number, hoursEnd: string, at: Date): 'auto_end_of_hours' | 'auto_12h' {
+  const end = workingHoursEnd(workingDays, hoursEnd, at);
+  return end !== null && end.getTime() <= at.getTime() + 12 * hourMs ? 'auto_end_of_hours' : 'auto_12h';
+}

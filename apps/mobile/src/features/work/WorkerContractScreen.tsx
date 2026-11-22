@@ -1,5 +1,6 @@
 import { formatGhanaDay, formatGhanaTime, formatGhs } from '@workflow-pro/shared';
 import type { TFunction } from 'i18next';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -152,6 +153,11 @@ function slabFor(t: TFunction, slab: WorkerSlab, offline: boolean, onPress?: () 
 
 function Today({ today, onCheckOut }: { today: TodayCheckIn; onCheckOut?: () => void }) {
   const { t } = useTranslation();
+  // Checking out asks first: the time it records is when the day on site ended, and a later check-out
+  // can't move it on.
+  const [asking, setAsking] = useState(false);
+  const canCheckOut = (today.kind === 'in' || today.kind === 'being-checked') && onCheckOut !== undefined;
+  const question = asking && canCheckOut;
   return (
     <Section title={t('work.today.heading')}>
       <Block>
@@ -182,11 +188,25 @@ function Today({ today, onCheckOut }: { today: TodayCheckIn; onCheckOut?: () => 
             </View>
           )}
           {/* Check out is a secondary button on the checked-in block, never the slab's action. */}
-          {(today.kind === 'in' || today.kind === 'being-checked') && onCheckOut ? (
-            <Button size="small" label={t('work.today.checkOut')} onPress={onCheckOut} />
-          ) : null}
+          {canCheckOut && !question ? <Button size="small" label={t('work.today.checkOut')} onPress={() => setAsking(true)} /> : null}
         </View>
-        {today.kind === 'in' && today.queued ? <StatusPill tone="neutral" icon="wifi-slash" label={t('work.queued')} /> : null}
+        {question ? (
+          <View style={styles.prompt}>
+            <Text variant="body-strong">{t('work.today.checkOutAsk', { time: time(new Date().toISOString()) })}</Text>
+            <View style={styles.answers}>
+              <Button
+                size="small"
+                label={t('work.today.checkOut')}
+                onPress={() => {
+                  setAsking(false);
+                  onCheckOut?.();
+                }}
+              />
+            </View>
+            <TextLink label={t('work.today.notYet')} onPress={() => setAsking(false)} />
+          </View>
+        ) : null}
+        {(today.kind === 'in' || today.kind === 'out') && today.queued ? <StatusPill tone="neutral" icon="wifi-slash" label={t('work.queued')} /> : null}
       </Block>
     </Section>
   );

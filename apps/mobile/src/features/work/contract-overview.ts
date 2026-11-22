@@ -1,8 +1,10 @@
 // The worker's active contract from contract_overview() (PLAN.md sections 3 and 14; P3 build sheet,
 // steps 3 and 6): one read for the screen. Its JSON is checked here, then laid over P2's contract,
 // whose terms come from my_work(): the slab's row, today's check-in and the spots still to photograph.
-import { ghanaInstant } from '@workflow-pro/shared';
+import { autoCheckOutKind, checkInWindowEnd, distanceMetres, ghanaDate, ghanaInstant } from '@workflow-pro/shared';
 import { z } from 'zod';
+
+import type { QueuedCommand } from '@/features/outbox/outbox';
 
 import { ghanaNoon } from './my-work';
 import type { TodayCheckIn, WorkerContract, WorkerSlab } from './worker-contract';
@@ -86,9 +88,80 @@ export const contractOverviewSchema = z.object({
 export type ContractOverview = z.infer<typeof contractOverviewSchema>;
 export type CheckInCard = z.infer<typeof checkInCard>;
 
+/** A check-in card as the phone shows it: `queued` while the check-in waits on the phone, `outQueued` while its check-out does. */
+export type PhoneCard = CheckInCard & { queued?: boolean; outQueued?: boolean };
+export type PhoneOverview = ContractOverview & { check_in: PhoneCard | null };
+
 /** The open check-in, if the overview's check-in is still open. */
-export const openCheckIn = (overview: ContractOverview): CheckInCard | null =>
+export const openCheckIn = (overview: PhoneOverview): PhoneCard | null =>
   overview.check_in !== null && overview.check_in.out_kind === null ? overview.check_in : null;
+
+const textOf = (value: unknown) => (typeof value === 'string' ? value : null);
+const numberOf = (value: unknown) => (typeof value === 'number' ? value : null);
+
+/** The card for a check-in still on the phone, from what it will send; the server judges it when it arrives. */
+function queuedCard(overview: ContractOverview, command: QueuedCommand): PhoneCard | null {
+  const deviceAt = textOf(command.args.p_device_at);
+  const lat = numberOf(command.args.p_lat);
+  const lng = numberOf(command.args.p_lng);
+  if (deviceAt === null || lat === null || lng === null) return null;
+  const at = new Date(deviceAt);
+  const pin = overview.rules.pin;
+  return {
+    id: command.id,
+    device_at: deviceAt,
+    // Not received yet; nothing on the phone shows it.
+    received_at: deviceAt,
+    ghana_date: ghanaDate(at),
+    accuracy_m: numberOf(command.args.p_accuracy_m),
+    distance_m: pin ? distanceMetres(pin, { lat, lng }) : null,
+    pin_status: pin?.status ?? null,
+    pin_method: pin?.method ?? null,
+    passed: true,
+    review_status: 'none',
+    photo_window_ends_at: checkInWindowEnd(overview.contract.working_days, overview.contract.hours_end, at).toISOString(),
+    out_kind: null,
+    out_device_at: null,
+    notices: [],
+    clock_minutes_out: null,
+    queued: true,
+  };
+}
+
+/**
+ * The overview as the phone sees it now (PLAN.md section 12): what the outbox still holds for the
+ * contract laid over the server's card, each marked queued. A check-in newer than the card takes
+ * its place, and a check-out of the card's check-in closes it, at the window's end if captured
+ * after it, as record_check_out records it. A check-in whose window has ended counts as checked out
+ * then, as checkins_autoclose or the next check-in will record it.
+ */
+export function onPhone(overview: ContractOverview, waiting: readonly QueuedCommand[], nowMs: number): PhoneOverview {
+  const { working_days: workingDays, hours_end: hoursEnd } = overview.contract;
+  let card: PhoneCard | null = overview.check_in;
+
+  const latest = waiting
+    .filter((command) => command.kind === 'check_in' && command.args.p_contract_id === overview.contract.id)
+    .reduce<QueuedCommand | null>((newest, command) => (newest === null || command.createdAt > newest.createdAt ? command : newest), null);
+  if (latest !== null && latest.id !== card?.id) {
+    const queued = queuedCard(overview, latest);
+    if (queued !== null && (card === null || Date.parse(queued.device_at) > Date.parse(card.device_at))) card = queued;
+  }
+
+  if (card !== null) {
+    const id = card.id;
+    const outAt = textOf(waiting.find((command) => command.kind === 'check_out' && command.args.p_id === id)?.args.p_device_at);
+    if (outAt !== null && (card.out_device_at === null || Date.parse(outAt) < Date.parse(card.out_device_at))) {
+      const late = card.out_kind === null && Date.parse(outAt) >= Date.parse(card.photo_window_ends_at);
+      card = late
+        ? { ...card, out_kind: autoCheckOutKind(workingDays, hoursEnd, new Date(card.device_at)), out_device_at: card.photo_window_ends_at, outQueued: true }
+        : { ...card, out_kind: 'manual', out_device_at: outAt, outQueued: true };
+    }
+    if (card.out_kind === null && Date.parse(card.photo_window_ends_at) <= nowMs) {
+      card = { ...card, out_kind: autoCheckOutKind(workingDays, hoursEnd, new Date(card.device_at)), out_device_at: card.photo_window_ends_at };
+    }
+  }
+  return { ...overview, check_in: card };
+}
 
 /** The live spots not yet photographed today, in the client's order. */
 export const spotsLeft = (overview: ContractOverview) => overview.spots.filter((spot) => !spot.taken_today);
@@ -102,7 +175,7 @@ const startOfToday = (overview: ContractOverview) => ghanaInstant(overview.today
  * working day with no check-in, "Not checked in today"; else the next working day. "Today" is the
  * server's Ghana date, as every other fact in the overview is, so a phone's wrong clock can't move it.
  */
-export function slabOf(overview: ContractOverview): WorkerSlab {
+export function slabOf(overview: PhoneOverview): WorkerSlab {
   if (overview.today < overview.contract.start_date) return { kind: 'starts', on: ghanaNoon(overview.contract.start_date) };
   const open = openCheckIn(overview);
   if (open) {
@@ -120,16 +193,23 @@ export function slabOf(overview: ContractOverview): WorkerSlab {
 }
 
 /** Today's check-in block: a held check-in says only that it's being checked, never why. */
-export function todayOf(overview: ContractOverview): TodayCheckIn | undefined {
+export function todayOf(overview: PhoneOverview): TodayCheckIn | undefined {
   const card = overview.check_in;
   if (card === null) return overview.works_today ? { kind: 'not-in', startsAt: startOfToday(overview) } : undefined;
-  if (card.out_kind !== null && card.out_device_at !== null) return { kind: 'out', at: card.out_device_at };
+  if (card.out_kind !== null && card.out_device_at !== null) return { kind: 'out', at: card.out_device_at, queued: card.outQueued };
   if (card.review_status === 'held') return { kind: 'being-checked', at: card.device_at };
-  return { kind: 'in', at: card.device_at, metres: Math.round(card.distance_m ?? 0), accuracy: Math.round(card.accuracy_m ?? 0), pinned: card.distance_m !== null };
+  return {
+    kind: 'in',
+    at: card.device_at,
+    metres: Math.round(card.distance_m ?? 0),
+    accuracy: Math.round(card.accuracy_m ?? 0),
+    queued: card.queued,
+    pinned: card.distance_m !== null,
+  };
 }
 
 /** P2's contract with the site record laid over it. */
-export function withSiteRecord(contract: WorkerContract, overview: ContractOverview): WorkerContract {
+export function withSiteRecord(contract: WorkerContract, overview: PhoneOverview): WorkerContract {
   const open = openCheckIn(overview);
   return {
     ...contract,

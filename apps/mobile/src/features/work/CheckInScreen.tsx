@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Block } from '@/components/Block';
 import { Button, TextLink } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
+import { FormError } from '@/components/FormError';
 import { PlumbBob } from '@/components/PlumbBob';
 import { RowSkeleton } from '@/components/RowSkeleton';
 import { ScreenTitle } from '@/components/ScreenTitle';
@@ -23,6 +24,10 @@ import { ghanaNoon } from './my-work';
 
 export type CheckInScreenProps = {
   view: CheckInView;
+  /** Saving the check-in on the phone: its button says it's busy. */
+  saving?: boolean;
+  /** What went wrong with the last check-in, such as the reason the server refused it. */
+  notice?: string;
   // Each control shows only when it has something to do.
   onBack?: () => void;
   onCheckIn?: () => void;
@@ -81,7 +86,8 @@ function fixOf(outcome: Outcome) {
  * the fix is good and inside the ring, the bob settles, the dot settles inside the ring and the
  * phone gives a success tick: DESIGN.md's one authored moment. A pushed screen, so no tabs.
  */
-export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAnyway, onOpenMaps, onOpenConsent, onOpenSettings, onRetry }: CheckInScreenProps) {
+export function CheckInScreen(props: CheckInScreenProps) {
+  const { view, saving = false, notice, onBack, onCheckIn, onTryAgain, onCheckInAnyway, onOpenMaps, onOpenConsent, onOpenSettings, onRetry } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const outcome = view.status === 'ready' ? view.checkIn.outcome.kind : undefined;
@@ -98,7 +104,7 @@ export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAn
   }, [outcome]);
 
   const project = view.status === 'ready' ? view.checkIn.projectName : view.projectName;
-  const back = onBack ? { label: t('nav.backTo', { place: project }), onPress: onBack } : undefined;
+  const back = onBack ? { label: project ? t('nav.backTo', { place: project }) : t('nav.back'), onPress: onBack } : undefined;
 
   if (view.status !== 'ready') {
     return (
@@ -131,12 +137,13 @@ export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAn
         <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
           <ScreenTitle context={project} title={t('checkIn.title')} back={back} />
           <View style={styles.body}>
+            {notice ? <FormError message={notice} /> : null}
             <Block>
               <Text variant="body-strong">{sentence}</Text>
             </Block>
           </View>
         </ScrollView>
-        <Slab {...slabFor(t, checkIn, { onCheckIn, onTryAgain, onCheckInAnyway, onOpenConsent, onOpenSettings })} />
+        <Slab {...slabFor(t, checkIn, saving, { onCheckIn, onTryAgain, onCheckInAnyway, onOpenConsent, onOpenSettings })} />
       </View>
     );
   }
@@ -146,6 +153,7 @@ export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAn
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
         <ScreenTitle context={project} title={t('checkIn.title')} back={back} />
         <View style={styles.body}>
+          {notice ? <FormError message={notice} /> : null}
           <Block>
             <SettingOut
               pin={checkIn.pin.kind === 'proposed' ? { ...checkIn.pin, label: t('checkIn.proposedMark') } : checkIn.pin}
@@ -176,10 +184,10 @@ export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAn
             {onOpenMaps && checkIn.pin.kind !== 'none' ? <TextLink label={t('checkIn.openMaps')} onPress={onOpenMaps} /> : null}
           </Block>
           {/* With a poor fix, trying again comes first; checking in anyway is the quieter choice. */}
-          {kind === 'poor-accuracy' && onCheckInAnyway ? <Button label={t('checkIn.anyway')} onPress={onCheckInAnyway} /> : null}
+          {kind === 'poor-accuracy' && onCheckInAnyway ? <Button label={t('checkIn.anyway')} onPress={onCheckInAnyway} loading={saving} /> : null}
         </View>
       </ScrollView>
-      <Slab {...slabFor(t, checkIn, { onCheckIn, onTryAgain, onCheckInAnyway })} />
+      <Slab {...slabFor(t, checkIn, saving, { onCheckIn, onTryAgain, onCheckInAnyway })} />
     </View>
   );
 }
@@ -187,6 +195,7 @@ export function CheckInScreen({ view, onBack, onCheckIn, onTryAgain, onCheckInAn
 function slabFor(
   t: TFunction,
   checkIn: CheckIn,
+  saving: boolean,
   handlers: Pick<CheckInScreenProps, 'onCheckIn' | 'onTryAgain' | 'onCheckInAnyway' | 'onOpenConsent' | 'onOpenSettings'>,
 ): SlabProps {
   const { outcome } = checkIn;
@@ -201,13 +210,13 @@ function slabFor(
       // "Check in" waits for a good enough fix.
       return { fact, ...action(t('checkIn.title'), handlers.onCheckIn, { loading: true }) };
     case 'ready':
-      return { fact, ...action(t('checkIn.title'), handlers.onCheckIn) };
+      return { fact, ...action(t('checkIn.title'), handlers.onCheckIn, { loading: saving }) };
     case 'no-location':
     case 'poor-accuracy':
       return { fact, ...action(t('checkIn.tryAgain'), handlers.onTryAgain) };
     case 'outside':
     case 'test-location':
-      return { fact, ...action(t('checkIn.anyway'), handlers.onCheckInAnyway) };
+      return { fact, ...action(t('checkIn.anyway'), handlers.onCheckInAnyway, { loading: saving }) };
     case 'consent-off':
       return { fact, ...action(t('checkIn.turnOnLocation'), handlers.onOpenConsent) };
     case 'permission-off':

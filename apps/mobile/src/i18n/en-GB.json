@@ -250,6 +250,9 @@
   "work.today.beingChecked": "Being checked",
   "work.today.out": "Checked out {{time}}",
   "work.today.checkOut": "Check out",
+  "work.today.checkOutAsk": "Check out at {{time}}? Your hours on site today end then.",
+  "work.today.notYet": "Not yet",
+  "work.checkOutFailed": "Your check-out couldn't be saved on this phone. Try again.",
 
   "work.spots.heading": "Spots still to photograph",
   "work.spots.take": "Take photo",
@@ -352,6 +355,8 @@
   "checkIn.approximate": "Turn on precise location to check in",
   "checkIn.turnOnLocation": "Turn on location",
   "checkIn.openPhoneSettings": "Open phone settings",
+  "checkIn.saveFailed": "Your check-in couldn't be saved on this phone. Try again.",
+  "checkIn.notAccepted": "Your check-in wasn't accepted. Try checking in again.",
   "checkIn.clockHeld_one": "Your phone's clock is {{count}} minute out. This check-in will be checked before it counts.",
   "checkIn.clockHeld_other": "Your phone's clock is {{count}} minutes out. This check-in will be checked before it counts.",
 

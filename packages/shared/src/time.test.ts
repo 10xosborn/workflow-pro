@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
+  autoCheckOutKind,
+  checkInWindowEnd,
   formatGhanaDay,
   formatGhanaDayMonth,
   formatGhanaTime,
@@ -11,6 +13,7 @@ import {
   ghanaTimeZone,
   ghanaWeekday,
   sentLater,
+  workingHoursEnd,
   zoneOffsetMinutes,
 } from './time.ts';
 
@@ -90,5 +93,25 @@ describe('a capture sent later (R3-11)', () => {
 
   it('gives both dates when it arrived on a later day', () => {
     expect(sentLater(new Date('2026-10-23T15:00:00Z'), new Date('2026-10-24T07:30:00Z'))).toEqual({ kind: 'other-day', taken: '23 Oct', received: '24 Oct' });
+  });
+});
+
+describe("a check-in's window (section 5.10; R3-44)", () => {
+  // Monday to Friday, 07:00 to 16:00, as 18_check_ins_test.sql has it; 23 Nov 2026 is a Monday.
+  const window = (at: string) => {
+    const start = new Date(at);
+    return `${checkInWindowEnd(31, '16:00:00', start).toISOString()} ${autoCheckOutKind(31, '16:00:00', start)}`;
+  };
+
+  it('ends at the end of working hours or 12 hours after the check-in, whichever is first', () => {
+    expect(window('2026-11-23T03:00:00Z')).toBe('2026-11-23T15:00:00.000Z auto_12h');
+    expect(window('2026-11-23T07:05:00Z')).toBe('2026-11-23T16:00:00.000Z auto_end_of_hours');
+    expect(window('2026-11-23T17:00:00Z')).toBe('2026-11-24T05:00:00.000Z auto_12h');
+  });
+
+  it('gets the 12 hours on a day the contract does not work', () => {
+    expect(workingHoursEnd(31, '16:00', new Date('2026-11-28T09:00:00Z'))).toBeNull();
+    expect(window('2026-11-28T09:00:00Z')).toBe('2026-11-28T21:00:00.000Z auto_12h');
+    expect(workingHoursEnd(31, '16:00', new Date('2026-11-23T09:00:00Z'))?.toISOString()).toBe('2026-11-23T16:00:00.000Z');
   });
 });

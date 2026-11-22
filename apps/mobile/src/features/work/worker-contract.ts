@@ -25,7 +25,7 @@ export type TodayCheckIn =
   | { kind: 'in'; at: string; metres: number; accuracy: number; queued?: boolean; pinned?: boolean }
   // A held check-in says only that it's being checked, never why.
   | { kind: 'being-checked'; at: string }
-  | { kind: 'out'; at: string };
+  | { kind: 'out'; at: string; queued?: boolean };
 
 /** A payment the client recorded, for the worker to answer. */
 export type PaymentPrompt = { id: string; milestone: number; amount: number; recordedOn: string; overdue: boolean };
