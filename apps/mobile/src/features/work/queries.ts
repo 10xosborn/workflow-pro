@@ -2,10 +2,28 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
+import { contractOverviewSchema, type ContractOverview } from './contract-overview';
 import { termsFrom, type CrewInvite, type Engagement } from './my-work';
 
 export const crewInvitesKey = (userId: string) => ['crew-invites', userId] as const;
 export const myWorkKey = (userId: string) => ['my-work', userId] as const;
+export const contractOverviewKey = (contractId: string) => ['contract-overview', contractId] as const;
+
+/** The site record of one of this person's contracts, as its screen shows it (contract_overview()). */
+export async function fetchContractOverview(supabase: AppSupabaseClient, contractId: string): Promise<ContractOverview> {
+  const { data, error } = await supabase.rpc('contract_overview', { p_contract_id: contractId });
+  if (error) throw error;
+  return contractOverviewSchema.parse(data);
+}
+
+export function useContractOverview(contractId: string | undefined) {
+  return useQuery({
+    queryKey: contractOverviewKey(contractId ?? ''),
+    queryFn: () => fetchContractOverview(getSupabase(), contractId as string),
+    enabled: contractId !== undefined,
+    retry: 1,
+  });
+}
 
 /** The crew invites waiting for this person, matched by their verified phone number, oldest first. */
 export async function fetchMyCrewInvites(supabase: AppSupabaseClient): Promise<CrewInvite[]> {

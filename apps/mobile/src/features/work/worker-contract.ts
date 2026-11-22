@@ -9,6 +9,8 @@ import type { WorkTerms } from './my-work';
 export type WorkerSlab =
   | { kind: 'not-checked-in' }
   | { kind: 'photos-to-take'; checkedInAt: string; done: number; total: number; nextSpot: string; nextSpotId: string }
+  /** Checked in, with every live spot photographed today: a fact, with no action. */
+  | { kind: 'checked-in'; at: string; done: number; total: number }
   | { kind: 'changes-asked'; milestone: number }
   | { kind: 'can-submit'; milestone: number }
   | { kind: 'checked-out'; at: string }
@@ -19,8 +21,8 @@ export type WorkerSlab =
 
 export type TodayCheckIn =
   | { kind: 'not-in'; startsAt: string }
-  /** `queued`: taken offline and saved on the phone until there's signal. */
-  | { kind: 'in'; at: string; metres: number; accuracy: number; queued?: boolean }
+  /** `queued`: taken offline and saved on the phone until there's signal. `pinned: false`: no site pin to measure from yet. */
+  | { kind: 'in'; at: string; metres: number; accuracy: number; queued?: boolean; pinned?: boolean }
   // A held check-in says only that it's being checked, never why.
   | { kind: 'being-checked'; at: string }
   | { kind: 'out'; at: string };

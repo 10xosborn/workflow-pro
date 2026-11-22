@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
-import WorkContractRoute from '@/app/(app)/work/[id]';
+import WorkContractRoute from '@/app/(app)/work/[id]/index';
 import WorkRoute from '@/app/(app)/work/index';
 
 type Answer = Promise<{ data: unknown; error: unknown }>;
@@ -50,12 +50,61 @@ const noSignal = { message: 'TypeError: Network request failed', details: 'TypeE
 let invites: unknown[] = [];
 let work: unknown[] = [];
 let workFails = false;
+// contract_overview()'s answer; with none, it fails and the screen keeps P2's planned days.
+let overview: unknown = null;
 
 function database(name: string): Answer {
   if (name === 'my_crew_invites') return Promise.resolve({ data: invites, error: null });
   if (name === 'my_work') return Promise.resolve(workFails ? { data: null, error: noSignal } : { data: work, error: null });
+  if (name === 'contract_overview') return Promise.resolve(overview ? { data: overview, error: null } : { data: null, error: noSignal });
   return Promise.resolve({ data: null, error: { message: `unexpected call: ${name}` } });
 }
+
+// Kofi checked in at 07:12, 18 m from the pin, with "Front wall" still to photograph.
+const checkedIn = {
+  contract: {
+    id: 'contract-1',
+    project_id: 'project-1',
+    project_name: 'House at Kasoa',
+    status: 'active',
+    start_date: '2026-11-23',
+    working_days: 63,
+    hours_start: '07:00:00',
+    hours_end: '16:00:00',
+    is_site_lead: false,
+  },
+  today: '2026-11-23',
+  works_today: true,
+  next_working_day: '2026-11-24',
+  check_in: {
+    id: 'check-in-1',
+    device_at: '2026-11-23T07:12:00+00:00',
+    received_at: '2026-11-23T07:12:03+00:00',
+    ghana_date: '2026-11-23',
+    accuracy_m: 6,
+    distance_m: 18,
+    pin_status: 'confirmed',
+    pin_method: 'gps',
+    passed: true,
+    review_status: 'none',
+    photo_window_ends_at: '2026-11-23T16:00:00+00:00',
+    out_kind: null,
+    out_device_at: null,
+    notices: [],
+    clock_minutes_out: null,
+  },
+  consents: { location: true, photos: true },
+  rules: {
+    pin: { status: 'confirmed', version: 1, method: 'gps', lat: 5.5, lng: -0.4 },
+    geofence_m: 50,
+    accuracy_threshold_m: 30,
+    lenient_week: false,
+    lenient_label_geofence_m: 150,
+    lenient_label_accuracy_m: 50,
+  },
+  spots: [{ spot_id: 'spot-1', name: 'Front wall', reference: null, overlay: null, taken_today: false }],
+  site_lead: null,
+};
 
 function withQueries(children: ReactNode) {
   // An endless cache time schedules no clean-up timer, so nothing is left running after a test.
@@ -70,6 +119,7 @@ describe("the worker's My work tab", () => {
     invites = [];
     work = [];
     workFails = false;
+    overview = null;
     mockRpc.mockReset();
     mockRpc.mockImplementation(database);
     mockPush.mockReset();
@@ -93,7 +143,7 @@ describe("the worker's My work tab", () => {
     expect(screen.queryByText('Confirm your work')).toBeNull();
     expect(mockRpc).toHaveBeenCalledWith('confirm_crew_invite', { p_id: 'invite-1' });
     // My work reloads before the invites, so the screen never passes through an empty list.
-    expect(calls().slice(calls().indexOf('confirm_crew_invite'))).toEqual(['confirm_crew_invite', 'my_work', 'my_crew_invites']);
+    expect(calls().slice(calls().indexOf('confirm_crew_invite'), calls().indexOf('confirm_crew_invite') + 3)).toEqual(['confirm_crew_invite', 'my_work', 'my_crew_invites']);
   });
 
   it('a note about terms that are not right needs words, goes trimmed, and My work says it went', async () => {
@@ -188,6 +238,17 @@ describe("the worker's My work tab", () => {
     expect(screen.getByText('House at Kasoa')).toBeOnTheScreen();
   });
 
+  it("lays today's check-in and the spots still to photograph over the contract, once its site record loads", async () => {
+    work = [workRow];
+    overview = checkedIn;
+    await render(withQueries(<WorkRoute />));
+    expect(await screen.findByText('Checked in 07:12 · 0 of 1 spots photographed')).toBeOnTheScreen();
+    expect(screen.getByText('18 m from the site pin · ±6 m')).toBeOnTheScreen();
+    expect(screen.getByText('Spots still to photograph')).toBeOnTheScreen();
+    expect(screen.getByText('Your terms')).toBeOnTheScreen();
+    expect(mockRpc).toHaveBeenCalledWith('contract_overview', { p_contract_id: 'contract-1' });
+  });
+
   it('with several, opens on the list, and each one opens its contract', async () => {
     work = [workRow, { ...workRow, contract_id: 'contract-2', project_name: 'Shop at Weija' }];
     await render(withQueries(<WorkRoute />));
@@ -213,6 +274,7 @@ describe("the worker's My work tab", () => {
 describe('one engagement, opened from the list', () => {
   beforeEach(() => {
     work = [workRow, { ...workRow, contract_id: 'contract-2', project_name: 'Shop at Weija' }];
+    overview = null;
     mockRpc.mockReset();
     mockRpc.mockImplementation(database);
     mockRedirect.mockReset();

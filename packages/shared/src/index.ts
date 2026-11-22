@@ -34,6 +34,7 @@ export {
   formatGhanaTime,
   formatTimeIn,
   ghanaDate,
+  ghanaInstant,
   ghanaTimeAgainst,
   ghanaTimeZone,
   ghanaWeekday,

@@ -135,6 +135,8 @@ function slabFor(t: TFunction, slab: WorkerSlab, offline: boolean, onPress?: () 
         fact: t('work.slab.photos', { time: time(slab.checkedInAt), done: slab.done, total: slab.total }),
         ...works(t('work.spots.takeNamed', { spot: slab.nextSpot })),
       };
+    case 'checked-in':
+      return { fact: t('work.slab.photos', { time: time(slab.at), done: slab.done, total: slab.total }) };
     case 'changes-asked':
       return { fact: t('work.slab.changesAsked', { number: slab.milestone }), ...needsSignal(t('work.slab.resubmit', { number: slab.milestone })) };
     case 'can-submit':
@@ -170,7 +172,9 @@ function Today({ today, onCheckOut }: { today: TodayCheckIn; onCheckOut?: () => 
               <Text variant="body-strong">{t('work.today.in', { time: time(today.at) })}</Text>
               {today.kind === 'in' ? (
                 <Text variant="caption" color="ink-secondary">
-                  {t('work.today.distance', { metres: today.metres, accuracy: today.accuracy })}
+                  {today.pinned === false
+                    ? t('work.today.accuracyOnly', { accuracy: today.accuracy })
+                    : t('work.today.distance', { metres: today.metres, accuracy: today.accuracy })}
                 </Text>
               ) : (
                 <StatusPill tone="in-review" icon="hourglass" label={t('work.today.beingChecked')} />

@@ -6,6 +6,7 @@ import {
   formatGhanaTime,
   formatTimeIn,
   ghanaDate,
+  ghanaInstant,
   ghanaTimeAgainst,
   ghanaTimeZone,
   ghanaWeekday,
@@ -64,6 +65,11 @@ describe('the Ghana date', () => {
     expect(ghanaDate(new Date('2026-11-23T23:59:59Z'))).toBe('2026-11-23');
     expect(ghanaDate(new Date('2026-11-24T00:00:01Z'))).toBe('2026-11-24');
     expect(ghanaDate(new Date('2026-01-05T08:00:00Z'))).toBe('2026-01-05');
+  });
+
+  it("gives the instant Ghana's clocks show a date and time", () => {
+    expect(ghanaInstant('2026-11-23', '07:00').toISOString()).toBe('2026-11-23T07:00:00.000Z');
+    expect(formatGhanaTime(ghanaInstant('2026-07-15', '16:30'))).toBe('16:30');
   });
 
   it('gives the weekday as working days are kept', () => {

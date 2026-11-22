@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next';
 
 import type { TabItem } from '@/components/TabBar';
 import { failureKey, type FailureKey } from '@/features/account/failures';
+import { ActiveContract } from '@/features/work/ActiveContract';
 import { ConfirmWorkScreen } from '@/features/work/ConfirmWorkScreen';
-import { checkReason, engagementContract, type ConfirmWorkView, type CrewInvite, type MyWorkView, type ReasonProblem } from '@/features/work/my-work';
+import { checkReason, type ConfirmWorkView, type CrewInvite, type MyWorkView, type ReasonProblem } from '@/features/work/my-work';
 import { MyWorkScreen } from '@/features/work/MyWorkScreen';
 import { useConfirmInvite, useDeclineInvite, useMyCrewInvites, useMyWork } from '@/features/work/queries';
-import { WorkerContractScreen } from '@/features/work/WorkerContractScreen';
 import { useSession } from '@/lib/session';
 import { useRoleTabs } from '@/lib/tabs';
 import { useOnline } from '@/lib/use-online';
@@ -67,7 +67,7 @@ function Work({ userId }: { userId: string }) {
   }
 
   if (invites.data && work.data?.length === 1) {
-    return <WorkerContractScreen view={{ status: 'ready', contract: engagementContract(work.data[0], new Date()), offlineSince: savedAt }} tabs={tabs} notice={noticeLine} />;
+    return <ActiveContract engagement={work.data[0]} workUpdatedAt={work.dataUpdatedAt} tabs={tabs} notice={noticeLine} onRetryWork={() => void work.refetch()} />;
   }
 
   let view: MyWorkView;

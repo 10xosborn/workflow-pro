@@ -85,6 +85,13 @@ export function ghanaDate(at: Date): string {
   return `${part(parts, 'year')}-${part(parts, 'month')}-${part(parts, 'day')}`;
 }
 
+/** The instant when Ghana's clocks show a date and a time of day, such as "2026-11-23" at "07:00". */
+export function ghanaInstant(date: string, time: string): Date {
+  const [hours, minutes] = time.split(':').map(Number);
+  const wallClockAsUtc = Date.parse(`${date}T00:00:00Z`) + ((hours ?? 0) * 60 + (minutes ?? 0)) * 60_000;
+  return new Date(wallClockAsUtc - zoneOffsetMinutes(ghanaTimeZone, new Date(wallClockAsUtc)) * 60_000);
+}
+
 /** The Ghana weekday, as working days are kept. */
 export function ghanaWeekday(at: Date): Weekday {
   const name = part(partsIn(ghanaTimeZone, at, { weekday: 'short' }), 'weekday').toLowerCase();

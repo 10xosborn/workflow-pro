@@ -246,6 +246,7 @@
   "work.today.startsAt": "Work starts at {{time}}",
   "work.today.in": "Checked in {{time}}",
   "work.today.distance": "{{metres}} m from the site pin · ±{{accuracy}} m",
+  "work.today.accuracyOnly": "No site pin yet · ±{{accuracy}} m",
   "work.today.beingChecked": "Being checked",
   "work.today.out": "Checked out {{time}}",
   "work.today.checkOut": "Check out",
