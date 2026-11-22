@@ -11,6 +11,13 @@ export const spotCameraStates = {
   'no-reference': { ...columns, reference: 'none' },
   'camera-off': { ...columns, phase: 'camera-off' },
   'storage-low': { ...columns, storageLow: true },
+  'captured-caption': { ...columns, phase: 'captured', caption: 'Second course of blocks laid' },
+  saving: { ...columns, phase: 'captured', caption: 'Second course of blocks laid', busy: true },
+  'check-in-first': { ...columns, phase: 'blocked', blocked: 'check-in-first' },
+  'check-in-ended': { ...columns, phase: 'blocked', blocked: 'check-in-ended' },
+  'consent-off': { ...columns, phase: 'blocked', blocked: 'consent-off' },
+  'spot-gone': { ...columns, phase: 'blocked', blocked: 'spot-gone' },
+  error: { ...columns, phase: 'error' },
 } satisfies Record<string, SpotCamera>;
 
 export type SpotCameraState = keyof typeof spotCameraStates;

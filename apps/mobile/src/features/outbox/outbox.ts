@@ -147,8 +147,14 @@ async function retryLater(store: OutboxStore, command: QueuedCommand, now: numbe
   await store.put({ ...command, ...changes, attempts, nextAttemptAt: now + backoffMs(attempts) });
 }
 
-/** One photo's next steps in this pass: begin it, upload its file, complete it, as far as each succeeds. */
-async function sendPhoto(store: OutboxStore, transport: Transport, start: QueuedCommand, now: number): Promise<void> {
+/** Lets go of a photo's file on the phone; a file already gone is no loss. */
+export type DeleteFile = (file: string) => Promise<void>;
+
+/**
+ * One photo's next steps in this pass: begin it, upload its file, complete it, as far as each
+ * succeeds. Once completed, the server has the photo, so its file on the phone goes.
+ */
+async function sendPhoto(store: OutboxStore, transport: Transport, start: QueuedCommand, now: number, deleteFile?: DeleteFile): Promise<void> {
   let command = start;
   for (;;) {
     if (command.stage === 'begin') {
@@ -172,6 +178,7 @@ async function sendPhoto(store: OutboxStore, transport: Transport, start: Queued
         return retryLater(store, command, now, result.code === 'photo_object_missing' ? { stage: 'upload' } : {});
       }
       await store.remove(command.id);
+      if (command.file !== undefined && deleteFile) await deleteFile(command.file).catch(() => {});
       return;
     }
   }
@@ -184,7 +191,7 @@ export type RunReport = { sent: number; waiting: number; notAccepted: number };
  * check-ins and check-outs whose turn has come are sent oldest first, then the photos, one at a
  * time. Other accounts' commands on the phone are left alone.
  */
-export async function runOutbox(store: OutboxStore, transport: Transport, userId: string, now: number): Promise<RunReport> {
+export async function runOutbox(store: OutboxStore, transport: Transport, userId: string, now: number, deleteFile?: DeleteFile): Promise<RunReport> {
   let sent = 0;
   for (const command of waitingFor(await store.all(), userId)) {
     if (command.expiresAt <= now) await moveToNotAccepted(store, command, { kind: 'expired' }, now);
@@ -199,7 +206,7 @@ export async function runOutbox(store: OutboxStore, transport: Transport, userId
       );
       if (next === undefined) break;
       if (next.kind === 'photo') {
-        await sendPhoto(store, transport, next, now);
+        await sendPhoto(store, transport, next, now, deleteFile);
       } else {
         const result = await (next.kind === 'check_in' ? transport.checkIn(next.args) : transport.checkOut(next.args));
         if (result.ok) await store.remove(next.id);
@@ -229,7 +236,7 @@ export async function sendAgain(store: OutboxStore, id: string, now: number): Pr
 }
 
 /** "Dismiss" from the "Not accepted" list: the command and its file go. */
-export async function dismiss(store: OutboxStore, id: string, deleteFile: (file: string) => Promise<void>): Promise<void> {
+export async function dismiss(store: OutboxStore, id: string, deleteFile: DeleteFile): Promise<void> {
   const command = (await store.all()).find((saved) => saved.id === id);
   if (command === undefined || waiting(command)) return;
   if (command.file !== undefined) await deleteFile(command.file);

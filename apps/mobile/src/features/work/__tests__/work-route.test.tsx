@@ -352,6 +352,18 @@ describe('checking in and out from the contract', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/work/[id]/check-in', params: { id: 'contract-1' } });
   });
 
+  it('"Take photo" on the slab, and on each spot still to photograph, opens the camera on that spot', async () => {
+    overview = checkedIn;
+    await render(withQueries(<WorkRoute />));
+    const user = userEvent.setup();
+    const camera = { pathname: '/work/[id]/camera/[spotId]', params: { id: 'contract-1', spotId: 'spot-1' } };
+    await user.press(await screen.findByRole('button', { name: 'Take photo: Front wall' }));
+    expect(mockPush).toHaveBeenLastCalledWith(camera);
+    await user.press(screen.getByRole('button', { name: 'Take photo' }));
+    expect(mockPush).toHaveBeenCalledTimes(2);
+    expect(mockPush).toHaveBeenLastCalledWith(camera);
+  });
+
   it('"Check out" asks first, then sends the check-out for the open check-in', async () => {
     overview = checkedIn;
     await render(withQueries(<WorkRoute />));

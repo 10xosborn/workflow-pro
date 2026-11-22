@@ -131,6 +131,20 @@ describe('the outbox', () => {
     expect(await store.all()).toEqual([]);
   });
 
+  it("lets go of a photo's file once the server has the photo, and keeps it until then", async () => {
+    const store = memoryStore();
+    await enqueue(store, photo('photo-1', 'ci-0'), start);
+    const deleted: string[] = [];
+    const deleteFile = async (file: string) => {
+      deleted.push(file);
+    };
+    await runOutbox(store, server({ completePhoto: { ok: false, retry: true } }).transport, kofi, start, deleteFile);
+    expect(deleted).toEqual([]);
+    await runOutbox(store, server().transport, kofi, start + 10 * minute, deleteFile);
+    expect(deleted).toEqual(['file:///photos/photo-1.jpg']);
+    expect(await store.all()).toEqual([]);
+  });
+
   it('moves a refused command to "Not accepted" with its reason, and what needs it with it', async () => {
     const store = memoryStore();
     await enqueue(store, checkIn('ci-1'), start);

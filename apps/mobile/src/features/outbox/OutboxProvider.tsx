@@ -86,7 +86,7 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
     try {
       do {
         again.current = false;
-        const report = await runOutbox(store, outboxTransport(deps.client(), deps.clock, deps.readFile), userId, Date.now());
+        const report = await runOutbox(store, outboxTransport(deps.client(), deps.clock, deps.readFile), userId, Date.now(), deps.deleteFile);
         if (report.sent > 0) await queryClient.invalidateQueries({ queryKey: ['contract-overview'] });
       } while (again.current);
       const saved = await store.all();

@@ -24,9 +24,13 @@ export default function SpotCameraPage() {
       onTakePhoto={() => router.setParams({ state: 'captured' })}
       onRetake={() => router.setParams({ state: 'framing' })}
       onUsePhoto={backToWork}
+      onChangeCaption={() => router.setParams({ state: 'captured-caption' })}
       onOpenSettings={() => {
         Linking.openSettings().catch(() => {});
       }}
+      onCheckIn={() => router.push({ pathname: '/__states/check-in', params: { state: 'improving' } })}
+      onOpenConsent={() => router.push({ pathname: '/__states/sign-in', params: { state: 'consents-on' } })}
+      onRetry={() => router.setParams({ state: 'framing' })}
     />
   );
 }

@@ -160,7 +160,15 @@ export function onPhone(overview: ContractOverview, waiting: readonly QueuedComm
       card = { ...card, out_kind: autoCheckOutKind(workingDays, hoursEnd, new Date(card.device_at)), out_device_at: card.photo_window_ends_at };
     }
   }
-  return { ...overview, check_in: card };
+
+  // A spot photographed today with the photo still on the phone counts as photographed.
+  const taken = new Set(
+    waiting
+      .filter((command) => command.kind === 'photo' && ghanaDate(new Date(textOf(command.args.p_device_at) ?? 0)) === overview.today)
+      .map((command) => command.args.p_spot_id),
+  );
+  const spots = taken.size === 0 ? overview.spots : overview.spots.map((spot) => (taken.has(spot.spot_id) ? { ...spot, taken_today: true } : spot));
+  return { ...overview, check_in: card, spots };
 }
 
 /** The live spots not yet photographed today, in the client's order. */
