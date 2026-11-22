@@ -32,6 +32,9 @@ export default function CheckInPage() {
       onOpenMaps={() => {
         Linking.openURL(mapsUrl).catch(() => {});
       }}
+      // The consent settings in their state; the phone's settings stand for coming back with it allowed.
+      onOpenConsent={() => router.push({ pathname: '/__states/sign-in', params: { state: 'consents-location-off' } })}
+      onOpenSettings={set('improving')}
     />
   );
 }
