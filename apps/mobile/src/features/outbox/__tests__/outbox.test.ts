@@ -138,9 +138,9 @@ describe('the outbox', () => {
     const deleteFile = async (file: string) => {
       deleted.push(file);
     };
-    await runOutbox(store, server({ completePhoto: { ok: false, retry: true } }).transport, kofi, start, deleteFile);
+    await runOutbox(store, server({ completePhoto: { ok: false, retry: true } }).transport, kofi, start, { deleteFile });
     expect(deleted).toEqual([]);
-    await runOutbox(store, server().transport, kofi, start + 10 * minute, deleteFile);
+    await runOutbox(store, server().transport, kofi, start + 10 * minute, { deleteFile });
     expect(deleted).toEqual(['file:///photos/photo-1.jpg']);
     expect(await store.all()).toEqual([]);
   });

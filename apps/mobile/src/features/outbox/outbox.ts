@@ -191,18 +191,26 @@ export type RunReport = { sent: number; waiting: number; notAccepted: number };
  * check-ins and check-outs whose turn has come are sent oldest first, then the photos, one at a
  * time. Other accounts' commands on the phone are left alone.
  */
-export async function runOutbox(store: OutboxStore, transport: Transport, userId: string, now: number, deleteFile?: DeleteFile): Promise<RunReport> {
+export type RunOptions = {
+  /** Lets go of a photo's file once the server has the photo. */
+  deleteFile?: DeleteFile;
+  /** False in the background, where only check-ins and check-outs send (section 12). */
+  photos?: boolean;
+};
+
+export async function runOutbox(store: OutboxStore, transport: Transport, userId: string, now: number, { deleteFile, photos = true }: RunOptions = {}): Promise<RunReport> {
   let sent = 0;
   for (const command of waitingFor(await store.all(), userId)) {
     if (command.expiresAt <= now) await moveToNotAccepted(store, command, { kind: 'expired' }, now);
   }
 
-  for (const lane of [['check_in', 'check_out'], ['photo']] as const) {
+  const lanes: readonly (readonly CommandKind[])[] = photos ? [['check_in', 'check_out'], ['photo']] : [['check_in', 'check_out']];
+  for (const lane of lanes) {
     // Taken one at a time, so a check-in sent now lets its check-out go in the same pass.
     for (;;) {
       const commands = await store.all();
       const next = waitingFor(commands, userId).find(
-        (command) => (lane as readonly CommandKind[]).includes(command.kind) && ready(command, commands, now),
+        (command) => lane.includes(command.kind) && ready(command, commands, now),
       );
       if (next === undefined) break;
       if (next.kind === 'photo') {

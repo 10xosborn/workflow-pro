@@ -21,11 +21,14 @@ export type OutboxDeps = {
   anchors: AnchorStore;
   readFile: (uri: string) => Promise<ArrayBuffer>;
   deleteFile: (uri: string) => Promise<void>;
+  /** The background pass on Android while someone is signed in (background-task.native.ts); tests leave it out. */
+  background?: { start: () => Promise<void>; stop: () => Promise<void> };
 };
 
 /** The phone's pieces, loaded only when the app runs, so tests pass their own and never load SQLite. */
 function phoneDeps(): OutboxDeps {
   const platform = require('./platform') as typeof import('./platform');
+  const background = require('./background-task') as typeof import('./background-task');
   return {
     openStore: platform.openOutboxStore,
     client: () => supabaseOutboxClient(getSupabase()),
@@ -33,6 +36,7 @@ function phoneDeps(): OutboxDeps {
     anchors: platform.anchorStore,
     readFile: platform.readPhotoFile,
     deleteFile: platform.deletePhotoFile,
+    background: { start: background.startBackgroundSending, stop: background.stopBackgroundSending },
   };
 }
 
@@ -88,7 +92,7 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
     try {
       do {
         again.current = false;
-        const report = await runOutbox(store, outboxTransport(deps.client(), deps.clock, deps.readFile), userId, Date.now(), deps.deleteFile);
+        const report = await runOutbox(store, outboxTransport(deps.client(), deps.clock, deps.readFile), userId, Date.now(), { deleteFile: deps.deleteFile });
         if (report.sent > 0) await queryClient.invalidateQueries({ queryKey: ['contract-overview'] });
       } while (again.current);
       const saved = await store.all();
@@ -113,6 +117,12 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
     return () => {
       live = false;
     };
+  }, [deps]);
+
+  // Signed in, check-ins and check-outs also send in the background on Android; signing out stops it.
+  useEffect(() => {
+    void deps.background?.start().catch(() => {});
+    return () => void deps.background?.stop().catch(() => {});
   }, [deps]);
 
   // Signed in with the store open, and again each time the connection comes back.

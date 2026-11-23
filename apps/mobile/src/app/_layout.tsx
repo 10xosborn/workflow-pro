@@ -7,6 +7,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 // Loads the app's strings before any screen asks for one.
 import '@/i18n';
+// Defines the outbox's background pass at start, as expo-task-manager needs (section 12).
+import '@/features/outbox/background-task';
 import { ScreenError } from '@/components/ScreenError';
 import { routeGuards, setupStep } from '@/features/account/account';
 import { useAccount } from '@/features/account/queries';
