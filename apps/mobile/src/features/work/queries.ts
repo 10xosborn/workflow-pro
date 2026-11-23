@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { readCacheMaxAgeMs } from '@/lib/read-cache-policy';
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
 import { contractOverviewSchema, type ContractOverview } from './contract-overview';
@@ -22,6 +23,7 @@ export function useContractOverview(contractId: string | undefined) {
     queryFn: () => fetchContractOverview(getSupabase(), contractId as string),
     enabled: contractId !== undefined,
     retry: 1,
+    gcTime: readCacheMaxAgeMs,
   });
 }
 
@@ -44,7 +46,7 @@ export function useMyCrewInvites(userId: string) {
 }
 
 export function useMyWork(userId: string) {
-  return useQuery({ queryKey: myWorkKey(userId), queryFn: () => fetchMyWork(getSupabase()), retry: 1 });
+  return useQuery({ queryKey: myWorkKey(userId), queryFn: () => fetchMyWork(getSupabase()), retry: 1, gcTime: readCacheMaxAgeMs });
 }
 
 // The refusals that mean the terms on screen have ended: answered elsewhere, withdrawn or run out

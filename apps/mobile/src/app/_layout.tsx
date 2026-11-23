@@ -1,4 +1,4 @@
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DefaultTheme, Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useState, type ReactNode } from 'react';
@@ -13,6 +13,7 @@ import { useAccount } from '@/features/account/queries';
 import { useSignInIntent } from '@/features/account/sign-in-intent';
 import { fixturesMode } from '@/lib/app-env';
 import { queryClient, useAppStateFocus } from '@/lib/query-client';
+import { readCacheOptions } from '@/lib/read-cache';
 import { SessionProvider, useSession } from '@/lib/session';
 import { colors } from '@/theme/tokens';
 import { useAppFonts } from '@/theme/use-app-fonts';
@@ -39,11 +40,12 @@ export default function RootLayout() {
         {fixturesMode ? (
           <FixturesNavigator />
         ) : (
-          <QueryClientProvider client={queryClient}>
+          // What was kept on the phone comes back first (section 12), so the app opens without signal.
+          <PersistQueryClientProvider client={queryClient} persistOptions={readCacheOptions}>
             <SessionProvider>
               <AppNavigator />
             </SessionProvider>
-          </QueryClientProvider>
+          </PersistQueryClientProvider>
         )}
       </ThemeProvider>
     </GestureHandlerRootView>

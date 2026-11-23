@@ -12,6 +12,7 @@ import { useAccount } from '@/features/account/queries';
 import { useSignInIntent } from '@/features/account/sign-in-intent';
 import { useCodeEntry } from '@/features/account/use-code-entry';
 import { goBack } from '@/lib/back';
+import { clearReadCache } from '@/lib/read-cache';
 import { useSession } from '@/lib/session';
 import { getSupabase } from '@/lib/supabase';
 import { useOnline } from '@/lib/use-online';
@@ -50,6 +51,7 @@ function DeleteAccount({ userId, email }: { userId: string; email: string | null
     if (outcome.kind === 'deleted') {
       markDeleted();
       queryClient.clear();
+      await clearReadCache();
       await getSupabase().auth.signOut({ scope: 'local' });
       return { kind: 'done' };
     }

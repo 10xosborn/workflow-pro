@@ -16,3 +16,6 @@ jest.mock('react-native-safe-area-context', () => require('react-native-safe-are
 
 // The app's strings, as the root layout loads them.
 require('./src/i18n');
+
+// Device storage, as the package's own mock keeps it: in memory, for the read cache and the session.
+jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));

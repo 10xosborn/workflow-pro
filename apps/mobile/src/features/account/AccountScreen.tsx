@@ -70,9 +70,11 @@ export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, on
               <Block>
                 <View style={styles.facts}>
                   <Text variant="body-strong">{view.role === 'worker' ? t('account.asWorker') : t('account.asEmployer')}</Text>
-                  <Text variant="body" color="ink-secondary">
-                    {t('account.signedInWith', { who: view.signedInWith })}
-                  </Text>
+                  {view.signedInWith ? (
+                    <Text variant="body" color="ink-secondary">
+                      {t('account.signedInWith', { who: view.signedInWith })}
+                    </Text>
+                  ) : null}
                 </View>
               </Block>
               <View style={styles.actions}>
