@@ -1,4 +1,5 @@
 import { newProjectValues, type PlaceOption, type ProjectFormView } from '@/features/projects/project-form';
+import type { SiteSetupStep } from '@/features/projects/project-overview';
 import type { CrewRow, ProjectSetup, ProjectSetupView } from '@/features/projects/project-setup';
 import type { ProjectsView } from '@/features/projects/ProjectsScreen';
 
@@ -75,7 +76,7 @@ const projects: ProjectsView & { status: 'ready' } = {
 
 export type ProjectState =
   | { screen: 'form'; view: ProjectFormView; offline?: boolean }
-  | { screen: 'setup'; view: ProjectSetupView; offline?: boolean }
+  | { screen: 'setup'; view: ProjectSetupView; offline?: boolean; site?: { step: SiteSetupStep; lead: string | null } }
   | { screen: 'list'; view: ProjectsView; offline?: boolean };
 
 export const projectStates = {
@@ -123,6 +124,15 @@ export const projectStates = {
   'setup-invited': { screen: 'setup', view: house({ crew: crew.map((row) => ({ ...row, status: 'invited' as const })) }) },
   'setup-mixed': { screen: 'setup', view: house() },
   'setup-all-joined': { screen: 'setup', view: house({ crew: crew.map((row) => ({ ...row, status: 'joined' as const })) }) },
+  'setup-name-site-lead': { screen: 'setup', view: house({ crew: crew.map((row) => ({ ...row, status: 'joined' as const })) }), site: { step: { kind: 'name-site-lead' }, lead: null } },
+  'setup-waiting-for-pin': { screen: 'setup', view: house({ crew: crew.map((row) => ({ ...row, status: 'joined' as const })) }), site: { step: { kind: 'waiting-for-pin', lead: 'Kofi Mensah' }, lead: 'Kofi Mensah' } },
+  'setup-pin-proposed': { screen: 'setup', view: house({ crew: crew.map((row) => ({ ...row, status: 'joined' as const })) }), site: { step: { kind: 'pin-proposed', lead: 'Kofi Mensah' }, lead: 'Kofi Mensah' } },
+  'setup-spot-proposed': {
+    screen: 'setup',
+    view: house({ crew: crew.map((row) => ({ ...row, status: 'joined' as const })) }),
+    site: { step: { kind: 'spot-proposed', spotId: 'front', spot: 'Front wall', lead: 'Kofi Mensah' }, lead: 'Kofi Mensah' },
+  },
+  'setup-waiting-for-check-in': { screen: 'setup', view: house({ crew: crew.map((row) => ({ ...row, status: 'joined' as const })) }), site: { step: { kind: 'waiting-for-check-in' }, lead: 'Kofi Mensah' } },
   // Yaw said something wasn't right, and the admin recorded him again with new terms, which he took.
   'setup-recorded-again': {
     screen: 'setup',

@@ -7,6 +7,7 @@ import { Section } from '@/components/Section';
 import { Text } from '@/components/Text';
 import { approvalStates } from '@/dev/fixtures/approval';
 import { checkInStates } from '@/dev/fixtures/check-in';
+import { clientSiteStates } from '@/dev/fixtures/client-site';
 import { clientProjectStates } from '@/dev/fixtures/client-project';
 import { myWorkStates } from '@/dev/fixtures/my-work';
 import { pinStates } from '@/dev/fixtures/pin';
@@ -53,6 +54,11 @@ export default function StatePickerPage() {
         <Section title={sample.picker.clientProject}>
           {Object.keys(clientProjectStates).map((state) => (
             <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/client-project', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.clientSite}>
+          {Object.keys(clientSiteStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/client-site', params: { state } })} />
           ))}
         </Section>
         <Section title={sample.picker.approval}>

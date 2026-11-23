@@ -1,4 +1,48 @@
 import type { ClientProjectView, ProjectOverview } from '@/features/projects/client-project';
+import { projectOverviewSchema, projectScreenOf } from '@/features/projects/project-overview';
+
+// The site record as project_overview() gives it (P3), laid out by the app's own mapping: Monday
+// 23 November at Kasoa, a proposed pin's photo, one being checked, a spot not yet photographed.
+const checkIn = (pin: 'confirmed' | 'proposed' | null) => ({
+  device_at: '2026-11-23T07:12:00Z', distance_m: pin ? 31 : null, accuracy_m: 12, pin_status: pin, pin_method: pin ? 'gps' : null, pin_moved_on: null,
+});
+const overviewPhoto = (id: string, worker: string, state: 'counts' | 'held', pin: 'confirmed' | 'proposed' | null) => ({
+  photo_id: id, path: null, device_at: '2026-11-23T07:40:00Z', received_at: '2026-11-23T07:40:05Z', caption: null, state, reviewed: false, worker_name: worker, check_in: checkIn(pin),
+});
+const crewMember = (id: string, name: string, trade: string, state: string, extra: Record<string, unknown> = {}) => ({
+  contract_id: id, name, trade_key: trade, is_site_lead: false, scheduled: true, state, in_since: null, out_at: null, far_from_site: false, outside_working_hours: false, ...extra,
+});
+const siteRecordData = projectOverviewSchema.parse({
+  project: { id: 'house', name: 'House at Kasoa', status: 'active', is_pilot: true, site_pin_status: 'confirmed', pin_version: 2, site_lead_contract_id: 'kofi' },
+  today: '2026-11-23',
+  day: '2026-11-23',
+  day_kind: 'today',
+  work_starts_at: '07:00:00',
+  setup: { has_site_lead: true, live_spots: 4, any_check_in: true },
+  waiting: { pin_proposed: false, spots: [] },
+  crew: [
+    crewMember('kofi', 'Kofi Mensah', 'mason', 'in', { is_site_lead: true, in_since: '2026-11-23T07:12:00Z' }),
+    crewMember('yaw', 'Yaw Boateng', 'labourer', 'out', { out_at: '2026-11-23T11:30:00Z', far_from_site: true }),
+    crewMember('akua', 'Akua Owusu', 'labourer', 'held'),
+    crewMember('kwame', 'Kwame Asante', 'steelBender', 'not_scheduled', { scheduled: false }),
+  ],
+  spots: [
+    { spot_id: 'front', name: 'Front wall', reference: null, photo: overviewPhoto('p-front', 'Kofi', 'counts', 'confirmed') },
+    { spot_id: 'back', name: 'Back wall', reference: null, photo: overviewPhoto('p-back', 'Yaw', 'held', 'proposed') },
+    { spot_id: 'columns', name: 'Columns', reference: null, photo: overviewPhoto('p-columns', 'Kofi', 'counts', null) },
+    { spot_id: 'side', name: 'Side wall', reference: null, photo: null },
+  ],
+  week: [
+    { day: '2026-11-20', future: false, scheduled: true, crew_scheduled: 3, crew_checked_in: 0, crew_held: 0, photographed_spot_ids: [], spots_photographed: 0, spots_total: 4, gap: 'no_check_in' },
+    { day: '2026-11-23', future: false, scheduled: true, crew_scheduled: 3, crew_checked_in: 2, crew_held: 1, photographed_spot_ids: [], spots_photographed: 3, spots_total: 4, gap: null },
+  ],
+});
+const siteRecord = projectScreenOf(siteRecordData, 'America/Detroit', new Date('2026-11-23T16:45:00Z'));
+const lastWorkingDay = projectScreenOf(
+  { ...siteRecordData, today: '2026-11-24', day_kind: 'last_working_day', waiting: { pin_proposed: true, spots: [] } },
+  'America/Toronto',
+  new Date('2026-11-24T00:30:00Z'),
+);
 
 // Demo data for the client's project screen on the dev-only state pages. The people are invented
 // (the names follow PLAN.md's examples), and so are the figures. Friday 30 Oct 2026, late
@@ -57,6 +101,8 @@ export const clientProjectStates = {
     status: 'ready',
     project: { ...pilotWeek, slab: { kind: 'waiting-for-crew' }, onSite: [], photos: [], waiting: [], days: [], issues: [], payments: [] },
   },
+  'site-record': { status: 'ready', project: siteRecord },
+  'last-working-day': { status: 'ready', project: lastWorkingDay },
   loading: { status: 'loading', name: pilotWeek.name },
   error: { status: 'error', name: pilotWeek.name },
 } satisfies Record<string, ClientProjectView>;

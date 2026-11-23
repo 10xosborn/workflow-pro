@@ -40,7 +40,29 @@ export default function ProjectsPage() {
     );
   }
   if (state.screen === 'setup') {
-    return <ProjectSetupScreen view={state.view} tabs={tabs} offline={state.offline} onRetry={go('setup-mixed')} onChangeDetails={go('form-edit')} />;
+    // The site record's steps open the client's site record pages, as the app opens its screens.
+    const site = state.site;
+    const openSite = (page: string) => () => router.push({ pathname: '/__states/client-site', params: { state: page } });
+    return (
+      <ProjectSetupScreen
+        view={state.view}
+        tabs={tabs}
+        offline={state.offline}
+        onRetry={go('setup-mixed')}
+        onChangeDetails={go('form-edit')}
+        site={site}
+        onSlabAction={
+          site?.step.kind === 'name-site-lead'
+            ? openSite('site-lead-first')
+            : site?.step.kind === 'pin-proposed'
+              ? openSite('pin-proposed')
+              : site?.step.kind === 'spot-proposed'
+                ? openSite('spot-proposed')
+                : undefined
+        }
+        onChangeSiteLead={openSite('site-lead')}
+      />
+    );
   }
   return <ProjectsScreen view={state.view} tabs={tabs} offline={state.offline} onRetry={go('list-several')} onOpen={go('setup-mixed')} onMake={go('form-new')} />;
 }

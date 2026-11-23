@@ -46,6 +46,7 @@ export const sample = {
     clientProject: "Client's project screen, pilot mode",
     spotSeries: 'One spot, day by day (Front wall)',
     approval: 'Approve work, pilot mode',
+    clientSite: "The client's site record: the site lead, the pin, the spots",
     workerContract: "Worker's active contract, pilot mode",
     wayIn: 'Before the first check-in',
     checkIn: 'Check in',
