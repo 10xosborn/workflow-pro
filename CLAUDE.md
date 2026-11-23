@@ -1,5 +1,7 @@
 # WorkFlow Pro: standing rules for Claude Code
 
+**The product:** Kraphtsmen (app ID `com.kraphtsmen.app`), built for a software company that will publish it for employers and workers across Ghana. There's no pilot client (the owner, 23 Nov 2026): design every flow for any employer and any worker.
+
 **Start here.** If `docs/PLAN.md` doesn't exist yet, read `SUPER_PROMPT.md` end to end and begin at its Step 0.
 
 **Sources of truth:**

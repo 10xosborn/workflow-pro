@@ -3,6 +3,11 @@
 
 Status: APPROVED. The owner approved this plan at the `/autoplan` final gate on 1 Nov 2026; the answers are in `docs/DECISIONS.md`, and the post-gate compile is recorded under "Phase 4: Final gate" in the Review record.
 
+**Corrected on 23 Nov 2026 (the owner, `docs/DECISIONS.md`): there is no pilot client.** The owner is a freelancer building the app for a software company, which will publish it for employers and workers across Ghana, on the Play Store first, under the name **Kraphtsmen** (`kraphtsmen.com`, app ID `com.kraphtsmen.app`). The "client abroad", "the pilot plot" and "the crew on the pilot plot" came from misreading "the client" as an employer building a house; where this plan or the design doc speaks of them, read it as history. What changes:
+- The pilot track (section 16) ended with P3, which is built. P4 and P5 are dropped as pilot slices; their contents are built in their own places (P4's in 2.5 and 2.6, P5's in 1.12 and 3.9). Phases 1, 2 and 3 follow in their table order.
+- Paying outside the app is a choice any employer has, beside in-app payments, rather than a pilot (OPEN-8 answered: the app may hold money for others). The word "pilot" leaves the app's wording; live payment keys still need the owner's yes.
+- The pilot's success thresholds and closing conversation (section 16) have no pilot to measure. The site record's checks stay, because they are what makes the evidence worth trusting.
+
 Sources, in order of authority:
 - `SUPER_PROMPT.md`: product, stack, phases, LOCKED, DEFAULT and OPEN decisions
 - `docs/designs/remote-build-site-record.md`: the approved Phase 0 design doc (Approach B, Decisions 1 to 9, Open Questions, 49 reviewer concerns)
@@ -36,10 +41,10 @@ What the pilot proves first is the **site record**: check-ins near the site, sam
 | Phase | What ships | Who uses it |
 |---|---|---|
 | 0 | This plan, DESIGN.md (done), the scaffold, the six hero screens of section 14 in the web QA build, and the GPS spike (Decision 9: yes). The two-week no-code test (TD-2) was cancelled on 17 Nov 2026. | The owner |
-| Pilot track | From 14 Nov 2026, the owner's decision: only what the pilot client and crew need, taken from Phases 1 and 2: sign-in, the project and its crew, the site record, weekly approval and outside-payment records (section 16) | The client abroad and the crew on the pilot plot |
-| 1 | Accounts, profiles, verification, admin v1, jobs (including invite-only), matching, applying, chat, notifications | Friendly testers; the client abroad joins once Decisions 1 to 5 are settled and the personal-data essentials exist |
-| 2 | Offers, contracts and e-signature, the site record (check-ins, spot photos, review queue), payment items to approval, pilot mode with outside-payment records | The client and the crew on the pilot plot |
-| 3 | Paystack payments in test mode, payouts, refunds, ledger, disputes, ratings, release prep | Test mode only until the compliance gate clears |
+| Pilot track (14 to 23 Nov 2026) | Sign-in (P1), the project and its crew (P2) and the site record (P3), taken from Phases 1 and 2 and built first. Ended with P3 when the owner corrected the premise; P4 and P5 go back into their slices (section 16) | Built for the whole product; there are no pilot users |
+| 1 | Accounts, profiles, verification, admin v1, jobs (including invite-only), matching, applying, chat, notifications | Testers, with seeded data on dev |
+| 2 | Offers, contracts and e-signature, the site record (check-ins, spot photos, review queue), payment items to approval, payments recorded outside the app | Testers, with seeded data on dev |
+| 3 | Paystack payments in test mode, payouts, refunds, ledger, disputes, ratings, release prep | Test mode until the owner says yes to live keys; then the public, on the Play Store (owner, 23 Nov 2026) |
 
 Scope stance for this review: **HOLD SCOPE**. The scope is SUPER_PROMPT plus the design doc's additions. Ideas beyond that go to section 19 (expansions for later), not into the phases.
 
@@ -1088,6 +1093,8 @@ Every slice starts with a build sheet (`docs/slices/<slice>.md`: the sections, r
 **The no-code test (TD-2, accepted at the final gate on 1 Nov 2026; cancelled by the owner on 17 Nov 2026, because the app serves any employer and the test would take too much time; kept here as history).** Once the contact abroad and the crew agree, the owner runs a two-week test that needs no app, alongside Phases 0 and 1. Each crew member who agrees in writing sends the owner same-angle photos of 2 or 3 named spots each working day, through a channel they already use. The photos show the site only (no faces, no location pins) and are deleted when the test ends. The owner sends the client a weekly summary and counts by hand the share of each crew member's scheduled days with photos (the plan's 80% threshold), the share of those days on which each spot was photographed (60%), and the client's calls and video calls to the site against the count from before. The results go into `docs/DECISIONS.md` and are weighed before slice 2.4 starts.
 
 #### Pilot track: the site record first (the owner's decision, 14 Nov 2026)
+
+> **Ended on 23 Nov 2026** (the owner, `docs/DECISIONS.md`): there's no pilot client, so nothing here waits for one. P1 to P3 are built, or finishing, and serve the whole product. P4 and P5 are dropped as pilot slices: P4's weekly approval and outside payments are built in 2.5 and 2.6, for any employer who pays outside the app; P5's prod project, promotion script, privacy notice and `/cso` are built in 1.12 and 3.9, before the first real user. After P3, the remaining slices go in the order of Phases 1, 2 and 3 below. The text that follows is kept as history.
 
 The pilot client's foundation and block work start about 20 Nov 2026, and the path to the site record through Phases 1 and 2 is about 8 to 10 weeks of sessions. So, after Phase 0, only what this client and crew need is built first, in about 4 to 5 weeks of sessions. Each slice is taken from the slice named in brackets and built as that slice describes, so nothing is designed twice. This changes SUPER_PROMPT's LOCKED phase order, with the owner's yes (`docs/DECISIONS.md`, 14 Nov 2026), and replaces the 1 Nov answers to TD-1 and CEO-2b.
 

@@ -1,5 +1,7 @@
 # Follow-up message to the client
 
+> **Not to be sent (23 Nov 2026).** The owner corrected the premise: there is no pilot client building a house, so this message has no one to go to (`docs/DECISIONS.md`). Its questions are product questions now: how employers pay a crew by the week, who hands the pay over and how, and who on site sets the pin are choices every employer makes in the app. Kept as history.
+
 Send this in reply to the client's answers of 14 Nov 2026. Seven things are still open, and each one changes something in the app.
 
 ---
