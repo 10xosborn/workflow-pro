@@ -18,6 +18,9 @@ export const spotCameraStates = {
   'consent-off': { ...columns, phase: 'blocked', blocked: 'consent-off' },
   'spot-gone': { ...columns, phase: 'blocked', blocked: 'spot-gone' },
   error: { ...columns, phase: 'error' },
+  reference: { ...columns, reference: 'none' },
+  'reference-captured': { ...columns, phase: 'captured' },
+  'reference-waiting': { ...columns, phase: 'blocked', blocked: 'reference-waiting' },
 } satisfies Record<string, SpotCamera>;
 
 export type SpotCameraState = keyof typeof spotCameraStates;

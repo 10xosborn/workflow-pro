@@ -72,6 +72,10 @@ export function ActiveContract({ engagement, workUpdatedAt, tabs, notice, back, 
     }
   };
 
+  // The site lead's tools work on site, during their own open check-in (section 5.10).
+  const onSite = open !== null && seen?.contract.is_site_lead === true && outbox.ready;
+  const id = engagement.contractId;
+
   const takePhoto = (spotId: string) => router.push({ pathname: '/work/[id]/camera/[spotId]', params: { id: engagement.contractId, spotId } });
   const slab = contract.slab;
   const slabAction = !outbox.ready
@@ -96,6 +100,9 @@ export function ActiveContract({ engagement, workUpdatedAt, tabs, notice, back, 
       onTakePhoto={open !== null && outbox.ready ? takePhoto : undefined}
       onCheckOut={open !== null && outbox.ready ? () => void checkOut(open.id) : undefined}
       notAccepted={outbox.notAccepted.length}
+      onPlacePin={onSite ? () => router.push({ pathname: '/work/[id]/pin', params: { id } }) : undefined}
+      onProposeSpot={onSite ? () => router.push({ pathname: '/work/[id]/spots/new', params: { id } }) : undefined}
+      onNewReference={onSite ? (spotId) => router.push({ pathname: '/work/[id]/spots/[spotId]/reference', params: { id, spotId } }) : undefined}
       onOpenSending={() => router.push('/sending')}
       onRetry={() => {
         onRetryWork?.();

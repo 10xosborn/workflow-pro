@@ -70,6 +70,36 @@ export function outboxTransport(client: OutboxClient, clock: PhoneClock, readFil
   };
 }
 
+/**
+ * A spot's reference photo, sent at once by the site lead (sections 5.10 and 9.3; SR-74): begun with
+ * begin_reference_photo, its file uploaded, then completed. It needs signal, so it never waits in
+ * the outbox (section 12); each step answers as the outbox's do, so the screen can word a refusal.
+ * Sending again with the same id after a lost answer finds the photo begun, as the outbox would.
+ */
+export async function sendReferencePhoto(
+  client: OutboxClient,
+  clock: PhoneClock,
+  readFile: (uri: string) => Promise<ArrayBuffer>,
+  args: Record<string, unknown>,
+  file: string,
+): Promise<SendResult> {
+  let path: string;
+  try {
+    const { data, error } = await client.rpc('begin_reference_photo', args);
+    const begun = sendResultOf(error);
+    if (!begun.ok) return begun;
+    const row = Array.isArray(data) ? (data[0] as { storage_path?: unknown } | undefined) : undefined;
+    if (typeof row?.storage_path !== 'string') return retry;
+    path = row.storage_path;
+  } catch {
+    return retry;
+  }
+  const transport = outboxTransport(client, clock, readFile);
+  const uploaded = await transport.uploadPhoto(path, file);
+  if (!uploaded.ok) return uploaded;
+  return transport.completePhoto({ p_id: args.p_id });
+}
+
 /** The app's Supabase client as the outbox calls it. */
 export function supabaseOutboxClient(client: AppSupabaseClient): OutboxClient {
   return {

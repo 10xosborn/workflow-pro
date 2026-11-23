@@ -50,6 +50,7 @@ export const sample = {
     wayIn: 'Before the first check-in',
     checkIn: 'Check in',
     spotCamera: 'Spot camera',
+    pin: 'The site lead: placing the pin and proposing a spot',
     sending: 'Sending: waiting and not accepted',
     signIn: 'Sign-in, setup and account',
     projects: 'Projects: the form, set-up and the Projects tab (P2)',

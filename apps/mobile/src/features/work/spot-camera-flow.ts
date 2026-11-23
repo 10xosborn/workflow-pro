@@ -10,7 +10,7 @@ import { openCheckIn, type PhoneOverview } from './contract-overview';
  * Why the camera can't photograph the spot now: no check-in yet today, today's check-in over
  * (design doc B4), photo consent off (SR-39), or the spot no longer live.
  */
-export type CameraBlock = 'check-in-first' | 'check-in-ended' | 'consent-off' | 'spot-gone';
+export type CameraBlock = 'check-in-first' | 'check-in-ended' | 'consent-off' | 'spot-gone' | 'reference-waiting';
 
 export function cameraBlock(overview: PhoneOverview, spotId: string): CameraBlock | undefined {
   if (!overview.consents.photos) return 'consent-off';
@@ -87,6 +87,21 @@ export function photoArgs(capture: PhotoCapture): Record<string, unknown> {
     p_width: capture.width,
     p_height: capture.height,
     p_caption: caption === '' ? null : caption,
+  };
+}
+
+/** begin_reference_photo's arguments: the photo of a spot the site lead proposed, or a new one for a live spot. */
+export function referenceArgs(capture: Omit<PhotoCapture, 'checkInId' | 'caption'>): Record<string, unknown> {
+  return {
+    p_id: capture.id,
+    p_spot_id: capture.spotId,
+    p_device_at: capture.capturedAt.toISOString(),
+    p_uptime_ms_capture: Math.round(capture.uptimeMs),
+    ...anchorArgs(capture.anchor),
+    p_bytes: capture.bytes,
+    p_sha256: capture.sha256,
+    p_width: capture.width,
+    p_height: capture.height,
   };
 }
 

@@ -1,25 +1,21 @@
-import { CameraView, useCameraPermissions } from 'expo-camera';
-import * as Crypto from 'expo-crypto';
+import { CameraView } from 'expo-camera';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet } from 'react-native';
 
-import type { Anchor } from '@/features/outbox/anchor';
 import { useOutbox } from '@/features/outbox/OutboxProvider';
 import { goBack } from '@/lib/back';
 import { useOnline } from '@/lib/use-online';
 
 import { onPhone, openCheckIn } from './contract-overview';
-import { discardPhoto, overlaySource, savePhoto, storageLow, type SavedPhoto } from './photo-file';
+import { overlaySource, storageLow } from './photo-file';
 import { useContractOverview } from './queries';
 import type { SpotCamera } from './spot-camera';
 import { cameraBlock, captionMax, nextSpot, overlayOf, photoArgs } from './spot-camera-flow';
 import { SpotCameraScreen } from './SpotCameraScreen';
-
-/** A shot kept on the phone but not yet saved to send: retaking or leaving lets it go. */
-type Shot = { id: string; checkInId: string; capturedAt: Date; uptimeMs: number; anchor: Anchor | null; photo: SavedPhoto };
+import { useCameraAccess, useShot } from './use-shot';
 
 /**
  * The spot camera (PLAN.md sections 9.3 and 14; DS-7): the live view lined up with the spot's
@@ -33,25 +29,14 @@ export function SpotCameraFlow({ contractId, spotId }: { contractId: string; spo
   const online = useOnline();
   const outbox = useOutbox();
   const overview = useContractOverview(contractId);
-  const [permission, requestPermission] = useCameraPermissions();
-  const camera = useRef<CameraView>(null);
-  const [ready, setReady] = useState(false);
-  const [shot, setShot] = useState<Shot | null>(null);
-  const [busy, setBusy] = useState(false);
+  const access = useCameraAccess();
+  const camera = useShot(outbox.phoneClock, outbox.anchor);
+  // The check-in the shot was taken during, kept with it.
+  const [checkInId, setCheckInId] = useState<string | null>(null);
   const [caption, setCaption] = useState('');
   const [notice, setNotice] = useState<string>();
   const [low, setLow] = useState(storageLow);
   const [overlayUri, setOverlayUri] = useState<string | null>(null);
-
-  // A phone that hasn't asked yet asks now; once refused, the screen points to the settings.
-  const unasked = permission !== null && (permission.status as string) === 'undetermined';
-  useEffect(() => {
-    if (unasked) void requestPermission();
-  }, [unasked, requestPermission]);
-
-  // A shot not saved to send goes when the screen does.
-  const unsaved = useRef<string | null>(null);
-  useEffect(() => () => void (unsaved.current && discardPhoto(unsaved.current)), []);
 
   const seen = overview.data ? onPhone(overview.data, outbox.waiting, Date.now()) : undefined;
   const spot = seen?.spots.find((live) => live.spot_id === spotId);
@@ -83,86 +68,70 @@ export function SpotCameraFlow({ contractId, spotId }: { contractId: string; spo
     total: seen?.spots.length ?? 0,
     reference: overlay.kind === 'none' || overlayUri === null ? 'none' : overlay.kind,
     storageLow: low,
-    busy,
+    busy: camera.busy,
     caption,
   };
 
   const take = async () => {
     const open = seen ? openCheckIn(seen) : null;
-    if (camera.current === null || open === null || busy) return;
-    setBusy(true);
+    if (open === null) return;
     setNotice(undefined);
-    try {
-      // The capture's time is the shutter's.
-      const capturedAt = outbox.phoneClock.deviceNow();
-      const uptimeMs = await outbox.phoneClock.uptimeMs();
-      const picture = await camera.current.takePictureAsync({ quality: 0.9, exif: false });
-      const id = Crypto.randomUUID();
-      const photo = await savePhoto(id, picture);
-      unsaved.current = photo.uri;
-      setShot({ id, checkInId: open.id, capturedAt, uptimeMs, anchor: outbox.anchor, photo });
-    } catch {
-      setNotice(t('camera.shotFailed'));
-    } finally {
-      setBusy(false);
-    }
+    if (await camera.take()) setCheckInId(open.id);
+    else setNotice(t('camera.shotFailed'));
   };
 
   const use = async () => {
-    if (shot === null || seen === undefined || busy) return;
-    setBusy(true);
+    const shot = camera.shot;
+    if (shot === null || checkInId === null || seen === undefined || camera.busy) return;
+    camera.setBusy(true);
     setNotice(undefined);
     try {
       await outbox.save({
         id: shot.id,
         kind: 'photo',
         createdAt: shot.capturedAt.getTime(),
-        args: photoArgs({ ...shot, spotId, ...shot.photo, caption }),
+        args: photoArgs({ ...shot, checkInId, spotId, ...shot.photo, caption }),
         // It waits for its check-in while that is still on the phone.
-        needs: shot.checkInId,
+        needs: checkInId,
         file: shot.photo.uri,
       });
-      unsaved.current = null;
+      camera.kept();
       setLow(storageLow());
       const next = nextSpot(seen, spotId);
       if (next) router.replace({ pathname: '/work/[id]/camera/[spotId]', params: { id: contractId, spotId: next.spotId } });
       else onBack();
     } catch {
       setNotice(t('camera.saveFailed'));
-      setBusy(false);
+      camera.setBusy(false);
     }
-  };
-
-  const retake = () => {
-    if (shot !== null) void discardPhoto(shot.photo.uri);
-    unsaved.current = null;
-    setShot(null);
-    setCaption('');
-    setNotice(undefined);
   };
 
   let view: SpotCamera;
   if (seen === undefined) view = { ...base, phase: overview.isError ? 'error' : 'starting' };
-  else if (shot !== null) view = { ...base, phase: 'captured' };
+  else if (camera.shot !== null) view = { ...base, phase: 'captured' };
   else if (block !== undefined) view = { ...base, phase: 'blocked', blocked: block };
-  else if (permission !== null && !permission.granted && !unasked) view = { ...base, phase: 'camera-off' };
-  else view = { ...base, phase: ready && permission?.granted ? 'framing' : 'starting' };
+  else if (access.off) view = { ...base, phase: 'camera-off' };
+  else view = { ...base, phase: camera.ready && access.granted ? 'framing' : 'starting' };
 
-  const showCamera = permission?.granted === true && seen !== undefined && block === undefined && shot === null;
+  const showCamera = access.granted && seen !== undefined && block === undefined && camera.shot === null;
   return (
     <SpotCameraScreen
       view={view}
       viewfinder={
         showCamera ? (
-          <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" mode="picture" animateShutter onCameraReady={() => setReady(true)} />
+          <CameraView ref={camera.camera} style={StyleSheet.absoluteFill} facing="back" mode="picture" animateShutter onCameraReady={camera.onCameraReady} />
         ) : null
       }
       reference={overlayUri ? <Image source={{ uri: overlayUri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
-      still={shot ? <Image source={{ uri: shot.photo.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+      still={camera.shot ? <Image source={{ uri: camera.shot.photo.uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
       notice={notice}
       onBack={onBack}
       onTakePhoto={() => void take()}
-      onRetake={retake}
+      onRetake={() => {
+        camera.retake();
+        setCaption('');
+        setNotice(undefined);
+      }}
       onUsePhoto={() => void use()}
       onChangeCaption={(text) => setCaption(text.slice(0, captionMax))}
       onOpenSettings={() => void Linking.openSettings().catch(() => {})}

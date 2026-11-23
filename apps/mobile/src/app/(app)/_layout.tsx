@@ -23,6 +23,9 @@ export default function AppLayout() {
       <Stack.Screen name="work/[id]/index" />
       <Stack.Screen name="work/[id]/check-in" />
       <Stack.Screen name="work/[id]/camera/[spotId]" />
+      <Stack.Screen name="work/[id]/pin" />
+      <Stack.Screen name="work/[id]/spots/new" />
+      <Stack.Screen name="work/[id]/spots/[spotId]/reference" />
     </Stack>
   );
   // The guard opens these screens only with a session; each account's commands send only under it.

@@ -9,6 +9,7 @@ import { approvalStates } from '@/dev/fixtures/approval';
 import { checkInStates } from '@/dev/fixtures/check-in';
 import { clientProjectStates } from '@/dev/fixtures/client-project';
 import { myWorkStates } from '@/dev/fixtures/my-work';
+import { pinStates } from '@/dev/fixtures/pin';
 import { projectStates } from '@/dev/fixtures/projects';
 import { sendingStates } from '@/dev/fixtures/sending';
 import { signInStates } from '@/dev/fixtures/sign-in';
@@ -72,6 +73,11 @@ export default function StatePickerPage() {
         <Section title={sample.picker.checkIn}>
           {Object.keys(checkInStates).map((state) => (
             <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/check-in', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.pin}>
+          {Object.keys(pinStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/pin', params: { state } })} />
           ))}
         </Section>
         <Section title={sample.picker.spotCamera}>

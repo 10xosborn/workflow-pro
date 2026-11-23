@@ -22,9 +22,10 @@ export type Sampling =
   | { phase: 'denied' }
   /** Allowed, but only an approximate location (Android 12+, iOS 14+). */
   | { phase: 'approximate' }
-  | { phase: 'sampling'; best: Reading | null; elapsedMs: number }
-  /** The 30 seconds are up; `best` is the most accurate reading, if any came. */
-  | { phase: 'done'; best: Reading | null };
+  /** `readings`: every reading so far, oldest first, as the pin capture needs them. */
+  | { phase: 'sampling'; best: Reading | null; readings: Reading[]; elapsedMs: number }
+  /** The time is up; `best` is the most accurate reading, if any came. */
+  | { phase: 'done'; best: Reading | null; readings: Reading[] };
 
 type Rules = ContractOverview['rules'];
 
@@ -96,6 +97,9 @@ export function outcomeOfSampling(rules: Rules, sampling: Sampling): Outcome {
 
 /** The best reading so far, once the phone is reading its location. */
 export const bestOf = (sampling: Sampling): Reading | null => (sampling.phase === 'sampling' || sampling.phase === 'done' ? sampling.best : null);
+
+/** Every reading so far, once the phone is reading its location. */
+export const readingsOf = (sampling: Sampling): Reading[] => (sampling.phase === 'sampling' || sampling.phase === 'done' ? sampling.readings : []);
 
 /** Minutes the phone's clock was out at its last anchor, when past 2 (section 14's clock rows). */
 export function clockMinutesOut(anchor: Anchor | null): number | undefined {

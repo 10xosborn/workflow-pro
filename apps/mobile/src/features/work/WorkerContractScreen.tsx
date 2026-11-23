@@ -22,7 +22,7 @@ import { Text } from '@/components/Text';
 import { colors, spacing } from '@/theme/tokens';
 
 import { TermsBlock } from './TermsBlock';
-import type { ContractItem, PaymentPrompt, TodayCheckIn, WorkerContract, WorkerContractView, WorkerSlab } from './worker-contract';
+import type { ContractItem, PaymentPrompt, SiteLead, TodayCheckIn, WorkerContract, WorkerContractView, WorkerSlab } from './worker-contract';
 import { plannedFact } from './work-fact';
 
 const day = (iso: string) => formatGhanaDay(new Date(iso));
@@ -46,6 +46,10 @@ export type WorkerContractScreenProps = {
   /** Check-ins, check-outs and photos the server didn't accept, kept on the phone with the reason (section 12). */
   notAccepted?: number;
   onOpenSending?: () => void;
+  // The site lead's tools, during their own open check-in (section 5.10).
+  onPlacePin?: () => void;
+  onProposeSpot?: () => void;
+  onNewReference?: (spotId: string) => void;
 };
 
 /**
@@ -103,6 +107,9 @@ export function WorkerContractScreen(props: WorkerContractScreenProps) {
           {contract.pilot ? <Banner message={t('work.pilotNotice')} /> : null}
           {contract.today ? <Today today={contract.today} onCheckOut={props.onCheckOut} /> : null}
           <SpotsLeft spots={contract.spotsLeft} onTakePhoto={props.onTakePhoto} />
+          {contract.siteLead ? (
+            <SiteLeadSection siteLead={contract.siteLead} onPlacePin={props.onPlacePin} onProposeSpot={props.onProposeSpot} onNewReference={props.onNewReference} />
+          ) : null}
           <Waiting prompts={contract.prompts} onAnswer={props.onAnswerPayment} />
           {contract.current ? <Line current={contract.current} pilot={contract.pilot} /> : null}
           <Items items={contract.items} />
@@ -241,6 +248,64 @@ function SpotsLeft({ spots, onTakePhoto }: { spots: WorkerContract['spotsLeft'];
       </Block>
     </Section>
   );
+}
+
+type SiteLeadSectionProps = Pick<WorkerContractScreenProps, 'onPlacePin' | 'onProposeSpot' | 'onNewReference'> & { siteLead: SiteLead };
+
+// The site lead's part (section 5.10; DS-17): the pin and the spots they proposed, each with where it
+// stands with the client. Placing the pin and proposing spots happen on site, during their own open
+// check-in, so without one the section says to check in first.
+function SiteLeadSection({ siteLead, onPlacePin, onProposeSpot, onNewReference }: SiteLeadSectionProps) {
+  const { t } = useTranslation();
+  const onSite = onProposeSpot !== undefined;
+  const pinLine =
+    siteLead.pin === 'confirmed'
+      ? t('siteLead.pin.confirmed')
+      : siteLead.pin === 'proposed'
+        ? t('siteLead.pin.proposed')
+        : siteLead.captureFailed
+          ? t('siteLead.pin.failed')
+          : t('siteLead.pin.none');
+  return (
+    <Section title={t('siteLead.heading')}>
+      <Block>
+        <View style={[styles.workerRow]}>
+          <Text variant="body-strong" style={styles.grow}>
+            {pinLine}
+          </Text>
+          {siteLead.pin === 'none' && onPlacePin ? <Button size="small" label={t('siteLead.placePin')} onPress={onPlacePin} /> : null}
+        </View>
+        {siteLead.spots.map((spot) => (
+          <View key={spot.spotId} style={[styles.workerRow, styles.rowLine]}>
+            <View style={styles.grow}>
+              <Text variant="body-strong">{spot.name}</Text>
+              <Text variant="caption" color="ink-secondary">
+                {spotLine(t, spot)}
+              </Text>
+            </View>
+            {spot.status === 'live' && !spot.referenceWaiting && onNewReference ? (
+              <Button size="small" label={t('siteLead.newReference')} onPress={() => onNewReference(spot.spotId)} />
+            ) : null}
+          </View>
+        ))}
+      </Block>
+      {onSite ? (
+        <Button label={t('siteLead.proposeSpot')} onPress={onProposeSpot} />
+      ) : (
+        <Text variant="body" color="ink-secondary">
+          {t('siteLead.checkInFirst')}
+        </Text>
+      )}
+    </Section>
+  );
+}
+
+function spotLine(t: TFunction, spot: SiteLead['spots'][number]): string {
+  if (spot.status === 'proposed') return t('siteLead.spot.proposed');
+  if (spot.status === 'rejected') return spot.reason ? t('siteLead.spot.rejectedBecause', { reason: spot.reason }) : t('siteLead.spot.rejected');
+  if (spot.referenceWaiting) return t('siteLead.spot.referenceWaiting');
+  if (spot.referenceRejectedReason) return t('siteLead.spot.referenceRejected', { reason: spot.referenceRejectedReason });
+  return t('siteLead.spot.live');
 }
 
 function Waiting({ prompts, onAnswer }: { prompts: PaymentPrompt[]; onAnswer?: (promptId: string, answer: PaymentAnswer) => void }) {

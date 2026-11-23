@@ -6,9 +6,10 @@ import { fixWindowMs, type Reading, type Sampling } from './check-in-flow';
 /**
  * The phone's location for a check-in (PLAN.md section 9.2): foreground only and precise, readings
  * for up to 30 seconds keeping the most accurate, then it stops, so location is read only at
- * check-in (SUPER_PROMPT 7.6). `restart` looks again, for "Try again".
+ * check-in (SUPER_PROMPT 7.6). The site lead's pin capture looks for up to 60 seconds and keeps
+ * every reading (section 5.10). `restart` looks again, for "Try again".
  */
-export function useLocationSampling(enabled: boolean): { sampling: Sampling; restart: () => void } {
+export function useLocationSampling(enabled: boolean, windowMs: number = fixWindowMs): { sampling: Sampling; restart: () => void } {
   const [sampling, setSampling] = useState<Sampling>({ phase: 'asking' });
   const [attempt, setAttempt] = useState(0);
 
@@ -18,6 +19,7 @@ export function useLocationSampling(enabled: boolean): { sampling: Sampling; res
     let subscription: Location.LocationSubscription | null = null;
     let tick: ReturnType<typeof setInterval> | null = null;
     let best: Reading | null = null;
+    let readings: Reading[] = [];
     const stop = () => {
       subscription?.remove();
       subscription = null;
@@ -38,27 +40,29 @@ export function useLocationSampling(enabled: boolean): { sampling: Sampling; res
         return;
       }
       const started = Date.now();
-      setSampling({ phase: 'sampling', best: null, elapsedMs: 0 });
+      setSampling({ phase: 'sampling', best: null, readings, elapsedMs: 0 });
       tick = setInterval(() => {
         const elapsedMs = Date.now() - started;
-        if (elapsedMs < fixWindowMs) {
-          setSampling({ phase: 'sampling', best, elapsedMs });
+        if (elapsedMs < windowMs) {
+          setSampling({ phase: 'sampling', best, readings, elapsedMs });
           return;
         }
         stop();
-        setSampling({ phase: 'done', best });
+        setSampling({ phase: 'done', best, readings });
       }, 500);
       try {
         subscription = await Location.watchPositionAsync({ accuracy: Location.Accuracy.Highest, timeInterval: 1000, distanceInterval: 0 }, (location) => {
           const accuracy = location.coords.accuracy;
-          if (accuracy === null || accuracy === undefined || (best !== null && accuracy >= best.accuracy)) return;
-          best = { lat: location.coords.latitude, lng: location.coords.longitude, accuracy, mocked: location.mocked ?? null, at: location.timestamp };
-          setSampling({ phase: 'sampling', best, elapsedMs: Date.now() - started });
+          if (accuracy === null || accuracy === undefined) return;
+          const reading = { lat: location.coords.latitude, lng: location.coords.longitude, accuracy, mocked: location.mocked ?? null, at: location.timestamp };
+          readings = [...readings, reading];
+          if (best === null || accuracy < best.accuracy) best = reading;
+          setSampling({ phase: 'sampling', best, readings, elapsedMs: Date.now() - started });
         });
         if (!live) stop();
       } catch {
         stop();
-        if (live) setSampling({ phase: 'done', best });
+        if (live) setSampling({ phase: 'done', best, readings });
       }
     })();
 
@@ -66,7 +70,7 @@ export function useLocationSampling(enabled: boolean): { sampling: Sampling; res
       live = false;
       stop();
     };
-  }, [enabled, attempt]);
+  }, [enabled, attempt, windowMs]);
 
   const restart = useCallback(() => setAttempt((count) => count + 1), []);
   return { sampling, restart };

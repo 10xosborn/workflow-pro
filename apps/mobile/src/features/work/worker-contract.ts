@@ -40,6 +40,24 @@ export type ContractItem = {
   state: 'not-started' | 'in-progress' | 'submitted' | 'changes-asked' | 'approved' | 'paid';
 };
 
+/** The site lead's own part (P3; section 5.10): the site pin, and the spots they proposed with the client's answers. */
+export type SiteLead = {
+  pin: 'none' | 'proposed' | 'confirmed';
+  /** Their last pin capture couldn't reach 10 m: they may try again, or the client places it by hand. */
+  captureFailed: boolean;
+  spots: {
+    spotId: string;
+    name: string;
+    status: 'proposed' | 'live' | 'rejected';
+    /** The client's reason for not approving the spot. */
+    reason: string | null;
+    /** A new reference photo waits for the client. */
+    referenceWaiting: boolean;
+    /** The client's reason for not approving the last new reference. */
+    referenceRejectedReason: string | null;
+  }[];
+};
+
 export type WorkerContract = {
   projectName: string;
   /** None once the client has deleted their account. */
@@ -58,6 +76,8 @@ export type WorkerContract = {
   issues: Issue[];
   /** The terms the worker confirmed, for a contract recorded by the admin (P2). */
   terms?: WorkTerms;
+  /** Present only for the project's site lead. */
+  siteLead?: SiteLead;
 };
 
 export type WorkerContractView =

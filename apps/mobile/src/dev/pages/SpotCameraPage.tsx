@@ -16,13 +16,15 @@ export default function SpotCameraPage() {
   const backToWork = () => (router.canGoBack() ? router.back() : router.push('/__states/worker-contract'));
   return (
     <SpotCameraScreen
+      // The site lead's reference camera shares the screen, with nothing to line up with.
+      mode={state.startsWith('reference') ? 'reference' : 'spot'}
       view={spotCameraStates[state]}
       viewfinder={<SampleSitePhoto {...spotCameraPhotos.view} />}
       reference={<SampleSitePhoto {...spotCameraPhotos.reference} />}
       still={<SampleSitePhoto {...spotCameraPhotos.view} />}
       onBack={backToWork}
-      onTakePhoto={() => router.setParams({ state: 'captured' })}
-      onRetake={() => router.setParams({ state: 'framing' })}
+      onTakePhoto={() => router.setParams({ state: state.startsWith('reference') ? 'reference-captured' : 'captured' })}
+      onRetake={() => router.setParams({ state: state.startsWith('reference') ? 'reference' : 'framing' })}
       onUsePhoto={backToWork}
       onChangeCaption={() => router.setParams({ state: 'captured-caption' })}
       onOpenSettings={() => {

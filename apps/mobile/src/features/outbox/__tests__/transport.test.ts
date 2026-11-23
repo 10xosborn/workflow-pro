@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { outboxTransport, type OutboxClient, type RpcAnswer, type UploadAnswer } from '../transport';
+import { outboxTransport, sendReferencePhoto, type OutboxClient, type RpcAnswer, type UploadAnswer } from '../transport';
 
 const clock = { deviceNow: () => new Date('2026-11-23T09:00:10Z'), uptimeMs: () => Promise.resolve(56_010_000.4) };
 const file = () => Promise.resolve(new ArrayBuffer(8));
@@ -74,5 +74,23 @@ describe('the outbox transport', () => {
     const { fake, calls } = client();
     await outboxTransport(fake, clock, file).completePhoto({ p_id: 'p-1', p_check_in_id: 'ci-1', p_bytes: 180000 });
     expect(calls).toEqual([{ fn: 'complete_photo', args: { p_id: 'p-1', p_device_at_upload: '2026-11-23T09:00:10.000Z', p_uptime_ms_upload: 56_010_000 } }]);
+  });
+});
+
+describe("the site lead's reference photo, sent at once", () => {
+  it('begins it with begin_reference_photo, uploads it to the path given, then completes it', async () => {
+    const { fake, calls, uploads } = client({ begin_reference_photo: { data: [{ storage_path: 'projects/p/spots/s/ref-1.jpg' }], error: null } });
+    const result = await sendReferencePhoto(fake, clock, file, { p_id: 'ref-1', p_spot_id: 's' }, 'file:///photos/ref-1.jpg');
+    expect(result).toEqual({ ok: true });
+    expect(calls.map((call) => call.fn)).toEqual(['begin_reference_photo', 'complete_photo']);
+    expect(calls[1].args).toEqual({ p_id: 'ref-1', p_device_at_upload: '2026-11-23T09:00:10.000Z', p_uptime_ms_upload: 56_010_000 });
+    expect(uploads).toEqual([{ bucket: 'site-photos', path: 'projects/p/spots/s/ref-1.jpg', contentType: 'image/jpeg' }]);
+  });
+
+  it('stops at a refusal, with its code, and uploads nothing', async () => {
+    const { fake, calls, uploads } = client({ begin_reference_photo: { data: null, error: { code: 'spot_reference_waiting' } } });
+    expect(await sendReferencePhoto(fake, clock, file, { p_id: 'ref-1' }, 'file:///photos/ref-1.jpg')).toEqual({ ok: false, retry: false, code: 'spot_reference_waiting' });
+    expect(calls).toHaveLength(1);
+    expect(uploads).toEqual([]);
   });
 });

@@ -7,7 +7,7 @@ import { z } from 'zod';
 import type { QueuedCommand } from '@/features/outbox/outbox';
 
 import { ghanaNoon } from './my-work';
-import type { TodayCheckIn, WorkerContract, WorkerSlab } from './worker-contract';
+import type { SiteLead, TodayCheckIn, WorkerContract, WorkerSlab } from './worker-contract';
 
 const instant = z.string().min(1);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -216,6 +216,30 @@ export function todayOf(overview: PhoneOverview): TodayCheckIn | undefined {
   };
 }
 
+/** The site lead's part, for the site lead only; retired spots drop out. */
+export function siteLeadOf(overview: ContractOverview): SiteLead | undefined {
+  const lead = overview.site_lead;
+  if (lead === null) return undefined;
+  return {
+    pin: lead.pin_status,
+    captureFailed: lead.capture_failed,
+    spots: lead.spots.flatMap((spot) =>
+      spot.status === 'retired'
+        ? []
+        : [
+            {
+              spotId: spot.spot_id,
+              name: spot.name,
+              status: spot.status,
+              reason: spot.reason,
+              referenceWaiting: spot.reference_waiting,
+              referenceRejectedReason: spot.reference_rejected_reason,
+            },
+          ],
+    ),
+  };
+}
+
 /** P2's contract with the site record laid over it. */
 export function withSiteRecord(contract: WorkerContract, overview: PhoneOverview): WorkerContract {
   const open = openCheckIn(overview);
@@ -224,5 +248,6 @@ export function withSiteRecord(contract: WorkerContract, overview: PhoneOverview
     slab: slabOf(overview),
     today: todayOf(overview),
     spotsLeft: open ? spotsLeft(overview).map((spot) => ({ spotId: spot.spot_id, name: spot.name })) : [],
+    siteLead: siteLeadOf(overview),
   };
 }

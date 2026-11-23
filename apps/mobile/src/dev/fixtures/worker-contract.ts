@@ -65,6 +65,26 @@ export const workerContractStates = {
     offlineSince: '2026-10-30T07:40:00Z',
     contract: { ...kofi, today: { kind: 'in', at: '2026-10-30T07:12:00Z', metres: 31, accuracy: 12, queued: true } },
   },
+  'site-lead': {
+    status: 'ready',
+    contract: {
+      ...kofi,
+      siteLead: {
+        pin: 'proposed',
+        captureFailed: false,
+        spots: [
+          { spotId: 'columns', name: 'Columns', status: 'live', reason: null, referenceWaiting: false, referenceRejectedReason: null },
+          { spotId: 'front', name: 'Front wall', status: 'live', reason: null, referenceWaiting: false, referenceRejectedReason: 'Too dark to see the blocks' },
+          { spotId: 'gate', name: 'Gate', status: 'proposed', reason: null, referenceWaiting: true, referenceRejectedReason: null },
+          { spotId: 'roof', name: 'Roof', status: 'rejected', reason: 'Not safe to reach each day', referenceWaiting: false, referenceRejectedReason: null },
+        ],
+      },
+    },
+  },
+  'site-lead-no-pin': {
+    status: 'ready',
+    contract: { ...kofi, siteLead: { pin: 'none', captureFailed: true, spots: [] } },
+  },
   loading: { status: 'loading' },
   error: { status: 'error' },
 } satisfies Record<string, WorkerContractView>;

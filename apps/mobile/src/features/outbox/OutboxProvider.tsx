@@ -6,8 +6,8 @@ import { AppState } from 'react-native';
 import { getSupabase } from '@/lib/supabase';
 
 import { savedAnchor, takeAnchor, type Anchor, type AnchorStore } from './anchor';
-import { dismiss, enqueue, notAcceptedFor, runOutbox, sendAgain, waitingFor, type NewCommand, type OutboxStore, type QueuedCommand } from './outbox';
-import { outboxTransport, supabaseOutboxClient, type OutboxClient, type PhoneClock } from './transport';
+import { dismiss, enqueue, notAcceptedFor, runOutbox, sendAgain, waitingFor, type NewCommand, type OutboxStore, type QueuedCommand, type SendResult } from './outbox';
+import { outboxTransport, sendReferencePhoto, supabaseOutboxClient, type OutboxClient, type PhoneClock } from './transport';
 
 // The outbox at work (PLAN.md section 12; P3 build sheet, step 5): it runs once signed in, whenever
 // the app comes back to the front and the clock anchor is taken again, whenever the connection
@@ -51,6 +51,8 @@ export type Outbox = {
   dismiss(id: string): Promise<void>;
   /** Takes a fresh anchor, as before an online check-in, and answers with the one the phone holds. */
   refreshAnchor(): Promise<Anchor | null>;
+  /** Sends a spot's reference photo now, with signal; its file goes once the server has it. */
+  sendReferencePhoto(args: Record<string, unknown>, file: string): Promise<SendResult>;
 };
 
 const OutboxContext = createContext<Outbox | null>(null);
@@ -154,6 +156,11 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
         setCommands(await store.all());
       },
       refreshAnchor,
+      sendReferencePhoto: async (args, file) => {
+        const result = await sendReferencePhoto(deps.client(), deps.clock, deps.readFile, args, file);
+        if (result.ok) await deps.deleteFile(file).catch(() => {});
+        return result;
+      },
     }),
     [store, commands, userId, anchor, deps, run, refreshAnchor],
   );

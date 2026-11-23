@@ -43,14 +43,20 @@ export type SpotCameraScreenProps = {
   onOpenConsent?: () => void;
   /** When the spot couldn't load. */
   onRetry?: () => void;
+  /**
+   * `reference`: the site lead's reference photo for a spot (section 5.10): nothing to line up
+   * with, and the shot goes to the client for approval.
+   */
+  mode?: 'spot' | 'reference';
 };
 
-const blockedLine: Record<CameraBlock, 'camera.checkInFirst' | 'camera.checkInEnded' | 'camera.consentOff' | 'camera.spotGone'> = {
+const blockedLine = {
   'check-in-first': 'camera.checkInFirst',
   'check-in-ended': 'camera.checkInEnded',
   'consent-off': 'camera.consentOff',
   'spot-gone': 'camera.spotGone',
-};
+  'reference-waiting': 'camera.referenceWaiting',
+} as const satisfies Record<CameraBlock, string>;
 
 /**
  * The spot camera (DESIGN.md, SpotCamera): a faint overlay of the spot's reference photo, or the
@@ -58,12 +64,13 @@ const blockedLine: Record<CameraBlock, 'camera.checkInFirst' | 'camera.checkInEn
  * screen, so the slab has no tabs.
  */
 export function SpotCameraScreen(props: SpotCameraScreenProps) {
-  const { view, viewfinder, reference, still, notice, onBack, onTakePhoto, onRetake, onUsePhoto, onChangeCaption, onOpenSettings, onCheckIn, onOpenConsent, onRetry } = props;
+  const { view, viewfinder, reference, still, notice, onBack, onTakePhoto, onRetake, onUsePhoto, onChangeCaption, onOpenSettings, onCheckIn, onOpenConsent, onRetry, mode = 'spot' } = props;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [holding, setHolding] = useState(false);
   const back = onBack ? { label: t('nav.backTo', { place: view.projectName }), onPress: onBack } : undefined;
-  const fact = t('camera.slab', { spot: view.spotName, done: view.done, total: view.total });
+  const fact = mode === 'reference' ? t('spotReference.fact', { spot: view.spotName }) : t('camera.slab', { spot: view.spotName, done: view.done, total: view.total });
+  const useLabel = mode === 'reference' ? t('spotReference.send') : t('camera.use');
 
   const blockedAction =
     view.blocked === 'consent-off'
@@ -73,7 +80,7 @@ export function SpotCameraScreen(props: SpotCameraScreenProps) {
         : undefined;
   const slab: SlabProps =
     view.phase === 'captured'
-      ? { fact, action: onUsePhoto ? { label: t('camera.use'), onPress: onUsePhoto, loading: view.busy } : undefined }
+      ? { fact, action: onUsePhoto ? { label: useLabel, onPress: onUsePhoto, loading: view.busy } : undefined }
       : view.phase === 'framing'
         ? // With the phone nearly full, no more photos: those waiting to send are kept (section 14).
           { fact, action: onTakePhoto && !view.storageLow ? { label: t('camera.take'), onPress: onTakePhoto, loading: view.busy } : undefined }
@@ -119,7 +126,7 @@ export function SpotCameraScreen(props: SpotCameraScreenProps) {
             </>
           ) : (
             <>
-              {view.reference === 'none' ? <Banner message={t('camera.noReference')} /> : null}
+              {view.reference === 'none' && mode === 'spot' ? <Banner message={t('camera.noReference')} /> : null}
               <Pressable
                 onPressIn={() => setHolding(true)}
                 onPressOut={() => setHolding(false)}
@@ -134,7 +141,7 @@ export function SpotCameraScreen(props: SpotCameraScreenProps) {
                   </View>
                 ) : null}
               </Pressable>
-              {view.reference !== 'none' ? (
+              {view.reference !== 'none' && mode === 'spot' ? (
                 <Text variant="caption" color="ink-secondary">
                   {view.reference === 'last-photo' ? t('camera.hintLastPhoto') : t('camera.hint')}
                 </Text>

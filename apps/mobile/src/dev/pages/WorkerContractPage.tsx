@@ -41,6 +41,9 @@ export default function WorkerContractPage() {
       onCheckOut={go(demo.checkOut)}
       onAnswerPayment={answer ? () => answer() : undefined}
       onRetry={go(demo.retry)}
+      onPlacePin={() => router.push({ pathname: '/__states/pin', params: { state: 'looking' } })}
+      onProposeSpot={() => router.push({ pathname: '/__states/pin', params: { state: 'propose-spot' } })}
+      onNewReference={() => router.push({ pathname: '/__states/spot-camera', params: { state: 'reference' } })}
     />
   );
 }
