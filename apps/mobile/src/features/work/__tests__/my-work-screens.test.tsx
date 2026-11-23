@@ -32,7 +32,7 @@ describe('"Confirm your work"', () => {
       'Mon to Sat',
       '07:00 to 16:00 Ghana time',
       'Mon 23 Nov',
-      "Your client pays you directly, outside the app. WorkFlow Pro records the work. It doesn't hold or send the money.",
+      "Your client pays you directly, outside the app. Kraphtsmen records the work. It doesn't hold or send the money.",
       "Confirming records what you agreed. It isn't a signed contract.",
       'Akosua Mensah added you to their crew',
     ]) {
@@ -81,7 +81,7 @@ describe('"Confirm your work"', () => {
     const { handlers, rendered } = showConfirm(myWorkStates['reason-empty'].view);
     await rendered;
     // Clients read the crew through project_crew(), which leaves the note out (the owner's narrow reads).
-    expect(screen.getByText('WorkFlow Pro gets your note.')).toBeOnTheScreen();
+    expect(screen.getByText('Kraphtsmen gets your note.')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText("What isn't right?"), 'We agreed GHS 500 a week.');
     expect(handlers.onReasonChange).toHaveBeenCalledWith('We agreed GHS 500 a week.');
     const user = userEvent.setup();
@@ -119,8 +119,8 @@ describe('My work', () => {
   });
 
   it('after a note about the terms, says it went', async () => {
-    await render(<MyWorkScreen view={myWorkStates['list-empty-sent'].view} tabs={tabs} notice="Sent. WorkFlow Pro has your note." />);
-    expect(screen.getByText('Sent. WorkFlow Pro has your note.')).toBeOnTheScreen();
+    await render(<MyWorkScreen view={myWorkStates['list-empty-sent'].view} tabs={tabs} notice="Sent. Kraphtsmen has your note." />);
+    expect(screen.getByText('Sent. Kraphtsmen has your note.')).toBeOnTheScreen();
   });
 
   it("when it can't load, says so and offers to try again", async () => {
@@ -137,7 +137,7 @@ describe('the contract before its first check-in', () => {
     await render(<WorkerContractScreen view={myWorkStates['contract-starts'].view} tabs={tabs} />);
     expect(screen.getAllByRole('heading').map((heading) => heading.props.children)).toEqual(['House at Kasoa', 'Your terms']);
     expect(screen.getByText('Mason · for Akosua Mensah')).toBeOnTheScreen();
-    expect(screen.getByText('Your client pays you directly, outside the app. WorkFlow Pro records your work.')).toBeOnTheScreen();
+    expect(screen.getByText('Your client pays you directly, outside the app. Kraphtsmen records your work.')).toBeOnTheScreen();
     expect(screen.getByLabelText('GHS 450 a week')).toBeOnTheScreen();
     expect(screen.getByText('Your work starts Mon 23 Nov')).toBeOnTheScreen();
     expect(screen.queryByText('Today on site')).toBeNull();

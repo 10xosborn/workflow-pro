@@ -23,7 +23,7 @@ export type SendSmsDeps = {
 const ghanaMobile = /^\+233[25]\d{8}$/;
 
 export function codeMessage(otp: string): string {
-  return `Your WorkFlow Pro code is ${otp}. Don't share it with anyone.`;
+  return `Your Kraphtsmen code is ${otp}. Don't share it with anyone.`;
 }
 
 // Auth passes a hook's refusal on to the app, with its status and code, only when the hook answers

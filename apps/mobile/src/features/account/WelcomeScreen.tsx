@@ -22,7 +22,7 @@ export type WelcomeScreenProps = {
 
 /**
  * The first screen (P1 sign-in): the mark, the slogan, and the choice of role. Each choice says
- * what WorkFlow Pro does for that side today, nothing more (SUPER_PROMPT 2.2: no invented claims).
+ * what Kraphtsmen does for that side today, nothing more (SUPER_PROMPT 2.2: no invented claims).
  */
 export function WelcomeScreen({ role, accountDeleted = false, offline, onChoose, onContinue, onSignIn }: WelcomeScreenProps) {
   const { t } = useTranslation();

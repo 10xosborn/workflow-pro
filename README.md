@@ -1,10 +1,10 @@
-# WorkFlow Pro
+# Kraphtsmen
 
 A two-sided mobile app for Ghana's construction industry. Workers find verified jobs near them. Employers post jobs and hire verified workers. Both run the whole engagement in the app: offer, contract, site check-ins, approvals, Mobile Money payments through Paystack, and ratings.
 
 One Expo codebase for Android and iOS, a Supabase backend and a small web admin panel.
 
-**Status:** Phase 0 in progress. The Expo app has its design-system components and the pilot-track screens (the client's project, one spot day by day, approving work, the worker's contract, check-in and the spot camera), running on demo data in the browser. The database and sign-in come next.
+**Status:** sign-in, a client's project with its crew, and the site record (check-ins, photo spots, the spot camera and the admin's review queue) are built, on a local Supabase stack and in the browser's QA build. Next come the marketplace (profiles, verification, jobs, matching, applying and chat), then offers, signed contracts and approvals, then in-app payments, ratings and the Play Store release. Employers will be able to pay in the app or outside it.
 
 - [SUPER_PROMPT.md](SUPER_PROMPT.md): product, design, stack, phases and open decisions
 - [CLAUDE.md](CLAUDE.md): standing rules for Claude Code

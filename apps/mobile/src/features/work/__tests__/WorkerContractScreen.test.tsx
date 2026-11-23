@@ -71,7 +71,7 @@ describe("the worker's active contract, pilot mode", () => {
   it('says in plain words that the client pays directly, and approved work says so too', async () => {
     await show('photos-to-take');
 
-    expect(screen.getByText('Your client pays you directly, outside the app. WorkFlow Pro records your work.')).toBeOnTheScreen();
+    expect(screen.getByText('Your client pays you directly, outside the app. Kraphtsmen records your work.')).toBeOnTheScreen();
     expect(screen.getByText('Work approved. Your client pays you directly.')).toBeOnTheScreen();
   });
 

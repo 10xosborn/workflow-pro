@@ -222,7 +222,7 @@ describe("the worker's My work tab", () => {
     await fireEvent.changeText(screen.getByLabelText("What isn't right?"), '  We agreed GHS 500 a week.  ');
     await user.press(screen.getByRole('button', { name: 'Send your note' }));
 
-    expect(await screen.findByText('Sent. WorkFlow Pro has your note.')).toBeOnTheScreen();
+    expect(await screen.findByText('Sent. Kraphtsmen has your note.')).toBeOnTheScreen();
     expect(screen.getByText('No work yet. When someone adds you to their crew, it shows here.')).toBeOnTheScreen();
     expect(mockRpc).toHaveBeenCalledWith('decline_crew_invite', { p_id: 'invite-1', p_reason: 'We agreed GHS 500 a week.' });
   });
@@ -285,7 +285,7 @@ describe("the worker's My work tab", () => {
 
     expect(await screen.findByText('No work yet. When someone adds you to their crew, it shows here.')).toBeOnTheScreen();
     expect(screen.getByText("This invite isn't available to you.")).toBeOnTheScreen();
-    expect(screen.queryByText('Sent. WorkFlow Pro has your note.')).toBeNull();
+    expect(screen.queryByText('Sent. Kraphtsmen has your note.')).toBeNull();
   });
 
   it('with one engagement, opens on its contract', async () => {

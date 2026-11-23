@@ -165,7 +165,7 @@ describe('SetupScreen', () => {
 
     await userEvent.setup().press(screen.getByRole('button', { name: 'Sign out' }));
 
-    expect(screen.getByText('This account is suspended. Contact WorkFlow Pro.')).toBeOnTheScreen();
+    expect(screen.getByText('This account is suspended. Contact Kraphtsmen.')).toBeOnTheScreen();
     expect(onSignOut).toHaveBeenCalledTimes(1);
   });
 
@@ -185,7 +185,7 @@ describe('AccountScreen', () => {
   it('says how the person uses the app and what they signed in with', async () => {
     await render(<AccountScreen view={{ ...ready, role: 'worker' }} />);
 
-    expect(screen.getByText('You use WorkFlow Pro as a worker.')).toBeOnTheScreen();
+    expect(screen.getByText('You use Kraphtsmen as a worker.')).toBeOnTheScreen();
     expect(screen.getByText('Signed in with 024 123 4567')).toBeOnTheScreen();
   });
 

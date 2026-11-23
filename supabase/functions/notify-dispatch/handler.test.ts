@@ -23,7 +23,7 @@ const opsAlert: ClaimedNotice = {
 // A notice type with lines on every channel, for the tests only.
 messages['test.everything'] = {
   push: () => ({ title: 'Work submitted', body: 'Open to review.' }),
-  sms: () => 'WorkFlow Pro: open the app to review.',
+  sms: () => 'Kraphtsmen: open the app to review.',
   email: () => ({ subject: 'Test', text: 'Test' }),
 };
 const everything: ClaimedNotice = {
@@ -122,7 +122,7 @@ Deno.test("emails the admins' ops alert, with the panel link and no personal det
   assertEquals(response.status, 202);
   assertEquals(d.emails.length, 1);
   assertEquals(d.emails[0].message.to, 'admin@example.com');
-  assertEquals(d.emails[0].message.subject, 'WorkFlow Pro: an ops issue needs a look');
+  assertEquals(d.emails[0].message.subject, 'Kraphtsmen: an ops issue needs a look');
   assertEquals(d.emails[0].message.text.includes('https://admin.example.com'), true);
   assertEquals(d.emails[0].key, 'n-1:email');
   assertEquals(d.reports, [{ id: 'n-1', claimId: 'claim-1', outcome: { email: 'sent' } }]);
@@ -193,7 +193,7 @@ Deno.test('sends each channel a notice needs: push to every token, SMS, and emai
 
   assertEquals(d.pushes[0].tokens, ['ExponentPushToken[a]', 'ExponentPushToken[b]']);
   assertEquals(d.pushes[0].message.data, { notification_id: 'n-2', type: 'test.everything' });
-  assertEquals(d.texts, [{ to: '+233241234567', text: 'WorkFlow Pro: open the app to review.' }]);
+  assertEquals(d.texts, [{ to: '+233241234567', text: 'Kraphtsmen: open the app to review.' }]);
   assertEquals(d.reports[0].outcome, { push: 'sent', sms: 'sent', email: 'sent' });
 });
 
@@ -273,7 +273,7 @@ Deno.test('Resend gets the idempotency key, so a retry sends nothing new', async
   const requests: RequestInit[] = [];
   const email = resendEmail({
     apiKey: 'resend-key',
-    from: 'WorkFlow Pro <alerts@example.com>',
+    from: 'Kraphtsmen <alerts@example.com>',
     fetch: (_url, init) => {
       requests.push(init as RequestInit);
       return Promise.resolve(Response.json({ id: 'e-9' }));
@@ -283,5 +283,5 @@ Deno.test('Resend gets the idempotency key, so a retry sends nothing new', async
 
   assertEquals(result, { ok: true, id: 'e-9' });
   assertEquals((requests[0].headers as Record<string, string>)['idempotency-key'], 'n-1:email');
-  assertEquals(JSON.parse(requests[0].body as string), { from: 'WorkFlow Pro <alerts@example.com>', to: ['admin@example.com'], subject: 'S', text: 'T' });
+  assertEquals(JSON.parse(requests[0].body as string), { from: 'Kraphtsmen <alerts@example.com>', to: ['admin@example.com'], subject: 'S', text: 'T' });
 });

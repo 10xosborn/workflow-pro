@@ -1,16 +1,18 @@
 {
   "expo": {
-    "name": "WorkFlow Pro",
-    "slug": "workflow-pro",
+    "name": "Kraphtsmen",
+    "slug": "kraphtsmen",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "workflowpro",
+    "scheme": "kraphtsmen",
     "userInterfaceStyle": "light",
     "ios": {
+      "bundleIdentifier": "com.kraphtsmen.app",
       "icon": "./assets/images/icon.png"
     },
     "android": {
+      "package": "com.kraphtsmen.app",
       "adaptiveIcon": {
         "backgroundColor": "#004E89",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -45,7 +47,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "WorkFlow Pro uses your location only when you check in, to record that you're at the site.",
+          "locationWhenInUsePermission": "Kraphtsmen uses your location only when you check in, to record that you're at the site.",
           "locationAlwaysAndWhenInUsePermission": false,
           "locationAlwaysPermission": false,
           "locationFullAccuracyPermission": false,
@@ -58,7 +60,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "WorkFlow Pro uses the camera to take photos of your work on site.",
+          "cameraPermission": "Kraphtsmen uses the camera to take photos of your work on site.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": false

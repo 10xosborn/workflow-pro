@@ -51,7 +51,7 @@ describe("the client's project screen", () => {
   it('says in plain words that the money is paid outside the app', async () => {
     await show('item-waiting');
 
-    expect(screen.getByText("You pay this crew outside the app. WorkFlow Pro records the work. It doesn't hold or send the money.")).toBeOnTheScreen();
+    expect(screen.getByText("You pay this crew outside the app. Kraphtsmen records the work. It doesn't hold or send the money.")).toBeOnTheScreen();
   });
 
   it('puts the proof strip under each photo', async () => {
@@ -119,8 +119,8 @@ describe("the client's project screen", () => {
   it('before the crew is added, says so and offers no orange action', async () => {
     await show('no-crew', { onSlabAction: jest.fn() });
 
-    expect(screen.getByText('Waiting for WorkFlow Pro to add your crew')).toBeOnTheScreen();
-    expect(screen.getByText('No one works on this project yet. WorkFlow Pro adds your crew for the pilot.')).toBeOnTheScreen();
+    expect(screen.getByText('Waiting for Kraphtsmen to add your crew')).toBeOnTheScreen();
+    expect(screen.getByText('No one works on this project yet. Kraphtsmen adds your crew.')).toBeOnTheScreen();
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 

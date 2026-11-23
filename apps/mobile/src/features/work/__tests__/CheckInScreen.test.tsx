@@ -138,7 +138,7 @@ describe('check-in', () => {
     expect(onOpenConsent).toHaveBeenCalledTimes(1);
 
     await show('permission-off', { onOpenConsent, onOpenSettings });
-    expect(screen.getByText("Let WorkFlow Pro use your location in your phone's settings, then check in.")).toBeOnTheScreen();
+    expect(screen.getByText("Let Kraphtsmen use your location in your phone's settings, then check in.")).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Open phone settings' }));
 
     await show('approximate', { onOpenConsent, onOpenSettings });

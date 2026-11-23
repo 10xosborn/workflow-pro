@@ -121,7 +121,7 @@ describe('the spot camera', () => {
     const onOpenSettings = jest.fn();
     await show('camera-off', { onOpenSettings, onTakePhoto: jest.fn() });
 
-    expect(screen.getByText('Turn on the camera for WorkFlow Pro in Settings to take site photos.')).toBeOnTheScreen();
+    expect(screen.getByText('Turn on the camera for Kraphtsmen in Settings to take site photos.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Take photo' })).toBeNull();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Open Settings' }));
 

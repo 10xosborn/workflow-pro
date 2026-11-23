@@ -254,7 +254,7 @@ describe('checking in', () => {
     expect(mockConsentRows.map((row) => row.kind)).toEqual(['location_at_check_in', 'site_photos']);
     await user.press(screen.getByRole('button', { name: 'Continue' }));
 
-    expect(await screen.findByText(/^Next, your phone asks whether WorkFlow Pro may use the camera/)).toBeOnTheScreen();
+    expect(await screen.findByText(/^Next, your phone asks whether Kraphtsmen may use the camera/)).toBeOnTheScreen();
     await user.press(screen.getByRole('button', { name: 'Continue' }));
 
     await readingArrives();

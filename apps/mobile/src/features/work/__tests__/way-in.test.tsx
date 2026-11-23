@@ -61,6 +61,6 @@ describe('WayInScreen', () => {
     expect(onContinue).toHaveBeenCalledTimes(1);
 
     await rerender(<WayInScreen step="camera" projectName="House at Kasoa" onContinue={onContinue} />);
-    expect(screen.getByText(/^Next, your phone asks whether WorkFlow Pro may use the camera/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Next, your phone asks whether Kraphtsmen may use the camera/)).toBeOnTheScreen();
   });
 });

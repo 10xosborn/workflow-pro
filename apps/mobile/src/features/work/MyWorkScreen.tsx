@@ -22,7 +22,7 @@ export type MyWorkScreenProps = {
   tabs: TabItem[];
   offline?: boolean;
   /**
-   * One sentence about what the worker just did, such as "Sent. WorkFlow Pro has your note.", or
+   * One sentence about what the worker just did, such as "Sent. Kraphtsmen has your note.", or
    * why terms they answered have gone from the screen.
    */
   notice?: string;

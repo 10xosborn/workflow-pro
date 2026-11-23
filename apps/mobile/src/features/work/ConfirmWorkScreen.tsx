@@ -29,9 +29,9 @@ export type ConfirmWorkScreenProps = {
 type StepProps<Step extends ConfirmWorkView['step']> = Omit<ConfirmWorkScreenProps, 'view'> & { view: Extract<ConfirmWorkView, { step: Step }> };
 
 /**
- * "Confirm your work" (P2 build sheet, step 4): the terms WorkFlow Pro's admin recorded, which the
+ * "Confirm your work" (P2 build sheet, step 4): the terms Kraphtsmen's admin recorded, which the
  * crew member agreed with the client off the app. Confirming starts the contract; "Something's not
- * right" sends a note that reaches WorkFlow Pro as an ops issue.
+ * right" sends a note that reaches Kraphtsmen as an ops issue.
  */
 export function ConfirmWorkScreen({ view, ...props }: ConfirmWorkScreenProps) {
   return view.step === 'terms' ? <Terms view={view} {...props} /> : <Reason view={view} {...props} />;
@@ -77,7 +77,7 @@ function Reason({ view, offline = false, onReasonChange, onSend, onKeep }: StepP
         <ScreenTitle context={t('work.confirm.title')} title={t('work.confirm.somethingWrong')} back={{ label: t('work.confirm.keep'), onPress: onKeep }} />
         <View style={styles.body}>
           {offline ? <Banner message={t('failure.needsSignal')} testID="confirm-reason-offline" /> : null}
-          {/* Who reads the note is said before it's written: only WorkFlow Pro does. */}
+          {/* Who reads the note is said before it's written: only Kraphtsmen does. */}
           <Text variant="body">{t('work.confirm.reasonHint')}</Text>
           <Input
             label={t('work.confirm.reasonLabel')}

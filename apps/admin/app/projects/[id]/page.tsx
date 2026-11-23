@@ -179,7 +179,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[id]">) {
       ) : null}
 
       {/* Once marked, the form draws the sticky bar, whose one orange action is "Add to the crew". Before the
-          mark, the pilot block says to mark it first, and the bar holds "Mark for the pilot". */}
+          mark, the pilot block says to mark it first, and the bar holds "Mark as paid outside the app". */}
       {open && p.is_pilot ? (
         <CrewForm
           projectId={p.id}

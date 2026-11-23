@@ -95,7 +95,7 @@ export async function withdrawInvite(_state: ActionState, form: FormData): Promi
 
 /**
  * Ends an active pilot contract (the owner's choice of 20 Nov 2026: there is always a way out
- * through WorkFlow Pro): the work is finished or it ended early, with a reason for the record. The
+ * through Kraphtsmen): the work is finished or it ended early, with a reason for the record. The
  * worker is told by the command. Ending it again returns the contract as it is.
  */
 export async function endContract(_state: EndContractState, form: FormData): Promise<EndContractState> {

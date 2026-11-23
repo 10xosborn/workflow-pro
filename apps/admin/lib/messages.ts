@@ -1,10 +1,10 @@
 // The admin panel's words, in en-GB (CLAUDE.md: every string through one place). The panel is for
-// WorkFlow Pro's own team, so it has English only.
+// Kraphtsmen's own team, so it has English only.
 export const messages = {
-  title: "WorkFlow Pro admin",
+  title: "Kraphtsmen admin",
   signIn: {
     heading: "Sign in",
-    intro: "For WorkFlow Pro's team only. You'll need your password and your authenticator app.",
+    intro: "For Kraphtsmen's team only. You'll need your password and your authenticator app.",
     email: "Email",
     password: "Password",
     submit: "Sign in",
@@ -13,7 +13,7 @@ export const messages = {
   },
   secondFactor: {
     heading: "Your authenticator code",
-    intro: "Enter the 6-digit code your authenticator app shows for WorkFlow Pro.",
+    intro: "Enter the 6-digit code your authenticator app shows for Kraphtsmen.",
     code: "Code",
     submit: "Confirm code",
     wrong: "That code doesn't match. Codes change every 30 seconds: use the one showing now.",
@@ -33,7 +33,7 @@ export const messages = {
     none: "No open issues.",
     loadFailed: "The issues couldn't load. Refresh the page to try again.",
     columns: { when: "When", source: "Source", code: "Code", detail: "Detail", ref: "Ref" },
-    notAdmin: "This account isn't a WorkFlow Pro admin. Sign out and use an admin account.",
+    notAdmin: "This account isn't a Kraphtsmen admin. Sign out and use an admin account.",
   },
   signOut: "Sign out",
   idle: "You were signed out after 30 minutes without activity.",
@@ -119,10 +119,10 @@ export const messages = {
   },
   projects: {
     heading: "Projects",
-    intro: "Every client's project. Mark one for the pilot, then record its crew with the terms the client and each person agreed.",
+    intro: "Every client's project. Mark one as paid outside the app, then record its crew with the terms the client and each person agreed.",
     none: "No projects yet. Clients make them in the app.",
     loadFailed: "The projects couldn't load. Refresh the page to try again.",
-    columns: { project: "Project", client: "Client", area: "Area", pilot: "Pilot", crew: "Crew", made: "Made" },
+    columns: { project: "Project", client: "Client", area: "Area", pilot: "Paid outside", crew: "Crew", made: "Made" },
     pilotYes: "Marked",
     pilotNo: "Not marked",
     crewNone: "None yet",
@@ -145,17 +145,17 @@ export const messages = {
     },
     hours: (start: string, end: string) => `${start} to ${end} Ghana time`,
     pilot: {
-      heading: "Pilot",
-      on: "Marked for the pilot: its crew are paid outside the app, and WorkFlow Pro records the work.",
-      off: "Not marked for the pilot. Mark it before recording the crew.",
+      heading: "Payments",
+      on: "Paid outside the app: the client pays the crew directly, and Kraphtsmen records the work.",
+      off: "Not marked as paid outside the app. Mark it before recording the crew.",
       locked: "The mark can't change now that the project has crew records.",
-      mark: "Mark for the pilot",
-      unmark: "Remove the pilot mark",
+      mark: "Mark as paid outside the app",
+      unmark: "Remove the mark",
       unmarkConfirm: "Yes, remove the mark",
     },
     fact: {
-      notPilot: "Not marked for the pilot",
-      noCrew: "Marked for the pilot · no crew recorded yet",
+      notPilot: "Not marked as paid outside the app",
+      noCrew: "Paid outside the app · no crew recorded yet",
       waiting: "Crew invited · waiting for them to join",
       joined: (joined: number, total: number) => `${joined} of ${total} have joined`,
       allJoined: "The whole crew has joined",
@@ -217,13 +217,13 @@ export const messages = {
     },
     invite: {
       heading: "Invite texts",
-      intro: "Until invites go out by SMS, send each person their text by WhatsApp from WorkFlow Pro's number.",
+      intro: "Until invites go out by SMS, send each person their text by WhatsApp from Kraphtsmen's number.",
       noLink: "The install link joins these texts once the install page exists.",
       copy: (name: string) => `Copy ${name}'s text`,
       copied: "Copied",
       copyFailed: "Couldn't copy. Select the text and copy it yourself.",
       text: ({ client, trade, project, area, link }: { client: string | null; trade: string; project: string; area: string | null; link: string | null }) =>
-        `${client ?? "Your client"} added you to their crew on WorkFlow Pro: ${trade}, ${project}${area ? `, ${area}` : ""}. To check your terms and confirm them, install WorkFlow Pro and sign in with this number.${link ? ` ${link}` : ""}`,
+        `${client ?? "Your client"} added you to their crew on Kraphtsmen: ${trade}, ${project}${area ? `, ${area}` : ""}. To check your terms and confirm them, install Kraphtsmen and sign in with this number.${link ? ` ${link}` : ""}`,
     },
     add: {
       heading: "Add a crew member",
@@ -256,7 +256,7 @@ export const messages = {
     },
     // A line for every code the panel's commands send; lib/refusals.test.ts reads the migrations to check.
     refusals: {
-      admin_required: "Only a WorkFlow Pro admin on a two-factor session can do this. Sign in again.",
+      admin_required: "Only a Kraphtsmen admin on a two-factor session can do this. Sign in again.",
       command_id_required: "That form has lost its id. Refresh the page and try again.",
       command_id_reused: "That form was already used for something else. Refresh the page and try again.",
       contract_missing: "That contract doesn't exist any more. Refresh the page.",
@@ -273,7 +273,7 @@ export const messages = {
       pilot_mark_required: "That didn't say whether to mark the project. Refresh the page and try again.",
       project_closed: "This project is closed, so it can't be changed.",
       project_missing: "There's no project at this address.",
-      project_not_pilot: "Mark the project for the pilot first.",
+      project_not_pilot: "Mark the project as paid outside the app first.",
       reason_required: "Give a reason, in up to 500 characters.",
       resend_too_soon: "It was sent less than an hour ago. Try again later.",
       review_item_missing: "That review item doesn't exist any more. Refresh the page.",

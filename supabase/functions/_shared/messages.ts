@@ -14,67 +14,67 @@ export const messages: Record<string, Lines> = {
   // The admin added someone who has an account to a pilot project (P2): they open the app to check
   // and confirm the terms.
   'crew.invited': {
-    push: () => ({ title: 'New work to confirm', body: 'You were added to a project. Open WorkFlow Pro to check the terms and confirm them.' }),
+    push: () => ({ title: 'New work to confirm', body: 'You were added to a project. Open Kraphtsmen to check the terms and confirm them.' }),
   },
   // A crew member confirmed their terms (P2): the client's hiring roles.
   'crew.joined': {
     push: () => ({ title: 'Crew update', body: 'A crew member confirmed their work. Open your project to see who.' }),
   },
-  // WorkFlow Pro's admin ended a pilot contract (the P2 review's end_contract): the worker.
+  // Kraphtsmen's admin ended a pilot contract (the P2 review's end_contract): the worker.
   'contract.ended': {
-    push: () => ({ title: 'Work update', body: 'One of your contracts has ended. Open WorkFlow Pro to see which.' }),
+    push: () => ({ title: 'Work update', body: 'One of your contracts has ended. Open Kraphtsmen to see which.' }),
   },
   // The client made a crew member the site lead, or no longer (P3; section 11): that worker.
   'site_lead.assigned': {
-    push: () => ({ title: 'Site update', body: "You're now the site lead on a project. Open WorkFlow Pro to place the site pin." }),
+    push: () => ({ title: 'Site update', body: "You're now the site lead on a project. Open Kraphtsmen to place the site pin." }),
   },
   'site_lead.removed': {
-    push: () => ({ title: 'Site update', body: "You're no longer the site lead on a project. Open WorkFlow Pro to see which." }),
+    push: () => ({ title: 'Site update', body: "You're no longer the site lead on a project. Open Kraphtsmen to see which." }),
   },
   // The site lead proposed the site pin, or the client moved it (P3; section 11): the client's
   // owners and admins, and the workers on the project.
   'site_pin.proposed': {
-    push: () => ({ title: 'Site update', body: 'A site pin was proposed. Open WorkFlow Pro to check it.' }),
+    push: () => ({ title: 'Site update', body: 'A site pin was proposed. Open Kraphtsmen to check it.' }),
   },
   'site_pin.moved': {
-    push: () => ({ title: 'Site update', body: 'The site pin was moved. Open WorkFlow Pro to see where.' }),
+    push: () => ({ title: 'Site update', body: 'The site pin was moved. Open Kraphtsmen to see where.' }),
   },
   // The client confirmed or rejected the proposed pin (P3; section 11): the site lead.
   'site_pin.confirmed': {
     push: () => ({ title: 'Site update', body: 'The site pin was confirmed. Check-ins are now measured from it.' }),
   },
   'site_pin.rejected': {
-    push: () => ({ title: 'Site update', body: 'The site pin was turned down. Open WorkFlow Pro to see why and try again.' }),
+    push: () => ({ title: 'Site update', body: 'The site pin was turned down. Open Kraphtsmen to see why and try again.' }),
   },
   // A check-in or photo was held for review (P3; section 11): the worker who took it. Which one, and
   // why, shows in the app.
   'capture.held': {
-    push: () => ({ title: 'Waiting for review', body: 'A check-in or photo will be checked before it counts. Open WorkFlow Pro to see which.' }),
+    push: () => ({ title: 'Waiting for review', body: 'A check-in or photo will be checked before it counts. Open Kraphtsmen to see which.' }),
   },
-  // WorkFlow Pro's admin decided a held check-in or photo, after the decision's 10-second undo (P3;
+  // Kraphtsmen's admin decided a held check-in or photo, after the decision's 10-second undo (P3;
   // section 11): the worker who took it. The result, and why for a rejection, shows in the app.
   'review.decided': {
-    push: () => ({ title: 'Review update', body: 'A check-in or photo was reviewed. Open WorkFlow Pro to see the result.' }),
+    push: () => ({ title: 'Review update', body: 'A check-in or photo was reviewed. Open Kraphtsmen to see the result.' }),
   },
   // The site lead's reference photo for a new spot or a re-base is uploaded (P3; section 11): the
   // client's owners and admins, who approve it.
   'photo_spot.proposed': {
-    push: () => ({ title: 'Site update', body: 'A photo spot is waiting for you. Open WorkFlow Pro to check it.' }),
+    push: () => ({ title: 'Site update', body: 'A photo spot is waiting for you. Open Kraphtsmen to check it.' }),
   },
   // A spot went live, was re-based or was retired (P3; sections 5.10 and 11): the client's owners and
   // admins, and the project's workers.
   'photo_spot.live': {
-    push: () => ({ title: 'Site update', body: 'A new photo spot is ready. Open WorkFlow Pro to see it.' }),
+    push: () => ({ title: 'Site update', body: 'A new photo spot is ready. Open Kraphtsmen to see it.' }),
   },
   'photo_spot.rebased': {
-    push: () => ({ title: 'Site update', body: 'A photo spot has a new reference photo. Open WorkFlow Pro to see it.' }),
+    push: () => ({ title: 'Site update', body: 'A photo spot has a new reference photo. Open Kraphtsmen to see it.' }),
   },
   'photo_spot.retired': {
-    push: () => ({ title: 'Site update', body: 'A photo spot is no longer in use. Open WorkFlow Pro to see which.' }),
+    push: () => ({ title: 'Site update', body: 'A photo spot is no longer in use. Open Kraphtsmen to see which.' }),
   },
   // The client turned down a spot or its new reference photo (P3; section 5.10): the site lead.
   'photo_spot.rejected': {
-    push: () => ({ title: 'Site update', body: 'A photo spot was turned down. Open WorkFlow Pro to see why.' }),
+    push: () => ({ title: 'Site update', body: 'A photo spot was turned down. Open Kraphtsmen to see why.' }),
   },
   // A crew member withdrew location or photo consent (P3; section 11): the client's owners and admins.
   'consent.withdrawn': {
@@ -83,7 +83,7 @@ export const messages: Record<string, Lines> = {
   // A job, function or trigger filed an ops issue (section 11): admins, by email, at once.
   'admin.ops_issue': {
     email: (_notice, links) => ({
-      subject: 'WorkFlow Pro: an ops issue needs a look',
+      subject: 'Kraphtsmen: an ops issue needs a look',
       text: [
         'A job, function or trigger filed an ops issue: something went wrong without stopping the app.',
         links.adminPanel ? `Open the admin panel to see it: ${links.adminPanel}` : 'Open the admin panel to see it.',
@@ -97,7 +97,7 @@ export const messages: Record<string, Lines> = {
     email: (notice, links) => {
       const count = typeof notice.payload.count === 'number' && notice.payload.count > 1 ? notice.payload.count : 1;
       return {
-        subject: 'WorkFlow Pro: captures are waiting for review',
+        subject: 'Kraphtsmen: captures are waiting for review',
         text: [
           count === 1 ? 'A check-in or photo is waiting for review.' : `${count} check-ins or photos are waiting for review.`,
           links.adminPanel ? `Open the review queue: ${links.adminPanel.replace(/\/$/, '')}/review` : 'Open the admin panel to review them.',

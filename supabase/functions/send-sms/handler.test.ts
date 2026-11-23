@@ -57,7 +57,7 @@ Deno.test('sends the code to a Ghana mobile number, and logs no number or code',
 });
 
 Deno.test('the text carries the code and no more', () => {
-  assertEquals(codeMessage('482913'), "Your WorkFlow Pro code is 482913. Don't share it with anyone.");
+  assertEquals(codeMessage('482913'), "Your Kraphtsmen code is 482913. Don't share it with anyone.");
 });
 
 Deno.test("keys a number's code count with an HMAC, which a list of every number can't undo", async () => {
@@ -225,21 +225,21 @@ Deno.test("Arkesel gets the key in its header, the number without its plus, and 
   const requests: { url: string; init: RequestInit }[] = [];
   const provider = arkesel({
     apiKey: 'test-key',
-    senderId: 'WorkFlowPro',
+    senderId: 'Kraphtsmen',
     sandbox: true,
     fetch: (url, init) => {
       requests.push({ url: String(url), init: init as RequestInit });
       return Promise.resolve(Response.json({ status: 'success', data: [{ recipient: '233241234567', id: 'ark-1' }] }));
     },
   });
-  const result = await provider.send('+233241234567', 'Your WorkFlow Pro code is 482913.');
+  const result = await provider.send('+233241234567', 'Your Kraphtsmen code is 482913.');
 
   assertEquals(result, { ok: true, messageId: 'ark-1' });
   assertEquals(requests[0].url, 'https://sms.arkesel.com/api/v2/sms/send');
   assertEquals((requests[0].init.headers as Record<string, string>)['api-key'], 'test-key');
   assertEquals(JSON.parse(requests[0].init.body as string), {
-    sender: 'WorkFlowPro',
-    message: 'Your WorkFlow Pro code is 482913.',
+    sender: 'Kraphtsmen',
+    message: 'Your Kraphtsmen code is 482913.',
     recipients: ['233241234567'],
     sandbox: true,
   });

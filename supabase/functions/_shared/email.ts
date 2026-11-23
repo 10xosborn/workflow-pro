@@ -9,7 +9,7 @@ export type EmailSender = (message: EmailMessage, idempotencyKey: string) => Pro
 
 export type ResendOptions = {
   apiKey: string;
-  /** Such as "WorkFlow Pro <alerts@example.com>". */
+  /** Such as "Kraphtsmen <alerts@example.com>". */
   from: string;
   fetch?: typeof fetch;
   timeoutMs?: number;

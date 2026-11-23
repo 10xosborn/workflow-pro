@@ -243,8 +243,8 @@ const crewOf = (...statuses: CrewStatus[]): CrewTally[] =>
 
 describe("the project's facts", () => {
   it("sum up the crew as the client's app does", () => {
-    assert.equal(projectFact(false, []), "Not marked for the pilot");
-    assert.equal(projectFact(true, crewOf("withdrawn", "ran_out")), "Marked for the pilot · no crew recorded yet");
+    assert.equal(projectFact(false, []), "Not marked as paid outside the app");
+    assert.equal(projectFact(true, crewOf("withdrawn", "ran_out")), "Paid outside the app · no crew recorded yet");
     assert.equal(projectFact(true, crewOf("invited", "something_wrong")), "Crew invited · waiting for them to join");
     assert.equal(projectFact(true, crewOf("joined", "invited", "withdrawn")), "1 of 2 have joined");
     assert.equal(projectFact(true, crewOf("joined", "ran_out")), "The whole crew has joined");
@@ -368,14 +368,14 @@ describe("the invite text", () => {
   it("names the client, the work and the project, and says to sign in with the number it was sent to", () => {
     assert.equal(
       text({ client: "Akosua Mensah", trade: "Mason", project: "House at Kasoa", area: "Kasoa, Central", link: null }),
-      "Akosua Mensah added you to their crew on WorkFlow Pro: Mason, House at Kasoa, Kasoa, Central. To check your terms and confirm them, install WorkFlow Pro and sign in with this number.",
+      "Akosua Mensah added you to their crew on Kraphtsmen: Mason, House at Kasoa, Kasoa, Central. To check your terms and confirm them, install Kraphtsmen and sign in with this number.",
     );
   });
 
   it("ends with the install link once there is one, and manages without a name or an area", () => {
     assert.equal(
       text({ client: null, trade: "Labourer", project: "House at Kasoa", area: null, link: "https://example.org/install" }),
-      "Your client added you to their crew on WorkFlow Pro: Labourer, House at Kasoa. To check your terms and confirm them, install WorkFlow Pro and sign in with this number. https://example.org/install",
+      "Your client added you to their crew on Kraphtsmen: Labourer, House at Kasoa. To check your terms and confirm them, install Kraphtsmen and sign in with this number. https://example.org/install",
     );
   });
 });

@@ -43,7 +43,7 @@ export type ProjectSetupScreenProps = {
 
 /**
  * The client's project while it's set up (P2 build sheet, step 3; PLAN.md section 14's setup
- * sequence): the details they gave, and the crew WorkFlow Pro's admin records, each with where
+ * sequence): the details they gave, and the crew Kraphtsmen's admin records, each with where
  * they've got to. The client waits on others here, so the slab shows a fact and no orange action.
  * Offline, the saved copy stays readable and says when it was saved (DESIGN.md, States).
  */

@@ -143,16 +143,16 @@ describe("the project while it's set up", () => {
     expect(screen.getAllByText('Invited')).toHaveLength(2);
     expect(screen.getByText("Something's not right")).toBeOnTheScreen();
     expect(screen.getByText('1 of 4 have joined')).toBeOnTheScreen();
-    expect(screen.getByText('You pay this crew outside the app. WorkFlow Pro records the work. It doesn\'t hold or send the money.')).toBeOnTheScreen();
+    expect(screen.getByText('You pay this crew outside the app. Kraphtsmen records the work. It doesn\'t hold or send the money.')).toBeOnTheScreen();
   });
 
   it('says what it waits for, before the pilot mark and before any crew', async () => {
     const { rerender } = await render(<ProjectSetupScreen view={projectStates['setup-setting-up'].view} tabs={tabs} />);
-    expect(screen.getByText('WorkFlow Pro is setting up your project for the pilot')).toBeOnTheScreen();
-    expect(screen.queryByText('You pay this crew outside the app. WorkFlow Pro records the work. It doesn\'t hold or send the money.')).toBeNull();
+    expect(screen.getByText('Kraphtsmen is setting up your project')).toBeOnTheScreen();
+    expect(screen.queryByText('You pay this crew outside the app. Kraphtsmen records the work. It doesn\'t hold or send the money.')).toBeNull();
     await rerender(<ProjectSetupScreen view={projectStates['setup-waiting-for-crew'].view} tabs={tabs} />);
-    expect(screen.getByText('Waiting for WorkFlow Pro to add your crew')).toBeOnTheScreen();
-    expect(screen.getByText('No crew yet. WorkFlow Pro adds the people you work with once it has set up your project for the pilot.')).toBeOnTheScreen();
+    expect(screen.getByText('Waiting for Kraphtsmen to add your crew')).toBeOnTheScreen();
+    expect(screen.getByText('No crew yet. Kraphtsmen adds the people you work with once it has set up your project.')).toBeOnTheScreen();
   });
 
   it('counts someone recorded again once, so the whole crew can have joined', async () => {

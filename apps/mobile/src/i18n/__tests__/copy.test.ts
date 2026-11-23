@@ -7,7 +7,7 @@ const strings = Object.entries(enGB as Record<string, string>);
 
 describe('the app\'s strings', () => {
   it('are found by their whole key, dots and all', () => {
-    expect(i18n.t('app.name')).toBe('WorkFlow Pro');
+    expect(i18n.t('app.name')).toBe('Kraphtsmen');
   });
 
   // CLAUDE.md and DESIGN.md: no emoji anywhere in the product.

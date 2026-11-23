@@ -1,4 +1,4 @@
-// What a crew member sees in P2 (build sheet, step 4): the terms WorkFlow Pro's admin recorded for
+// What a crew member sees in P2 (build sheet, step 4): the terms Kraphtsmen's admin recorded for
 // them, to confirm, and the work they've confirmed. Dates are Ghana dates ("2026-11-23"), times are
 // "07:00" in Ghana time, and amounts are whole pesewas.
 import { formatGhanaTime, ghanaDate, ghanaWeekday, workingDaysFrom, type Weekday } from '@workflow-pro/shared';

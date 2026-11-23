@@ -33,7 +33,7 @@ export type PaymentAnswer = 'received' | 'not-received' | 'different';
 export type WorkerContractScreenProps = {
   view: WorkerContractView;
   tabs: TabItem[];
-  /** One sentence about what the worker just did, such as "Sent. WorkFlow Pro has your note." */
+  /** One sentence about what the worker just did, such as "Sent. Kraphtsmen has your note." */
   notice?: string;
   /** Opened from the My work list, the way back to it. */
   back?: { label: string; onPress: () => void };

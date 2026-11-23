@@ -7,6 +7,7 @@ Status: APPROVED. The owner approved this plan at the `/autoplan` final gate on 
 - The pilot track (section 16) ended with P3, which is built. P4 and P5 are dropped as pilot slices; their contents are built in their own places (P4's in 2.5 and 2.6, P5's in 1.12 and 3.9). Phases 1, 2 and 3 follow in their table order.
 - Paying outside the app is a choice any employer has, beside in-app payments, rather than a pilot (OPEN-8 answered: the app may hold money for others). The word "pilot" leaves the app's wording; live payment keys still need the owner's yes.
 - The pilot's success thresholds and closing conversation (section 16) have no pilot to measure. The site record's checks stay, because they are what makes the evidence worth trusting.
+- What people read already says "paid outside the app" instead of "pilot". The code and the database keep their `pilot` names for now (the `pilot` contract mode and `pilot_record` origin, `projects.is_pilot`, `set_project_pilot`, `geofence_m_pilot`), all meaning "paid outside the app". They're renamed with 2.1 Offers, where the employer chooses how each contract is paid, and the 50 m geofence that comes with the mark is looked at again then.
 
 Sources, in order of authority:
 - `SUPER_PROMPT.md`: product, stack, phases, LOCKED, DEFAULT and OPEN decisions

@@ -180,7 +180,7 @@ enable_anonymous_sign_ins = false
 # Allow/disallow testing manual linking of accounts
 enable_manual_linking = false
 # Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-# WorkFlow Pro: 10, with letters and digits (P1 sign-in, step 1). Email and a password is how the
+# Kraphtsmen: 10, with letters and digits (P1 sign-in, step 1). Email and a password is how the
 # client abroad signs in, with no second factor, so length counts.
 minimum_password_length = 10
 # Passwords that do not meet the following requirements will be rejected as weak. Supported values
@@ -226,7 +226,7 @@ enable_signup = true
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
-# WorkFlow Pro: on. A profile takes its email from Auth only once it's verified.
+# Kraphtsmen: on. A profile takes its email from Auth only once it's verified.
 enable_confirmations = true
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
 secure_password_change = true
@@ -247,27 +247,27 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# WorkFlow Pro's emails carry a six-digit code, typed into the app, instead of a link, so no deep
+# Kraphtsmen's emails carry a six-digit code, typed into the app, instead of a link, so no deep
 # link is needed (P1 sign-in, step 3): confirming a new account's email, and resetting a password.
 [auth.email.template.confirmation]
-subject = "Your WorkFlow Pro code"
+subject = "Your Kraphtsmen code"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Your WorkFlow Pro password code"
+subject = "Your Kraphtsmen password code"
 content_path = "./supabase/templates/recovery.html"
 
 # Tells the owner of an account when its password changes, in case it wasn't them.
 [auth.email.notification.password_changed]
 enabled = true
-subject = "Your WorkFlow Pro password was changed"
+subject = "Your Kraphtsmen password was changed"
 content_path = "./supabase/templates/password_changed_notification.html"
 
 [auth.sms]
 # Allow/disallow new user signups via SMS to your project.
 enable_signup = true
 # If enabled, users need to confirm their phone number before signing in.
-# WorkFlow Pro: on. Off, a sign-up with a phone and a password would mark the number verified
+# Kraphtsmen: on. Off, a sign-up with a phone and a password would mark the number verified
 # without a code, and the profile trigger copies only verified numbers.
 enable_confirmations = true
 # Template for sending OTP to users
@@ -277,7 +277,7 @@ max_frequency = "5s"
 
 # Use pre-defined map of phone number to OTP for testing.
 # Keys are the phone number with country code and without the + prefix.
-# WorkFlow Pro's test numbers, for local and dev only (PLAN.md, DX-18): Auth sends them no SMS, and
+# Kraphtsmen's test numbers, for local and dev only (PLAN.md, DX-18): Auth sends them no SMS, and
 # step 4 checks they never reach the Send SMS hook. Prod's only test number is the app-review
 # account's (section 10.2), which promote-prod checks. The last is in the UK's range for drama
 # (07700 900xxx), which is never a real line, for the foreign-number path.
@@ -300,12 +300,12 @@ max_frequency = "5s"
 # uri = "pg-functions://postgres/auth/before-user-created-hook"
 
 # This hook runs before a token is issued and allows you to add additional claims based on the authentication method used.
-# WorkFlow Pro's adds the admin claim for people in admin_users (P1 sign-in, step 5).
+# Kraphtsmen's adds the admin claim for people in admin_users (P1 sign-in, step 5).
 [auth.hook.custom_access_token]
 enabled = true
 uri = "pg-functions://postgres/public/custom_access_token_hook"
 
-# WorkFlow Pro sends sign-in codes through its own Edge Function, send-sms (P1 sign-in, step 4;
+# Kraphtsmen sends sign-in codes through its own Edge Function, send-sms (P1 sign-in, step 4;
 # PLAN.md section 7), and Auth signs each call with the hook secret. Locally the secret comes from
 # supabase/.env, which git ignores (SEND_SMS_HOOK_SECRETS="v1,whsec_<base64>"), and the function
 # reads the same value from supabase/functions/.env. Test numbers never reach the hook: Auth
@@ -316,7 +316,7 @@ uri = "http://host.docker.internal:54321/functions/v1/send-sms"
 secrets = "env(SEND_SMS_HOOK_SECRETS)"
 
 # Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
-# WorkFlow Pro uses none of them: Auth sends through the Send SMS hook above whenever it's on. But
+# Kraphtsmen uses none of them: Auth sends through the Send SMS hook above whenever it's on. But
 # the CLI turns phone sign-in off unless one of these is on ("no SMS provider is enabled"), hook or
 # not, so local runs keep placeholder Twilio values that can send nothing.
 [auth.sms.twilio]
@@ -331,7 +331,7 @@ auth_token = "placeholder"
 max_enrolled_factors = 10
 
 # Control MFA via App Authenticator (TOTP)
-# WorkFlow Pro: admins sign in with a password and an authenticator code (PLAN.md section 13).
+# Kraphtsmen: admins sign in with a password and an authenticator code (PLAN.md section 13).
 [auth.mfa.totp]
 enroll_enabled = true
 verify_enabled = true
@@ -435,7 +435,7 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
-# WorkFlow Pro: off (the owner, 19 Nov 2026; docs/DECISIONS.md). Local logs need the log collector
+# Kraphtsmen: off (the owner, 19 Nov 2026; docs/DECISIONS.md). Local logs need the log collector
 # (vector) to read Docker's own socket, which on Windows means exposing the daemon on
 # tcp://localhost:2375 without TLS. Without it, vector restarts forever and `supabase start` never
 # reaches the edge functions (/qa ISSUE-003). Off, Studio has no local Logs page; `docker logs

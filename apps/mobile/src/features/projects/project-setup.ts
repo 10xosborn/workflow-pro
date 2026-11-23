@@ -1,5 +1,5 @@
 // What the client's project screen shows while the project is set up (P2 build sheet, step 3):
-// its details, and the crew WorkFlow Pro's admin has recorded, each with where they've got to. The
+// its details, and the crew Kraphtsmen's admin has recorded, each with where they've got to. The
 // statuses and the run of working days come from @workflow-pro/shared, which the admin panel shares.
 import type { CrewStatus, Weekday } from '@workflow-pro/shared';
 
@@ -28,7 +28,7 @@ export type ProjectSetup = {
   /** "07:00", Ghana time. */
   start: string;
   end: string;
-  /** WorkFlow Pro has marked it for the pilot. */
+  /** Kraphtsmen has marked it for the pilot. */
   pilot: boolean;
   crew: CrewRow[];
 };
