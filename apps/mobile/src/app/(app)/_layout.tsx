@@ -20,6 +20,8 @@ export default function AppLayout() {
       <Stack.Screen name="projects/[id]/index" />
       <Stack.Screen name="projects/[id]/edit" />
       <Stack.Screen name="projects/[id]/site-lead" />
+      <Stack.Screen name="projects/[id]/pin" />
+      <Stack.Screen name="projects/[id]/spots/[spotId]/review" />
       <Stack.Screen name="work/index" />
       <Stack.Screen name="work/[id]/index" />
       <Stack.Screen name="work/[id]/check-in" />

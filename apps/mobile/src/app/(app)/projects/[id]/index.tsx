@@ -34,8 +34,16 @@ export default function ProjectRoute() {
       }}
       onChangeDetails={() => router.push({ pathname: '/projects/[id]/edit', params: { id } })}
       site={step ? { step, lead } : undefined}
-      // What waits for the client opens from the slab; the pin and spot screens come with the next part of step 7.
-      onSlabAction={step?.kind === 'name-site-lead' ? () => router.push({ pathname: '/projects/[id]/site-lead', params: { id } }) : undefined}
+      // What waits for the client opens from the slab.
+      onSlabAction={
+        step?.kind === 'name-site-lead'
+          ? () => router.push({ pathname: '/projects/[id]/site-lead', params: { id } })
+          : step?.kind === 'pin-proposed'
+            ? () => router.push({ pathname: '/projects/[id]/pin', params: { id } })
+            : step?.kind === 'spot-proposed'
+              ? () => router.push({ pathname: '/projects/[id]/spots/[spotId]/review', params: { id, spotId: step.spotId } })
+              : undefined
+      }
       onChangeSiteLead={() => router.push({ pathname: '/projects/[id]/site-lead', params: { id } })}
     />
   );
