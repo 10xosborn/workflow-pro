@@ -14,7 +14,7 @@ import { RowSkeleton } from '@/components/RowSkeleton';
 import { ScreenError } from '@/components/ScreenError';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Section } from '@/components/Section';
-import { Slab } from '@/components/Slab';
+import { Slab, type SlabProps } from '@/components/Slab';
 import { StatusPill, type StatusPillProps } from '@/components/StatusPill';
 import type { TabItem } from '@/components/TabBar';
 import { Text } from '@/components/Text';
@@ -22,6 +22,7 @@ import { workingDaysLine } from '@/lib/working-days';
 import { colors, spacing } from '@/theme/tokens';
 
 import { areaLine } from './area';
+import type { SiteSetupStep } from './project-overview';
 import { setupFact, type CrewRow, type ProjectSetup, type ProjectSetupView, type SetupFact } from './project-setup';
 
 export type ProjectSetupScreenProps = {
@@ -31,6 +32,13 @@ export type ProjectSetupScreenProps = {
   offline?: boolean;
   onRetry?: () => void;
   onChangeDetails?: () => void;
+  /**
+   * The site record's setup, once someone has joined (P3): the step it's at, and the site lead's
+   * name. The slab's action opens what waits for the client: naming the site lead, the pin, a spot.
+   */
+  site?: { step: SiteSetupStep; lead: string | null };
+  onSlabAction?: () => void;
+  onChangeSiteLead?: () => void;
 };
 
 /**
@@ -39,7 +47,7 @@ export type ProjectSetupScreenProps = {
  * they've got to. The client waits on others here, so the slab shows a fact and no orange action.
  * Offline, the saved copy stays readable and says when it was saved (DESIGN.md, States).
  */
-export function ProjectSetupScreen({ view, tabs, offline = false, onRetry, onChangeDetails }: ProjectSetupScreenProps) {
+export function ProjectSetupScreen({ view, tabs, offline = false, onRetry, onChangeDetails, site, onSlabAction, onChangeSiteLead }: ProjectSetupScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const title = view.status === 'ready' ? view.project.name : (view.name ?? t('project.context'));
@@ -56,18 +64,36 @@ export function ProjectSetupScreen({ view, tabs, offline = false, onRetry, onCha
         ) : null}
         {view.status === 'loading' ? <RowSkeleton rows={4} accessibilityLabel={t('project.loading')} /> : null}
         {view.status === 'error' && onRetry ? <ScreenError onRetry={onRetry} /> : null}
-        {view.status === 'ready' ? <Ready project={view.project} offline={offline} onChangeDetails={onChangeDetails} /> : null}
+        {view.status === 'ready' ? (
+          <Ready project={view.project} offline={offline} onChangeDetails={onChangeDetails} site={crewJoined(view.project) ? site : undefined} onChangeSiteLead={onChangeSiteLead} />
+        ) : null}
       </ScrollView>
-      <Slab fact={view.status === 'ready' ? factLine(t, setupFact(view.project)) : undefined} tabs={tabs} />
+      <Slab {...(view.status === 'ready' ? slabFor(t, view.project, offline, site, onSlabAction) : {})} tabs={tabs} />
     </View>
   );
 }
 
-function Ready({ project, offline, onChangeDetails }: { project: ProjectSetup; offline: boolean; onChangeDetails?: () => void }) {
+type ReadyProps = Pick<ProjectSetupScreenProps, 'onChangeDetails' | 'site' | 'onChangeSiteLead'> & { project: ProjectSetup; offline: boolean };
+
+function Ready({ project, offline, onChangeDetails, site, onChangeSiteLead }: ReadyProps) {
   const { t } = useTranslation();
   return (
     <>
       {project.pilot ? <Banner message={t('project.pilotNotice')} testID="project-pilot-notice" /> : null}
+
+      {site ? (
+        <Section title={t('project.siteLead.heading')}>
+          <Block>
+            <Text variant="body-strong">{site.lead ? t('project.siteLead.is', { name: site.lead }) : t('project.siteLead.none')}</Text>
+            <Text variant="body" color="ink-secondary">
+              {t('project.siteLead.what')}
+            </Text>
+            {onChangeSiteLead && !offline ? (
+              <TextLink label={site.step.kind === 'name-site-lead' ? t('project.slab.nameSiteLeadAction') : t('project.siteLead.change')} onPress={onChangeSiteLead} />
+            ) : null}
+          </Block>
+        </Section>
+      ) : null}
 
       <Section title={t('project.setup.detailsHeading')}>
         <Block>
@@ -132,6 +158,43 @@ function CrewLine({ row, separated }: { row: CrewRow; separated: boolean }) {
       ) : null}
     </View>
   );
+}
+
+/** Someone has joined, so the site record's setup can start (P3). */
+const crewJoined = (project: Pick<ProjectSetup, 'pilot' | 'crew'>) => {
+  const fact = setupFact(project);
+  return fact.kind === 'joined' || fact.kind === 'all-joined';
+};
+
+// The slab while the project is set up: P2's fact about the crew until someone has joined, then the
+// site record's step. Naming the site lead, checking the pin and checking a spot are the client's
+// to do, so they get the orange action; they need signal (DS-11). Waiting on the site lead is a fact.
+function slabFor(t: TFunction, project: ProjectSetup, offline: boolean, site: ProjectSetupScreenProps['site'], onPress?: () => void): Omit<SlabProps, 'tabs'> {
+  if (site === undefined || !crewJoined(project) || site.step.kind === 'done') return { fact: factLine(t, setupFact(project)) };
+  const step = site.step;
+  const action = (label: string): Pick<SlabProps, 'action'> =>
+    onPress === undefined ? {} : { action: offline ? { label: t('state.needsSignal'), onPress, disabled: true } : { label, onPress } };
+  const name = site.lead;
+  switch (step.kind) {
+    case 'name-site-lead':
+      return { fact: t('project.slab.nameSiteLead'), ...action(t('project.slab.nameSiteLeadAction')) };
+    case 'pin-proposed':
+      return {
+        fact: name ? t('project.slab.pinProposed', { name }) : t('project.slab.pinProposedUnnamed'),
+        ...action(t('project.slab.checkPin')),
+      };
+    case 'spot-proposed':
+      return {
+        fact: name ? t('project.slab.spotProposed', { name, spot: step.spot }) : t('project.slab.spotProposedUnnamed', { spot: step.spot }),
+        ...action(t('project.slab.checkSpot')),
+      };
+    case 'waiting-for-pin':
+      return { fact: name ? t('project.slab.waitingForPin', { name }) : t('project.slab.waitingForPinUnnamed') };
+    case 'waiting-for-spots':
+      return { fact: name ? t('project.slab.waitingForSpots', { name }) : t('project.slab.waitingForSpotsUnnamed') };
+    case 'waiting-for-check-in':
+      return { fact: t('project.slab.waitingForCheckIn') };
+  }
 }
 
 function factLine(t: TFunction, fact: SetupFact): string {

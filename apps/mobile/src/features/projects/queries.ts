@@ -5,6 +5,7 @@ import { accountKey } from '@/features/account/queries';
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
 import { areaOf, type Area } from './area';
+import { projectOverviewSchema, type ProjectOverviewData } from './project-overview';
 import type { TradeKey } from './client-project';
 import type { PlaceOption } from './project-form';
 import type { ProjectSetup } from './project-setup';
@@ -12,6 +13,7 @@ import type { ProjectListItem } from './ProjectsScreen';
 
 export const projectsKey = (userId: string | null) => ['projects', userId] as const;
 export const projectKey = (id: string) => ['project', id] as const;
+export const projectOverviewKey = (id: string) => ['project-overview', id] as const;
 
 // Supabase's generated types make every function argument non-null, but these SQL commands take
 // null for an optional field left empty.
@@ -120,6 +122,17 @@ export function useMyProjects(userId: string | null) {
     enabled: userId !== null,
     retry: 1,
   });
+}
+
+/** The client's project screen in one read (project_overview): the day it shows, setup, who's on site, photos by spot and the week. */
+export async function fetchProjectOverview(supabase: AppSupabaseClient, id: string): Promise<ProjectOverviewData> {
+  const { data, error } = await supabase.rpc('project_overview', { p_project_id: id, p_ghana_date: null as unknown as string });
+  if (error) throw error;
+  return projectOverviewSchema.parse(data);
+}
+
+export function useProjectOverview(id: string) {
+  return useQuery({ queryKey: projectOverviewKey(id), queryFn: () => fetchProjectOverview(getSupabase(), id), retry: 1 });
 }
 
 export function useProjectSetup(id: string) {
