@@ -1462,6 +1462,12 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"site_pin_review":
+{ Args: { "p_project_id": string }; Returns: Json
+                           },
+"spot_reviews":
+{ Args: { "p_project_id": string }; Returns: Json
+                           },
 "switch_role":
 { Args: { "p_role": Database["public"]['Enums']["app_role"] }; Returns: {
               "active_role": Database["public"]['Enums']["app_role"] | null,

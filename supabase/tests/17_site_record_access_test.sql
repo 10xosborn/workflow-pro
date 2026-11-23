@@ -2,7 +2,7 @@
 -- (supabase/migrations/20261121090200_site_record_access.sql; P3 build sheet, step 2).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(49);
+select plan(53);
 
 -- As in 12_crew_test.sql: one statement as a Data API role, returning 'ok <rows>', a refusal code or
 -- a SQLSTATE.
@@ -108,6 +108,22 @@ select
 insert into public.org_members (org_id, profile_id, role, status)
 select org_id, '00000000-0000-4000-8000-000000000086', 'site_supervisor', 'active' from public.projects where id = '62000000-0000-4000-8000-00000000000a';
 
+-- A read as a signed-in person, giving the JSON it answers.
+create function pg_temp.read_as(p_sub text, p_sql text) returns jsonb
+language plpgsql
+as $fn$
+declare
+  v_answer jsonb;
+begin
+  perform set_config('request.jwt.claims', jsonb_build_object('role', 'authenticated', 'sub', p_sub, 'aal', 'aal1')::text, true);
+  set local role authenticated;
+  execute p_sql into v_answer;
+  reset role;
+  perform set_config('request.jwt.claims', '', true);
+  return v_answer;
+end;
+$fn$;
+
 -- An open check-in, as record_check_in will write it (step 3).
 create function pg_temp.open_check_in(p_id text, p_contract uuid, p_worker text, p_project text, p_passed boolean) returns void
 language sql
@@ -171,6 +187,22 @@ select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000082'
   'ok 1', 'the site lead proposes the pin');
 select is((select row(site_pin_status, pin_version, site_pin_accuracy_m)::text from public.projects where id = '62000000-0000-4000-8000-00000000000a'),
   '(proposed,1,6.5)', 'proposed, version 1, with its median accuracy');
+-- The client checks it (20261123090000_client_reviews.sql; DS-17).
+select is(
+  (select row(r ->> 'status', r ->> 'version', r ->> 'accuracy_m', r ->> 'method', r ->> 'fix_count', r ->> 'proposed_by', r -> 'area' ->> 'name', r ->> 'has_site_lead')::text
+   from (select pg_temp.read_as('00000000-0000-4000-8000-000000000081', $q$ select public.site_pin_review('62000000-0000-4000-8000-00000000000a') $q$) as r) x),
+  row('proposed', '1', '6.5', 'gps', '4', 'Kofi', 'Kasoa', 'true')::text,
+  'the client reads the proposed pin: its accuracy, its readings, who proposed it and the area chosen'
+);
+select ok(
+  (select (r ->> 'distance_m')::numeric > 0 and r -> 'nearest' ->> 'name' is not null
+   from (select pg_temp.read_as('00000000-0000-4000-8000-000000000081', $q$ select public.site_pin_review('62000000-0000-4000-8000-00000000000a') $q$) as r) x),
+  'with its distance from the area''s point and the nearest place'
+);
+select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000086', $$ select public.site_pin_review('62000000-0000-4000-8000-00000000000a') $$),
+  'ok 1', 'a site supervisor in the organisation reads it too');
+select is(pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000083', $$ select public.site_pin_review('62000000-0000-4000-8000-00000000000a') $$),
+  'project_missing', 'a crew member doesn''t');
 select is((select row(count(*), min(method::text), bool_and(proposed_by = '00000000-0000-4000-8000-000000000082'))::text from public.site_pin_changes
            where project_id = '62000000-0000-4000-8000-00000000000a'), '(1,gps,t)', 'the pin''s history records the proposal');
 select is((select string_agg(right(recipient_id::text, 2), ',' order by recipient_id) from public.notifications where type = 'site_pin.proposed'

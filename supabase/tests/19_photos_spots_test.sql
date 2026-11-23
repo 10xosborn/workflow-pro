@@ -3,7 +3,7 @@
 -- storage.objects, as Storage writes them.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(55);
+select plan(58);
 
 -- As in 12_crew_test.sql: one statement as a Data API role, returning 'ok <rows>', a refusal code or
 -- a SQLSTATE.
@@ -45,6 +45,22 @@ begin
   return pg_temp.run_as('authenticated', ('00000000-0000-4000-8000-0000000000' || p_who)::uuid, p_sql);
 end;
 $$;
+
+-- A read as a signed-in person, giving the JSON it answers.
+create function pg_temp.read_as(p_sub text, p_sql text) returns jsonb
+language plpgsql
+as $fn$
+declare
+  v_answer jsonb;
+begin
+  perform set_config('request.jwt.claims', jsonb_build_object('role', 'authenticated', 'sub', p_sub, 'aal', 'aal1')::text, true);
+  set local role authenticated;
+  execute p_sql into v_answer;
+  reset role;
+  perform set_config('request.jwt.claims', '', true);
+  return v_answer;
+end;
+$fn$;
 
 -- A setup step that must succeed: anything but 'ok 1' stops the file with what it answered.
 create function pg_temp.done(p_result text) returns void
@@ -220,6 +236,17 @@ select is(pg_temp.complete('c2', 'a4000000-0000-4000-8000-000000000001', 11000, 
 do $$ begin perform pg_temp.stored('a4000000-0000-4000-8000-000000000001'); end $$;
 select is(pg_temp.complete('c2', 'a4000000-0000-4000-8000-000000000001', 11000, '2026-11-23 07:15:10+00', '2026-11-23 07:15:10+00'),
   'ok 1', 'once it does, the reference photo completes');
+-- The client sees the spot with its reference waiting (20261123090000_client_reviews.sql).
+select is(
+  (select row(s ->> 'name', s ->> 'status', s -> 'waiting' ->> 'photo_id', s -> 'waiting' ->> 'path', s -> 'waiting' ->> 'taken_by', s -> 'current' is null or jsonb_typeof(s -> 'current') = 'null')::text
+   from jsonb_array_elements(pg_temp.read_as('00000000-0000-4000-8000-0000000000c1', $q$ select public.spot_reviews('65000000-0000-4000-8000-000000000001') $q$)) as s),
+  row('Front wall', 'proposed', 'a4000000-0000-4000-8000-000000000001',
+      'projects/65000000-0000-4000-8000-000000000001/spots/94000000-0000-4000-8000-000000000001/a4000000-0000-4000-8000-000000000001.jpg',
+      'Crew member', true)::text,
+  'the client reads the proposed spot with its reference photo waiting, who took it, and no current reference'
+);
+select is(pg_temp.as_person('c3', '2026-11-23 07:16+00', $$ select public.spot_reviews('65000000-0000-4000-8000-000000000001') $$),
+  'project_missing', 'a crew member doesn''t read the spots waiting for the client');
 select is(
   (select count(*) from public.notifications
    where recipient_id = '00000000-0000-4000-8000-0000000000c1' and type = 'photo_spot.proposed'
@@ -236,6 +263,12 @@ select is(
    from public.photo_spots s join public.photo_spot_references r on r.spot_id = s.id where s.id = '94000000-0000-4000-8000-000000000001'),
   row('live', true, 'approved', '2026-11-23 07:20+00'::timestamptz)::text,
   'the spot is live, with its reference current from the approval'
+);
+select is(
+  (select row(s ->> 'status', s -> 'current' ->> 'photo_id', jsonb_typeof(s -> 'waiting'))::text
+   from jsonb_array_elements(pg_temp.read_as('00000000-0000-4000-8000-0000000000c1', $q$ select public.spot_reviews('65000000-0000-4000-8000-000000000001') $q$)) as s),
+  row('live', 'a4000000-0000-4000-8000-000000000001', 'null')::text,
+  'once approved, the client reads it live with its current reference and nothing waiting'
 );
 select is(
   (select array_agg(recipient_id::text order by recipient_id) from public.notifications
