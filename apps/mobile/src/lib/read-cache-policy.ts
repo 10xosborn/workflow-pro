@@ -16,7 +16,8 @@ export const readCacheVersion = 'p3-1';
  * The reads kept: the account (the app opens on it), My work and the active contract's site record,
  * and the client's projects.
  */
-const keptReads = new Set(['account', 'my-work', 'contract-overview', 'projects', 'project']);
+export const keptReadKeys = ['account', 'my-work', 'contract-overview', 'projects', 'project'] as const;
+const keptReads = new Set<string>(keptReadKeys);
 
 /** A query as the cache sees it: its key and how its last read went. */
 export type CachedQuery = { queryKey: readonly unknown[]; state: { status: string } };

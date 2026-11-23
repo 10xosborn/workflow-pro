@@ -2,7 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { crewStatus, workingDaysFrom, type ProjectValue } from '@workflow-pro/shared';
 
 import { accountKey } from '@/features/account/queries';
-import { readCacheMaxAgeMs } from '@/lib/read-cache-policy';
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
 import { areaOf, type Area } from './area';
@@ -120,12 +119,11 @@ export function useMyProjects(userId: string | null) {
     queryFn: () => fetchMyProjects(getSupabase(), userId as string),
     enabled: userId !== null,
     retry: 1,
-    gcTime: readCacheMaxAgeMs,
   });
 }
 
 export function useProjectSetup(id: string) {
-  return useQuery({ queryKey: projectKey(id), queryFn: () => fetchProjectSetup(getSupabase(), id), retry: 1, gcTime: readCacheMaxAgeMs });
+  return useQuery({ queryKey: projectKey(id), queryFn: () => fetchProjectSetup(getSupabase(), id), retry: 1 });
 }
 
 export function usePlaceSearch(query: string) {

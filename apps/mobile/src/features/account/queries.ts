@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { clearReadCache } from '@/lib/read-cache';
-import { readCacheMaxAgeMs } from '@/lib/read-cache-policy';
 import { getSupabase } from '@/lib/supabase';
 
 import { documentVersions, fetchAccount, type Account, type AppRole, type DocumentKind } from './account';
@@ -18,7 +17,6 @@ export function useAccount(userId: string | null) {
     // One retry, then the screen says what happened and offers Try again, rather than leaving the
     // splash up for a long run of retries without signal.
     retry: 1,
-    gcTime: readCacheMaxAgeMs,
   });
 }
 

@@ -75,13 +75,13 @@ describe('the outbox at work', () => {
   });
 
   it('takes the clock anchor once signed in', async () => {
-    await render(app(new QueryClient()));
+    await render(app(new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })));
     expect(await screen.findByText('anchor 2026-11-23T07:00:00.000Z')).toBeOnTheScreen();
     expect(calls).toContain('server_time');
   });
 
   it('sends a saved check-in at once, and the contract screens refresh', async () => {
-    const queryClient = new QueryClient();
+    const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
     const refreshed = jest.spyOn(queryClient, 'invalidateQueries');
     answers.record_check_in = { data: [{ id: 'ci-1' }], error: null };
     await render(app(queryClient));
@@ -94,7 +94,7 @@ describe('the outbox at work', () => {
 
   it("keeps a check-in it can't send yet, saved on the phone", async () => {
     answers.record_check_in = { data: null, error: { code: '' } };
-    await render(app(new QueryClient()));
+    await render(app(new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })));
     await screen.findByText('anchor 2026-11-23T07:00:00.000Z');
     await userEvent.setup().press(screen.getByRole('button', { name: 'Save a check-in' }));
     await waitFor(() => expect(calls).toContain('record_check_in'));

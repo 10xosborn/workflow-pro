@@ -40,7 +40,8 @@ const noSignal = { message: 'TypeError: Network request failed', details: 'TypeE
 const made = (args: Record<string, unknown>): Answer => Promise.resolve({ data: { id: args.p_id }, error: null });
 
 function withQueries(children: ReactNode) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  // An endless cache time schedules no clean-up timer, so nothing is left running after a test.
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 

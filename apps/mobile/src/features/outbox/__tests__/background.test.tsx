@@ -85,7 +85,7 @@ describe('the outbox in the background', () => {
       background: { start: started, stop: stopped },
     };
     const { unmount } = await render(
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })}>
         <OutboxProvider userId="worker-1" deps={deps}>
           {null}
         </OutboxProvider>
