@@ -2,6 +2,8 @@
 // one read for the screen. Its JSON is checked here before the screen lays it out.
 import { z } from 'zod';
 
+import type { DayRow, DayShown, MissingSpot, OnSitePerson, ProjectOverview, SlabState, SpotPhoto, TradeKey } from './client-project';
+
 const instant = z.string().min(1);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -118,4 +120,106 @@ export function siteSetupStep(data: ProjectOverviewData): SiteSetupStep {
   if (data.project.site_pin_status === 'none') return { kind: 'waiting-for-pin', lead };
   if (data.setup.live_spots === 0) return { kind: 'waiting-for-spots', lead };
   return { kind: 'waiting-for-check-in' };
+}
+
+/** A photo's pin, as its proof strip words it (DS-9). */
+function pinOf(checkIn: NonNullable<OverviewPhoto['check_in']>): NonNullable<SpotPhoto['pin']> {
+  if (checkIn.pin_status === null) return 'none';
+  if (checkIn.pin_status === 'proposed') return 'proposed';
+  return checkIn.pin_method === 'gps' || checkIn.pin_method === null ? 'confirmed' : 'by-hand';
+}
+
+const photoStatus: Record<OverviewPhoto['state'], SpotPhoto['status']> = { counts: undefined, held: 'being-checked', doesnt_count: 'doesnt-count' };
+
+/**
+ * The client's project screen from project_overview() (section 14; P3 build sheet, step 7): who's
+ * on site, photos by spot with their proof strip, this week's days, and the slab's row. P3 has no
+ * pay items, issues or payments yet; the slab reaches row 3 (a proposed pin or spot) and row 6.
+ */
+export function projectScreenOf(data: ProjectOverviewData, viewerZone: string, now: Date): ProjectOverview {
+  const onSite: OnSitePerson[] = data.crew.map((crew) => {
+    const marks: NonNullable<OnSitePerson['marks']> = [];
+    if (crew.far_from_site) marks.push('far-from-site');
+    if (crew.outside_working_hours) marks.push('outside-hours');
+    const status: OnSitePerson['status'] =
+      crew.state === 'in' && crew.in_since
+        ? { kind: 'in', since: crew.in_since }
+        : crew.state === 'out' && crew.out_at
+          ? { kind: 'checked-out', at: crew.out_at }
+          : crew.state === 'held'
+            ? { kind: 'being-checked' }
+            : crew.state === 'not_scheduled'
+              ? { kind: 'not-scheduled' }
+              : { kind: 'not-in-yet' };
+    return { id: crew.contract_id, name: crew.name ?? '', trade: crew.trade_key as TradeKey, siteLead: crew.is_site_lead, status, marks: marks.length > 0 ? marks : undefined };
+  });
+
+  const photos: SpotPhoto[] = [];
+  const missing: MissingSpot[] = [];
+  for (const spot of data.spots) {
+    const photo = spot.photo;
+    if (photo === null) {
+      missing.push({ spotId: spot.spot_id, spotName: spot.name });
+      continue;
+    }
+    const checkIn = photo.check_in;
+    photos.push({
+      spotId: spot.spot_id,
+      spotName: spot.name,
+      photoId: photo.photo_id,
+      path: photo.path,
+      takenAt: photo.device_at,
+      by: photo.worker_name ?? '',
+      checkInAt: checkIn?.device_at ?? photo.device_at,
+      metres: checkIn?.distance_m === null || checkIn?.distance_m === undefined ? undefined : Math.round(checkIn.distance_m),
+      accuracy: checkIn?.accuracy_m === null || checkIn?.accuracy_m === undefined ? undefined : Math.round(checkIn.accuracy_m),
+      pin: checkIn ? pinOf(checkIn) : 'none',
+      pinMovedOn: checkIn?.pin_moved_on ?? undefined,
+      status: photoStatus[photo.state],
+    });
+  }
+
+  // This week's days up to today, latest first; a day nobody works and nobody came is left out.
+  const days: DayRow[] = data.week
+    .filter((entry) => !entry.future && (entry.scheduled || entry.crew_checked_in > 0 || entry.crew_held > 0))
+    .map((entry): DayRow => {
+      if (entry.gap === 'no_check_in') return { date: entry.day, kind: 'no-check-in' };
+      if (entry.gap === 'under_review') return { date: entry.day, kind: 'held' };
+      return { date: entry.day, kind: 'photographed', photographed: entry.spots_photographed, total: entry.spots_total };
+    })
+    .reverse();
+
+  const lead = nameOf(data.crew.find((crew) => crew.is_site_lead));
+  const waitingSpot = data.waiting.spots[0];
+  const onSiteNow = data.crew.filter((crew) => crew.state === 'in').length;
+  const slab: SlabState =
+    data.crew.length === 0
+      ? { kind: 'waiting-for-crew' }
+      : data.waiting.pin_proposed
+        ? { kind: 'pin-proposed', name: lead }
+        : waitingSpot
+          ? { kind: 'spot-proposed', spotId: waitingSpot.spot_id, spot: waitingSpot.name, name: lead }
+          : { kind: 'up-to-date', onSite: onSiteNow };
+
+  const anyoneIn = data.crew.some((crew) => crew.state !== 'not_in' && crew.state !== 'not_scheduled');
+  const day: DayShown =
+    data.day_kind === 'last_working_day'
+      ? { kind: 'last-working-day', date: data.day }
+      : { kind: 'today', startsAt: !anyoneIn && data.work_starts_at ? data.work_starts_at.slice(0, 5) : undefined };
+
+  return {
+    name: data.project.name,
+    viewerZone,
+    now: now.toISOString(),
+    pilot: data.project.is_pilot,
+    slab,
+    onSite,
+    photos,
+    missing,
+    day,
+    waiting: [],
+    days,
+    issues: [],
+    payments: [],
+  };
 }

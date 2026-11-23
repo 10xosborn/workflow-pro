@@ -22,7 +22,7 @@ import { Text } from '@/components/Text';
 import { timeLine } from '@/lib/time-line';
 import { colors, spacing } from '@/theme/tokens';
 
-import type { ClientProjectView, DayRow, ItemRef, OnSitePerson, PaymentRecord, ProjectOverview, SlabState } from './client-project';
+import type { ClientProjectView, DayRow, ItemRef, OnSitePerson, PaymentRecord, ProjectOverview, SlabState, SpotPhoto } from './client-project';
 import { paymentFact } from './payment-fact';
 
 const day = (iso: string) => formatGhanaDay(new Date(iso));
@@ -78,12 +78,12 @@ export function ClientProjectScreen(props: ClientProjectScreenProps) {
         <ScreenTitle
           context={t('project.context')}
           title={project.name}
-          timeLine={t('project.dayLine', { day: formatGhanaDay(now), timeLine: timeLine(t, project.viewerZone, now) })}
+          timeLine={dayLine(t, project, now)}
         />
         <View style={styles.body}>
           {offline ? <Banner message={t('state.offline', { time: time(offlineSince) })} /> : null}
           {project.pilot ? <Banner message={t('project.pilotNotice')} /> : null}
-          <OnSite people={project.onSite} />
+          <OnSite people={project.onSite} lastWorkingDay={project.day?.kind === 'last-working-day'} />
           <Photos {...props} project={project} />
           <Waiting project={project} onReviewWeek={props.onReviewWeek} />
           <Days days={project.days} />
@@ -119,6 +119,13 @@ function slabFor(t: TFunction, slab: SlabState, offline: boolean, onPress?: () =
             : t('project.slab.approvedWeek', { name: slab.name, day: day(slab.item.endsOn) }),
         ...action(t('project.slab.record')),
       };
+    case 'pin-proposed':
+      return { fact: slab.name ? t('project.slab.pinProposed', { name: slab.name }) : t('project.slab.pinProposedUnnamed'), ...action(t('project.slab.checkPin')) };
+    case 'spot-proposed':
+      return {
+        fact: slab.name ? t('project.slab.spotProposed', { name: slab.name, spot: slab.spot }) : t('project.slab.spotProposedUnnamed', { spot: slab.spot }),
+        ...action(t('project.slab.checkSpot')),
+      };
     case 'up-to-date':
       return { fact: t('project.slab.upToDate', { count: slab.onSite }) };
     case 'waiting-for-crew':
@@ -127,15 +134,24 @@ function slabFor(t: TFunction, slab: SlabState, offline: boolean, onPress?: () =
   }
 }
 
+// The title's line (DS-8): today, with Ghana time against the client's own; the last working day
+// until today's working hours start; or, today with nobody in yet, when work starts.
+function dayLine(t: TFunction, project: ProjectOverview, now: Date): string {
+  const shown = project.day;
+  if (shown?.kind === 'last-working-day') return t('project.lastWorkingDay', { day: formatGhanaDay(new Date(`${shown.date}T12:00:00Z`)) });
+  if (shown?.startsAt) return t('project.workStarts', { time: shown.startsAt, timeLine: timeLine(t, project.viewerZone, now) });
+  return t('project.dayLine', { day: formatGhanaDay(now), timeLine: timeLine(t, project.viewerZone, now) });
+}
+
 // DESIGN.md, Typography: rows switch from side by side to stacked above 1.3 times text size.
 function useStackedRows(): boolean {
   return useWindowDimensions().fontScale > 1.3;
 }
 
-function OnSite({ people }: { people: OnSitePerson[] }) {
+function OnSite({ people, lastWorkingDay }: { people: OnSitePerson[]; lastWorkingDay: boolean }) {
   const { t } = useTranslation();
   return (
-    <Section title={t('project.onSite.heading')}>
+    <Section title={lastWorkingDay ? t('project.onSite.headingLastDay') : t('project.onSite.heading')}>
       {people.length === 0 ? (
         <EmptyState message={t('project.onSite.noCrew')} />
       ) : (
@@ -152,10 +168,10 @@ function OnSite({ people }: { people: OnSitePerson[] }) {
 function OnSiteRow({ person, first }: { person: OnSitePerson; first: boolean }) {
   const { t } = useTranslation();
   const stacked = useStackedRows();
-  const trade = t(`trade.${person.trade}`);
+  const trade = person.siteLead ? t('project.onSite.tradeLead', { trade: t(`trade.${person.trade}`) }) : t(`trade.${person.trade}`);
   const { status } = person;
   const detail =
-    status.kind === 'in' || status.kind === 'checked-out'
+    (status.kind === 'in' || status.kind === 'checked-out') && status.metres !== undefined && status.accuracy !== undefined
       ? t('project.onSite.detail', { trade, metres: status.metres, accuracy: status.accuracy })
       : trade;
   const state =
@@ -169,9 +185,13 @@ function OnSiteRow({ person, first }: { person: OnSitePerson; first: boolean }) 
       <StatusPill tone="in-review" icon="hourglass" label={t('project.onSite.beingChecked')} />
     ) : (
       <Text variant="caption" color="ink-secondary">
-        {t('project.onSite.notInYet')}
+        {status.kind === 'not-scheduled' ? t('project.onSite.notScheduled') : t('project.onSite.notInYet')}
       </Text>
     );
+  // Marks without a hold read as section 14 words them, under the name.
+  const marks = (person.marks ?? []).map((mark) => (
+    <StatusPill key={mark} tone="neutral" icon="warning-circle" label={mark === 'far-from-site' ? t('project.onSite.farFromSite') : t('project.onSite.outsideHours')} />
+  ));
   return (
     <View style={[styles.row, !first && styles.rowLine]}>
       <Portrait name={person.name} />
@@ -180,6 +200,7 @@ function OnSiteRow({ person, first }: { person: OnSitePerson; first: boolean }) 
         <Text variant="caption" color="ink-secondary">
           {detail}
         </Text>
+        {marks.length > 0 ? <View style={styles.marks}>{marks}</View> : null}
         {stacked ? state : null}
       </View>
       {stacked ? null : state}
@@ -191,36 +212,55 @@ function Photos({ project, renderPhoto, onOpenSpot }: ClientProjectScreenProps &
   const { t } = useTranslation();
   return (
     <Section title={t('project.photos.heading')}>
-      {project.photos.length === 0 ? (
+      {project.photos.length === 0 && (project.missing ?? []).length === 0 ? (
         <EmptyState message={t('project.photos.none')} />
       ) : (
         project.photos.map((photo) => (
           <EvidencePhoto
             key={photo.spotId}
             title={photo.spotName}
-            strip={t('project.photos.strip', {
-              day: day(photo.takenAt),
-              time: time(photo.takenAt),
-              name: photo.by,
-              checkIn: time(photo.checkInAt),
-              metres: photo.metres,
-              accuracy: photo.accuracy,
-            })}
+            strip={stripOf(t, photo)}
             image={renderPhoto(photo.spotId)}
             status={
               photo.status === 'sending'
                 ? { tone: 'neutral', label: t('project.photos.sending') }
                 : photo.status === 'being-checked'
                   ? { tone: 'in-review', label: t('project.photos.beingChecked') }
-                  : undefined
+                  : photo.status === 'doesnt-count'
+                    ? { tone: 'neutral', label: t('project.photos.doesntCount') }
+                    : undefined
             }
             onPress={onOpenSpot ? () => onOpenSpot(photo.spotId) : undefined}
             accessibilityLabel={onOpenSpot ? t('project.photos.open', { spot: photo.spotName }) : undefined}
           />
         ))
       )}
+      {(project.missing ?? []).length > 0 ? (
+        <Block>
+          {(project.missing ?? []).map((spot, index) => (
+            <View key={spot.spotId} style={[styles.row, index > 0 && styles.rowLine]}>
+              <Text variant="body-strong" style={styles.rowWords}>
+                {spot.spotName}
+              </Text>
+              <Text variant="caption">{t('project.photos.noPhoto')}</Text>
+            </View>
+          ))}
+        </Block>
+      ) : null}
     </Section>
   );
+}
+
+// The proof strip (section 14; DS-9) names the check-in its place comes from, with the pin as it
+// stood: confirmed, proposed, placed by hand, moved since, or none yet.
+function stripOf(t: TFunction, photo: SpotPhoto): string {
+  const base = { day: day(photo.takenAt), time: time(photo.takenAt), name: photo.by, checkIn: time(photo.checkInAt) };
+  const measured = photo.metres !== undefined && photo.accuracy !== undefined ? { metres: photo.metres, accuracy: photo.accuracy } : undefined;
+  if (photo.pin === 'none' || measured === undefined) return t('project.photos.stripNoPin', base);
+  if (photo.pinMovedOn) return t('project.photos.stripMoved', { ...base, ...measured, moved: day(`${photo.pinMovedOn}T12:00:00Z`) });
+  if (photo.pin === 'proposed') return t('project.photos.stripProposed', { ...base, ...measured });
+  if (photo.pin === 'by-hand') return t('project.photos.stripByHand', { ...base, ...measured });
+  return t('project.photos.strip', { ...base, ...measured });
 }
 
 function Waiting({ project, onReviewWeek }: { project: ProjectOverview; onReviewWeek?: (weekId: string) => void }) {
@@ -342,4 +382,5 @@ const styles = StyleSheet.create({
   spread: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, marginBottom: spacing.xs },
   agreed: { alignItems: 'flex-end' },
   blockAction: { marginTop: spacing.md },
+  marks: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs },
 });
