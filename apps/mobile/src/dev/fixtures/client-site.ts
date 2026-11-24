@@ -50,7 +50,12 @@ export const clientSiteStates = {
   'site-lead-chosen': { screen: 'site-lead', view: { status: 'ready', projectName, crew, saving: false }, chosen: 'yaw' },
   'site-lead-first': { screen: 'site-lead', view: { status: 'ready', projectName, crew: crew.map((row) => ({ ...row, current: false })), saving: false }, chosen: null },
   'site-lead-offline': { screen: 'site-lead', view: { status: 'ready', projectName, crew, saving: false }, chosen: 'yaw', offline: true },
+  'site-lead-loading': { screen: 'site-lead', view: { status: 'loading' } },
+  'site-lead-error': { screen: 'site-lead', view: { status: 'error' }, retry: 'site-lead' },
   'pin-proposed': { screen: 'pin', view: { status: 'ready', projectName, pin, working: null } },
+  'pin-offline': { screen: 'pin', view: { status: 'ready', projectName, pin, working: null }, offline: true },
+  'pin-loading': { screen: 'pin', view: { status: 'loading', projectName } },
+  'pin-error': { screen: 'pin', view: { status: 'error', projectName }, retry: 'pin-proposed' },
   'pin-confirming': { screen: 'pin', view: { status: 'ready', projectName, pin, working: 'confirm' } },
   'pin-confirmed': { screen: 'pin', view: { status: 'ready', projectName, pin: { ...pin, status: 'confirmed' }, working: null } },
   'pin-failed': { screen: 'pin', view: { status: 'ready', projectName, pin: { ...pin, status: 'none', capture_failed: true }, working: null } },
@@ -59,6 +64,9 @@ export const clientSiteStates = {
   'spot-rebase': { screen: 'spot', view: { status: 'ready', projectName, spot: rebaseSpot, working: null } },
   'spot-live': { screen: 'spot', view: { status: 'ready', projectName, spot: liveSpot, working: null } },
   'spot-gone': { screen: 'spot', view: { status: 'gone', projectName } },
+  'spot-offline': { screen: 'spot', view: { status: 'ready', projectName, spot: proposedSpot, working: null }, offline: true },
+  'spot-loading': { screen: 'spot', view: { status: 'loading', projectName } },
+  'spot-error': { screen: 'spot', view: { status: 'error', projectName }, retry: 'spot-proposed' },
 } as const;
 
 export type ClientSiteState = keyof typeof clientSiteStates;
