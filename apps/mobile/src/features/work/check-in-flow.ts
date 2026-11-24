@@ -15,6 +15,20 @@ export type Reading = LatLng & { accuracy: number; mocked: boolean | null; at: n
 /** How long the phone looks for a good fix before it says what it found (section 9.2). */
 export const fixWindowMs = 30_000;
 
+// A fix the phone kept from earlier, its last known place, can arrive first, and it may be its most
+// accurate. Once a newer one comes, any more than this much older than the newest goes. The fixes
+// are compared with each other, on the location's own clock, so a phone whose clock is wrong (which
+// the check-in already deals with) still keeps its readings.
+export const staleFixMs = 60_000;
+
+/** The readings worth keeping, and the most accurate of them. */
+export function freshReadings(readings: readonly Reading[]): { readings: Reading[]; best: Reading | null } {
+  const newest = readings.reduce((latest, reading) => Math.max(latest, reading.at), Number.NEGATIVE_INFINITY);
+  const kept = readings.filter((reading) => reading.at >= newest - staleFixMs);
+  const best = kept.reduce<Reading | null>((chosen, reading) => (chosen === null || reading.accuracy < chosen.accuracy ? reading : chosen), null);
+  return { readings: kept, best };
+}
+
 /** Where the phone's look for its location has got to (use-location-sampling.ts). */
 export type Sampling =
   /** Asking the phone for its location permission. */

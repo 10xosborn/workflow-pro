@@ -71,6 +71,13 @@ describe('SpotReviewScreen', () => {
     expect(onDecide).toHaveBeenCalledWith({ kind: 'approve-spot' });
   });
 
+  it('a proposed spot whose photo never arrived can still be turned down', async () => {
+    await render(<SpotReviewScreen view={{ status: 'ready', projectName: 'House at Kasoa', spot: spot({ ...proposedRow, waiting: null }), working: null }} renderPhoto={photo} onBack={() => {}} onDecide={() => {}} />);
+    expect(screen.getByText("The site lead's reference photo for this spot is still on its way.")).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'Not a good spot? Reject it' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Approve the spot' })).toBeNull();
+  });
+
   it('rejecting needs a reason', async () => {
     const onDecide = jest.fn();
     await render(<SpotReviewScreen view={{ status: 'ready', projectName: 'House at Kasoa', spot: spot(proposedRow), working: null }} renderPhoto={photo} onBack={() => {}} onDecide={onDecide} />);

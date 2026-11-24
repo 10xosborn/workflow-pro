@@ -87,6 +87,10 @@ describe('the pin capture', () => {
     expect(pinProgress([], true)).toEqual({ kind: 'failed', good: 0, best: null });
   });
 
+  it('places no pin from readings an app is changing, however good they look', () => {
+    expect(pinProgress([reading(4), { ...reading(5), mocked: true }, reading(6)], true)).toEqual({ kind: 'mocked' });
+  });
+
   it('proposes with the version shown and a command id, and records a failed minute as it was', () => {
     const ready = pinProgress([reading(4), reading(6), reading(8)], true);
     if (ready.kind !== 'ready') throw new Error('expected a pin');
@@ -182,6 +186,20 @@ describe("the site lead's part of the contract", () => {
     expect(onPlacePin).toHaveBeenCalledTimes(1);
     expect(onNewReference).toHaveBeenCalledWith('front');
     expect(onProposeSpot).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers a proposed spot's photo again when the last one never reached the client", async () => {
+    const onNewReference = jest.fn();
+    const stuck = {
+      ...leading,
+      contract: {
+        ...(leading as { contract: { siteLead: object } }).contract,
+        siteLead: { pin: 'none', captureFailed: false, spots: [{ spotId: 'gate', name: 'Gate', status: 'proposed', reason: null, referenceWaiting: false, referenceRejectedReason: null }] },
+      },
+    } as Parameters<typeof WorkerContractScreen>[0]['view'];
+    await render(<WorkerContractScreen view={stuck} tabs={tabs} onNewReference={onNewReference} />);
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Take its photo' }));
+    expect(onNewReference).toHaveBeenCalledWith('gate');
   });
 
   it('without an open check-in, says to check in first', async () => {

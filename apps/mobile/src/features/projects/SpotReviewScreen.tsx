@@ -146,7 +146,9 @@ export function SpotReviewScreen({ view, offline = false, renderPhoto, onBack, o
                       onCancel={() => setReasonFor(null)}
                     />
                   ) : spot.status === 'proposed' ? (
-                    waiting ? <TextLink label={t('spotReview.rejectSpotOpen')} onPress={() => setReasonFor('reject-spot')} /> : null
+                    // A proposed spot can be turned down with or without its photo, so one whose photo never
+                    // arrives doesn't stay waiting for good.
+                    <TextLink label={t('spotReview.rejectSpotOpen')} onPress={() => setReasonFor('reject-spot')} />
                   ) : waiting ? (
                     <TextLink label={t('spotReview.rejectReferenceOpen')} onPress={() => setReasonFor('reject-reference')} />
                   ) : (

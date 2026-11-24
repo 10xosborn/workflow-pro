@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { blockedOutcome, checkInArgs, checkOutArgs, clockMinutesOut, fixWindowMs, outcomeOf, pinMarkOf, type Reading } from '../check-in-flow';
+import { blockedOutcome, checkInArgs, checkOutArgs, clockMinutesOut, fixWindowMs, freshReadings, outcomeOf, pinMarkOf, type Reading } from '../check-in-flow';
 import { contractOverviewSchema, type ContractOverview } from '../contract-overview';
 
 const pin = { lat: 5.5345, lng: -0.4168 };
@@ -141,5 +141,20 @@ describe('the check-in on the phone', () => {
     });
     expect(args).not.toHaveProperty('p_device_at_upload');
     expect(checkOutArgs('ci-1', 'co-1', new Date('2026-11-23T16:30:00Z'))).toEqual({ p_id: 'ci-1', p_command_id: 'co-1', p_device_at: '2026-11-23T16:30:00.000Z' });
+  });
+});
+
+describe('the readings worth keeping (the review of 24 Nov 2026)', () => {
+  const reading = (at: number, accuracy: number) => ({ lat: 5.5345, lng: -0.4168, accuracy, mocked: null, at });
+
+  it('drops a kept fix more than a minute older than the newest, however accurate', () => {
+    const old = reading(Date.parse('2026-11-23T05:00:00Z'), 3);
+    const fresh = reading(Date.parse('2026-11-23T07:12:00Z'), 9);
+    expect(freshReadings([old, fresh])).toEqual({ readings: [fresh], best: fresh });
+  });
+
+  it('keeps a lone reading, since there is nothing to compare it with', () => {
+    const only = reading(Date.parse('2026-11-23T05:00:00Z'), 3);
+    expect(freshReadings([only])).toEqual({ readings: [only], best: only });
   });
 });

@@ -43,13 +43,14 @@ export function SpotReferenceFlow({ contractId, spotId }: { contractId: string; 
   const [nameError, setNameError] = useState<string>();
   const [notice, setNotice] = useState<string>();
 
-  const seen = overview.data ? onPhone(overview.data, outbox.waiting, Date.now()) : undefined;
+  const seen = overview.data ? onPhone(overview.data, outbox.waiting, Date.now(), outbox.anchor) : undefined;
   const lead = seen?.site_lead ?? null;
   const existing = spotId === undefined ? undefined : lead?.spots.find((spot) => spot.spot_id === spotId);
   let block: CameraBlock | undefined;
   if (seen !== undefined) {
     if (!seen.consents.photos) block = 'consent-off';
-    else if (lead === null || (spotId !== undefined && (existing === undefined || existing.status !== 'live'))) block = 'spot-gone';
+    // A proposed spot takes its reference again when the last never reached the client; a live one, a new one.
+    else if (lead === null || (spotId !== undefined && (existing === undefined || (existing.status !== 'live' && existing.status !== 'proposed')))) block = 'spot-gone';
     else if (existing?.reference_waiting) block = 'reference-waiting';
     else if (openCheckIn(seen) === null) block = 'check-in-first';
   }

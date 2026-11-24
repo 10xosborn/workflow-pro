@@ -135,9 +135,12 @@ async function moveToNotAccepted(store: OutboxStore, command: QueuedCommand, rea
   }
 }
 
-/** Whether a command's turn has come: its retry time has passed, and what it needs is sent. */
-function ready(command: QueuedCommand, commands: readonly QueuedCommand[], now: number): boolean {
-  if (!waiting(command) || command.nextAttemptAt > now) return false;
+/**
+ * Whether a command's turn has come: its retry time has passed, or the connection has just come
+ * back (`retryNow`), and what it needs is sent.
+ */
+function ready(command: QueuedCommand, commands: readonly QueuedCommand[], now: number, retryNow = false): boolean {
+  if (!waiting(command) || (!retryNow && command.nextAttemptAt > now)) return false;
   // A command it needs that isn't saved here was sent already, or was never queued.
   return command.needs === null || !commands.some((saved) => saved.id === command.needs);
 }
@@ -167,12 +170,18 @@ async function sendPhoto(store: OutboxStore, transport: Transport, start: Queued
         return moveToNotAccepted(store, command, { kind: 'refused', code: 'photo_missing' }, now);
       }
       const result = await transport.uploadPhoto(command.path, command.file);
-      if (!result.ok) return result.retry ? retryLater(store, command, now) : moveToNotAccepted(store, command, { kind: 'refused', code: result.code }, now);
+      if (!result.ok) {
+        if (result.retry) return retryLater(store, command, now);
+        // The server let the photo go (14 days pending): it begins again, with the same id.
+        if (result.code === 'photo_missing') return retryLater(store, command, now, { stage: 'begin' });
+        return moveToNotAccepted(store, command, { kind: 'refused', code: result.code }, now);
+      }
       command = { ...command, stage: 'complete', attempts: 0 };
       await store.put(command);
     } else {
       const result = await transport.completePhoto(command.args);
       if (!result.ok) {
+        if (!result.retry && result.code === 'photo_missing') return retryLater(store, command, now, { stage: 'begin' });
         if (!result.retry) return moveToNotAccepted(store, command, { kind: 'refused', code: result.code }, now);
         // Storage hasn't the file after all: upload it again. Any other failure tries completing again.
         return retryLater(store, command, now, result.code === 'photo_object_missing' ? { stage: 'upload' } : {});
@@ -196,23 +205,35 @@ export type RunOptions = {
   deleteFile?: DeleteFile;
   /** False in the background, where only check-ins and check-outs send (section 12). */
   photos?: boolean;
+  /** The connection has just come back: tries made without one don't keep commands waiting. */
+  retryNow?: boolean;
 };
 
-export async function runOutbox(store: OutboxStore, transport: Transport, userId: string, now: number, { deleteFile, photos = true }: RunOptions = {}): Promise<RunReport> {
+export async function runOutbox(store: OutboxStore, transport: Transport, userId: string, now: number, { deleteFile, photos = true, retryNow = false }: RunOptions = {}): Promise<RunReport> {
   let sent = 0;
   for (const command of waitingFor(await store.all(), userId)) {
     if (command.expiresAt <= now) await moveToNotAccepted(store, command, { kind: 'expired' }, now);
   }
 
   const lanes: readonly (readonly CommandKind[])[] = photos ? [['check_in', 'check_out'], ['photo']] : [['check_in', 'check_out']];
+  // Each command is tried at most once a pass, so one that fails isn't tried again at once.
+  const tried = new Set<string>();
   for (const lane of lanes) {
     // Taken one at a time, so a check-in sent now lets its check-out go in the same pass.
     for (;;) {
       const commands = await store.all();
-      const next = waitingFor(commands, userId).find(
-        (command) => lane.includes(command.kind) && ready(command, commands, now),
-      );
+      const queue = waitingFor(commands, userId).filter((command) => lane.includes(command.kind));
+      // Check-ins and check-outs go strictly in the order they were made: a later check-in sent ahead
+      // of an earlier check-out still waiting to retry would be refused as a check-in already open.
+      // Photos don't depend on one another, so any whose turn has come goes.
+      const head = queue[0];
+      const next = lane.includes('photo')
+        ? queue.find((command) => !tried.has(command.id) && ready(command, commands, now, retryNow))
+        : head !== undefined && !tried.has(head.id) && ready(head, commands, now, retryNow)
+          ? head
+          : undefined;
       if (next === undefined) break;
+      tried.add(next.id);
       if (next.kind === 'photo') {
         await sendPhoto(store, transport, next, now, deleteFile);
       } else {
@@ -237,7 +258,15 @@ export async function sendAgain(store: OutboxStore, id: string, now: number): Pr
   const commands = await store.all();
   const command = commands.find((saved) => saved.id === id);
   if (command === undefined || waiting(command)) return;
-  await store.put({ ...command, notAccepted: undefined, attempts: 0, nextAttemptAt: now, expiresAt: now + keepUnsentMs });
+  // A photo starts again from the beginning: the server may have let it go in the meantime.
+  await store.put({
+    ...command,
+    notAccepted: undefined,
+    attempts: 0,
+    nextAttemptAt: now,
+    expiresAt: now + keepUnsentMs,
+    ...(command.kind === 'photo' ? { stage: 'begin' as const } : {}),
+  });
   for (const dependent of commands.filter((saved) => saved.notAccepted?.reason.kind === 'needs' && saved.notAccepted.reason.id === id)) {
     await sendAgain(store, dependent.id, now);
   }

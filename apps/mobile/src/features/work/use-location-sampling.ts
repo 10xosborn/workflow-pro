@@ -1,7 +1,7 @@
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useState } from 'react';
 
-import { fixWindowMs, type Reading, type Sampling } from './check-in-flow';
+import { fixWindowMs, freshReadings, type Reading, type Sampling } from './check-in-flow';
 
 /**
  * The phone's location for a check-in (PLAN.md section 9.2): foreground only and precise, readings
@@ -55,8 +55,7 @@ export function useLocationSampling(enabled: boolean, windowMs: number = fixWind
           const accuracy = location.coords.accuracy;
           if (accuracy === null || accuracy === undefined) return;
           const reading = { lat: location.coords.latitude, lng: location.coords.longitude, accuracy, mocked: location.mocked ?? null, at: location.timestamp };
-          readings = [...readings, reading];
-          if (best === null || accuracy < best.accuracy) best = reading;
+          ({ readings, best } = freshReadings([...readings, reading]));
           setSampling({ phase: 'sampling', best, readings, elapsedMs: Date.now() - started });
         });
         if (!live) stop();

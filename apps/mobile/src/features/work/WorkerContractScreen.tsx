@@ -283,8 +283,13 @@ function SiteLeadSection({ siteLead, onPlacePin, onProposeSpot, onNewReference }
                 {spotLine(t, spot)}
               </Text>
             </View>
-            {spot.status === 'live' && !spot.referenceWaiting && onNewReference ? (
-              <Button size="small" label={t('siteLead.newReference')} onPress={() => onNewReference(spot.spotId)} />
+            {/* A live spot takes a new reference; a proposed one whose photo never reached the client, its first. */}
+            {(spot.status === 'live' || spot.status === 'proposed') && !spot.referenceWaiting && onNewReference ? (
+              <Button
+                size="small"
+                label={spot.status === 'live' ? t('siteLead.newReference') : t('siteLead.takeReference')}
+                onPress={() => onNewReference(spot.spotId)}
+              />
             ) : null}
           </View>
         ))}

@@ -15,7 +15,8 @@ export type QueueCapture = {
   clock_skew_s?: number | null;
   path?: string;
   spot_name?: string | null;
-  photos?: { id: string; path: string; device_at: string; spot_name: string | null }[];
+  /** A held check-in's photos, each with its own flags, which the admin sees before deciding. */
+  photos?: { id: string; path: string; device_at: string; spot_name: string | null; flags?: string[] }[];
 };
 
 export type QueueItem = {
@@ -81,9 +82,19 @@ export function stretchesOf(items: readonly QueueItem[]): Stretch[] {
   return stretches.sort((a, b) => receivedAt(a.items[0]) - receivedAt(b.items[0]));
 }
 
-/** One decision for a whole stretch: only for two or more items, none held by a clock check. */
+/**
+ * One decision for a whole stretch: only for two or more items, none held by a clock check, nor
+ * carrying a photo whose own clock check failed, which riding with its check-in would wave through.
+ */
 export function canDecideTogether(stretch: Stretch): boolean {
-  return stretch.items.length > 1 && stretch.items.every((item) => item.reasons.every((reason) => !clockReasons.has(reason)));
+  return (
+    stretch.items.length > 1 &&
+    stretch.items.every(
+      (item) =>
+        item.reasons.every((reason) => !clockReasons.has(reason)) &&
+        (item.capture?.photos ?? []).every((photo) => (photo.flags ?? []).every((flag) => !clockReasons.has(flag))),
+    )
+  );
 }
 
 /** The ids and versions the stretch decision sends, as the queue showed them. */

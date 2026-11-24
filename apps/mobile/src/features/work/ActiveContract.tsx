@@ -42,7 +42,7 @@ export function ActiveContract({ engagement, workUpdatedAt, tabs, notice, back, 
   const [failure, setFailure] = useState<string>();
   const now = new Date();
   const planned = engagementContract(engagement, now);
-  const seen = overview.data ? onPhone(overview.data, outbox.waiting, now.getTime()) : undefined;
+  const seen = overview.data ? onPhone(overview.data, outbox.waiting, now.getTime(), outbox.anchor) : undefined;
   const contract = seen ? withSiteRecord(planned, seen) : planned;
   const open = seen ? openCheckIn(seen) : null;
   // Each live spot's overlay, kept on the phone while there's signal to fetch it.

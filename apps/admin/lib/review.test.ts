@@ -44,6 +44,17 @@ describe("the review queue's stretches", () => {
     assert.equal(canDecideTogether(single), false);
   });
 
+  it("keeps a stretch out of one decision when a check-in's photo failed its own clock check", () => {
+    const withPhoto = (flags: string[]) =>
+      item("b", "c-kofi", "2026-11-24T07:31:00Z", ["late"], {
+        capture: { id: "ci-b", device_at: "2026-11-23T07:00:00Z", received_at: "2026-11-24T07:31:00Z", ghana_date: "2026-11-23", flags: [], photos: [{ id: "p-1", path: "c/p-1.jpg", device_at: "2026-11-23T09:00:00Z", spot_name: "Front wall", flags }] },
+      });
+    const [late] = stretchesOf([item("a", "c-kofi", "2026-11-24T07:30:00Z"), withPhoto(["late"])]);
+    assert.equal(canDecideTogether(late), true);
+    const [clock] = stretchesOf([item("a", "c-kofi", "2026-11-24T07:30:00Z"), withPhoto(["late", "clock_set_back"])]);
+    assert.equal(canDecideTogether(clock), false);
+  });
+
   it("sends the ids and versions the queue showed", () => {
     const [stretch] = stretchesOf([item("a", "c-kofi", "2026-11-24T07:30:00Z", ["late"], { version: 3 }), item("b", "c-kofi", "2026-11-24T07:31:00Z")]);
     assert.deepEqual(stretchPayload(stretch), [

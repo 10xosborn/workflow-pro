@@ -36,6 +36,7 @@ const proposed = {
   ghanapost_gps: 'CG-0397-5028',
   has_site_lead: true,
   capture_failed: false,
+  crew_cluster: { distance_m: 38, check_ins: 12, people: 3 },
 };
 const pin = (changes: Record<string, unknown> = {}): PinReview => pinReviewSchema.parse({ ...proposed, ...changes });
 
@@ -56,6 +57,15 @@ describe('the pin as the client checks it', () => {
     expect(screen.getByText('CG-0397-5028')).toBeOnTheScreen();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Confirm the pin' }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+
+  it('says how far the pin is from where the rest of the crew checks in, once there are 3 such check-ins', async () => {
+    const { rerender } = await render(<PinReviewScreen view={{ status: 'ready', projectName: 'House at Kasoa', pin: pin(), working: null }} onBack={() => {}} />);
+    expect(screen.getByText('From where the rest of the crew checks in')).toBeOnTheScreen();
+    expect(screen.getByText('38 m, by 12 check-ins in the last 14 days')).toBeOnTheScreen();
+
+    await rerender(<PinReviewScreen view={{ status: 'ready', projectName: 'House at Kasoa', pin: pin({ crew_cluster: null }), working: null }} onBack={() => {}} />);
+    expect(screen.getByText('Shown once the rest of the crew has checked in 3 times')).toBeOnTheScreen();
   });
 
   it('rejecting needs a reason the site lead will see', async () => {

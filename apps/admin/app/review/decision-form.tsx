@@ -24,10 +24,19 @@ export function DecisionForm({ action, fields, idPrefix, submitLabel }: Decision
   const [state, dispatch, pending] = useActionState(action, undefined);
   const [waiting, setWaiting] = useState<{ decision: string; left: number } | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  // The decision waiting out its undo, kept so that it's sent, not lost, if the form goes first.
+  const queued = useRef<FormData | null>(null);
+  const send = useRef(action);
+  send.current = action;
 
+  // Another decision on the page refreshes the queue, and a stretch that changes shape mounts its
+  // forms again: a decision still waiting out its undo is sent then, rather than dropped unseen.
   useEffect(
     () => () => {
       if (timer.current) clearInterval(timer.current);
+      const form = queued.current;
+      queued.current = null;
+      if (form) void send.current(undefined, form);
     },
     [],
   );
@@ -38,6 +47,7 @@ export function DecisionForm({ action, fields, idPrefix, submitLabel }: Decision
     form.set("commandId", crypto.randomUUID());
     const decision = String(form.get("decision") ?? "");
     const deadline = Date.now() + undoWindowMs;
+    queued.current = form;
     setWaiting({ decision, left: Math.ceil(undoWindowMs / 1000) });
     timer.current = setInterval(() => {
       const left = Math.ceil((deadline - Date.now()) / 1000);
@@ -47,6 +57,7 @@ export function DecisionForm({ action, fields, idPrefix, submitLabel }: Decision
       }
       if (timer.current) clearInterval(timer.current);
       timer.current = null;
+      queued.current = null;
       setWaiting(null);
       startTransition(() => dispatch(form));
     }, 250);
@@ -55,6 +66,7 @@ export function DecisionForm({ action, fields, idPrefix, submitLabel }: Decision
   function undo() {
     if (timer.current) clearInterval(timer.current);
     timer.current = null;
+    queued.current = null;
     setWaiting(null);
   }
 

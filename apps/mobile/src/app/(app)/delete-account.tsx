@@ -11,6 +11,7 @@ import { failureKey } from '@/features/account/failures';
 import { useAccount } from '@/features/account/queries';
 import { useSignInIntent } from '@/features/account/sign-in-intent';
 import { useCodeEntry } from '@/features/account/use-code-entry';
+import { useOutbox } from '@/features/outbox/OutboxProvider';
 import { goBack } from '@/lib/back';
 import { clearReadCache } from '@/lib/read-cache';
 import { useSession } from '@/lib/session';
@@ -36,6 +37,7 @@ function DeleteAccount({ userId, email }: { userId: string; email: string | null
   const queryClient = useQueryClient();
   const account = useAccount(userId);
   const markDeleted = useSignInIntent((state) => state.markDeleted);
+  const outbox = useOutbox();
   const [view, setView] = useState<Exclude<DeleteAccountView, { status: 'code' }>>({ status: 'confirm', deleting: false });
   // The number a fresh code went to, once the sign-in turned out too old to delete with.
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
@@ -52,6 +54,8 @@ function DeleteAccount({ userId, email }: { userId: string; email: string | null
       markDeleted();
       queryClient.clear();
       await clearReadCache();
+      // The account's captures still on the phone, with their locations and photo files, go too.
+      await outbox.forget();
       await getSupabase().auth.signOut({ scope: 'local' });
       return { kind: 'done' };
     }

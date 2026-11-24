@@ -55,7 +55,7 @@ export function PinCaptureScreen({ view, offline = false, notice, onBack, onProp
   const insets = useSafeAreaInsets();
   const back = onBack ? { label: view.projectName ? t('nav.backTo', { place: view.projectName }) : t('nav.back'), onPress: onBack } : undefined;
   const progress = view.status === 'ready' ? view.progress : undefined;
-  const good = progress === undefined ? 0 : progress.kind === 'ready' ? Math.min(progress.fixes, pinFixesNeeded) : progress.good;
+  const good = progress === undefined || progress.kind === 'mocked' ? 0 : progress.kind === 'ready' ? Math.min(progress.fixes, pinFixesNeeded) : progress.good;
 
   let slab: SlabProps = { fact: t('pin.notYet') };
   if (view.status === 'blocked' && (view.block === 'permission-off' || view.block === 'approximate') && onOpenSettings) {
@@ -65,7 +65,7 @@ export function PinCaptureScreen({ view, offline = false, notice, onBack, onProp
       fact: t('pin.notYet'),
       action: offline ? { label: t('state.needsSignal'), onPress: onPropose, disabled: true } : { label: t('pin.propose'), onPress: onPropose, loading: view.status === 'ready' && view.sending },
     };
-  } else if (progress?.kind === 'failed' && onTryAgain) {
+  } else if ((progress?.kind === 'failed' || progress?.kind === 'mocked') && onTryAgain) {
     slab = { fact: t('pin.notYet'), action: { label: t('pin.tryAgain'), onPress: onTryAgain } };
   }
 
@@ -117,6 +117,8 @@ export function PinCaptureScreen({ view, offline = false, notice, onBack, onProp
                 </View>
               ) : progress?.kind === 'failed' ? (
                 <FormError message={t('pin.failed')} />
+              ) : progress?.kind === 'mocked' ? (
+                <FormError message={t('pin.mocked')} />
               ) : null}
             </Block>
           )}

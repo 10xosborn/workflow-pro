@@ -57,6 +57,7 @@ const refusalLines = {
   resend_too_soon: 'refusal.resendTooSoon',
   review_item_missing: 'refusal.reviewItemMissing',
   role_required: 'refusal.roleRequired',
+  site_lead_check_in_held: 'refusal.siteLeadCheckInHeld',
   site_lead_required: 'refusal.siteLeadRequired',
   spot_missing: 'refusal.spotMissing',
   spot_name_invalid: 'refusal.spotNameInvalid',

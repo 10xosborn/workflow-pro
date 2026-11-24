@@ -106,7 +106,7 @@ export const messages = {
     marked: { heading: "Marked", intro: "Check-ins that counted, with a mark worth a look. The last 30 days.", none: "No marked check-ins in the last 30 days." },
     lenient: {
       heading: "Lenient first week",
-      intro: "What the week's check-ins measured. Set the limits from each 95th percentile, rounded up to the next 10 m.",
+      intro: "What check-ins in each project's first 7 days measured. Set the limits from each 95th percentile, rounded up to the next 10 m.",
       none: "No check-ins were judged in the lenient week yet.",
       overall: "All phones",
       noModel: "Model not reported",
@@ -114,6 +114,7 @@ export const messages = {
       metres: (metres: number | null) => (metres === null ? "Not measured" : `${metres} m`),
     },
     photoAlt: (spot: string | null) => (spot ? `Photo of ${spot}` : "Site photo"),
+    photoFlags: (spot: string | null, words: string) => `${spot ? `Photo of ${spot}` : "A photo"}: ${words}`,
     photoMissing: "This photo couldn't be shown.",
     done: "Decided.",
   },

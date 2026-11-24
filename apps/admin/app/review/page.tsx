@@ -45,6 +45,10 @@ function facts(item: QueueItem): string[] {
 
 const marksOf = (item: QueueItem) => (item.capture?.flags ?? []).filter((flag) => Object.hasOwn(messages.review.marks, flag));
 
+/** A flag in the words the queue uses for reasons and marks. */
+const flagWord = (flag: string) =>
+  (messages.review.reasons as Record<string, string>)[flag] ?? (messages.review.marks as Record<string, string>)[flag] ?? flag;
+
 function Photo({ url, spot }: { url: string | undefined; spot: string | null | undefined }) {
   // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed link, which Next's image optimiser can't fetch.
   return url ? <img src={url} alt={messages.review.photoAlt(spot ?? null)} width={160} height={120} className="thumb" loading="lazy" /> : <p className="muted">{messages.review.photoMissing}</p>;
@@ -119,6 +123,14 @@ export default async function ReviewPage() {
                           <Photo key={photo.id} url={urls.get(photo.path)} spot={photo.spot_name} />
                         ))}
                       </div>
+                      {/* A held check-in's photo carries its own flags, which its check-in's decision would settle unseen. */}
+                      {(item.capture?.photos ?? [])
+                        .filter((photo) => (photo.flags ?? []).length > 0)
+                        .map((photo) => (
+                          <p key={`flags-${photo.id}`} className="muted">
+                            {messages.review.photoFlags(photo.spot_name, (photo.flags ?? []).map(flagWord).join(" · "))}
+                          </p>
+                        ))}
                       <DecisionForm
                         action={decideReviewItem}
                         fields={{ itemId: item.id, version: String(item.version) }}

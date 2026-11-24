@@ -38,7 +38,7 @@ export function SpotCameraFlow({ contractId, spotId }: { contractId: string; spo
   const [low, setLow] = useState(storageLow);
   const [overlayUri, setOverlayUri] = useState<string | null>(null);
 
-  const seen = overview.data ? onPhone(overview.data, outbox.waiting, Date.now()) : undefined;
+  const seen = overview.data ? onPhone(overview.data, outbox.waiting, Date.now(), outbox.anchor) : undefined;
   const spot = seen?.spots.find((live) => live.spot_id === spotId);
   const block = seen ? cameraBlock(seen, spotId) : undefined;
   const overlay = seen ? overlayOf(seen, spotId, outbox.waiting) : ({ kind: 'none' } as const);

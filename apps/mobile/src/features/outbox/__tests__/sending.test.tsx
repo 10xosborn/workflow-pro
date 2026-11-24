@@ -18,6 +18,8 @@ const mockRpc = jest.fn<(name: string, args?: Record<string, unknown>) => Promis
 jest.mock('@/lib/supabase', () => ({ getSupabase: () => ({}) }));
 jest.mock('@/lib/use-online', () => ({ useOnline: () => true }));
 jest.mock('expo-network', () => ({ useNetworkState: () => ({ isConnected: true, isInternetReachable: true }) }));
+// The sending list opens only with a session, the outbox's own account's.
+jest.mock('@/lib/session', () => ({ useSession: () => ({ status: 'signed_in', session: { user: { id: 'worker-1' } } }) }));
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, back: () => {}, canGoBack: () => true }) }));
 
 // Kofi's phone on Monday 23 November: a check-in the server refused, its photo moved with it, and a

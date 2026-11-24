@@ -27,6 +27,7 @@ const pin: PinReview = {
   ghanapost_gps: 'CG-0397-5028',
   has_site_lead: true,
   capture_failed: false,
+  crew_cluster: { distance_m: 38, check_ins: 12, people: 3 },
 };
 
 const proposedSpot: SpotReview = {

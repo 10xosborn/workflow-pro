@@ -22,6 +22,11 @@ export const pinReviewSchema = z.object({
   ghanapost_gps: z.string().nullable(),
   has_site_lead: z.boolean(),
   capture_failed: z.boolean(),
+  /**
+   * Where the rest of the crew's recent check-ins cluster, and the pin's distance from it, once there
+   * are 3 of them (the owner's answer of 24 Nov 2026): a pin placed away from the site shows here.
+   */
+  crew_cluster: z.object({ distance_m: z.number(), check_ins: z.number(), people: z.number() }).nullable(),
 });
 
 export type PinReview = z.infer<typeof pinReviewSchema>;

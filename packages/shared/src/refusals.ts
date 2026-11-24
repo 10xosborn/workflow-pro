@@ -55,6 +55,7 @@ export const refusalCodes = [
   'resend_too_soon',
   'review_item_missing',
   'role_required',
+  'site_lead_check_in_held',
   'site_lead_required',
   'spot_missing',
   'spot_name_invalid',

@@ -235,3 +235,49 @@ describe('a server answer, as the outbox acts on it', () => {
     expect(sendResultOf(null)).toEqual({ ok: true });
   });
 });
+
+describe('the outbox after the review of 24 Nov 2026', () => {
+  it('sends check-ins and check-outs strictly in the order they were made', async () => {
+    const store = memoryStore();
+    await enqueue(store, checkIn('ci-1'), start);
+    await enqueue(store, checkOut('co-1', 'ci-1', start + 300 * minute), start + 300 * minute);
+    // The check-in goes; the check-out finds no network and waits to try again.
+    await runOutbox(store, server({}, { 'co-1': { ok: false, retry: true } }).transport, kofi, start + 300 * minute);
+    // An hour later, offline still, the worker checks in again.
+    await enqueue(store, checkIn('ci-2', start + 300 * minute + 1000), start + 300 * minute + 1000);
+    const early = server();
+    await runOutbox(store, early.transport, kofi, start + 300 * minute + 2000);
+    // The newer check-in doesn't overtake the check-out, which would have it refused as one already open.
+    expect(early.calls).toEqual([]);
+
+    // When the connection comes back, both go, in order.
+    const back = server();
+    await runOutbox(store, back.transport, kofi, start + 300 * minute + 2000, { retryNow: true });
+    expect(back.calls).toEqual(['checkOut co-1', 'checkIn ci-2']);
+  });
+
+  it('tries each command once a pass, even when the connection has just come back', async () => {
+    const store = memoryStore();
+    await enqueue(store, checkIn('ci-1'), start);
+    const flaky = server({}, { 'ci-1': { ok: false, retry: true } });
+    await runOutbox(store, flaky.transport, kofi, start, { retryNow: true });
+    expect(flaky.calls).toEqual(['checkIn ci-1']);
+  });
+
+  it('begins a photo again when the server has let it go, rather than giving up on it', async () => {
+    const store = memoryStore();
+    await enqueue(store, photo('photo-1', 'ci-0'), start);
+    await runOutbox(store, server({ uploadPhoto: { ok: false, retry: false, code: 'photo_missing' } }).transport, kofi, start);
+    expect(waitingFor(await store.all(), kofi)).toMatchObject([{ id: 'photo-1', stage: 'begin' }]);
+    expect(notAcceptedFor(await store.all(), kofi)).toEqual([]);
+  });
+
+  it('"Send again" starts a photo from its beginning', async () => {
+    const store = memoryStore();
+    await enqueue(store, photo('photo-1', 'ci-0'), start);
+    await runOutbox(store, server({ completePhoto: { ok: false, retry: false, code: 'capture_invalid' } }).transport, kofi, start);
+    expect(notAcceptedFor(await store.all(), kofi)).toMatchObject([{ id: 'photo-1', stage: 'complete' }]);
+    await sendAgain(store, 'photo-1', start + minute);
+    expect(waitingFor(await store.all(), kofi)).toMatchObject([{ id: 'photo-1', stage: 'begin' }]);
+  });
+});

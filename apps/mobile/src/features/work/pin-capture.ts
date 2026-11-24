@@ -18,9 +18,12 @@ export type PinProgress =
   /** Enough to propose: the pin, its median accuracy and the readings it's from. `looking` while the minute runs. */
   | { kind: 'ready'; lat: number; lng: number; accuracy: number; fixes: number; looking: boolean }
   /** The minute is up with fewer than 3: what record_failed_pin_capture records. */
-  | { kind: 'failed'; good: number; best: number | null };
+  | { kind: 'failed'; good: number; best: number | null }
+  /** An app is changing the phone's location: no pin comes from these readings (the owner's answer of 24 Nov 2026). */
+  | { kind: 'mocked' };
 
 export function pinProgress(readings: readonly Reading[], done: boolean): PinProgress {
+  if (readings.some((reading) => reading.mocked === true)) return { kind: 'mocked' };
   const capture = pinCapture(readings);
   if (capture.ok) return { kind: 'ready', lat: capture.point.lat, lng: capture.point.lng, accuracy: capture.medianAccuracy, fixes: capture.fixes, looking: !done };
   if (done) return { kind: 'failed', good: capture.goodFixes, best: capture.bestAccuracy };

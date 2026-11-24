@@ -101,3 +101,58 @@ describe('the outbox at work', () => {
     expect(await screen.findByText('waiting 1')).toBeOnTheScreen();
   });
 });
+
+describe('the outbox after the review of 24 Nov 2026', () => {
+  beforeEach(() => {
+    answers = { server_time: { data: '2026-11-23T07:00:00+00:00', error: null } };
+    calls.length = 0;
+  });
+
+  const withQueries = (children: React.ReactElement) => (
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } })}>{children}</QueryClientProvider>
+  );
+
+  it('sends nothing while the session belongs to another account', async () => {
+    const someoneElse: OutboxDeps = { ...deps(), sessionUserId: () => Promise.resolve('worker-2') };
+    await render(withQueries(<OutboxProvider userId="worker-1" deps={someoneElse}><Probe /></OutboxProvider>));
+    await userEvent.setup().press(await screen.findByRole('button', { name: 'Save a check-in' }));
+    expect(await screen.findByText('waiting 1')).toBeOnTheScreen();
+    expect(calls).not.toContain('record_check_in');
+  });
+
+  it("forgets the account's captures and their photo files, as deleting the account does", async () => {
+    answers.begin_photo = { data: null, error: { code: '40001' } };
+    const deleted: string[] = [];
+    const given: OutboxDeps = {
+      ...deps(),
+      deleteFile: (uri) => {
+        deleted.push(uri);
+        return Promise.resolve();
+      },
+    };
+    function Forgetting() {
+      const outbox = useOutbox();
+      return (
+        <>
+          <Text>{`waiting ${outbox.waiting.length}`}</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void outbox.save({ id: 'ph-1', kind: 'photo', createdAt: Date.now(), args: { p_id: 'ph-1' }, needs: 'ci-0', file: 'file:///ph-1.jpg' })}
+          >
+            <Text>Save a photo</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => void outbox.forget()}>
+            <Text>Forget</Text>
+          </Pressable>
+        </>
+      );
+    }
+    await render(withQueries(<OutboxProvider userId="worker-1" deps={given}><Forgetting /></OutboxProvider>));
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('button', { name: 'Save a photo' }));
+    expect(await screen.findByText('waiting 1')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Forget' }));
+    expect(await screen.findByText('waiting 0')).toBeOnTheScreen();
+    expect(deleted).toEqual(['file:///ph-1.jpg']);
+  });
+});

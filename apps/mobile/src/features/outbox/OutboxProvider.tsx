@@ -23,6 +23,8 @@ export type OutboxDeps = {
   deleteFile: (uri: string) => Promise<void>;
   /** The background pass on Android while someone is signed in (background-task.native.ts); tests leave it out. */
   background?: { start: () => Promise<void>; stop: () => Promise<void> };
+  /** Who the session now belongs to, so a pass never sends one account's commands under another's sign-in. */
+  sessionUserId?: () => Promise<string | null>;
 };
 
 /** The phone's pieces, loaded only when the app runs, so tests pass their own and never load SQLite. */
@@ -37,6 +39,7 @@ function phoneDeps(): OutboxDeps {
     readFile: platform.readPhotoFile,
     deleteFile: platform.deletePhotoFile,
     background: { start: background.startBackgroundSending, stop: background.stopBackgroundSending },
+    sessionUserId: async () => (await getSupabase().auth.getSession()).data.session?.user.id ?? null,
   };
 }
 
@@ -57,6 +60,8 @@ export type Outbox = {
   refreshAnchor(): Promise<Anchor | null>;
   /** Sends a spot's reference photo now, with signal; its file goes once the server has it. */
   sendReferencePhoto(args: Record<string, unknown>, file: string): Promise<SendResult>;
+  /** Removes this account's commands, and their photo files, from the phone, as deleting the account does. */
+  forget(): Promise<void>;
 };
 
 const OutboxContext = createContext<Outbox | null>(null);
@@ -74,6 +79,14 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
   const running = useRef(false);
   const again = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Signed out (unmounted), a pass still running sends nothing more and schedules nothing.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
   const refreshAnchor = useCallback(async () => {
     const fresh = await takeAnchor(deps.client(), deps.clock, deps.anchors);
@@ -82,19 +95,27 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
     return held;
   }, [deps]);
 
-  const run = useCallback(async () => {
-    if (store === null) return;
+  const run = useCallback(async (retryNow = false) => {
+    if (store === null || !mounted.current) return;
     if (running.current) {
       again.current = true;
       return;
     }
     running.current = true;
     try {
+      let fresh = retryNow;
       do {
         again.current = false;
-        const report = await runOutbox(store, outboxTransport(deps.client(), deps.clock, deps.readFile), userId, Date.now(), { deleteFile: deps.deleteFile });
+        if (!mounted.current) return;
+        if (deps.sessionUserId && (await deps.sessionUserId()) !== userId) return;
+        const report = await runOutbox(store, outboxTransport(deps.client(), deps.clock, deps.readFile), userId, Date.now(), {
+          deleteFile: deps.deleteFile,
+          retryNow: fresh,
+        });
+        fresh = false;
         if (report.sent > 0) await queryClient.invalidateQueries({ queryKey: ['contract-overview'] });
       } while (again.current);
+      if (!mounted.current) return;
       const saved = await store.all();
       setCommands(saved);
       // Wake for the next retry that's due, at most 15 minutes off.
@@ -125,10 +146,11 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
     return () => void deps.background?.stop().catch(() => {});
   }, [deps]);
 
-  // Signed in with the store open, and again each time the connection comes back.
+  // Signed in with the store open, and again each time the connection comes back, when tries made
+  // without one no longer keep anything waiting.
   useEffect(() => {
     if (store === null || !connected) return;
-    void refreshAnchor().then(() => run());
+    void refreshAnchor().then(() => run(true));
   }, [store, connected, refreshAnchor, run]);
 
   useEffect(() => {
@@ -170,6 +192,14 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
         const result = await sendReferencePhoto(deps.client(), deps.clock, deps.readFile, args, file);
         if (result.ok) await deps.deleteFile(file).catch(() => {});
         return result;
+      },
+      forget: async () => {
+        if (store === null) return;
+        for (const command of (await store.all()).filter((saved) => saved.userId === userId)) {
+          if (command.file !== undefined) await deps.deleteFile(command.file).catch(() => {});
+          await store.remove(command.id);
+        }
+        setCommands(await store.all());
       },
     }),
     [store, commands, userId, anchor, deps, run, refreshAnchor],
