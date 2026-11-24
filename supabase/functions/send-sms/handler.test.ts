@@ -225,7 +225,7 @@ Deno.test("Arkesel gets the key in its header, the number without its plus, and 
   const requests: { url: string; init: RequestInit }[] = [];
   const provider = arkesel({
     apiKey: 'test-key',
-    senderId: 'Kraphtsmen',
+    senderId: 'KRAFTS',
     sandbox: true,
     fetch: (url, init) => {
       requests.push({ url: String(url), init: init as RequestInit });
@@ -238,7 +238,7 @@ Deno.test("Arkesel gets the key in its header, the number without its plus, and 
   assertEquals(requests[0].url, 'https://sms.arkesel.com/api/v2/sms/send');
   assertEquals((requests[0].init.headers as Record<string, string>)['api-key'], 'test-key');
   assertEquals(JSON.parse(requests[0].init.body as string), {
-    sender: 'Kraphtsmen',
+    sender: 'KRAFTS',
     message: 'Your Kraphtsmen code is 482913.',
     recipients: ['233241234567'],
     sandbox: true,
