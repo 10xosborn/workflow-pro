@@ -73,6 +73,18 @@ begin
 end;
 $$;
 
+-- A review decision on a check-in's item as the admin makes it, so the item records who decided.
+create function pg_temp.decide(p_check_in text, p_status public.review_item_status, p_note text) returns void
+language plpgsql
+as $$
+begin
+  perform set_config('request.jwt.claims',
+    jsonb_build_object('role', 'authenticated', 'sub', '00000000-0000-4000-8000-0000000000e5', 'aal', 'aal2', 'wfp_admin', true)::text, true);
+  perform private.apply_review_decision(r, p_status, p_note) from public.review_items r where r.check_in_id = p_check_in::uuid;
+  perform set_config('request.jwt.claims', '', true);
+end;
+$$;
+
 -- A check-in at the project's approximate point, sent at once, with uptime 50,000,000 ms at capture.
 create function pg_temp.check_in(p_who text, p_id text, p_contract uuid, p_at text, p_mocked boolean default false) returns text
 language plpgsql
@@ -307,7 +319,7 @@ update public.review_items set status = 'open', decision_note = null, decided_at
 -- 6. Every photo of a decided check-in rides along, including one completed while it stood accepted.
 do $$
 begin
-  perform private.apply_review_decision(r, 'accepted', null) from public.review_items r where r.check_in_id = '8a000000-0000-4000-8000-000000000001';
+  perform pg_temp.decide('8a000000-0000-4000-8000-000000000001', 'accepted', null);
   perform pg_temp.done(pg_temp.begin_photo('e4', 'aa000000-0000-4000-8000-000000000001', '8a000000-0000-4000-8000-000000000001',
     '96000000-0000-4000-8000-000000000001', '2026-11-23 10:30+00', 185, '2026-11-23 10:30:05+00'));
   perform pg_temp.stored('aa000000-0000-4000-8000-000000000001');
@@ -316,10 +328,10 @@ end
 $$;
 select is((select review_status::text from public.photos where id = 'aa000000-0000-4000-8000-000000000001'), 'none',
   'a photo completed while its check-in stands accepted counts');
-do $$ begin perform private.apply_review_decision(r, 'open', null) from public.review_items r where r.check_in_id = '8a000000-0000-4000-8000-000000000001'; end $$;
+do $$ begin perform pg_temp.decide('8a000000-0000-4000-8000-000000000001', 'open', null); end $$;
 select is((select review_status::text from public.photos where id = 'aa000000-0000-4000-8000-000000000001'), 'held',
   'reopening the check-in holds it again');
-do $$ begin perform private.apply_review_decision(r, 'rejected', 'Not at the site.') from public.review_items r where r.check_in_id = '8a000000-0000-4000-8000-000000000001'; end $$;
+do $$ begin perform pg_temp.decide('8a000000-0000-4000-8000-000000000001', 'rejected', 'Not at the site.'); end $$;
 select is((select review_status::text from public.photos where id = 'aa000000-0000-4000-8000-000000000001'), 'rejected',
   'and rejecting it rejects the photo too');
 

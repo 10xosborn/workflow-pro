@@ -227,8 +227,6 @@ select is(
       'pending', 'proposed')::text,
   'it goes under the project''s spot folder, waiting for its upload, as the spot''s proposed reference'
 );
-select is(pg_temp.begin_reference('c2', 'a4000000-0000-4000-8000-000000000002', '94000000-0000-4000-8000-000000000001', '2026-11-23 07:16+00'),
-  'spot_reference_waiting', 'one reference waits for the client at a time');
 select is(pg_temp.as_person('c1', '2026-11-23 07:17+00', $$ select public.approve_photo_spot('94000000-0000-4000-8000-000000000001', 'proposed', 'c4000000-0000-4000-8000-000000000002') $$),
   'reference_not_uploaded', 'the client can''t approve a spot before its reference photo is uploaded');
 select is(pg_temp.complete('c2', 'a4000000-0000-4000-8000-000000000001', 11000, '2026-11-23 07:15:10+00', '2026-11-23 07:15:10+00'),
@@ -236,6 +234,10 @@ select is(pg_temp.complete('c2', 'a4000000-0000-4000-8000-000000000001', 11000, 
 do $$ begin perform pg_temp.stored('a4000000-0000-4000-8000-000000000001'); end $$;
 select is(pg_temp.complete('c2', 'a4000000-0000-4000-8000-000000000001', 11000, '2026-11-23 07:15:10+00', '2026-11-23 07:15:10+00'),
   'ok 1', 'once it does, the reference photo completes');
+-- Once uploaded, it waits for the client, one at a time. (One still uploading gives way to a new
+-- one: 25_p3_review_fixes_test.sql.)
+select is(pg_temp.begin_reference('c2', 'a4000000-0000-4000-8000-000000000002', '94000000-0000-4000-8000-000000000001', '2026-11-23 07:16+00'),
+  'spot_reference_waiting', 'one reference waits for the client at a time');
 -- The client sees the spot with its reference waiting (20261123090000_client_reviews.sql).
 select is(
   (select row(s ->> 'name', s ->> 'status', s -> 'waiting' ->> 'photo_id', s -> 'waiting' ->> 'path', s -> 'waiting' ->> 'taken_by', s -> 'current' is null or jsonb_typeof(s -> 'current') = 'null')::text

@@ -209,18 +209,23 @@ select is(
   'the window ends at the end of working hours or 12 hours after the check-in, whichever is first'
 );
 
--- The lenient first week (P3-2): its 7 days from the owner's date, or from the first pilot start.
+-- The lenient first week (P3-2; per project since the owner's answer of 24 Nov 2026): its 7 days
+-- from the owner's date, which holds for every project, or else from the project's first contract.
+-- 25_p3_review_fixes_test.sql covers two projects with their own weeks.
 update public.settings set value = '"2026-11-23"' where key = 'lenient_week_start';
 select is(
-  array[private.lenient_week_on('2026-11-22'), private.lenient_week_on('2026-11-23'), private.lenient_week_on('2026-11-29'), private.lenient_week_on('2026-11-30')],
+  array[
+    private.lenient_week_on('00000000-0000-4000-8000-0000000000ff', '2026-11-22'), private.lenient_week_on('00000000-0000-4000-8000-0000000000ff', '2026-11-23'),
+    private.lenient_week_on('00000000-0000-4000-8000-0000000000ff', '2026-11-29'), private.lenient_week_on('00000000-0000-4000-8000-0000000000ff', '2026-11-30')
+  ],
   array[false, true, true, false],
   'the lenient week runs for its 7 days'
 );
 update public.settings set value = 'null' where key = 'lenient_week_start';
 select is(
-  private.lenient_week_start(),
-  (select min(start_date) from public.contracts where origin = 'pilot_record' and activated_at is not null),
-  'with no date set, it starts on the first pilot contract''s start date'
+  private.lenient_week_start('00000000-0000-4000-8000-0000000000ff'),
+  null::date,
+  'with no date set, a project with no contract yet has no lenient week'
 );
 
 -- 2. The people and places:
