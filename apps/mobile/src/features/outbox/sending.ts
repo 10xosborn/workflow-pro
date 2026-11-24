@@ -9,8 +9,11 @@ export type SendingRow = {
   kind: CommandKind;
   /** When it was captured, by the phone's clock. */
   at: string;
-  /** Why it wasn't accepted: the server's refusal, 14 days unsent, or its check-in not accepted. Absent while it waits. */
-  why?: { kind: 'refused'; reason: FailureKey } | { kind: 'expired' } | { kind: 'needs' };
+  /**
+   * Why it wasn't accepted: the server's refusal, 14 days unsent, its check-in not accepted, or its
+   * file gone from the phone. Absent while it waits.
+   */
+  why?: { kind: 'refused'; reason: FailureKey } | { kind: 'expired' } | { kind: 'needs' } | { kind: 'file_missing' };
 };
 
 export function sendingRowOf(command: QueuedCommand): SendingRow {

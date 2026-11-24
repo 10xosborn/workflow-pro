@@ -194,29 +194,50 @@ describe('the contract as the phone sees it', () => {
 describe('the kept contract on a new day, offline (the review of 24 Nov 2026)', () => {
   // Read on Monday after checking out at 16:30, then opened on Tuesday at 07:00 with no signal.
   const monday = overview({ check_in: { ...checkIn, out_kind: 'manual', out_device_at: '2026-11-23T16:30:00+00:00' } });
+  const readAt = Date.parse('2026-11-23T16:35:00Z');
   const tuesdayMorning = Date.parse('2026-11-24T07:00:00Z');
 
   it("moves on to the phone's day and offers today's check-in", () => {
-    const seen = onPhone(monday, [], tuesdayMorning);
+    const seen = onPhone(monday, [], tuesdayMorning, { readAt });
     expect({ today: seen.today, worksToday: seen.works_today, checkIn: seen.check_in }).toEqual({ today: '2026-11-24', worksToday: true, checkIn: null });
     expect(slabOf(seen)).toEqual({ kind: 'not-checked-in' });
   });
 
   it("puts a wrong phone clock right with the anchor before deciding the day", () => {
-    // The phone's clock says Monday 23:30, but the anchor shows it 8 hours behind the server.
+    // The phone's clock says Monday 23:30, but the anchor shows it 8 hours behind the server. It
+    // read the overview at 08:30 by its clock, 16:30 by the server's.
     const behind = { serverAt: '2026-11-23T12:00:00Z', deviceAt: '2026-11-23T04:00:00Z', uptimeMs: 1000 };
-    expect(onPhone(monday, [], Date.parse('2026-11-23T23:30:00Z'), behind).today).toBe('2026-11-24');
-    expect(onPhone(monday, [], Date.parse('2026-11-23T23:30:00Z')).today).toBe('2026-11-23');
+    const readBehind = Date.parse('2026-11-23T08:30:00Z');
+    expect(onPhone(monday, [], Date.parse('2026-11-23T23:30:00Z'), { anchor: behind, readAt: readBehind }).today).toBe('2026-11-24');
+    expect(onPhone(monday, [], Date.parse('2026-11-23T23:30:00Z'), { readAt: readBehind }).today).toBe('2026-11-23');
   });
 
   it('on a day the contract doesn\'t work, gives the next one it does', () => {
-    const saturday = onPhone(monday, [], Date.parse('2026-11-28T09:00:00Z'));
+    const saturday = onPhone(monday, [], Date.parse('2026-11-28T09:00:00Z'), { readAt });
     expect({ worksToday: saturday.works_today, next: saturday.next_working_day }).toEqual({ worksToday: false, next: '2026-11-30' });
     expect(slabOf(saturday)).toEqual({ kind: 'next-day', on: '2026-11-30T12:00:00Z' });
   });
 
   it("forgets the spots photographed on the day it was read", () => {
     const read = overview({ spots: monday.spots.map((spot) => ({ ...spot, taken_today: true })) });
-    expect(onPhone(read, [], tuesdayMorning).spots.every((spot) => !spot.taken_today)).toBe(true);
+    expect(onPhone(read, [], tuesdayMorning, { readAt }).spots.every((spot) => !spot.taken_today)).toBe(true);
+  });
+});
+
+describe('the kept contract after the second review of 24 Nov 2026', () => {
+  const monday = overview({ check_in: { ...checkIn, out_kind: 'manual', out_device_at: '2026-11-23T16:30:00+00:00' } });
+
+  it("keeps the server's day for an overview read today, whatever the phone's clock says", () => {
+    // The phone's clock runs 20 minutes fast with no anchor: it reads the overview at 00:05 on
+    // Tuesday by its clock, 23:45 on Monday by the server's, which still calls it Monday.
+    const seen = onPhone(monday, [], Date.parse('2026-11-24T00:06:00Z'), { readAt: Date.parse('2026-11-24T00:05:00Z') });
+    expect(seen.today).toBe('2026-11-23');
+    expect(slabOf(seen)).toEqual({ kind: 'checked-out', at: '2026-11-23T16:30:00+00:00' });
+  });
+
+  it('offers no check-in on a new day for a contract that has ended', () => {
+    const ended = { ...monday, contract: { ...monday.contract, status: 'completed' } };
+    const seen = onPhone(ended, [], Date.parse('2026-11-24T07:00:00Z'), { readAt: Date.parse('2026-11-23T16:35:00Z') });
+    expect({ worksToday: seen.works_today, next: seen.next_working_day }).toEqual({ worksToday: false, next: null });
   });
 });

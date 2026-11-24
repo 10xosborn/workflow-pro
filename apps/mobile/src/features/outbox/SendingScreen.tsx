@@ -86,7 +86,13 @@ function NotAcceptedRow({ row, title, onSendAgain, onDismiss }: NotAcceptedRowPr
   const { t } = useTranslation();
   const [asking, setAsking] = useState(false);
   const why =
-    row.why?.kind === 'refused' ? t('sending.refused', { reason: t(row.why.reason) }) : row.why?.kind === 'expired' ? t('sending.expired') : t('sending.needs');
+    row.why?.kind === 'refused'
+      ? t('sending.refused', { reason: t(row.why.reason) })
+      : row.why?.kind === 'expired'
+        ? t('sending.expired')
+        : row.why?.kind === 'file_missing'
+          ? t('sending.fileMissing')
+          : t('sending.needs');
   return (
     <Block>
       <View style={styles.row}>

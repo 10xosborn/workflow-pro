@@ -7,11 +7,13 @@ import {
   keepUnsentMs,
   memoryStore,
   notAcceptedFor,
+  photoFileMissing,
   runOutbox,
   sendAgain,
   sendResultOf,
   waitingFor,
   type NewCommand,
+  type QueuedCommand,
   type SendResult,
   type Transport,
 } from '../outbox';
@@ -20,20 +22,31 @@ const kofi = 'user-kofi';
 const ama = 'user-ama';
 const start = Date.parse('2026-11-23T07:05:00Z');
 const minute = 60_000;
+const hour = 60 * minute;
 
-const checkIn = (id: string, at = start, userId = kofi): NewCommand => ({ id, userId, kind: 'check_in', createdAt: at, args: { p_id: id }, needs: null });
-const checkOut = (id: string, checkInId: string, at = start + 8 * 60 * minute, userId = kofi): NewCommand => ({
+const checkIn = (id: string, at = start, userId = kofi, contractId = 'contract-1'): NewCommand => ({
+  id,
+  userId,
+  kind: 'check_in',
+  contractId,
+  createdAt: at,
+  args: { p_id: id },
+  needs: null,
+});
+const checkOut = (id: string, checkInId: string, at = start + 8 * hour, userId = kofi, contractId = 'contract-1'): NewCommand => ({
   id,
   userId,
   kind: 'check_out',
+  contractId,
   createdAt: at,
   args: { p_id: checkInId, p_command_id: id },
   needs: checkInId,
 });
-const photo = (id: string, checkInId: string, at = start + 60 * minute, userId = kofi): NewCommand => ({
+const photo = (id: string, checkInId: string, at = start + hour, userId = kofi, contractId = 'contract-1'): NewCommand => ({
   id,
   userId,
   kind: 'photo',
+  contractId,
   createdAt: at,
   args: { p_id: id, p_check_in_id: checkInId },
   needs: checkInId,
@@ -279,5 +292,142 @@ describe('the outbox after the review of 24 Nov 2026', () => {
     expect(notAcceptedFor(await store.all(), kofi)).toMatchObject([{ id: 'photo-1', stage: 'complete' }]);
     await sendAgain(store, 'photo-1', start + minute);
     expect(waitingFor(await store.all(), kofi)).toMatchObject([{ id: 'photo-1', stage: 'begin' }]);
+  });
+});
+
+describe('the outbox after the second review of 24 Nov 2026', () => {
+  it("keeps each contract's order to itself: one contract's check-in waiting to retry holds no other's back", async () => {
+    const store = memoryStore();
+    await enqueue(store, checkIn('ci-a', start, kofi, 'contract-a'), start);
+    await enqueue(store, checkIn('ci-b', start + minute, kofi, 'contract-b'), start + minute);
+    const { calls, transport } = server({}, { 'ci-a': { ok: false, retry: true } });
+    await runOutbox(store, transport, kofi, start + 2 * minute);
+    expect(calls).toEqual(['checkIn ci-a', 'checkIn ci-b']);
+  });
+
+  it('"Send again" on a check-out moved with its check-in sends the check-in again too, and nothing stalls', async () => {
+    const store = memoryStore();
+    await enqueue(store, checkIn('ci-1'), start);
+    await enqueue(store, checkOut('co-1', 'ci-1'), start + 8 * hour);
+    await runOutbox(store, server({}, { 'ci-1': { ok: false, retry: false, code: 'contract_not_live' } }).transport, kofi, start + 9 * hour);
+    expect(notAcceptedFor(await store.all(), kofi).map((command) => command.id)).toEqual(['ci-1', 'co-1']);
+
+    const nextDay = start + 24 * hour;
+    await enqueue(store, checkIn('ci-2', nextDay), nextDay);
+    await sendAgain(store, 'co-1', nextDay);
+    expect(notAcceptedFor(await store.all(), kofi)).toEqual([]);
+    const { calls, transport } = server();
+    await runOutbox(store, transport, kofi, nextDay);
+    expect(calls).toEqual(['checkIn ci-1', 'checkOut co-1', 'checkIn ci-2']);
+  });
+
+  it("sends a check-out after its check-in when the phone's clock went back between them", async () => {
+    const store = memoryStore();
+    await enqueue(store, checkIn('ci-1', start), start);
+    // Two hours back, before the check-out is saved: by the clock, it comes before its check-in.
+    const back = start - 2 * hour;
+    await enqueue(store, checkOut('co-1', 'ci-1', back), back);
+    const { calls, transport } = server();
+    // The check-in's retry time, by the old clock, is two hours off: no wait is that long, so it goes.
+    await runOutbox(store, transport, kofi, back + minute);
+    expect(calls).toEqual(['checkIn ci-1', 'checkOut co-1']);
+  });
+
+  it('moves a command left waiting on one in "Not accepted" there too, so it holds nothing back', async () => {
+    const saved = (command: NewCommand, changes: Partial<QueuedCommand> = {}): QueuedCommand => ({
+      ...command,
+      seq: command.createdAt,
+      expiresAt: command.createdAt + keepUnsentMs,
+      attempts: 0,
+      nextAttemptAt: command.createdAt,
+      ...changes,
+    });
+    // As "Send again" on the check-out alone left them before this fix.
+    const store = memoryStore([
+      saved(checkIn('ci-1'), { notAccepted: { reason: { kind: 'refused', code: 'contract_not_live' }, at: start + hour } }),
+      saved(checkOut('co-1', 'ci-1')),
+    ]);
+    await enqueue(store, checkIn('ci-2', start + 24 * hour), start + 24 * hour);
+    const { calls, transport } = server();
+    await runOutbox(store, transport, kofi, start + 24 * hour);
+    expect(calls).toEqual(['checkIn ci-2']);
+    expect(notAcceptedFor(await store.all(), kofi).map((command) => [command.id, command.notAccepted?.reason])).toEqual([
+      ['ci-1', { kind: 'refused', code: 'contract_not_live' }],
+      ['co-1', { kind: 'needs', id: 'ci-1' }],
+    ]);
+  });
+
+  it('keeps the order of commands saved before they carried their contract', async () => {
+    // No contract and no place in the save order: the check-in's contract is only in its arguments.
+    const legacy = ({ id, userId, kind, createdAt, needs }: NewCommand, args: Record<string, unknown>): QueuedCommand => ({
+      id,
+      userId,
+      kind,
+      createdAt,
+      needs,
+      args,
+      expiresAt: createdAt + keepUnsentMs,
+      attempts: 0,
+      nextAttemptAt: createdAt,
+    });
+    const store = memoryStore([
+      legacy(checkIn('ci-1'), { p_id: 'ci-1', p_contract_id: 'contract-1' }),
+      legacy(checkOut('co-1', 'ci-1'), { p_id: 'ci-1', p_command_id: 'co-1' }),
+    ]);
+    await enqueue(store, checkIn('ci-2', start + 9 * hour), start + 9 * hour);
+    const { calls, transport } = server({}, { 'ci-1': { ok: false, retry: true } });
+    await runOutbox(store, transport, kofi, start + 9 * hour);
+    // The old check-in finds no signal; its check-out waits for it, and the new check-in for both.
+    expect(calls).toEqual(['checkIn ci-1']);
+  });
+
+  it('gives up on a photo whose file has gone from the phone, and tries it no more', async () => {
+    const store = memoryStore();
+    await enqueue(store, photo('photo-1', 'ci-0'), start);
+    const { calls, transport } = server({ uploadPhoto: { ok: false, retry: false, code: photoFileMissing } });
+    await runOutbox(store, transport, kofi, start);
+    expect(notAcceptedFor(await store.all(), kofi)).toMatchObject([{ id: 'photo-1', notAccepted: { reason: { kind: 'file_missing' } } }]);
+    await runOutbox(store, transport, kofi, start + 10 * minute, { retryNow: true });
+    expect(calls).toEqual(['beginPhoto photo-1', 'uploadPhoto contract/photo-1.jpg']);
+  });
+
+  it('waits longer each time a photo has to begin again', async () => {
+    const store = memoryStore();
+    await enqueue(store, photo('photo-1', 'ci-0'), start);
+    const cleared = server({ uploadPhoto: { ok: false, retry: false, code: 'photo_missing' } });
+    const waits: number[] = [];
+    let now = start;
+    for (let pass = 0; pass < 4; pass += 1) {
+      await runOutbox(store, cleared.transport, kofi, now);
+      const [left] = waitingFor(await store.all(), kofi);
+      waits.push(left.nextAttemptAt - now);
+      now = left.nextAttemptAt;
+    }
+    expect(waits).toEqual([5_000, 10_000, 20_000, 40_000]);
+  });
+
+  it('stops a pass at its next step once it may not go on, changing nothing more', async () => {
+    const store = memoryStore();
+    await enqueue(store, checkIn('ci-1'), start);
+    await enqueue(store, checkIn('ci-2', start + minute, kofi, 'contract-2'), start + minute);
+    let signedIn = true;
+    const { calls, transport } = server();
+    // The account signs out while the first check-in is on its way.
+    const signingOut: Transport = {
+      ...transport,
+      checkIn: async (args) => {
+        const result = await transport.checkIn(args);
+        signedIn = false;
+        return result;
+      },
+    };
+    const report = await runOutbox(store, signingOut, kofi, start + 2 * minute, { stillValid: () => signedIn });
+    expect(calls).toEqual(['checkIn ci-1']);
+    // Its answer came too late to change anything: it stays saved, to send again with its id.
+    expect(waitingFor(await store.all(), kofi).map((command) => [command.id, command.attempts])).toEqual([
+      ['ci-1', 0],
+      ['ci-2', 0],
+    ]);
+    expect(report.sent).toBe(0);
   });
 });

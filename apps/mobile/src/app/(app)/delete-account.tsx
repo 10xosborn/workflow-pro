@@ -54,8 +54,9 @@ function DeleteAccount({ userId, email }: { userId: string; email: string | null
       markDeleted();
       queryClient.clear();
       await clearReadCache();
-      // The account's captures still on the phone, with their locations and photo files, go too.
-      await outbox.forget();
+      // The account's captures still on the phone, with their locations and photo files, go too. The
+      // account is gone either way, so a phone store that fails here doesn't keep it signed in.
+      await outbox.forget().catch(() => {});
       await getSupabase().auth.signOut({ scope: 'local' });
       return { kind: 'done' };
     }

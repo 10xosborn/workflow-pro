@@ -65,7 +65,7 @@ describe('the outbox transport', () => {
     expect(await outboxTransport(gone.fake, clock, () => Promise.reject(new Error('missing'))).uploadPhoto('c-1/p-1.jpg', 'file:///p-1.jpg')).toEqual({
       ok: false,
       retry: false,
-      code: 'photo_missing',
+      code: 'photo_file_missing',
     });
     expect(gone.uploads).toEqual([]);
   });

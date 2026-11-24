@@ -42,7 +42,7 @@ export function ActiveContract({ engagement, workUpdatedAt, tabs, notice, back, 
   const [failure, setFailure] = useState<string>();
   const now = new Date();
   const planned = engagementContract(engagement, now);
-  const seen = overview.data ? onPhone(overview.data, outbox.waiting, now.getTime(), outbox.anchor) : undefined;
+  const seen = overview.data ? onPhone(overview.data, outbox.waiting, now.getTime(), { anchor: outbox.anchor, readAt: overview.dataUpdatedAt }) : undefined;
   const contract = seen ? withSiteRecord(planned, seen) : planned;
   const open = seen ? openCheckIn(seen) : null;
   // Each live spot's overlay, kept on the phone while there's signal to fetch it.
@@ -66,7 +66,14 @@ export function ActiveContract({ engagement, workUpdatedAt, tabs, notice, back, 
       const commandId = Crypto.randomUUID();
       const capturedAt = outbox.phoneClock.deviceNow();
       // It waits for its check-in while that is still on the phone.
-      await outbox.save({ id: commandId, kind: 'check_out', createdAt: capturedAt.getTime(), args: checkOutArgs(checkInId, commandId, capturedAt), needs: checkInId });
+      await outbox.save({
+        id: commandId,
+        kind: 'check_out',
+        contractId: engagement.contractId,
+        createdAt: capturedAt.getTime(),
+        args: checkOutArgs(checkInId, commandId, capturedAt),
+        needs: checkInId,
+      });
     } catch {
       setFailure(t('work.checkOutFailed'));
     }

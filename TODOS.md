@@ -260,7 +260,7 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 
 ### R3: a Storage 403 from an expired sign-in (P3 review, finding 24)
 **What:** Tell a 403 caused by an expired token (refresh the session, then retry) from one caused by the 14-day clean-up (begin the photo again).
-**Why:** Since the review, `photo_missing` begins a photo again with the same id, so a token 403 now loops with backoff for up to 14 days instead of refreshing first.
+**Why:** Since the review, `photo_missing` begins a photo again with the same id, so a token 403 now begins it again with a growing wait (5 seconds doubling to 15 minutes) for up to 14 days instead of refreshing first.
 **Context:** `features/outbox/transport.ts` maps every 403 to `photo_missing`.
 **Effort:** S
 **Priority:** P2

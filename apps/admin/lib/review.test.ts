@@ -35,6 +35,12 @@ describe("the review queue's stretches", () => {
     );
   });
 
+  it("keys a stretch by its latest item, so deciding its items from the top leaves the key alone", () => {
+    const arrived = [item("a", "c-kofi", "2026-11-24T07:30:00Z"), item("b", "c-kofi", "2026-11-24T07:31:00Z"), item("c", "c-kofi", "2026-11-24T07:32:00Z")];
+    assert.deepEqual(stretchesOf(arrived).map((stretch) => stretch.key), ["c"]);
+    assert.deepEqual(stretchesOf(arrived.slice(1)).map((stretch) => stretch.key), ["c"]);
+  });
+
   it("decides a stretch at once only with two or more items and no clock check among their reasons", () => {
     const [late] = stretchesOf([item("a", "c-kofi", "2026-11-24T07:30:00Z"), item("b", "c-kofi", "2026-11-24T07:31:00Z", ["late", "far_from_site"])]);
     assert.equal(canDecideTogether(late), true);

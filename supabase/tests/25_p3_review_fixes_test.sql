@@ -2,7 +2,7 @@
 -- the owner's answers of 24 Nov 2026).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(31);
+select plan(40);
 
 -- As in 12_crew_test.sql: one statement as a Data API role, returning 'ok <rows>', a refusal code or
 -- a SQLSTATE.
@@ -250,6 +250,11 @@ select is(
   0::bigint,
   'and the stale reference and its photo row are gone'
 );
+select is(
+  (select count(*) from private.storage_deletions where reason = 'reference_replaced' and name like '%a8000000-0000-4000-8000-000000000001%'),
+  1::bigint,
+  'its file is marked for deletion before it ever reached Storage, in case an upload was on its way'
+);
 select is(pg_temp.begin_reference('e2', 'a8000000-0000-4000-8000-000000000003', '96000000-0000-4000-8000-000000000001', '2026-11-23 07:31+00'),
   'ok 1', 'a new one is begun the same way while the last is still uploading');
 do $$
@@ -361,7 +366,8 @@ select is(pg_temp.complete('e3', 'a9000000-0000-4000-8000-000000000003', 6381000
 update private.storage_deletions set claim_id = null, claimed_until = null
  where name = (select storage_path from public.photos where id = 'a9000000-0000-4000-8000-000000000003');
 update public.photos set upload_status = 'complete', completed_at = '2026-11-23 11:32+00' where id = 'a9000000-0000-4000-8000-000000000003';
-select is(pg_temp.run_as('service_role', null, $$ select * from public.claim_storage_deletions('cf000000-0000-4000-8000-000000000002', 10) $$),
+select is(pg_temp.run_as('service_role', null, format($$ select * from public.claim_storage_deletions('cf000000-0000-4000-8000-000000000002', 10) where name = %L $$,
+    (select storage_path from public.photos where id = 'a9000000-0000-4000-8000-000000000003'))),
   'ok 0', 'the sweep claims no file of a photo that completed after it was marked');
 
 -- 8. The site lead's commands refuse while their check-in is held for a test location.
@@ -371,6 +377,30 @@ do $$ begin perform pg_temp.done(pg_temp.check_in('e2', '88000000-0000-4000-8000
 select is(pg_temp.as_person('e2', '2026-11-24 07:10+00',
     $$ select public.propose_photo_spot('96000000-0000-4000-8000-000000000002', '67000000-0000-4000-8000-000000000001', 'Gate') $$),
   'site_lead_check_in_held', 'a site lead checked in with a test location can''t set up the site');
+do $$ begin perform pg_temp.decide('88000000-0000-4000-8000-000000000002', 'rejected', 'Not at the site.'); end $$;
+select is(pg_temp.as_person('e2', '2026-11-24 07:12+00',
+    $$ select public.propose_photo_spot('96000000-0000-4000-8000-000000000002', '67000000-0000-4000-8000-000000000001', 'Gate') $$),
+  'site_lead_check_in_held', 'nor once the admin rejects that check-in');
+do $$
+begin
+  perform pg_temp.decide('88000000-0000-4000-8000-000000000002', 'open', null);
+  perform pg_temp.decide('88000000-0000-4000-8000-000000000002', 'kept_flagged', 'Kept, flagged.');
+end
+$$;
+select is(pg_temp.as_person('e2', '2026-11-24 07:14+00',
+    $$ select public.propose_photo_spot('96000000-0000-4000-8000-000000000002', '67000000-0000-4000-8000-000000000001', 'Gate') $$),
+  'site_lead_check_in_held', 'nor when the admin keeps it flagged');
+do $$
+begin
+  perform pg_temp.decide('88000000-0000-4000-8000-000000000002', 'open', null);
+  perform pg_temp.decide('88000000-0000-4000-8000-000000000002', 'accepted', null);
+end
+$$;
+select is(pg_temp.as_person('e2', '2026-11-24 07:16+00',
+    $$ select public.propose_photo_spot('96000000-0000-4000-8000-000000000002', '67000000-0000-4000-8000-000000000001', 'Gate') $$),
+  'ok 1', 'only the admin''s acceptance lets the site lead set up the site');
+-- Held again, for section 10.
+do $$ begin perform pg_temp.decide('88000000-0000-4000-8000-000000000002', 'open', null); end $$;
 
 -- 9. The client sees how far the pin is from where the rest of the crew checks in. Esi's Monday
 -- check-in was rejected above, so it doesn't count; her Tuesday one does.
@@ -385,6 +415,27 @@ select is(
    from (select pg_temp.read_as('e1', '2026-11-24 08:00+00', $q$ select public.site_pin_review('67000000-0000-4000-8000-000000000001') $q$) as v) s),
   row('0', '3', '2')::text,
   'three check-ins by Kojo and Esi, not the site lead, cluster 0 m from the proposed pin'
+);
+-- Kojo's Wednesday check-in reports a test location, so it's held and doesn't count.
+do $$ begin perform pg_temp.done(pg_temp.check_in('e3', '89000000-0000-4000-8000-000000000003', (select kojo from ct), '2026-11-25 06:50+00', true)); end $$;
+select is(
+  (select row(v -> 'crew_cluster' ->> 'check_ins', v -> 'crew_cluster' ->> 'people')::text
+   from (select pg_temp.read_as('e1', '2026-11-25 06:55+00', $q$ select public.site_pin_review('67000000-0000-4000-8000-000000000001') $q$) as v) s),
+  row('3', '2')::text,
+  'a check-in held for review doesn''t count'
+);
+-- The client makes Esi the site lead: Ama, who proposed the pin, is still the one left out.
+do $$
+begin
+  perform pg_temp.done(pg_temp.as_person('e1', '2026-11-25 06:56+00', format(
+    $q$ select public.set_site_lead('67000000-0000-4000-8000-000000000001', %L, 'c6000000-0000-4000-8000-000000000005', %L) $q$, (select ama from ct), (select esi from ct))));
+end
+$$;
+select is(
+  (select row(v -> 'crew_cluster' ->> 'check_ins', v -> 'crew_cluster' ->> 'people')::text
+   from (select pg_temp.read_as('e1', '2026-11-25 06:57+00', $q$ select public.site_pin_review('67000000-0000-4000-8000-000000000001') $q$) as v) s),
+  row('3', '2')::text,
+  'whoever proposed the pin is left out, not whoever leads the site now'
 );
 
 -- 10. A photo of a held check-in shows the admin its own flags. Ama, held for a test location on
@@ -408,17 +459,42 @@ select is(
   'and the check-in''s review shows the admin that photo''s own flags'
 );
 
--- 11. A capture made before its contract ended, arriving after.
+-- 11. A contract's end stops its open check-in; a capture made before the end, arriving after, is
+-- taken and held for the admin. Esi checks in on Wednesday at 07:10; the contract ends at 10:00.
 do $$
 begin
+  perform pg_temp.done(pg_temp.check_in('e4', '8a000000-0000-4000-8000-000000000005', (select esi from ct), '2026-11-25 07:10+00'));
+  perform set_config('app.now', '2026-11-25 10:00+00', true);
   perform pg_temp.done(pg_temp.as_admin(format($q$ select public.end_contract(%L, 'completed', 'The block work is done.') $q$, (select esi from ct))));
 end
 $$;
+select is(
+  (select row(out_device_at, photo_window_ends_at)::text from public.check_ins where id = '8a000000-0000-4000-8000-000000000005'),
+  row('2026-11-25 10:00+00'::timestamptz, '2026-11-25 10:00+00'::timestamptz)::text,
+  'the check-in open when the contract ended stops at its end, and so does its photo window'
+);
 update public.contracts set ended_at = '2026-11-25 12:00+00' where id = (select esi from ct);
 select is(pg_temp.check_in('e4', '8a000000-0000-4000-8000-000000000002', (select esi from ct), '2026-11-25 07:30+00'),
   'ok 1', 'a check-in made before the contract ended is taken when it arrives after');
+select is(
+  (select row(i.review_status, i.photo_window_ends_at, r.reasons)::text
+   from public.check_ins i join public.review_items r on r.check_in_id = i.id where i.id = '8a000000-0000-4000-8000-000000000002'),
+  row('held'::public.capture_review_status, '2026-11-25 12:00+00'::timestamptz, array['after_contract_end'])::text,
+  'held for the admin, with its window stopping at the end'
+);
 select is(pg_temp.check_in('e4', '8a000000-0000-4000-8000-000000000003', (select esi from ct), '2026-11-26 07:30+00'),
   'contract_not_live', 'one made after the end is refused');
+-- A photo taken at 09:30 during the check-in that ended at 10:00, begun only at 13:00.
+do $$
+begin
+  perform pg_temp.done(pg_temp.begin_photo('e4', 'ac000000-0000-4000-8000-000000000001', '8a000000-0000-4000-8000-000000000005',
+    '96000000-0000-4000-8000-000000000001', '2026-11-25 09:30+00', 140, '2026-11-25 13:00+00'));
+  perform pg_temp.stored('ac000000-0000-4000-8000-000000000001');
+  perform pg_temp.done(pg_temp.complete('e4', 'ac000000-0000-4000-8000-000000000001', 71010000, '2026-11-25 13:00:10+00', '2026-11-25 13:00:10+00'));
+end
+$$;
+select is((select 'after_contract_end' = any (r.reasons) from public.review_items r where r.photo_id = 'ac000000-0000-4000-8000-000000000001'), true,
+  'a photo begun after its contract ended is held for the admin too');
 
 select * from finish();
 rollback;

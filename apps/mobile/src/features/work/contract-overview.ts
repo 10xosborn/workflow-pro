@@ -137,10 +137,13 @@ export function phoneGhanaDate(nowMs: number, anchor?: Anchor | null): string {
 
 const dayAfter = (date: string, days: number) => new Date(Date.parse(`${date}T12:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
-/** Whether the contract works a Ghana date by its terms (bit 0 is Monday); public holidays aren't known offline. */
+/**
+ * Whether the contract works a Ghana date by its terms (bit 0 is Monday), as contract_works_on does:
+ * only while active, from its start date. Public holidays aren't known offline.
+ */
 function worksOn(contract: ContractOverview['contract'], date: string): boolean {
   const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
-  return date >= contract.start_date && (contract.working_days & (1 << ((weekday + 6) % 7))) !== 0;
+  return contract.status === 'active' && date >= contract.start_date && (contract.working_days & (1 << ((weekday + 6) % 7))) !== 0;
 }
 
 function nextWorkingDayAfter(contract: ContractOverview['contract'], date: string): string | null {
@@ -168,17 +171,25 @@ function onToday(overview: ContractOverview, today: string): ContractOverview {
   };
 }
 
+export type PhoneView = {
+  /** The phone's last clock anchor, which puts a wrong clock right. */
+  anchor?: Anchor | null;
+  /** When the overview was read, by the phone's clock: the query's `dataUpdatedAt`. */
+  readAt?: number;
+};
+
 /**
  * The overview as the phone sees it now (PLAN.md section 12): what the outbox still holds for the
  * contract laid over the server's card, each marked queued. A check-in newer than the card takes
  * its place, and a check-out of the card's check-in closes it, at the window's end if captured
  * after it, as record_check_out records it. A check-in whose window has ended counts as checked out
- * then, as checkins_autoclose or the next check-in will record it. Read on an earlier day, the
- * overview moves on to the phone's day (the anchor puts a wrong clock right), and an earlier day's
- * finished check-in is no longer today's.
+ * then, as checkins_autoclose or the next check-in will record it. Read on an earlier day by the
+ * phone's clock, the overview moves on to the phone's day (the anchor puts a wrong clock right), and
+ * an earlier day's finished check-in is no longer today's; one read today keeps the server's day.
  */
-export function onPhone(kept: ContractOverview, waiting: readonly QueuedCommand[], nowMs: number, anchor?: Anchor | null): PhoneOverview {
-  const overview = onToday(kept, phoneGhanaDate(nowMs, anchor));
+export function onPhone(kept: ContractOverview, waiting: readonly QueuedCommand[], nowMs: number, { anchor, readAt }: PhoneView = {}): PhoneOverview {
+  const today = phoneGhanaDate(nowMs, anchor);
+  const overview = readAt !== undefined && phoneGhanaDate(readAt, anchor) < today ? onToday(kept, today) : kept;
   const { working_days: workingDays, hours_end: hoursEnd } = overview.contract;
   let card: PhoneCard | null = overview.check_in;
 

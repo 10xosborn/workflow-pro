@@ -198,6 +198,9 @@ describe("the site lead's part of the contract", () => {
       },
     } as Parameters<typeof WorkerContractScreen>[0]['view'];
     await render(<WorkerContractScreen view={stuck} tabs={tabs} onNewReference={onNewReference} />);
+    // It doesn't say it's waiting for the client, who has no photo to approve it by.
+    expect(screen.getByText("Its photo didn't reach the client. Take it again.")).toBeOnTheScreen();
+    expect(screen.queryByText('Waiting for the client to approve it')).toBeNull();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Take its photo' }));
     expect(onNewReference).toHaveBeenCalledWith('gate');
   });

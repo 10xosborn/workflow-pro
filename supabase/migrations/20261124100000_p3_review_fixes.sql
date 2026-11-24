@@ -64,8 +64,9 @@ end;
 $$;
 
 -- 4. The site lead's commands (the pin, spots, references) refuse while their open check-in is held
--- for a test location or a clock reason (the owner's answer of 24 Nov 2026). A check-in held for its
--- distance or accuracy still serves: before the pin those are common, and the client sees how far
+-- for a test location or a clock reason (the owner's answer of 24 Nov 2026), and go on refusing once
+-- the admin rejects it or keeps it flagged: only the admin's acceptance clears it. A check-in held for
+-- its distance or accuracy still serves: before the pin those are common, and the client sees how far
 -- the pin is from the area's middle and from where the crew checks in.
 create or replace function private.lock_project_for_site_lead(p_id uuid)
 returns public.projects
@@ -92,7 +93,7 @@ begin
   end if;
   if exists (
     select from public.check_ins i
-    join public.review_items r on r.check_in_id = i.id and r.status = 'open'
+    join public.review_items r on r.check_in_id = i.id and r.status <> 'accepted'
     where i.contract_id = v_contract.id and i.out_kind is null
       and r.reasons && array['test_location', 'clock_out', 'clock_set_back', 'fix_time', 'future', 'online_mismatch', 'clock_changed_offline']
   ) then
@@ -169,7 +170,8 @@ $$;
 -- commit between the read and the photo's status (a photo left held with nothing to decide). A
 -- pending photo's file marked for deletion after 14 days keeps it once the photo completes: a mark
 -- storage-sweep hasn't claimed is withdrawn, and while one is being swept the photo is sent back to
--- upload.
+-- upload. A photo begun after its contract ended is held for the admin, as a check-in arriving then
+-- is (section 13): only its phone says it was made before the end.
 create or replace function public.complete_photo(p_id uuid, p_uptime_ms_upload bigint, p_device_at_upload timestamptz)
 returns table (
   id uuid,
@@ -244,6 +246,11 @@ begin
   v_photo.uptime_ms_upload := p_uptime_ms_upload;
   v_photo.device_at_upload := p_device_at_upload;
   v_flags := private.photo_time_flags(v_photo, v_check_in, v_now);
+  if not v_photo.is_reference and exists (
+    select from public.contracts c where c.id = v_photo.contract_id and c.status <> 'active' and c.ended_at < v_photo.received_at
+  ) then
+    v_flags := array_append(v_flags, 'after_contract_end');
+  end if;
   v_holds := array(
     select t.flag from unnest(v_flags) with ordinality as t (flag, n)
     where t.flag not in ('clock_changed_after_restart', 'no_clock_anchor')
@@ -358,8 +365,9 @@ end;
 $$;
 
 -- 10. begin_reference_photo(): a waiting reference whose photo never finished uploading gives way to
--- a new one, so a spot whose first reference failed to send isn't stuck; any file of it that reached
--- Storage is marked for deletion.
+-- a new one, so a spot whose first reference failed to send isn't stuck. Its rows are locked first,
+-- so one whose upload completes meanwhile stays; and its file is marked for deletion whether or not
+-- it has reached Storage yet, so an upload still on its way when the photo goes is swept too.
 create or replace function public.begin_reference_photo(
   p_id uuid,
   p_spot_id uuid,
@@ -433,14 +441,13 @@ begin
     select r.id as reference_id, f.id as photo_id, f.storage_path
     from public.photo_spot_references r join public.photos f on f.id = r.photo_id
     where r.spot_id = v_spot.id and r.status = 'proposed' and f.upload_status = 'pending' and f.id <> p_id
+    for update of r, f
   loop
-    if exists (select from storage.objects o where o.bucket_id = 'site-photos' and o.name = v_stale.storage_path) then
-      insert into private.storage_deletions (bucket_id, name, reason, marked_at)
-      values ('site-photos', v_stale.storage_path, 'reference_replaced', private.app_now())
-      on conflict (bucket_id, name) do nothing;
-    end if;
+    insert into private.storage_deletions (bucket_id, name, reason, marked_at)
+    values ('site-photos', v_stale.storage_path, 'reference_replaced', private.app_now())
+    on conflict (bucket_id, name) do nothing;
     delete from public.photo_spot_references r where r.id = v_stale.reference_id;
-    delete from public.photos f where f.id = v_stale.photo_id;
+    delete from public.photos f where f.id = v_stale.photo_id and f.upload_status = 'pending';
   end loop;
   if exists (select from public.photo_spot_references r where r.spot_id = v_spot.id and r.status = 'proposed') then
     perform private.wfp_refuse('spot_reference_waiting', 409);
@@ -536,7 +543,8 @@ as $$
 $$;
 
 -- 13. record_check_in(): its project's lenient week, and a check-in made before its contract ended
--- (the owner's answers of 24 Nov 2026).
+-- (the owner's answers of 24 Nov 2026). Such a check-in's window stops at the end, so its hours and
+-- photos do too, and it's held for the admin, since only its phone says it was made before the end.
 create or replace function public.record_check_in(
   p_id uuid,
   p_contract_id uuid,
@@ -675,6 +683,9 @@ begin
   -- A check-in whose own window ended before it arrived is recorded with its automatic check-out at
   -- once: it's never open, so a check-in open now doesn't refuse it.
   v_window_end := private.check_in_window_end(v_contract.working_days, v_contract.hours_end, p_device_at);
+  if v_contract.status <> 'active' then
+    v_window_end := least(v_window_end, v_contract.ended_at);
+  end if;
   v_over := v_window_end <= v_now;
   if not v_over then
     select i.* into v_open from public.check_ins i where i.contract_id = v_contract.id and i.out_kind is null;
@@ -728,6 +739,11 @@ begin
   if private.rule_test_location(p_mocked) then
     v_flags := array_append(v_flags, 'test_location');
     v_holds := array_append(v_holds, 'test_location');
+  end if;
+
+  if v_contract.status <> 'active' then
+    v_flags := array_append(v_flags, 'after_contract_end');
+    v_holds := array_append(v_holds, 'after_contract_end');
   end if;
 
   -- Times.
@@ -1048,10 +1064,11 @@ $$;
 drop function private.lenient_week_on(date);
 drop function private.lenient_week_start();
 
--- 17. site_pin_review(): where the crew's recent check-ins cluster, other than the site lead's own
--- (the owner's answer of 24 Nov 2026): the median point of up to 50 of their check-ins in the last
--- 14 days, and the pin's distance from it, so a pin placed away from the site shows before the map
--- exists. Shown once there are 3 such check-ins.
+-- 17. site_pin_review(): where the crew's recent check-ins cluster, other than those of whoever
+-- proposed the pin (the owner's answer of 24 Nov 2026): the median point of their check-ins in the
+-- last 14 days that count (none held, kept flagged or rejected), with how many there were and by how
+-- many people, and the pin's distance from it, so a pin placed away from the site shows before the
+-- map exists. Shown once there are 3 such check-ins.
 create or replace function public.site_pin_review(p_project_id uuid)
 returns jsonb
 language plpgsql
@@ -1101,15 +1118,13 @@ begin
           percentile_cont(0.5) within group (order by extensions.st_y(x.point::extensions.geometry))
         ), 4326)::extensions.geography)::numeric),
         'check_ins', count(*),
-        'people', count(distinct x.contract_id)
+        'people', count(distinct x.worker_id)
       ) end
       from (
-        select i.point, i.contract_id from public.check_ins i
+        select i.point, i.worker_id from public.check_ins i
         where i.project_id = v_project.id and i.point is not null and v_project.site_point is not null
-          and i.contract_id is distinct from v_project.site_lead_contract_id
-          and i.review_status <> 'rejected' and i.device_at >= private.app_now() - interval '14 days'
-        order by i.device_at desc
-        limit 50
+          and i.worker_id is distinct from v_change.proposed_by
+          and i.review_status in ('none', 'accepted') and i.device_at >= private.app_now() - interval '14 days'
       ) x
     ),
     'ghanapost_gps', v_project.ghanapost_gps,
@@ -1121,5 +1136,60 @@ begin
         and s.new_point is null and s.proposed_by is not null and s.rejected_by is null
     )
   );
+end;
+$$;
+
+-- 18. end_contract(): the contract's open check-in stops at its end, and its photo window with it, so
+-- no hours or photos run on after the contract (the owner's answer of 24 Nov 2026 takes captures
+-- made before the end). A check-out made earlier, still on the phone, still moves it earlier.
+create or replace function public.end_contract(p_id uuid, p_outcome public.contract_status, p_reason text)
+returns public.contracts
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_contract public.contracts;
+begin
+  if not private.auth_is_admin() then
+    perform private.wfp_refuse('admin_required', 403);
+  end if;
+  if p_outcome is null or p_outcome not in ('completed', 'terminated') then
+    perform private.wfp_refuse('contract_outcome_invalid', 400);
+  end if;
+  if p_reason is null or btrim(p_reason) = '' or char_length(btrim(p_reason)) > 500 then
+    perform private.wfp_refuse('reason_required', 400);
+  end if;
+  select c.* into v_contract from public.contracts c where c.id = p_id;
+  if not found then
+    perform private.wfp_refuse('contract_missing', 404);
+  end if;
+  perform 1 from public.projects p where p.id = v_contract.project_id for update;
+  select c.* into v_contract from public.contracts c where c.id = p_id for update;
+  if v_contract.status in ('completed', 'terminated') then
+    return v_contract;
+  end if;
+  if v_contract.status <> 'active' then
+    perform private.wfp_refuse('contract_not_live', 409, jsonb_build_object('status', v_contract.status));
+  end if;
+  update public.contracts
+     set status = p_outcome, ended_at = private.app_now(), end_reason = btrim(p_reason)
+   where id = v_contract.id
+  returning * into v_contract;
+  update public.check_ins i
+     set out_kind = private.auto_check_out_kind(v_contract.working_days, v_contract.hours_end, i.device_at),
+         out_device_at = least(i.photo_window_ends_at, greatest(i.device_at, v_contract.ended_at)),
+         out_received_at = v_contract.ended_at,
+         photo_window_ends_at = least(i.photo_window_ends_at, greatest(i.device_at, v_contract.ended_at))
+   where i.contract_id = v_contract.id and i.out_kind is null;
+  insert into public.contract_events (contract_id, event, actor_id, payload)
+  values (v_contract.id, 'ended', auth.uid(), jsonb_build_object('outcome', p_outcome));
+  perform private.notify(v_contract.worker_id, 'contract.ended', 'contract.ended:' || v_contract.id,
+    jsonb_build_object('contract_id', v_contract.id, 'project_id', v_contract.project_id));
+  if exists (select from public.projects p where p.id = v_contract.project_id and p.site_lead_contract_id = v_contract.id) then
+    update public.projects set site_lead_contract_id = null where id = v_contract.project_id;
+    perform private.audit('site_lead_cleared', 'projects', v_contract.project_id::text, '{site_lead_contract_id}', 'The contract ended.');
+  end if;
+  return v_contract;
 end;
 $$;

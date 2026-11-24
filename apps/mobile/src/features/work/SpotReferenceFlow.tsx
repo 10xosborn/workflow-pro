@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet } from 'react-native';
 
 import { failureKey } from '@/features/account/failures';
+import { photoFileMissing } from '@/features/outbox/outbox';
 import { useOutbox } from '@/features/outbox/OutboxProvider';
 import { goBack } from '@/lib/back';
 import { useOnline } from '@/lib/use-online';
@@ -43,7 +44,7 @@ export function SpotReferenceFlow({ contractId, spotId }: { contractId: string; 
   const [nameError, setNameError] = useState<string>();
   const [notice, setNotice] = useState<string>();
 
-  const seen = overview.data ? onPhone(overview.data, outbox.waiting, Date.now(), outbox.anchor) : undefined;
+  const seen = overview.data ? onPhone(overview.data, outbox.waiting, Date.now(), { anchor: outbox.anchor, readAt: overview.dataUpdatedAt }) : undefined;
   const lead = seen?.site_lead ?? null;
   const existing = spotId === undefined ? undefined : lead?.spots.find((spot) => spot.spot_id === spotId);
   let block: CameraBlock | undefined;
@@ -84,7 +85,7 @@ export function SpotReferenceFlow({ contractId, spotId }: { contractId: string; 
       if (spotId === undefined) await command('propose_photo_spot', { p_id: newSpotId, p_project_id: seen.contract.project_id, p_name: name.trim() });
       const result = await outbox.sendReferencePhoto(referenceArgs({ ...shot, spotId: target, ...shot.photo }), shot.photo.uri);
       if (!result.ok) {
-        setNotice(t(result.retry ? 'failure.needsSignal' : failureKey({ code: result.code })));
+        setNotice(t(result.retry ? 'failure.needsSignal' : result.code === photoFileMissing ? 'camera.fileMissing' : failureKey({ code: result.code })));
         return;
       }
       camera.kept();

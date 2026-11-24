@@ -134,6 +134,7 @@ export default async function ReviewPage() {
                       <DecisionForm
                         action={decideReviewItem}
                         fields={{ itemId: item.id, version: String(item.version) }}
+                        queueKey={`item-${item.id}`}
                         idPrefix={`item-${item.id}`}
                         submitLabel={messages.review.send}
                       />
@@ -143,6 +144,7 @@ export default async function ReviewPage() {
                     <DecisionForm
                       action={decideReviewStretch}
                       fields={{ items: JSON.stringify(stretchPayload(stretch)) }}
+                      queueKey={`stretch-${stretch.items.map((item) => item.id).join(",")}`}
                       idPrefix={`stretch-${stretch.key}`}
                       submitLabel={messages.review.decideStretch(stretch.items.length)}
                     />

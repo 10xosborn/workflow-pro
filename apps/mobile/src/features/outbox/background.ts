@@ -22,6 +22,10 @@ export async function runInBackground(deps: BackgroundDeps, now: number): Promis
   const userId = await deps.signedInUser();
   if (userId === null) return { sent: 0 };
   const store = await deps.openStore();
-  const report = await runOutbox(store, outboxTransport(deps.client(), deps.clock, deps.readFile), userId, now, { photos: false });
+  const report = await runOutbox(store, outboxTransport(deps.client(), deps.clock, deps.readFile), userId, now, {
+    photos: false,
+    // Stops at its next step if the account signs out meanwhile.
+    stillValid: async () => (await deps.signedInUser().catch(() => null)) === userId,
+  });
   return { sent: report.sent };
 }

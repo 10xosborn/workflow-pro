@@ -69,6 +69,7 @@ export const messages = {
       future: "Stamped after it arrived",
       online_mismatch: "Sent at once, with a time far from the server's",
       clock_changed_offline: "The clock changed between taking and sending it",
+      after_contract_end: "Sent after the contract ended: only the phone's clock says it was made before",
     } as Record<string, string>,
     // Marks shown without holding anything (section 9.2).
     marks: {

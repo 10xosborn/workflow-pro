@@ -1,15 +1,35 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { useSyncExternalStore, type FormEvent } from "react";
 
 import type { ReviewState } from "@/app/review/actions";
+import { decisionQueue } from "@/lib/decision-queue";
 import { messages } from "@/lib/messages";
 import { undoWindowMs } from "@/lib/review";
 
+type Action = (state: ReviewState, form: FormData) => Promise<ReviewState>;
+
+// One queue for as long as the panel is open in the browser: forms come and go as the queue
+// refreshes after each decision, and the decisions they made keep counting down here.
+const decisions = decisionQueue<{ action: Action; form: FormData }, ReviewState>({
+  send: ({ action, form }) => action(undefined, form),
+  failed: () => ({ error: messages.project.failed }),
+  undoMs: undoWindowMs,
+});
+
+// Closing or reloading the tab would drop a decision still waiting out its undo: the browser asks first.
+if (typeof window !== "undefined") {
+  window.addEventListener("beforeunload", (event) => {
+    if (decisions.waiting()) event.preventDefault();
+  });
+}
+
 export type DecisionFormProps = {
-  action: (state: ReviewState, form: FormData) => Promise<ReviewState>;
+  action: Action;
   /** Hidden fields the action reads: the item and its version, or the stretch's items. */
   fields: Record<string, string>;
+  /** Names the decision in the panel's queue: the item, or the stretch by its items. */
+  queueKey: string;
   /** Keeps each form's field ids apart on the page. */
   idPrefix: string;
   submitLabel: string;
@@ -18,56 +38,20 @@ export type DecisionFormProps = {
 /**
  * A decision on one item or a stretch (section 5.9): the decision, a reason from the templates or
  * the admin's own, then 10 seconds with Undo before it's sent, so nothing reaches the worker until
- * the undo has passed. Each send has its own command id.
+ * the undo has passed. Each send has its own command id. The countdown and the answer live in the
+ * panel's queue, so a form that mounts again shows its own.
  */
-export function DecisionForm({ action, fields, idPrefix, submitLabel }: DecisionFormProps) {
-  const [state, dispatch, pending] = useActionState(action, undefined);
-  const [waiting, setWaiting] = useState<{ decision: string; left: number } | null>(null);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  // The decision waiting out its undo, kept so that it's sent, not lost, if the form goes first.
-  const queued = useRef<FormData | null>(null);
-  const send = useRef(action);
-  send.current = action;
-
-  // Another decision on the page refreshes the queue, and a stretch that changes shape mounts its
-  // forms again: a decision still waiting out its undo is sent then, rather than dropped unseen.
-  useEffect(
-    () => () => {
-      if (timer.current) clearInterval(timer.current);
-      const form = queued.current;
-      queued.current = null;
-      if (form) void send.current(undefined, form);
-    },
-    [],
-  );
+export function DecisionForm({ action, fields, queueKey, idPrefix, submitLabel }: DecisionFormProps) {
+  useSyncExternalStore(decisions.subscribe, decisions.version, decisions.version);
+  const waiting = decisions.countdown(queueKey);
+  const pending = decisions.sending(queueKey);
+  const state = decisions.result(queueKey);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     form.set("commandId", crypto.randomUUID());
-    const decision = String(form.get("decision") ?? "");
-    const deadline = Date.now() + undoWindowMs;
-    queued.current = form;
-    setWaiting({ decision, left: Math.ceil(undoWindowMs / 1000) });
-    timer.current = setInterval(() => {
-      const left = Math.ceil((deadline - Date.now()) / 1000);
-      if (left > 0) {
-        setWaiting((current) => (current ? { ...current, left } : current));
-        return;
-      }
-      if (timer.current) clearInterval(timer.current);
-      timer.current = null;
-      queued.current = null;
-      setWaiting(null);
-      startTransition(() => dispatch(form));
-    }, 250);
-  }
-
-  function undo() {
-    if (timer.current) clearInterval(timer.current);
-    timer.current = null;
-    queued.current = null;
-    setWaiting(null);
+    decisions.queue(queueKey, { action, form }, String(form.get("decision") ?? ""));
   }
 
   const busy = waiting !== null || pending;
@@ -110,7 +94,7 @@ export function DecisionForm({ action, fields, idPrefix, submitLabel }: Decision
       {waiting ? (
         <p role="status" className="undo">
           <span>{messages.review.sendingIn[waiting.decision]?.(waiting.left)}</span>
-          <button type="button" className="secondary" onClick={undo}>
+          <button type="button" className="secondary" onClick={() => decisions.undo(queueKey)}>
             {messages.review.undo}
           </button>
         </p>

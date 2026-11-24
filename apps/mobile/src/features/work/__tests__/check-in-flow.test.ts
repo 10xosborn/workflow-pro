@@ -157,4 +157,28 @@ describe('the readings worth keeping (the review of 24 Nov 2026)', () => {
     const only = reading(Date.parse('2026-11-23T05:00:00Z'), 3);
     expect(freshReadings([only])).toEqual({ readings: [only], best: only });
   });
+
+  // The second review of 24 Nov 2026.
+  it('keeps fixes timed by two clocks five minutes apart, each keeping the others of its clock', () => {
+    const at = Date.parse('2026-11-23T07:12:00Z');
+    const arrived = [reading(at - 300_000, 8), reading(at, 9), reading(at - 299_000, 7), reading(at + 1_000, 10), reading(at - 298_000, 11)];
+    expect(freshReadings(arrived).readings).toEqual(arrived);
+    expect(freshReadings(arrived).best?.accuracy).toBe(7);
+  });
+
+  it('lets a fix stamped in the future push none of the others out', () => {
+    const at = Date.parse('2026-11-23T07:12:00Z');
+    const first = reading(at, 9);
+    const ahead = reading(at + 3_600_000, 12);
+    const next = reading(at + 2_000, 6);
+    expect(freshReadings([first, ahead, next]).readings).toEqual([first, ahead, next]);
+  });
+
+  it('drops the kept fix that arrived first even when a later one came in out of order', () => {
+    const at = Date.parse('2026-11-23T07:12:00Z');
+    const live = reading(at, 9);
+    const kept = reading(at - 600_000, 3);
+    const after = reading(at + 1_000, 8);
+    expect(freshReadings([live, kept, after]).readings).toEqual([live, after]);
+  });
 });

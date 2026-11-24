@@ -35,7 +35,7 @@ export function PinCaptureFlow({ contractId }: { contractId: string }) {
   // One id per try, so a resend after a lost answer replays instead of proposing twice.
   const [tryId, setTryId] = useState(() => Crypto.randomUUID());
 
-  const seen = overview.data ? onPhone(overview.data, outbox.waiting, Date.now(), outbox.anchor) : undefined;
+  const seen = overview.data ? onPhone(overview.data, outbox.waiting, Date.now(), { anchor: outbox.anchor, readAt: overview.dataUpdatedAt }) : undefined;
   const lead = seen?.site_lead ?? null;
   let block: PinBlock | undefined;
   if (seen !== undefined) {

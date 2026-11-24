@@ -4,7 +4,7 @@
 // gives the real ones.
 import type { AppSupabaseClient } from '@/lib/supabase';
 
-import { sendResultOf, type SendResult, type Transport } from './outbox';
+import { photoFileMissing, sendResultOf, type SendResult, type Transport } from './outbox';
 
 export type RpcAnswer = { data: unknown; error: { code?: string | null } | null };
 /** Storage's answer: `statusCode` 409 for a file already there, 403 for an upload its rules refuse. */
@@ -50,8 +50,8 @@ export function outboxTransport(client: OutboxClient, clock: PhoneClock, readFil
       try {
         body = await readFile(file);
       } catch {
-        // The photo's file is no longer on the phone: nothing can send it.
-        return { ok: false, retry: false, code: 'photo_missing' };
+        // The photo's file is no longer on the phone: nothing can send it, so it isn't tried again.
+        return { ok: false, retry: false, code: photoFileMissing };
       }
       try {
         const { error } = await client.upload('site-photos', path, body, 'image/jpeg');

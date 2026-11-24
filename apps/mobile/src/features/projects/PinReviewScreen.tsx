@@ -101,7 +101,11 @@ export function PinReviewScreen({ view, offline = false, onBack, onConfirm, onRe
                     label={t('pinReview.fromCrew')}
                     value={
                       pin.crew_cluster
-                        ? t('pinReview.fromCrewValue', { distance: distance(t, pin.crew_cluster.distance_m), count: pin.crew_cluster.check_ins })
+                        ? t('pinReview.fromCrewValue', {
+                            distance: distance(t, pin.crew_cluster.distance_m),
+                            count: pin.crew_cluster.check_ins,
+                            people: t('pinReview.crewPeople', { count: pin.crew_cluster.people }),
+                          })
                         : t('pinReview.fromCrewNone')
                     }
                     separated

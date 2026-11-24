@@ -16,15 +16,18 @@ export type Reading = LatLng & { accuracy: number; mocked: boolean | null; at: n
 export const fixWindowMs = 30_000;
 
 // A fix the phone kept from earlier, its last known place, can arrive first, and it may be its most
-// accurate. Once a newer one comes, any more than this much older than the newest goes. The fixes
+// accurate. It goes once every reading that arrived after it is more than this much newer. The fixes
 // are compared with each other, on the location's own clock, so a phone whose clock is wrong (which
-// the check-in already deals with) still keeps its readings.
+// the check-in already deals with) still keeps its readings; and since one source's fixes keep each
+// other, fixes timed by two clocks, or one stamped in the future, push none of the others out.
 export const staleFixMs = 60_000;
 
-/** The readings worth keeping, and the most accurate of them. */
+/** The readings worth keeping, in the order they arrived, and the most accurate of them. */
 export function freshReadings(readings: readonly Reading[]): { readings: Reading[]; best: Reading | null } {
-  const newest = readings.reduce((latest, reading) => Math.max(latest, reading.at), Number.NEGATIVE_INFINITY);
-  const kept = readings.filter((reading) => reading.at >= newest - staleFixMs);
+  const kept = readings.filter((reading, index) => {
+    const later = readings.slice(index + 1);
+    return later.length === 0 || !later.every((next) => next.at - reading.at > staleFixMs);
+  });
   const best = kept.reduce<Reading | null>((chosen, reading) => (chosen === null || reading.accuracy < chosen.accuracy ? reading : chosen), null);
   return { readings: kept, best };
 }

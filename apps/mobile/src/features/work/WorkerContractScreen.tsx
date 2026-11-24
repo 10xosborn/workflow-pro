@@ -306,7 +306,8 @@ function SiteLeadSection({ siteLead, onPlacePin, onProposeSpot, onNewReference }
 }
 
 function spotLine(t: TFunction, spot: SiteLead['spots'][number]): string {
-  if (spot.status === 'proposed') return t('siteLead.spot.proposed');
+  // The client approves a proposed spot by its photo, so one whose photo never arrived waits for it.
+  if (spot.status === 'proposed') return spot.referenceWaiting ? t('siteLead.spot.proposed') : t('siteLead.spot.photoMissing');
   if (spot.status === 'rejected') return spot.reason ? t('siteLead.spot.rejectedBecause', { reason: spot.reason }) : t('siteLead.spot.rejected');
   if (spot.referenceWaiting) return t('siteLead.spot.referenceWaiting');
   if (spot.referenceRejectedReason) return t('siteLead.spot.referenceRejected', { reason: spot.referenceRejectedReason });

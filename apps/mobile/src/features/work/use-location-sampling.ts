@@ -20,6 +20,8 @@ export function useLocationSampling(enabled: boolean, windowMs: number = fixWind
     let tick: ReturnType<typeof setInterval> | null = null;
     let best: Reading | null = null;
     let readings: Reading[] = [];
+    // Every reading as it arrived: which are worth keeping is decided again from all of them each time.
+    const arrived: Reading[] = [];
     const stop = () => {
       subscription?.remove();
       subscription = null;
@@ -54,8 +56,8 @@ export function useLocationSampling(enabled: boolean, windowMs: number = fixWind
         subscription = await Location.watchPositionAsync({ accuracy: Location.Accuracy.Highest, timeInterval: 1000, distanceInterval: 0 }, (location) => {
           const accuracy = location.coords.accuracy;
           if (accuracy === null || accuracy === undefined) return;
-          const reading = { lat: location.coords.latitude, lng: location.coords.longitude, accuracy, mocked: location.mocked ?? null, at: location.timestamp };
-          ({ readings, best } = freshReadings([...readings, reading]));
+          arrived.push({ lat: location.coords.latitude, lng: location.coords.longitude, accuracy, mocked: location.mocked ?? null, at: location.timestamp });
+          ({ readings, best } = freshReadings(arrived));
           setSampling({ phase: 'sampling', best, readings, elapsedMs: Date.now() - started });
         });
         if (!live) stop();

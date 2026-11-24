@@ -67,6 +67,10 @@ export type Outbox = {
 const OutboxContext = createContext<Outbox | null>(null);
 
 const longestWaitMs = 15 * 60 * 1000;
+/** How soon to look again when the session isn't this account's, as while it's being refreshed. */
+export const sessionWaitMs = 30_000;
+/** A connection coming back ignores the waits between tries at most this often. */
+const freshEveryMs = 60_000;
 
 export function OutboxProvider({ userId, deps: given, children }: { userId: string; deps?: OutboxDeps; children: ReactNode }) {
   const deps = useMemo(() => given ?? phoneDeps(), [given]);
@@ -76,15 +80,22 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
   const [store, setStore] = useState<OutboxStore | null>(null);
   const [commands, setCommands] = useState<QueuedCommand[]>([]);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
-  const running = useRef(false);
+  // The pass under way, which forget() waits for.
+  const running = useRef<Promise<void> | null>(null);
+  // Asked for while a pass ran: another pass, and whether the connection came back meanwhile.
   const again = useRef(false);
+  const againFresh = useRef(false);
+  const lastFresh = useRef(Number.NEGATIVE_INFINITY);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Signed out (unmounted), a pass still running sends nothing more and schedules nothing.
+  // Signed out (unmounted), or removing the account's commands, a pass sends nothing more and
+  // schedules nothing.
   const mounted = useRef(true);
+  const forgetting = useRef(false);
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
+      if (timer.current) clearTimeout(timer.current);
     };
   }, []);
 
@@ -95,37 +106,73 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
     return held;
   }, [deps]);
 
-  const run = useCallback(async (retryNow = false) => {
-    if (store === null || !mounted.current) return;
-    if (running.current) {
-      again.current = true;
-      return;
-    }
-    running.current = true;
-    try {
-      let fresh = retryNow;
-      do {
-        again.current = false;
-        if (!mounted.current) return;
-        if (deps.sessionUserId && (await deps.sessionUserId()) !== userId) return;
-        const report = await runOutbox(store, outboxTransport(deps.client(), deps.clock, deps.readFile), userId, Date.now(), {
-          deleteFile: deps.deleteFile,
-          retryNow: fresh,
-        });
-        fresh = false;
-        if (report.sent > 0) await queryClient.invalidateQueries({ queryKey: ['contract-overview'] });
-      } while (again.current);
-      if (!mounted.current) return;
-      const saved = await store.all();
-      setCommands(saved);
-      // Wake for the next retry that's due, at most 15 minutes off.
-      const next = waitingFor(saved, userId).reduce((soonest, command) => Math.min(soonest, command.nextAttemptAt), Number.POSITIVE_INFINITY);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = Number.isFinite(next) ? setTimeout(() => void run(), Math.min(Math.max(next - Date.now(), 1000), longestWaitMs)) : null;
-    } finally {
-      running.current = false;
-    }
-  }, [store, deps, userId, queryClient]);
+  const run = useCallback(
+    async (retryNow = false) => {
+      if (store === null || !mounted.current || forgetting.current) return;
+      if (running.current !== null) {
+        again.current = true;
+        if (retryNow) againFresh.current = true;
+        return;
+      }
+      const wakeIn = (ms: number) => {
+        if (timer.current) clearTimeout(timer.current);
+        timer.current = setTimeout(() => void run(), ms);
+      };
+      const sameSession = async () => {
+        if (deps.sessionUserId === undefined) return true;
+        try {
+          return (await deps.sessionUserId()) === userId;
+        } catch {
+          return false;
+        }
+      };
+      // Asked before each call and each change, so a pass stops at its next step once it may not go on.
+      const stillValid = async () => mounted.current && !forgetting.current && (await sameSession());
+
+      const pass = (async () => {
+        let fresh = retryNow;
+        do {
+          again.current = false;
+          againFresh.current = false;
+          if (!(await stillValid())) {
+            // Not this account's session, as while it's refreshed: look again soon, while still signed in here.
+            if (mounted.current && !forgetting.current) wakeIn(sessionWaitMs);
+            return;
+          }
+          // A connection that keeps dropping ignores the waits at most once a minute.
+          const ignoreWaits = fresh && Date.now() - lastFresh.current >= freshEveryMs;
+          if (ignoreWaits) lastFresh.current = Date.now();
+          const report = await runOutbox(store, outboxTransport(deps.client(), deps.clock, deps.readFile), userId, Date.now(), {
+            deleteFile: deps.deleteFile,
+            retryNow: ignoreWaits,
+            stillValid,
+          });
+          if (report.sent > 0) await queryClient.invalidateQueries({ queryKey: ['contract-overview'] });
+          fresh = againFresh.current;
+        } while (again.current);
+        if (!mounted.current || forgetting.current) return;
+        const saved = await store.all();
+        setCommands(saved);
+        // Wake for the next retry that's due, at most 15 minutes off.
+        const next = waitingFor(saved, userId).reduce((soonest, command) => Math.min(soonest, command.nextAttemptAt), Number.POSITIVE_INFINITY);
+        if (Number.isFinite(next)) wakeIn(Math.min(Math.max(next - Date.now(), 1000), longestWaitMs));
+        else if (timer.current) {
+          clearTimeout(timer.current);
+          timer.current = null;
+        }
+      })();
+      running.current = pass;
+      try {
+        await pass;
+      } catch {
+        // The phone's store failed: try again in a minute rather than sleep until the next save.
+        if (mounted.current && !forgetting.current) wakeIn(freshEveryMs);
+      } finally {
+        running.current = null;
+      }
+    },
+    [store, deps, userId, queryClient],
+  );
 
   useEffect(() => {
     let live = true;
@@ -157,10 +204,7 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void refreshAnchor().then(() => run());
     });
-    return () => {
-      subscription.remove();
-      if (timer.current) clearTimeout(timer.current);
-    };
+    return () => subscription.remove();
   }, [refreshAnchor, run]);
 
   const value = useMemo<Outbox>(
@@ -195,6 +239,10 @@ export function OutboxProvider({ userId, deps: given, children }: { userId: stri
       },
       forget: async () => {
         if (store === null) return;
+        forgetting.current = true;
+        if (timer.current) clearTimeout(timer.current);
+        // A pass under way stops at its next step: wait for it, so it puts nothing back.
+        await running.current?.catch(() => {});
         for (const command of (await store.all()).filter((saved) => saved.userId === userId)) {
           if (command.file !== undefined) await deps.deleteFile(command.file).catch(() => {});
           await store.remove(command.id);

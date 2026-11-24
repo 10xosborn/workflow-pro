@@ -70,7 +70,7 @@ export function CheckInFlow({ userId, contractId }: { userId: string; contractId
   const [saved, setSaved] = useState<Saved | null>(null);
   const [notice, setNotice] = useState<string>();
 
-  const seen = overview.data ? onPhone(overview.data, outbox.waiting, Date.now(), outbox.anchor) : undefined;
+  const seen = overview.data ? onPhone(overview.data, outbox.waiting, Date.now(), { anchor: outbox.anchor, readAt: overview.dataUpdatedAt }) : undefined;
   const blocked = seen ? blockedOutcome(seen) : undefined;
   const step = seen
     ? wayInStep({
@@ -156,6 +156,7 @@ export function CheckInFlow({ userId, contractId }: { userId: string; contractId
       await outbox.save({
         id,
         kind: 'check_in',
+        contractId,
         createdAt: capturedAt.getTime(),
         args: checkInArgs({ id, contractId, reading: best, capturedAt, uptimeMs, anchor, deviceModel: Device.modelName ?? null }),
         needs: null,

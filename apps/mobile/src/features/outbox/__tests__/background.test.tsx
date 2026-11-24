@@ -15,6 +15,7 @@ const command = (id: string, kind: NewCommand['kind'], userId = 'worker-1', need
   id,
   userId,
   kind,
+  contractId: 'contract-1',
   createdAt: start,
   args: { p_id: id, p_command_id: id },
   needs,

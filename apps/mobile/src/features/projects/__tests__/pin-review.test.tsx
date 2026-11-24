@@ -62,10 +62,15 @@ describe('the pin as the client checks it', () => {
   it('says how far the pin is from where the rest of the crew checks in, once there are 3 such check-ins', async () => {
     const { rerender } = await render(<PinReviewScreen view={{ status: 'ready', projectName: 'House at Kasoa', pin: pin(), working: null }} onBack={() => {}} />);
     expect(screen.getByText('From where the rest of the crew checks in')).toBeOnTheScreen();
-    expect(screen.getByText('38 m, by 12 check-ins in the last 14 days')).toBeOnTheScreen();
+    expect(screen.getByText('38 m, by 12 check-ins from 3 people in the last 14 days')).toBeOnTheScreen();
+
+    await rerender(
+      <PinReviewScreen view={{ status: 'ready', projectName: 'House at Kasoa', pin: pin({ crew_cluster: { distance_m: 9, check_ins: 3, people: 1 } }), working: null }} onBack={() => {}} />,
+    );
+    expect(screen.getByText('9 m, by 3 check-ins from 1 person in the last 14 days')).toBeOnTheScreen();
 
     await rerender(<PinReviewScreen view={{ status: 'ready', projectName: 'House at Kasoa', pin: pin({ crew_cluster: null }), working: null }} onBack={() => {}} />);
-    expect(screen.getByText('Shown once the rest of the crew has checked in 3 times')).toBeOnTheScreen();
+    expect(screen.getByText('Not enough check-ins by the rest of the crew to compare with yet')).toBeOnTheScreen();
   });
 
   it('rejecting needs a reason the site lead will see', async () => {

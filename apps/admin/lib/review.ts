@@ -33,7 +33,10 @@ export type QueueItem = {
 };
 
 export type Stretch = {
-  /** The first item's id, which keys the stretch on the page. */
+  /**
+   * The latest item's id, which keys the stretch on the page: deciding its items from the top, as
+   * the page lists them, leaves the key alone, so the forms below keep what's typed in them.
+   */
   key: string;
   contractId: string;
   workerName: string | null;
@@ -75,6 +78,7 @@ export function stretchesOf(items: readonly QueueItem[]): Stretch[] {
         stretches.push(current);
       }
       current.items.push(item);
+      current.key = item.id;
       last = receivedAt(item);
     }
   }
