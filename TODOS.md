@@ -242,6 +242,62 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P2
 **Depends on:** slice 1.4 (team invites)
 
+### R1: capture evidence the server can trust (P3 review, finding 14)
+**What:** Clock anchors the server signs (an HMAC of the user and the time `server_time()` gives, checked with each capture), and Play Integrity, with App Attest on iOS, before the first real user.
+**Why:** Every location and time fact comes from the phone. A worker who calls `record_check_in` directly, with the pin's coordinates and a made-up anchor, passes every rule.
+**Context:** The adversarial review of P3 (24 Nov 2026). The worker's overview gives the pin's exact coordinates, for the check-in drawing. `/cso` weighs this with P3's other trust boundaries.
+**Effort:** M
+**Priority:** P1
+**Depends on:** the app ID (now set) for Play Integrity; `/cso`
+
+### R2: a project with no area has no location check before its pin (P3 review, finding 19)
+**What:** Require an area when a project is made, or hold every check-in before the pin when a project has none.
+**Why:** `record_check_in` skips the distance rule when `approx_point` is null, and `create_project` takes the area as optional.
+**Context:** The app's project form asks for an area, so only a direct API call leaves it out.
+**Effort:** S
+**Priority:** P2
+**Depends on:** nothing
+
+### R3: a Storage 403 from an expired sign-in (P3 review, finding 24)
+**What:** Tell a 403 caused by an expired token (refresh the session, then retry) from one caused by the 14-day clean-up (begin the photo again).
+**Why:** Since the review, `photo_missing` begins a photo again with the same id, so a token 403 now loops with backoff for up to 14 days instead of refreshing first.
+**Context:** `features/outbox/transport.ts` maps every 403 to `photo_missing`.
+**Effort:** S
+**Priority:** P2
+**Depends on:** nothing
+
+### R4: check-ins before the working hours aren't marked (P3 review, finding 25)
+**What:** Mark a check-in before `hours_start` "Outside working hours", as one after `hours_end` is.
+**Why:** `private.working_hours_end()` looks at the end of the day only; SR-25 marks both sides.
+**Context:** A crew that starts early would be marked every day, so the owner's view on early starts comes first.
+**Effort:** S
+**Priority:** P2
+**Depends on:** the owner's view on early starts
+
+### R5: an employer on their own crew reads their capture flags (P3 review, finding 26)
+**What:** Hide a capture's flags from a viewer who is also its worker.
+**Why:** `capture_flags_select` lets any member of the client's organisation read the project's flags, and ENG-2 keeps them from workers.
+**Context:** Rare: it needs one person in both roles on one project.
+**Effort:** S
+**Priority:** P3
+**Depends on:** nothing
+
+### R6: a photo over 1 MB can't be sent (P3 review, finding 27)
+**What:** Re-encode at a lower quality until the file is under 1 MiB, before it's saved.
+**Why:** `begin_photo` refuses more than 1,048,576 bytes as `capture_invalid`, a final refusal.
+**Context:** A 1600 px JPEG at quality 0.6 is usually 200 to 400 KB; measure on the reference phones once there's a development build.
+**Effort:** S
+**Priority:** P3
+**Depends on:** a development build
+
+### R7: the admin's review email under-counts (P3 review, finding 28)
+**What:** Count the items that open after a window's email has gone in the next window's email.
+**Why:** The email's upsert only updates while the email is still pending.
+**Context:** `20261121090900_site_record_notices.sql`. The queue itself shows every item; only the email's count is short.
+**Effort:** S
+**Priority:** P3
+**Depends on:** nothing
+
 ## Completed
 
 ### The area line repeats a town named like its district
