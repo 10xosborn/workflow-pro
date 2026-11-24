@@ -108,7 +108,7 @@ From PLAN.md section 16 (the pilot track's P1, taken from slice 1.1). This sheet
 
 ## What only the owner can do
 
-- **An Arkesel account and its API key**, and the SMS sender ID registered with the networks. The sender ID is at most 11 characters; it's "KRAFTS" for now (the owner, 24 Nov 2026), registered in Arkesel before real texts go out.
+- **An Arkesel account and its API key**, and the SMS sender ID registered with the networks. The sender ID is at most 11 characters; it's "KRAFT" for now (the owner, 24 Nov 2026), registered in Arkesel before real texts go out.
 - **Turning on the Send SMS hook in the hosted dev project.** In the dashboard (Authentication, Hooks), point Send SMS at the `send-sms` function. Supabase then shows the hook secret. Put these in the project's Edge Function secrets: `SEND_SMS_HOOK_SECRETS` (that secret), `ARKESEL_API_KEY`, `SMS_SENDER_ID`, and `ARKESEL_SANDBOX` set to `true` until real texts should go out. None of these goes in a file, the repo, GitHub or the app.
 - **A Resend account for email.** Its sending domain waits for the domain purchase; until then, dev uses Supabase's built-in email.
 - **Push credentials (Firebase).** They wait for the app ID.
