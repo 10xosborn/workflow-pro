@@ -1,4 +1,4 @@
-import type { SpotDay, SpotSeries, SpotSeriesView } from '@/features/projects/spot-series';
+import type { SpotDay, SpotDayPhoto, SpotSeries, SpotSeriesView } from '@/features/projects/spot-series';
 
 import { clientProjectStates } from './client-project';
 import type { SampleSpot } from '../SampleSitePhoto';
@@ -18,32 +18,37 @@ const timeline: DemoDay[] = [
   { date: '2026-10-26' },
   { date: '2026-10-27', courses: 6, by: 'Kofi' },
   { date: '2026-10-28', courses: 7, by: 'Yaw' },
-  { date: '2026-10-29', held: true },
+  { date: '2026-10-29', courses: 8, by: 'Kofi', held: true },
   { date: '2026-10-30', courses: 9, by: 'Kofi' },
 ];
 
 const spots = Object.fromEntries(project.photos.map((photo, index) => [photo.spotId, { name: photo.spotName, position: index + 1 }]));
 
-function daysOf(): SpotDay[] {
+function photoOf(entry: DemoDay): SpotDayPhoto {
+  return {
+    takenAt: `${entry.date}T07:30:00Z`,
+    by: entry.by ?? 'Kofi',
+    checkInAt: `${entry.date}T07:12:00Z`,
+    metres: 31,
+    accuracy: 12,
+    ...(entry.late ? { late: { receivedAt: '2026-10-24T09:55:00Z' } } : {}),
+  };
+}
+
+// `keptFlagged` names a day whose photo was kept flagged in review, so it doesn't count.
+function daysOf(keptFlagged?: string): SpotDay[] {
   return timeline.map((entry): SpotDay => {
     const noon = `${entry.date}T12:00:00Z`;
-    if (entry.held) return { date: noon, kind: 'held' };
-    if (entry.courses === undefined || entry.by === undefined) return { date: noon, kind: 'none' };
-    return {
-      date: noon,
-      kind: 'photo',
-      takenAt: `${entry.date}T07:30:00Z`,
-      by: entry.by,
-      checkInAt: `${entry.date}T07:12:00Z`,
-      metres: 31,
-      accuracy: 12,
-      ...(entry.late ? { late: { receivedAt: '2026-10-24T09:55:00Z' } } : {}),
-    };
+    if (entry.courses === undefined) return { date: noon, kind: 'none' };
+    const kind = entry.held ? 'held' : entry.date === keptFlagged ? 'doesnt-count' : 'photo';
+    return { date: noon, kind, photo: photoOf(entry) };
   });
 }
 
-export function spotSeriesFor(spotId: string): SpotSeries {
+export function spotSeriesFor(spotId: string, options: { earlier?: boolean; keptFlagged?: string } = {}): SpotSeries {
   const spot = spots[spotId] ?? { name: spotId, position: 1 };
+  const days = daysOf(options.keptFlagged);
+  const first = days.find((entry) => entry.kind === 'photo');
   return {
     projectName: project.name,
     spotId,
@@ -52,13 +57,27 @@ export function spotSeriesFor(spotId: string): SpotSeries {
     spotsCount: project.photos.length,
     viewerZone: project.viewerZone,
     now: project.now,
-    days: daysOf(),
+    days,
+    first: first?.kind === 'photo' ? { date: first.date, photo: first.photo } : undefined,
+    totals: {
+      scheduled: days.length,
+      photographed: days.filter((entry) => entry.kind === 'photo').length,
+      held: days.filter((entry) => entry.kind === 'held').length,
+    },
+    earlier: options.earlier ?? false,
   };
 }
 
+const ready = (series: SpotSeries, extra: Partial<Extract<SpotSeriesView, { status: 'ready' }>> = {}): SpotSeriesView => ({ status: 'ready', series, ...extra });
+
 export const spotSeriesStates = {
-  ready: (spotId: string): SpotSeriesView => ({ status: 'ready', series: spotSeriesFor(spotId) }),
-  offline: (spotId: string): SpotSeriesView => ({ status: 'ready', series: spotSeriesFor(spotId), offlineSince: '2026-10-30T07:40:00Z' }),
+  ready: (spotId: string) => ready(spotSeriesFor(spotId)),
+  'earlier-days': (spotId: string) => ready(spotSeriesFor(spotId, { earlier: true })),
+  'earlier-loading': (spotId: string) => ready(spotSeriesFor(spotId, { earlier: true }), { earlierDays: 'loading' }),
+  'earlier-failed': (spotId: string) => ready(spotSeriesFor(spotId, { earlier: true }), { earlierDays: 'failed' }),
+  'kept-flagged': (spotId: string) => ready(spotSeriesFor(spotId, { keptFlagged: '2026-10-28' })),
+  'no-days': (spotId: string) => ready({ ...spotSeriesFor(spotId), days: [], first: undefined, totals: { scheduled: 0, photographed: 0, held: 0 } }),
+  offline: (spotId: string) => ready(spotSeriesFor(spotId), { offlineSince: '2026-10-30T07:40:00Z' }),
   loading: (spotId: string): SpotSeriesView => ({ status: 'loading', projectName: project.name, spotName: spots[spotId]?.name ?? spotId }),
   error: (spotId: string): SpotSeriesView => ({ status: 'error', projectName: project.name, spotName: spots[spotId]?.name ?? spotId }),
 } as const;

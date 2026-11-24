@@ -22,8 +22,9 @@ import { Text } from '@/components/Text';
 import { timeLine } from '@/lib/time-line';
 import { colors, spacing } from '@/theme/tokens';
 
-import type { ClientProjectView, DayRow, ItemRef, OnSitePerson, PaymentRecord, ProjectOverview, SlabState, SpotPhoto } from './client-project';
+import type { ClientProjectView, DayRow, ItemRef, OnSitePerson, PaymentRecord, ProjectOverview, SlabState } from './client-project';
 import { paymentFact } from './payment-fact';
+import { proofStrip } from './proof-strip';
 
 const day = (iso: string) => formatGhanaDay(new Date(iso));
 const time = (iso: string) => formatGhanaTime(new Date(iso));
@@ -219,7 +220,7 @@ function Photos({ project, renderPhoto, onOpenSpot }: ClientProjectScreenProps &
           <EvidencePhoto
             key={photo.spotId}
             title={photo.spotName}
-            strip={stripOf(t, photo)}
+            strip={proofStrip(t, photo)}
             image={renderPhoto(photo.spotId)}
             status={
               photo.status === 'sending'
@@ -249,18 +250,6 @@ function Photos({ project, renderPhoto, onOpenSpot }: ClientProjectScreenProps &
       ) : null}
     </Section>
   );
-}
-
-// The proof strip (section 14; DS-9) names the check-in its place comes from, with the pin as it
-// stood: confirmed, proposed, placed by hand, moved since, or none yet.
-function stripOf(t: TFunction, photo: SpotPhoto): string {
-  const base = { day: day(photo.takenAt), time: time(photo.takenAt), name: photo.by, checkIn: time(photo.checkInAt) };
-  const measured = photo.metres !== undefined && photo.accuracy !== undefined ? { metres: photo.metres, accuracy: photo.accuracy } : undefined;
-  if (photo.pin === 'none' || measured === undefined) return t('project.photos.stripNoPin', base);
-  if (photo.pinMovedOn) return t('project.photos.stripMoved', { ...base, ...measured, moved: day(`${photo.pinMovedOn}T12:00:00Z`) });
-  if (photo.pin === 'proposed') return t('project.photos.stripProposed', { ...base, ...measured });
-  if (photo.pin === 'by-hand') return t('project.photos.stripByHand', { ...base, ...measured });
-  return t('project.photos.strip', { ...base, ...measured });
 }
 
 function Waiting({ project, onReviewWeek }: { project: ProjectOverview; onReviewWeek?: (weekId: string) => void }) {

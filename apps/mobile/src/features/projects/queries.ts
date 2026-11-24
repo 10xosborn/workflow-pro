@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { crewStatus, workingDaysFrom, type ProjectValue } from '@workflow-pro/shared';
 
 import { accountKey } from '@/features/account/queries';
@@ -11,11 +11,13 @@ import type { TradeKey } from './client-project';
 import type { PlaceOption } from './project-form';
 import type { ProjectSetup } from './project-setup';
 import type { ProjectListItem } from './ProjectsScreen';
+import { fetchSpotDays, type SpotDaysPage } from './spot-series';
 
 export const projectsKey = (userId: string | null) => ['projects', userId] as const;
 export const projectKey = (id: string) => ['project', id] as const;
 export const projectOverviewKey = (id: string) => ['project-overview', id] as const;
 export const pinReviewKey = (id: string) => ['pin-review', id] as const;
+export const spotDaysKey = (spotId: string) => ['spot-days', spotId] as const;
 
 // Supabase's generated types make every function argument non-null, but these SQL commands take
 // null for an optional field left empty.
@@ -135,6 +137,17 @@ export async function fetchProjectOverview(supabase: AppSupabaseClient, id: stri
 
 export function useProjectOverview(id: string) {
   return useQuery({ queryKey: projectOverviewKey(id), queryFn: () => fetchProjectOverview(getSupabase(), id), retry: 1 });
+}
+
+/** One spot, day by day (spot_days), the latest page first; each earlier page goes on from the first day read. */
+export function useSpotDays(spotId: string) {
+  return useInfiniteQuery({
+    queryKey: spotDaysKey(spotId),
+    queryFn: ({ pageParam }) => fetchSpotDays(getSupabase(), spotId, pageParam),
+    initialPageParam: null as string | null,
+    getNextPageParam: (last: SpotDaysPage) => (last.earlier ? last.days[0]?.day : undefined),
+    retry: 1,
+  });
 }
 
 /** The site pin as the client checks it (site_pin_review). */

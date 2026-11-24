@@ -1,9 +1,10 @@
 -- One read per busy screen (supabase/migrations/20261121090500_overviews.sql; P3 build sheet, step 3;
 -- CEO-21): project_overview() for the client's project screen and contract_overview() for the
--- worker's active contract.
+-- worker's active contract; and spot_days() for one spot, day by day
+-- (20261124090000_spot_days.sql; step 7).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(26);
+select plan(38);
 
 -- As in 12_crew_test.sql: one statement as a Data API role, returning 'ok <rows>', a refusal code or
 -- a SQLSTATE.
@@ -69,6 +70,26 @@ begin
   reset role;
   return v;
 end;
+$$;
+create function pg_temp.spot_view(p_who text, p_now text, p_before date default null, p_limit integer default null) returns jsonb
+language plpgsql
+as $$
+declare
+  v jsonb;
+begin
+  perform set_config('app.now', p_now, true);
+  perform set_config('request.jwt.claims', jsonb_build_object('role', 'authenticated', 'sub', '00000000-0000-4000-8000-0000000000' || p_who, 'aal', 'aal1')::text, true);
+  set local role authenticated;
+  v := public.spot_days('95000000-0000-4000-8000-000000000001', p_before, p_limit);
+  reset role;
+  return v;
+end;
+$$;
+-- A page's days in order, with the end of the page.
+create function pg_temp.page_days(p_view jsonb) returns text
+language sql
+as $$
+  select row(array(select x.e ->> 'day' from jsonb_array_elements(p_view -> 'days') with ordinality as x (e, n) order by x.n), p_view ->> 'earlier')::text
 $$;
 create function pg_temp.contract_view(p_who text, p_now text, p_contract uuid) returns jsonb
 language plpgsql
@@ -365,6 +386,106 @@ select is(
   (select count(*) from pg_indexes where schemaname = 'public' and tablename = 'photos' and indexname = 'photos_project_date_idx'),
   1::bigint,
   'a project''s photos for one day are indexed'
+);
+
+-- 5. One spot, day by day (20261124090000_spot_days.sql). Tuesday: Kofi photographs the wall during
+-- his held check-in, sent at once. Wednesday: nobody comes. Thursday: Kwame at 09:00 and Kofi at
+-- 11:00. Friday: Kofi at 09:00, a photo later kept flagged, and at 10:00, one later rejected.
+do $$
+declare
+  v_shot record;
+begin
+  perform pg_temp.done(pg_temp.check_in('d2', '86000000-0000-4000-8000-000000000003', (select w from ct), '2026-11-26 07:05+00'));
+  perform pg_temp.done(pg_temp.check_in('d3', '87000000-0000-4000-8000-000000000003', (select x from ct), '2026-11-26 07:20+00'));
+  for v_shot in
+    select * from (values
+      ('d3', 'a7000000-0000-4000-8000-000000000002', '87000000-0000-4000-8000-000000000002', '2026-11-24 10:00+00'::timestamptz, 60200000::bigint),
+      ('d2', 'a7000000-0000-4000-8000-000000000003', '86000000-0000-4000-8000-000000000003', '2026-11-26 09:00+00', 56900000),
+      ('d3', 'a7000000-0000-4000-8000-000000000004', '87000000-0000-4000-8000-000000000003', '2026-11-26 11:00+00', 63200000)
+    ) as v (who, id, check_in, at, uptime)
+  loop
+    perform pg_temp.done(pg_temp.as_person(v_shot.who, (v_shot.at + interval '5 seconds')::text, format(
+      $q$ select * from public.begin_photo(%L, %L, '95000000-0000-4000-8000-000000000001', %L, %s, null, null, null, 180000, %L, 1600::smallint, 1200::smallint, null) $q$,
+      v_shot.id, v_shot.check_in, v_shot.at, v_shot.uptime, repeat('b', 64))));
+    perform pg_temp.stored(v_shot.id);
+    perform pg_temp.done(pg_temp.as_person(v_shot.who, (v_shot.at + interval '10 seconds')::text, format(
+      $q$ select * from public.complete_photo(%L, %s, %L) $q$, v_shot.id, v_shot.uptime + 10000, v_shot.at + interval '10 seconds')));
+  end loop;
+end
+$$;
+update public.check_ins set out_kind = 'auto_end_of_hours', out_device_at = '2026-11-26 16:00+00', out_received_at = '2026-11-26 16:02+00'
+ where id in ('86000000-0000-4000-8000-000000000003', '87000000-0000-4000-8000-000000000003');
+do $$
+declare
+  v_shot record;
+begin
+  perform pg_temp.done(pg_temp.check_in('d3', '87000000-0000-4000-8000-000000000004', (select x from ct), '2026-11-27 07:20+00'));
+  for v_shot in
+    select * from (values
+      ('a7000000-0000-4000-8000-000000000005', '2026-11-27 09:00+00'::timestamptz, 56000000::bigint),
+      ('a7000000-0000-4000-8000-000000000006', '2026-11-27 10:00+00', 59600000)
+    ) as v (id, at, uptime)
+  loop
+    perform pg_temp.done(pg_temp.as_person('d3', (v_shot.at + interval '5 seconds')::text, format(
+      $q$ select * from public.begin_photo(%L, '87000000-0000-4000-8000-000000000004', '95000000-0000-4000-8000-000000000001', %L, %s, null, null, null, 180000, %L, 1600::smallint, 1200::smallint, null) $q$,
+      v_shot.id, v_shot.at, v_shot.uptime, repeat('b', 64))));
+    perform pg_temp.stored(v_shot.id);
+    perform pg_temp.done(pg_temp.as_person('d3', (v_shot.at + interval '10 seconds')::text, format(
+      $q$ select * from public.complete_photo(%L, %s, %L) $q$, v_shot.id, v_shot.uptime + 10000, v_shot.at + interval '10 seconds')));
+  end loop;
+end
+$$;
+-- The review queue's decisions, stood in for (step 8).
+update public.photos set review_status = 'kept_flagged' where id = 'a7000000-0000-4000-8000-000000000005';
+update public.photos set review_status = 'rejected' where id = 'a7000000-0000-4000-8000-000000000006';
+
+select is(pg_temp.as_person('d3', '2026-11-27 10:30+00', $$ select public.spot_days('95000000-0000-4000-8000-000000000001') $$),
+  'spot_missing', 'a crew member reads no spot series: their own photos are on their contract');
+select is(pg_temp.as_person('d6', '2026-11-27 10:30+00', $$ select public.spot_days('95000000-0000-4000-8000-000000000001') $$),
+  'spot_missing', 'nor does another client');
+select is(pg_temp.as_person('d1', '2026-11-27 10:30+00', $$ select public.spot_days('95000000-0000-4000-8000-000000000002') $$),
+  'spot_missing', 'a spot that isn''t live has no series');
+select is(pg_temp.as_admin($$ select public.spot_days('95000000-0000-4000-8000-000000000001', null, 5) $$), 'ok 1', 'the admin reads one');
+create temporary table friday on commit drop as select pg_temp.spot_view('d1', '2026-11-27 10:30+00') as v;
+select is(
+  (select array_agg((e ->> 'day') || ' ' || coalesce(e -> 'photo' ->> 'photo_id', '-') || ' ' || coalesce(e -> 'photo' ->> 'state', '-') || ' ' || (e ->> 'scheduled')
+                    order by e ->> 'day')
+   from friday, jsonb_array_elements(v -> 'days') e),
+  array[
+    '2026-11-23 a7000000-0000-4000-8000-000000000001 counts true',
+    '2026-11-24 a7000000-0000-4000-8000-000000000002 held true',
+    '2026-11-25 - - true',
+    '2026-11-26 a7000000-0000-4000-8000-000000000004 counts true',
+    '2026-11-27 a7000000-0000-4000-8000-000000000005 doesnt_count true'
+  ],
+  'each scheduled day from the spot''s first, with its photo: the latest that counts, one being checked, none, and one that doesn''t count over a rejected one'
+);
+select is(
+  (select row(v -> 'project' ->> 'name', v -> 'spot' ->> 'name', v -> 'spot' ->> 'position', v -> 'spot' ->> 'live_spots', v ->> 'earlier',
+              v -> 'first' ->> 'day', v -> 'first' -> 'photo' ->> 'photo_id', v -> 'totals' ->> 'scheduled', v -> 'totals' ->> 'photographed',
+              v -> 'totals' ->> 'held')::text
+   from friday),
+  row('House at Kasoa', 'Front wall', '1', '1', 'false', '2026-11-23', 'a7000000-0000-4000-8000-000000000001', '5', '2', '1')::text,
+  'with the spot''s place, nothing earlier, its first photo that counts, 2 of its 5 scheduled days photographed and 1 being checked'
+);
+select is((select position('a7000000-0000-4000-8000-000000000006' in v::text) from friday), 0, 'a rejected photo never reaches the client');
+select is(pg_temp.page_days(pg_temp.spot_view('d1', '2026-11-27 10:30+00', null, 2)), row(array['2026-11-26', '2026-11-27'], 'true')::text,
+  'a page of two days holds the latest two, with earlier days to come');
+select is(pg_temp.page_days(pg_temp.spot_view('d1', '2026-11-27 10:30+00', '2026-11-26', 2)), row(array['2026-11-24', '2026-11-25'], 'true')::text,
+  'the page before Thursday holds Tuesday and Wednesday');
+select is(pg_temp.page_days(pg_temp.spot_view('d1', '2026-11-27 10:30+00', '2026-11-24', 2)), row(array['2026-11-23'], 'false')::text,
+  'and the page before Tuesday holds Monday, the spot''s first day, with nothing earlier');
+select is(
+  (select row(v -> 'days' -> -1 ->> 'day', v -> 'totals' ->> 'scheduled', v -> 'totals' ->> 'held')::text
+   from (select pg_temp.spot_view('d1', '2026-11-30 06:30+00', null, 2) as v) s),
+  row('2026-11-27', '5', '1')::text,
+  'before Monday''s working hours begin, the days end on Friday, the weekend being no one''s working day; the totals don''t depend on the page'
+);
+select is(
+  (select row(v -> 'days' -> -1 ->> 'day', coalesce(v -> 'days' -> -1 ->> 'photo', 'none'), v -> 'totals' ->> 'scheduled')::text
+   from (select pg_temp.spot_view('d1', '2026-11-30 08:00+00') as v) s),
+  row('2026-11-30', 'none', '6')::text,
+  'once they begin, Monday is a day of its own, with no photo yet'
 );
 
 select * from finish();

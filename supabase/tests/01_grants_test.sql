@@ -55,6 +55,7 @@ insert into allowed_functions values
   ('public.project_crew(p_project_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.project_overview(p_project_id uuid, p_ghana_date date) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.site_pin_review(p_project_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.spot_days(p_spot_id uuid, p_before date, p_limit integer) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.spot_reviews(p_project_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.propose_photo_spot(p_id uuid, p_project_id uuid, p_name text) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.propose_site_pin(p_id uuid, p_expected_version integer, p_command_id uuid, p_lat double precision, p_lng double precision, p_accuracy_m numeric, p_fix_count smallint) definer=true config={"search_path=\"\""} callers={authenticated}'),

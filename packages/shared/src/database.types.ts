@@ -1465,6 +1465,9 @@ isOneToOne: false
 "site_pin_review":
 { Args: { "p_project_id": string }; Returns: Json
                            },
+"spot_days":
+{ Args: { "p_before"?: string,"p_limit"?: number,"p_spot_id": string }; Returns: Json
+                           },
 "spot_reviews":
 { Args: { "p_project_id": string }; Returns: Json
                            },

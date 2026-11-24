@@ -15,12 +15,14 @@ export default function SpotSeriesPage() {
   return (
     <SpotSeriesScreen
       view={spotSeriesStates[state](spot)}
-      renderPhoto={(date) => {
+      renderPhoto={(_photo, date) => {
         const sample = samplePhotoFor(spot, date);
         return sample ? <SampleSitePhoto {...sample} /> : null;
       }}
       onBack={() => (router.canGoBack() ? router.back() : router.push('/__states/client-project'))}
       onRetry={state === 'error' ? () => router.setParams({ state: 'ready' }) : undefined}
+      // Asking for earlier days shows them on their way; the demo has none to add.
+      onEarlier={() => router.setParams({ state: 'earlier-loading' })}
     />
   );
 }

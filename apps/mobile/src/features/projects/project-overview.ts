@@ -3,11 +3,13 @@
 import { z } from 'zod';
 
 import type { DayRow, DayShown, MissingSpot, OnSitePerson, ProjectOverview, SlabState, SpotPhoto, TradeKey } from './client-project';
+import type { PhotoFacts } from './proof-strip';
 
 const instant = z.string().min(1);
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
-const overviewPhoto = z.object({
+/** A photo as the client's reads give it (private.overview_photo): project_overview() and spot_days(). */
+export const overviewPhotoSchema = z.object({
   photo_id: z.string(),
   path: z.string().nullable(),
   device_at: instant,
@@ -70,7 +72,7 @@ export const projectOverviewSchema = z.object({
       spot_id: z.string(),
       name: z.string(),
       reference: z.object({ photo_id: z.string(), path: z.string().nullable(), valid_from: instant.nullable() }).nullable(),
-      photo: overviewPhoto.nullable(),
+      photo: overviewPhotoSchema.nullable(),
     }),
   ),
   week: z.array(
@@ -90,7 +92,7 @@ export const projectOverviewSchema = z.object({
 });
 
 export type ProjectOverviewData = z.infer<typeof projectOverviewSchema>;
-export type OverviewPhoto = z.infer<typeof overviewPhoto>;
+export type OverviewPhoto = z.infer<typeof overviewPhotoSchema>;
 
 /** A crew member's name as the client knows them, when there is one. */
 const nameOf = (crew: ProjectOverviewData['crew'][number] | undefined) => crew?.name ?? null;
@@ -131,6 +133,22 @@ function pinOf(checkIn: NonNullable<OverviewPhoto['check_in']>): NonNullable<Spo
 
 const photoStatus: Record<OverviewPhoto['state'], SpotPhoto['status']> = { counts: undefined, held: 'being-checked', doesnt_count: 'doesnt-count' };
 
+/** A photo's file and what its proof strip says, from either read (DS-9). */
+export function photoFactsOf(photo: OverviewPhoto): PhotoFacts & { photoId: string; path: string | null } {
+  const checkIn = photo.check_in;
+  return {
+    photoId: photo.photo_id,
+    path: photo.path,
+    takenAt: photo.device_at,
+    by: photo.worker_name ?? '',
+    checkInAt: checkIn?.device_at ?? photo.device_at,
+    metres: checkIn?.distance_m === null || checkIn?.distance_m === undefined ? undefined : Math.round(checkIn.distance_m),
+    accuracy: checkIn?.accuracy_m === null || checkIn?.accuracy_m === undefined ? undefined : Math.round(checkIn.accuracy_m),
+    pin: checkIn ? pinOf(checkIn) : 'none',
+    pinMovedOn: checkIn?.pin_moved_on ?? undefined,
+  };
+}
+
 /**
  * The client's project screen from project_overview() (section 14; P3 build sheet, step 7): who's
  * on site, photos by spot with their proof strip, this week's days, and the slab's row. P3 has no
@@ -162,21 +180,7 @@ export function projectScreenOf(data: ProjectOverviewData, viewerZone: string, n
       missing.push({ spotId: spot.spot_id, spotName: spot.name });
       continue;
     }
-    const checkIn = photo.check_in;
-    photos.push({
-      spotId: spot.spot_id,
-      spotName: spot.name,
-      photoId: photo.photo_id,
-      path: photo.path,
-      takenAt: photo.device_at,
-      by: photo.worker_name ?? '',
-      checkInAt: checkIn?.device_at ?? photo.device_at,
-      metres: checkIn?.distance_m === null || checkIn?.distance_m === undefined ? undefined : Math.round(checkIn.distance_m),
-      accuracy: checkIn?.accuracy_m === null || checkIn?.accuracy_m === undefined ? undefined : Math.round(checkIn.accuracy_m),
-      pin: checkIn ? pinOf(checkIn) : 'none',
-      pinMovedOn: checkIn?.pin_moved_on ?? undefined,
-      status: photoStatus[photo.state],
-    });
+    photos.push({ spotId: spot.spot_id, spotName: spot.name, ...photoFactsOf(photo), status: photoStatus[photo.state] });
   }
 
   // This week's days up to today, latest first; a day nobody works and nobody came is left out.

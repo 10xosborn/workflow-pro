@@ -1,23 +1,14 @@
-import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StyleSheet } from 'react-native';
 
 import { ClientProjectScreen } from '@/features/projects/ClientProjectScreen';
 import { projectScreenOf, siteSetupStep } from '@/features/projects/project-overview';
 import type { ProjectSetupView } from '@/features/projects/project-setup';
 import { ProjectSetupScreen } from '@/features/projects/ProjectSetupScreen';
 import { useProjectOverview, useProjectSetup } from '@/features/projects/queries';
-import { useSignedPhoto } from '@/features/projects/spot-review';
+import { SpotImage } from '@/features/projects/SpotImage';
 import { phoneTimeZone } from '@/lib/phone-zone';
 import { useRoleTabs } from '@/lib/tabs';
 import { useOnline } from '@/lib/use-online';
-
-/** A spot's photo from the private bucket, kept by expo-image under the photo's id (ENG-15). */
-function SpotImage({ path, photoId }: { path: string | null | undefined; photoId: string | undefined }) {
-  const link = useSignedPhoto(path);
-  if (!link.data) return null;
-  return <Image source={{ uri: link.data, cacheKey: photoId }} style={StyleSheet.absoluteFill} contentFit="cover" />;
-}
 
 // The client's project (P2 build sheet, step 3; P3 build sheet, step 7): P2's setup, with the site
 // record's step once someone has joined, until the first check-in opens the overview.
@@ -37,6 +28,7 @@ export default function ProjectRoute() {
   if (overview.data && step?.kind === 'done') {
     const project = projectScreenOf(overview.data, phoneTimeZone() ?? 'Africa/Accra', new Date());
     const slab = project.slab;
+    const shownDay = overview.data.day;
     return (
       <ClientProjectScreen
         view={{ status: 'ready', project, offlineSince: online ? undefined : new Date(overview.dataUpdatedAt).toISOString() }}
@@ -46,6 +38,8 @@ export default function ProjectRoute() {
           return <SpotImage path={photo?.path} photoId={photo?.photoId} />;
         }}
         onSlabAction={slab.kind === 'pin-proposed' ? openPin : slab.kind === 'spot-proposed' ? () => openSpot(slab.spotId) : undefined}
+        // A photo opens its spot day by day, on the day this screen shows.
+        onOpenSpot={(spotId) => router.push({ pathname: '/projects/[id]/spots/[spotId]', params: { id, spotId, day: shownDay } })}
         onRetry={() => void overview.refetch()}
       />
     );
