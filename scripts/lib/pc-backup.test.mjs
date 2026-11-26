@@ -61,7 +61,7 @@ function fakePc() {
   put(join(root, '.gstack', 'tmp', 't.txt'), 'x\n');
   put(join(root, '.gstack', 'qa-reports', 'run', 'report.md'), '# QA\n');
   put(join(root, '.gstack', 'design-reports', 'd.md'), '# Design\n');
-  put(join(root, '.gstack', 'evals', 'claude-md', 'results.jsonl'), '{}\n');
+  put(join(root, '.gstack', 'evals', 'run-1', 'results.jsonl'), '{}\n');
   return { top, root, areas: list, git: gitIn(root, env) };
 }
 
@@ -81,7 +81,7 @@ describe('the PC backup', () => {
       'claude-settings': ['settings.json'],
       'gstack-settings': ['config.yaml', 'developer-profile.json'],
       'gstack-project': ['ceo-plans/plan.md', 'designs/shot.png', 'learnings.jsonl'],
-      'repo-gstack': ['design-reports/d.md', 'evals/claude-md/results.jsonl', 'qa-reports/run/report.md'],
+      'repo-gstack': ['design-reports/d.md', 'evals/run-1/results.jsonl', 'qa-reports/run/report.md'],
     });
   });
 
