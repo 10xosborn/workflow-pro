@@ -4,6 +4,8 @@
 
 **Start here.** If `docs/PLAN.md` doesn't exist yet, read `SUPER_PROMPT.md` end to end and begin at its Step 0.
 
+**New PC:** if your memory for this project is empty, run `node scripts/pc-backup.mjs restore` before anything else. It puts back Claude Code's memory and settings and gstack's records from the `pc-backup` branch (README, "On a new PC"); then start a new session.
+
 **Sources of truth:**
 - `SUPER_PROMPT.md`: product, design, stack, phases, OPEN decisions
 - `docs/PLAN.md`: the approved plan
