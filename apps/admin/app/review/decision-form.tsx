@@ -24,6 +24,15 @@ if (typeof window !== "undefined") {
   });
 }
 
+/**
+ * A decision's countdown and send, for the queue's row: when the admin opens another row, the one
+ * still counting down keeps its Undo in its own row.
+ */
+export function useQueuedDecision(queueKey: string) {
+  useSyncExternalStore(decisions.subscribe, decisions.version, decisions.version);
+  return { waiting: decisions.countdown(queueKey), pending: decisions.sending(queueKey), undo: () => decisions.undo(queueKey) };
+}
+
 export type DecisionFormProps = {
   action: Action;
   /** Hidden fields the action reads: the item and its version, or the stretch's items. */

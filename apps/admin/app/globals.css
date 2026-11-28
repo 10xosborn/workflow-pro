@@ -580,38 +580,36 @@ tr.ending > td {
   color: var(--ink-secondary);
 }
 
-/* The review queue (P3 step 8): one block per crew member's stretch, each item with its reasons,
-   facts and photos, then its decision. */
-.stretch {
-  display: grid;
-  gap: 16px;
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
+/* The review queue (P3 step 8). DESIGN.md: admin queues are tables with 48-high rows. Rows are
+   grouped by crew member's stretch; a row's decision opens in a full-width row under it, read as one
+   with it, one at a time, so the open decision holds the page's one orange action. */
+.queue-group > th {
+  font-weight: 700;
+  padding-top: 12px;
 }
 
-.stretch h3 {
-  margin: 0;
+.queue-action {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+tr.deciding > td,
+tr.deciding > th {
+  border-bottom-color: transparent;
+}
+
+.decide-row > td {
+  height: auto;
+  padding: 8px 12px 24px;
   font-size: 17px;
   line-height: 24px;
 }
 
-.review-item {
+.item-detail {
   display: grid;
   gap: 8px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--white);
-}
-
-.review-item p {
-  margin: 0;
-}
-
-.reasons {
-  margin: 0;
-  padding-left: 20px;
-  font-weight: 700;
+  margin-bottom: 16px;
 }
 
 .thumbs {

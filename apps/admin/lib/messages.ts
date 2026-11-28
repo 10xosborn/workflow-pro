@@ -95,6 +95,9 @@ export const messages = {
       "A test location was on",
     ],
     send: "Decide",
+    close: "Close",
+    sending: "Sending the decision",
+    columns: { who: "Who", project: "Project", what: "What", why: "Why it's held" },
     decideStretch: (count: number) => `Decide all ${count}`,
     sendingIn: {
       accepted: (seconds: number) => `Accepting in ${seconds} s.`,

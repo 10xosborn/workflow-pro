@@ -3,10 +3,10 @@ import { formatGhanaDay, formatGhanaTime } from "@workflow-pro/shared";
 import { AdminBar } from "@/app/admin-bar";
 import { IdleSignOut } from "@/app/idle-sign-out";
 import { decideReviewItem, decideReviewStretch } from "@/app/review/actions";
-import { DecisionForm } from "@/app/review/decision-form";
+import { QueueTable, type QueueGroup } from "@/app/review/queue-table";
 import { ReopenForm } from "@/app/review/reopen-form";
 import { messages } from "@/lib/messages";
-import { canDecideTogether, photoPaths, stretchesOf, stretchPayload, type QueueItem } from "@/lib/review";
+import { canDecideTogether, photoPaths, stretchesOf, stretchPayload, type QueueItem, type Stretch } from "@/lib/review";
 import { requireAdmin } from "@/lib/session";
 
 // The review queue (P3 build sheet, step 8; PLAN.md sections 5.9 and 14; DS-20), read with the
@@ -49,9 +49,41 @@ const marksOf = (item: QueueItem) => (item.capture?.flags ?? []).filter((flag) =
 const flagWord = (flag: string) =>
   (messages.review.reasons as Record<string, string>)[flag] ?? (messages.review.marks as Record<string, string>)[flag] ?? flag;
 
-function Photo({ url, spot }: { url: string | undefined; spot: string | null | undefined }) {
-  // eslint-disable-next-line @next/next/no-img-element -- a short-lived signed link, which Next's image optimiser can't fetch.
-  return url ? <img src={url} alt={messages.review.photoAlt(spot ?? null)} width={160} height={120} className="thumb" loading="lazy" /> : <p className="muted">{messages.review.photoMissing}</p>;
+/** The queue's stretches as the table's groups and rows, in the words the page shows. */
+function groupsOf(stretches: Stretch[], urls: Map<string, string>): QueueGroup[] {
+  return stretches.map((stretch) => {
+    const who = stretch.workerName ?? messages.review.unnamed;
+    return {
+      key: stretch.key,
+      heading: stretch.items.length > 1 ? messages.review.stretch(who, stretch.projectName, stretch.items.length) : null,
+      together: canDecideTogether(stretch)
+        ? { fields: { items: JSON.stringify(stretchPayload(stretch)) }, label: messages.review.decideStretch(stretch.items.length) }
+        : null,
+      rows: stretch.items.map((item) => {
+        const capture = item.capture;
+        const photos = [
+          ...(capture?.path ? [{ path: capture.path, spot: capture.spot_name ?? null }] : []),
+          ...(capture?.photos ?? []).map((photo) => ({ path: photo.path, spot: photo.spot_name })),
+        ];
+        return {
+          key: item.id,
+          who,
+          project: stretch.projectName,
+          what: capture ? `${messages.review.subject[item.subject]} · ${at(capture.device_at)}` : messages.review.subject[item.subject],
+          why: item.reasons.map((reason) => messages.review.reasons[reason] ?? reason).join(" · "),
+          times: capture ? messages.review.times(at(capture.device_at), at(capture.received_at)) : null,
+          facts: facts(item).length > 0 ? facts(item).join(" · ") : null,
+          marks: marksOf(item).map((mark) => messages.review.marks[mark]),
+          photos: photos.map((photo) => ({ url: urls.get(photo.path) ?? null, alt: messages.review.photoAlt(photo.spot) })),
+          // A held check-in's photo carries its own flags, which its check-in's decision would settle unseen.
+          photoFlags: (capture?.photos ?? [])
+            .filter((photo) => (photo.flags ?? []).length > 0)
+            .map((photo) => messages.review.photoFlags(photo.spot_name, (photo.flags ?? []).map(flagWord).join(" · "))),
+          fields: { itemId: item.id, version: String(item.version) },
+        };
+      }),
+    };
+  });
 }
 
 export default async function ReviewPage() {
@@ -100,57 +132,11 @@ export default async function ReviewPage() {
 
             <section className="block" aria-labelledby="waiting">
               <h2 id="waiting">{messages.review.waiting.heading}</h2>
-              {stretches.length === 0 ? <p>{messages.review.waiting.none}</p> : null}
-              {stretches.map((stretch) => (
-                <article key={stretch.key} className="stretch">
-                  <h3>{messages.review.stretch(stretch.workerName ?? messages.review.unnamed, stretch.projectName, stretch.items.length)}</h3>
-                  {stretch.items.map((item) => (
-                    <div key={item.id} className="review-item">
-                      <p>
-                        <strong>{messages.review.subject[item.subject]}</strong>{" "}
-                        {item.capture ? messages.review.times(at(item.capture.device_at), at(item.capture.received_at)) : null}
-                      </p>
-                      <ul className="reasons">
-                        {item.reasons.map((reason) => (
-                          <li key={reason}>{messages.review.reasons[reason] ?? reason}</li>
-                        ))}
-                      </ul>
-                      {facts(item).length > 0 ? <p className="muted">{facts(item).join(" · ")}</p> : null}
-                      {marksOf(item).length > 0 ? <p>{marksOf(item).map((mark) => messages.review.marks[mark]).join(" · ")}</p> : null}
-                      <div className="thumbs">
-                        {item.capture?.path ? <Photo url={urls.get(item.capture.path)} spot={item.capture.spot_name} /> : null}
-                        {(item.capture?.photos ?? []).map((photo) => (
-                          <Photo key={photo.id} url={urls.get(photo.path)} spot={photo.spot_name} />
-                        ))}
-                      </div>
-                      {/* A held check-in's photo carries its own flags, which its check-in's decision would settle unseen. */}
-                      {(item.capture?.photos ?? [])
-                        .filter((photo) => (photo.flags ?? []).length > 0)
-                        .map((photo) => (
-                          <p key={`flags-${photo.id}`} className="muted">
-                            {messages.review.photoFlags(photo.spot_name, (photo.flags ?? []).map(flagWord).join(" · "))}
-                          </p>
-                        ))}
-                      <DecisionForm
-                        action={decideReviewItem}
-                        fields={{ itemId: item.id, version: String(item.version) }}
-                        queueKey={`item-${item.id}`}
-                        idPrefix={`item-${item.id}`}
-                        submitLabel={messages.review.send}
-                      />
-                    </div>
-                  ))}
-                  {canDecideTogether(stretch) ? (
-                    <DecisionForm
-                      action={decideReviewStretch}
-                      fields={{ items: JSON.stringify(stretchPayload(stretch)) }}
-                      queueKey={`stretch-${stretch.items.map((item) => item.id).join(",")}`}
-                      idPrefix={`stretch-${stretch.key}`}
-                      submitLabel={messages.review.decideStretch(stretch.items.length)}
-                    />
-                  ) : null}
-                </article>
-              ))}
+              {stretches.length === 0 ? (
+                <p>{messages.review.waiting.none}</p>
+              ) : (
+                <QueueTable groups={groupsOf(stretches, urls)} decideItem={decideReviewItem} decideStretch={decideReviewStretch} />
+              )}
             </section>
 
             <section className="block" aria-labelledby="recent">
