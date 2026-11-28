@@ -171,6 +171,10 @@ export function CheckInScreen(props: CheckInScreenProps) {
                     {t('checkIn.findingMore')}
                   </Text>
                 ) : null}
+                {/* A clock more than 10 minutes out holds the check-in: in review is a status, with an icon and a word (DESIGN.md, Colors). */}
+                {checkIn.clockMinutesOut && checkIn.clockMinutesOut > 10 ? (
+                  <StatusPill tone="in-review" icon="hourglass" label={t('checkIn.willBeChecked')} />
+                ) : null}
                 {checkIn.clockMinutesOut ? (
                   <Text variant="caption">
                     {checkIn.clockMinutesOut > 10

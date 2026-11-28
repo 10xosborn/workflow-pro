@@ -533,6 +533,7 @@
   "checkIn.notAccepted": "Your check-in wasn't accepted. Try checking in again.",
   "checkIn.clockHeld_one": "Your phone's clock is {{count}} minute out. This check-in will be checked before it counts.",
   "checkIn.clockHeld_other": "Your phone's clock is {{count}} minutes out. This check-in will be checked before it counts.",
+  "checkIn.willBeChecked": "Will be checked",
 
   "wayIn.title": "Before your first check-in",
   "wayIn.intro": "Kraphtsmen keeps a day-by-day record of your work on site. First, say what it may record.",
