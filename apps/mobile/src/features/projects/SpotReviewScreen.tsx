@@ -78,11 +78,13 @@ export function SpotReviewScreen({ view, offline = false, renderPhoto, onBack, o
   const spot = view.status === 'ready' ? view.spot : undefined;
   const working = view.status === 'ready' ? view.working : null;
   const waiting = spot?.waiting ?? null;
-  const takenLine = waiting
+  // Each photo carries its proof strip, as evidence photos do everywhere (DESIGN.md, Components).
+  const waitingStrip = waiting
     ? waiting.taken_by
-      ? t('spotReview.takenBy', { name: waiting.taken_by, day: formatGhanaDay(new Date(waiting.device_at)), time: formatGhanaTime(new Date(waiting.device_at)) })
-      : t('spotReview.takenUnnamed', { day: formatGhanaDay(new Date(waiting.device_at)), time: formatGhanaTime(new Date(waiting.device_at)) })
+      ? t('spotReview.strip', { name: waiting.taken_by, day: formatGhanaDay(new Date(waiting.device_at)), time: formatGhanaTime(new Date(waiting.device_at)) })
+      : t('spotReview.stripUnnamed', { day: formatGhanaDay(new Date(waiting.device_at)), time: formatGhanaTime(new Date(waiting.device_at)) })
     : undefined;
+  const currentStrip = spot?.current?.valid_from ? t('spotReview.stripCurrent', { day: formatGhanaDay(new Date(spot.current.valid_from)) }) : undefined;
 
   // The slab holds the one approval the screen is for; rejecting and retiring are quieter choices.
   let slab: SlabProps = {};
@@ -112,23 +114,32 @@ export function SpotReviewScreen({ view, offline = false, renderPhoto, onBack, o
             <>
               {waiting ? (
                 <Section title={spot.status === 'proposed' ? t('spotReview.proposedHeading') : t('spotReview.newReferenceHeading')}>
-                  <View style={styles.photo} role="img" aria-label={t('spotReview.photoOf', { spot: spot.name })}>
-                    {renderPhoto(waiting.path, waiting.photo_id)}
-                  </View>
-                  {takenLine ? (
-                    <Text variant="caption" color="ink-secondary">
-                      {takenLine}
-                    </Text>
-                  ) : null}
+                  <Block>
+                    <View style={styles.photo} role="img" aria-label={t('spotReview.photoOf', { spot: spot.name })}>
+                      {renderPhoto(waiting.path, waiting.photo_id)}
+                    </View>
+                    {waitingStrip ? (
+                      <Text variant="caption" color="ink-secondary" style={styles.strip}>
+                        {waitingStrip}
+                      </Text>
+                    ) : null}
+                  </Block>
                 </Section>
               ) : spot.status === 'proposed' ? (
                 <EmptyState message={t('spotReview.photoOnItsWay')} />
               ) : null}
               {spot.current ? (
                 <Section title={t('spotReview.currentHeading')}>
-                  <View style={styles.photo} role="img" aria-label={t('spotReview.currentOf', { spot: spot.name })}>
-                    {renderPhoto(spot.current.path, spot.current.photo_id)}
-                  </View>
+                  <Block>
+                    <View style={styles.photo} role="img" aria-label={t('spotReview.currentOf', { spot: spot.name })}>
+                      {renderPhoto(spot.current.path, spot.current.photo_id)}
+                    </View>
+                    {currentStrip ? (
+                      <Text variant="caption" color="ink-secondary" style={styles.strip}>
+                        {currentStrip}
+                      </Text>
+                    ) : null}
+                  </Block>
                 </Section>
               ) : null}
               <Text variant="body" color="ink-secondary">
@@ -173,4 +184,5 @@ const styles = StyleSheet.create({
   block: { gap: spacing.md },
   // A portrait frame, as the phone held the camera, with the photo corners of DESIGN.md.
   photo: { width: '100%', aspectRatio: 3 / 4, borderRadius: rounded['photo-in-block'], overflow: 'hidden', backgroundColor: colors.ink },
+  strip: { marginTop: spacing.md },
 });

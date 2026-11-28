@@ -66,7 +66,7 @@ describe('SpotReviewScreen', () => {
     const onDecide = jest.fn();
     await render(<SpotReviewScreen view={{ status: 'ready', projectName: 'House at Kasoa', spot: spot(proposedRow), working: null }} renderPhoto={photo} onBack={() => {}} onDecide={onDecide} />);
     expect(screen.getByTestId('photo projects/p/spots/front/photo-1.jpg')).toBeOnTheScreen();
-    expect(screen.getByText('Taken by Kofi Mensah on Mon 23 Nov at 07:40 Ghana time')).toBeOnTheScreen();
+    expect(screen.getByText('Mon 23 Nov · 07:40 Ghana time · Kofi Mensah · reference photo')).toBeOnTheScreen();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Approve the spot' }));
     expect(onDecide).toHaveBeenCalledWith({ kind: 'approve-spot' });
   });
@@ -97,6 +97,9 @@ describe('SpotReviewScreen', () => {
     );
     expect(screen.getByTestId('photo projects/p/spots/back/photo-2.jpg')).toBeOnTheScreen();
     expect(screen.getByTestId('photo projects/p/spots/back/photo-0.jpg')).toBeOnTheScreen();
+    // Each photo carries its proof strip (FINDING-005, /design-review on 2026-11-28).
+    expect(screen.getByText('Mon 23 Nov · 08:10 Ghana time · Kofi Mensah · reference photo')).toBeOnTheScreen();
+    expect(screen.getByText('Reference photo since Mon 16 Nov')).toBeOnTheScreen();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Use the new reference' }));
     expect(onDecide).toHaveBeenLastCalledWith({ kind: 'approve-reference' });
 
