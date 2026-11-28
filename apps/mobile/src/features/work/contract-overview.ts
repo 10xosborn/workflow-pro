@@ -91,7 +91,8 @@ export type CheckInCard = z.infer<typeof checkInCard>;
 
 /** A check-in card as the phone shows it: `queued` while the check-in waits on the phone, `outQueued` while its check-out does. */
 export type PhoneCard = CheckInCard & { queued?: boolean; outQueued?: boolean };
-export type PhoneOverview = ContractOverview & { check_in: PhoneCard | null };
+/** `photosOnPhone`: today's photos of the contract's spots still waiting on the phone to send. */
+export type PhoneOverview = ContractOverview & { check_in: PhoneCard | null; photosOnPhone?: number };
 
 /** The open check-in, if the overview's check-in is still open. */
 export const openCheckIn = (overview: PhoneOverview): PhoneCard | null =>
@@ -217,14 +218,17 @@ export function onPhone(kept: ContractOverview, waiting: readonly QueuedCommand[
     if (card.out_kind !== null && card.ghana_date < overview.today) card = null;
   }
 
-  // A spot photographed today with the photo still on the phone counts as photographed.
-  const taken = new Set(
-    waiting
-      .filter((command) => command.kind === 'photo' && ghanaDate(new Date(textOf(command.args.p_device_at) ?? 0)) === overview.today)
-      .map((command) => command.args.p_spot_id),
+  // A spot photographed today with the photo still on the phone counts as photographed, and the
+  // contract says the photo is saved on the phone until it sends (DESIGN.md, queued actions).
+  const onThePhone = waiting.filter(
+    (command) =>
+      command.kind === 'photo' &&
+      ghanaDate(new Date(textOf(command.args.p_device_at) ?? 0)) === overview.today &&
+      overview.spots.some((spot) => spot.spot_id === command.args.p_spot_id),
   );
+  const taken = new Set(onThePhone.map((command) => command.args.p_spot_id));
   const spots = taken.size === 0 ? overview.spots : overview.spots.map((spot) => (taken.has(spot.spot_id) ? { ...spot, taken_today: true } : spot));
-  return { ...overview, check_in: card, spots };
+  return { ...overview, check_in: card, spots, photosOnPhone: onThePhone.length };
 }
 
 /** The live spots not yet photographed today, in the client's order. */
@@ -303,6 +307,7 @@ export function withSiteRecord(contract: WorkerContract, overview: PhoneOverview
     ...contract,
     slab: slabOf(overview),
     today: todayOf(overview),
+    photosOnPhone: overview.photosOnPhone,
     spotsLeft: open ? spotsLeft(overview).map((spot) => ({ spotId: spot.spot_id, name: spot.name })) : [],
     siteLead: siteLeadOf(overview),
   };

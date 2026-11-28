@@ -105,7 +105,7 @@ export function WorkerContractScreen(props: WorkerContractScreenProps) {
           ) : null}
           {offline ? <Banner message={t('state.offline', { time: time(offlineSince) })} /> : null}
           {contract.pilot ? <Banner message={t('work.pilotNotice')} /> : null}
-          {contract.today ? <Today today={contract.today} now={contract.now} onCheckOut={props.onCheckOut} /> : null}
+          {contract.today ? <Today today={contract.today} now={contract.now} photosOnPhone={contract.photosOnPhone} onCheckOut={props.onCheckOut} /> : null}
           <SpotsLeft spots={contract.spotsLeft} onTakePhoto={props.onTakePhoto} />
           {contract.siteLead ? (
             <SiteLeadSection siteLead={contract.siteLead} onPlacePin={props.onPlacePin} onProposeSpot={props.onProposeSpot} onNewReference={props.onNewReference} />
@@ -173,7 +173,7 @@ function slabFor(t: TFunction, slab: WorkerSlab, offline: boolean, onPress?: () 
   }
 }
 
-function Today({ today, now, onCheckOut }: { today: TodayCheckIn; now: string; onCheckOut?: () => void }) {
+function Today({ today, now, photosOnPhone = 0, onCheckOut }: { today: TodayCheckIn; now: string; photosOnPhone?: number; onCheckOut?: () => void }) {
   const { t } = useTranslation();
   // Checking out asks first: the time it records is when the day on site ended, and a later check-out
   // can't move it on.
@@ -230,6 +230,8 @@ function Today({ today, now, onCheckOut }: { today: TodayCheckIn; now: string; o
           </View>
         ) : null}
         {(today.kind === 'in' || today.kind === 'out') && today.queued ? <StatusPill tone="neutral" icon="wifi-slash" label={t('work.queued')} /> : null}
+        {/* A photo counts as soon as it's taken; until it sends, the contract says it's still on the phone. */}
+        {photosOnPhone > 0 ? <StatusPill tone="neutral" icon="wifi-slash" label={t('work.photosQueued', { count: photosOnPhone })} /> : null}
       </Block>
     </Section>
   );

@@ -63,7 +63,8 @@ export const workerContractStates = {
   offline: {
     status: 'ready',
     offlineSince: '2026-10-30T07:40:00Z',
-    contract: { ...kofi, today: { kind: 'in', at: '2026-10-30T07:12:00Z', metres: 31, accuracy: 12, queued: true } },
+    // Offline since 07:40: the check-in and a photo taken since are saved on the phone.
+    contract: { ...kofi, today: { kind: 'in', at: '2026-10-30T07:12:00Z', metres: 31, accuracy: 12, queued: true }, photosOnPhone: 1 },
   },
   'site-lead': {
     status: 'ready',

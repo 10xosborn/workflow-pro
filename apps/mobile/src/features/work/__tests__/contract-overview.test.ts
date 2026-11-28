@@ -189,6 +189,44 @@ describe('the contract as the phone sees it', () => {
     expect(resent).toMatchObject({ id: 'check-in-1' });
     expect(resent).not.toHaveProperty('queued');
   });
+
+  // FINDING-011 (/design-review, 2026-11-28): a photo taken offline counted, with nothing on the
+  // contract saying it hadn't reached the client.
+  it("counts today's photos still on the phone, and the contract says they're saved there", () => {
+    const photo = (id: string, spotId: string, deviceAt: string): QueuedCommand => ({
+      ...queuedCheckIn(id, deviceAt),
+      kind: 'photo',
+      args: { p_id: id, p_spot_id: spotId, p_device_at: deviceAt },
+      needs: 'check-in-1',
+      file: `file:///photos/${id}.jpg`,
+    });
+    const waiting = [
+      photo('ph-1', 'spot-1', '2026-11-23T07:30:00.000Z'),
+      // Not today's, and not one of this contract's spots: neither is counted.
+      photo('ph-0', 'spot-2', '2026-11-20T09:00:00.000Z'),
+      photo('ph-9', 'spot-elsewhere', '2026-11-23T07:35:00.000Z'),
+    ];
+    const seen = onPhone(overview({ check_in: checkIn }), waiting, morning);
+    expect(seen.spots.map((spot) => spot.taken_today)).toEqual([true, false]);
+    expect(seen.photosOnPhone).toBe(1);
+
+    const engagement: Engagement = {
+      contractId: 'contract-1',
+      projectId: 'project-1',
+      pilot: true,
+      projectName: 'House at Kasoa',
+      area: null,
+      clientName: 'Akosua Mensah',
+      trade: 'mason',
+      pay: { basis: 'weekly', pesewas: 45000 },
+      days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+      start: '07:00',
+      end: '16:00',
+      startDate: '2026-11-23',
+    };
+    expect(withSiteRecord(engagementContract(engagement, new Date(morning)), seen).photosOnPhone).toBe(1);
+    expect(onPhone(overview({ check_in: checkIn }), [], morning).photosOnPhone).toBe(0);
+  });
 });
 
 describe('the kept contract on a new day, offline (the review of 24 Nov 2026)', () => {

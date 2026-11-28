@@ -68,6 +68,8 @@ export type WorkerContract = {
   slab: WorkerSlab;
   /** Absent until check-ins exist (P3): the contract before its first check-in. */
   today?: TodayCheckIn;
+  /** Today's photos still saved on the phone, until they send. */
+  photosOnPhone?: number;
   spotsLeft: { spotId: string; name: string }[];
   prompts: PaymentPrompt[];
   /** The milestone on the mason's line; absent for a day-rate or weekly contract until its periods exist (P4). */

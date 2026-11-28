@@ -356,6 +356,8 @@
   "work.loadFailed": "Your work couldn't load. Check your signal, then try again.",
   "work.pilotNotice": "Your client pays you directly, outside the app. Kraphtsmen records your work.",
   "work.queued": "Saved on your phone. It will send when you have signal.",
+  "work.photosQueued_one": "{{count}} photo saved on your phone. It will send when you have signal.",
+  "work.photosQueued_other": "{{count}} photos saved on your phone. They will send when you have signal.",
 
   "work.today.heading": "Today on site",
   "work.today.notIn": "Not checked in yet",

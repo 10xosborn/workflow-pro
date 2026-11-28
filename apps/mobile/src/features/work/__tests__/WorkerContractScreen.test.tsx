@@ -112,6 +112,8 @@ describe("the worker's active contract, pilot mode", () => {
     await show('offline');
     expect(screen.getByText("You're offline. Showing what was saved at 07:40.")).toBeOnTheScreen();
     expect(screen.getByText('Saved on your phone. It will send when you have signal.')).toBeOnTheScreen();
+    // FINDING-011: the photo taken since counts, and says it's still on the phone.
+    expect(screen.getByText('1 photo saved on your phone. It will send when you have signal.')).toBeOnTheScreen();
 
     const onSlabAction = jest.fn();
     await render(
