@@ -638,6 +638,21 @@ tr.deciding > th {
   white-space: normal;
 }
 
+/* A capture's marks: neutral chips with the info icon, side by side. */
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill-mark {
+  background: var(--page);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  min-height: 28px;
+}
+
 .item-detail {
   display: grid;
   gap: 8px;

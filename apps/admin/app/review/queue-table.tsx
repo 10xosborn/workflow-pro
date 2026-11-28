@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 
 import type { ReviewState } from "@/app/review/actions";
 import { DecisionForm, useQueuedDecision } from "@/app/review/decision-form";
+import { Marks } from "@/app/review/mark-chip";
 import { messages } from "@/lib/messages";
 
 type Action = (state: ReviewState, form: FormData) => Promise<ReviewState>;
@@ -156,7 +157,7 @@ function ItemDetail({ row }: { row: QueueRow }) {
     <div className="item-detail">
       {row.times ? <p>{row.times}</p> : null}
       {row.facts ? <p className="muted">{row.facts}</p> : null}
-      {row.marks.length > 0 ? <p>{row.marks.join(" · ")}</p> : null}
+      {row.marks.length > 0 ? <Marks labels={row.marks} /> : null}
       {row.photos.length > 0 ? (
         <div className="thumbs">
           {row.photos.map((photo, index) =>

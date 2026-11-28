@@ -3,6 +3,7 @@ import { formatGhanaDay, formatGhanaTime } from "@workflow-pro/shared";
 import { AdminBar } from "@/app/admin-bar";
 import { IdleSignOut } from "@/app/idle-sign-out";
 import { decideReviewItem, decideReviewStretch } from "@/app/review/actions";
+import { Marks } from "@/app/review/mark-chip";
 import { QueueTable, type QueueGroup } from "@/app/review/queue-table";
 import { ReopenForm } from "@/app/review/reopen-form";
 import { messages } from "@/lib/messages";
@@ -197,7 +198,9 @@ export default async function ReviewPage() {
                         <td>{check.worker_name ?? messages.review.unnamed}</td>
                         <td>{check.project_name}</td>
                         <td>{messages.review.times(at(check.device_at), at(check.received_at))}</td>
-                        <td>{check.marks.map((mark) => messages.review.marks[mark] ?? mark).join(" · ")}</td>
+                        <td>
+                          <Marks labels={check.marks.map((mark) => messages.review.marks[mark] ?? mark)} />
+                        </td>
                       </tr>
                     ))}
                   </tbody>
