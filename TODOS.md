@@ -298,6 +298,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** nothing
 
+### The web QA build's location and camera stubs (P3 build sheet, step 5)
+**What:** Build the dev-only stubs step 5 planned for the web QA build: a mocked location whose position and accuracy a tester can set, and a file input in place of the camera; the outbox's stand-ins already exist (`features/outbox/platform.ts`).
+**Why:** Without them the web build reads the browser's own geolocation and camera, which gstack's headless browser can't grant, so P3's `/qa` (28 Nov 2026) used test shims injected into its pages and never saw the location and camera explainers or the phone's prompts.
+**Context:** The owner chose to build them later (docs/DECISIONS.md, 28 Nov 2026). The shims are in that run's report (`.gstack/qa-reports/run-20261128T033757Z`). The state pages already show every screen's states with demo data.
+**Effort:** S
+**Priority:** P3
+**Depends on:** the next slice that touches check-in or the camera
+
 ## Completed
 
 ### The area line repeats a town named like its district
