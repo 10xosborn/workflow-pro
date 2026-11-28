@@ -2,7 +2,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { ClientProjectScreen } from '@/features/projects/ClientProjectScreen';
 import { projectScreenOf, siteSetupStep } from '@/features/projects/project-overview';
-import type { ProjectSetupView } from '@/features/projects/project-setup';
+import { setupFact, type ProjectSetupView } from '@/features/projects/project-setup';
 import { ProjectSetupScreen } from '@/features/projects/ProjectSetupScreen';
 import { useProjectOverview, useProjectSetup } from '@/features/projects/queries';
 import { SpotImage } from '@/features/projects/SpotImage';
@@ -45,10 +45,17 @@ export default function ProjectRoute() {
     );
   }
 
+  // Once someone has joined, the screen needs the site record: a failed read of it is the screen's
+  // error, with Try again (DS-12), not P2's crew fact as if all were well (/qa ISSUE-002). Before
+  // then, and offline, P2's copy stands.
+  const fact = setup.data ? setupFact(setup.data).kind : undefined;
+  const siteRecordDue = fact === 'joined' || fact === 'all-joined';
+  const overviewFailed = siteRecordDue && online && overview.isError && !overview.data;
+
   let view: ProjectSetupView;
   // Offline, the saved copy stays readable, with when it was saved (DESIGN.md, States).
-  if (setup.data) view = { status: 'ready', project: setup.data, offlineSince: online ? undefined : new Date(setup.dataUpdatedAt).toISOString() };
-  else if (setup.isError) view = { status: 'error' };
+  if (setup.data && !overviewFailed) view = { status: 'ready', project: setup.data, offlineSince: online ? undefined : new Date(setup.dataUpdatedAt).toISOString() };
+  else if (setup.isError || overviewFailed) view = { status: 'error' };
   else view = { status: 'loading' };
 
   return (
