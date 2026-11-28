@@ -150,6 +150,22 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P2, before the pilot week each falls in
 **Depends on:** the Ministry's announcement
 
+### A site lead with no name on the setup screen
+**What:** Key the setup screen's Site lead section on there being a lead, not on the lead's name, with a line for a lead whose name isn't known, in wording the owner approves.
+**Why:** For a crew member with no name on their account, the section reads "No site lead yet" while the slab says "The site lead proposed the site pin".
+**Context:** Seen during P3's `/design-review` fix pass (FINDING-008, 28 Nov 2026). The project route passes only the lead's name (`lead` in `apps/mobile/src/app/(app)/projects/[id]/index.tsx`), so `null` stands for both "no lead" and "a lead with no name"; the slab's facts already have their unnamed forms ("The site lead proposed…").
+**Effort:** S
+**Priority:** P3
+**Depends on:** the owner's wording
+
+### Context lines on Sending and Location and photos
+**What:** Give the Sending screen and the Location and photos settings the context line above their titles that the other pushed screens have.
+**Why:** P3's `/design-review` trunk test (28 Nov 2026) left them PARTIAL: after FINDING-004 they carry the slab, but nothing above the title says where they sit, and their back link reads only "Back".
+**Context:** Both are reached from the Account screen (`SendingScreen.tsx`, `ConsentsScreen.tsx`); `ScreenTitle` takes a `context`.
+**Effort:** XS
+**Priority:** P3
+**Depends on:** None
+
 ## Developer experience
 
 ### On-device diagnostics screen
