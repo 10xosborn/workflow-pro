@@ -170,7 +170,7 @@ export function SpotSeriesScreen({ view, renderPhoto, initialDate, onBack, onRet
                   <View style={styles.trackLine} />
                   {series.days.map((entry, index) => (
                     <View key={entry.date} style={styles.pegSlot}>
-                      <View style={[styles.peg, dense && styles.pegDense, pegStyles[entry.kind], index === selected && styles.pegSelected]} />
+                      <Peg kind={entry.kind} dense={dense} selected={index === selected} />
                     </View>
                   ))}
                 </View>
@@ -292,11 +292,21 @@ function DayRow({ entry, first, onPress }: { entry: SpotDay; first: boolean; onP
   );
 }
 
+// Colour is never the only signal (DESIGN.md, Colors): a photo that counts is a solid dot, one
+// being checked or that doesn't count is a ring, and a day without a photo is only a tick on the
+// line. The day picked says its state in words above the track.
+function Peg({ kind, dense, selected }: { kind: SpotDay['kind']; dense: boolean; selected: boolean }) {
+  if (kind === 'none') {
+    const tick = <View style={[styles.tick, dense && styles.tickDense]} />;
+    return selected ? <View style={[styles.pegSelected, styles.pegEmpty]}>{tick}</View> : tick;
+  }
+  return <View style={[styles.peg, dense && styles.pegDense, pegStyles[kind], selected && styles.pegSelected]} />;
+}
+
 const pegStyles = StyleSheet.create({
   photo: { backgroundColor: colors.blue },
   held: { backgroundColor: colors['blue-50'], borderWidth: 2, borderColor: colors.blue },
-  'doesnt-count': { backgroundColor: colors['block-base'] },
-  none: { backgroundColor: colors['block-base'] },
+  'doesnt-count': { backgroundColor: colors.block, borderWidth: 2, borderColor: colors['ink-secondary'] },
 });
 
 const styles = StyleSheet.create({
@@ -313,6 +323,9 @@ const styles = StyleSheet.create({
   peg: { width: 10, height: 10, borderRadius: 5 },
   pegDense: { width: 6, height: 6, borderRadius: 3 },
   pegSelected: { width: 20, height: 20, borderRadius: 10, borderWidth: 3, borderColor: colors.ink },
+  pegEmpty: { backgroundColor: colors.block, alignItems: 'center', justifyContent: 'center' },
+  tick: { width: 2, height: 12, borderRadius: 1, backgroundColor: colors['ink-secondary'] },
+  tickDense: { height: 8 },
   steps: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
   pair: { flexDirection: 'row', gap: spacing.sm },
   half: { flex: 1, gap: spacing.xs },
