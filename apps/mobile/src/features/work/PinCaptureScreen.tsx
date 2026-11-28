@@ -95,12 +95,13 @@ export function PinCaptureScreen({ view, offline = false, notice, onBack, onProp
                   </Text>
                 </View>
               </View>
-              {/* The good readings as they come: a mark for each of the 3 needed. */}
+              {/* The good readings as they come: a mark for each of the 3 needed. Once ready, the
+                  "Ready" line counts every good reading, so the marks go without their own count. */}
               <View style={styles.marks} role="progressbar" aria-label={t('pin.readings', { good, needed: pinFixesNeeded })}>
                 {Array.from({ length: pinFixesNeeded }, (_, index) => (
                   <Icon key={index} name={index < good ? 'check-circle' : 'circle'} tone={index < good ? 'blue' : 'ink-secondary'} size={26} />
                 ))}
-                <Text variant="body-strong">{t('pin.readings', { good, needed: pinFixesNeeded })}</Text>
+                {progress?.kind === 'ready' ? null : <Text variant="body-strong">{t('pin.readings', { good, needed: pinFixesNeeded })}</Text>}
               </View>
               {progress?.kind === 'looking' ? (
                 <Text variant="caption" color="ink-secondary">

@@ -123,7 +123,8 @@ describe('PinCaptureScreen', () => {
     const ready = view({ status: 'ready', projectName: 'House at Kasoa', progress: { kind: 'ready', lat: 1, lng: 1, accuracy: 4, fixes: 5, looking: true }, sending: false });
     const { rerender } = await render(<PinCaptureScreen view={ready} onPropose={onPropose} />);
     expect(screen.getByText('Ready: accurate to 4 m, from 5 good readings')).toBeOnTheScreen();
-    expect(screen.getByText('3 of 3 good readings')).toBeOnTheScreen();
+    // Once ready, the "Ready" line is the one count (/design-review FINDING-002, 28 Nov 2026).
+    expect(screen.queryByText('3 of 3 good readings')).toBeNull();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Propose this pin' }));
     expect(onPropose).toHaveBeenCalledTimes(1);
 
