@@ -118,7 +118,7 @@ export const clientProjectDemo: Partial<
   'up-to-date': { record: 'up-to-date' },
   // Offline, the slab's action shows as "Needs signal" and can't be pressed.
   offline: { slab: 'item-waiting' },
-  error: { retry: 'item-waiting' },
+  error: { retry: 'site-record' },
 };
 
 /** The stand-in photo for each spot: the same angle each day, further along. */

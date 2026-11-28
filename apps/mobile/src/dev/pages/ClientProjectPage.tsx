@@ -15,13 +15,13 @@ export default function ClientProjectPage() {
   const { t } = useTranslation();
   const { state: asked } = useLocalSearchParams<{ state?: string }>();
 
-  const state: ClientProjectState = isState(asked) ? asked : 'item-waiting';
+  const state: ClientProjectState = isState(asked) ? asked : 'site-record';
   const demo = clientProjectDemo[state] ?? {};
   const go = (next: ClientProjectState | undefined) => (next === undefined ? undefined : () => router.setParams({ state: next }));
   const toPicker = () => router.push('/__states');
+  // The tabs a client has today (src/lib/tabs.ts): Payments joins with slices 2.5 and 2.6.
   const tabs: TabItem[] = [
     { key: 'projects', label: t('tabs.projects'), icon: 'house', active: true, onPress: () => router.setParams({ state }) },
-    { key: 'payments', label: t('tabs.payments'), icon: 'wallet', onPress: toPicker },
     { key: 'account', label: t('tabs.account'), icon: 'user-circle', onPress: toPicker },
   ];
   const review = go(demo.review);

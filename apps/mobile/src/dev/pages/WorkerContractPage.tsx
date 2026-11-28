@@ -16,11 +16,10 @@ export default function WorkerContractPage() {
   const demo = workerContractDemo[state] ?? {};
   const go = (next: WorkerContractState | undefined) => (next === undefined ? undefined : () => router.setParams({ state: next }));
   const toPicker = () => router.push('/__states');
-  // In the pilot track a crew member has My work, Earnings and Profile; job posts and chat come later.
+  // The tabs a worker has today (src/lib/tabs.ts): Jobs, Messages, Earnings and Profile join with their slices.
   const tabs: TabItem[] = [
     { key: 'my-work', label: t('tabs.myWork'), icon: 'hard-hat', active: true, onPress: () => router.setParams({ state }) },
-    { key: 'earnings', label: t('tabs.earnings'), icon: 'coins', onPress: toPicker },
-    { key: 'profile', label: t('tabs.profile'), icon: 'user-circle', onPress: toPicker },
+    { key: 'account', label: t('tabs.account'), icon: 'user-circle', onPress: toPicker },
   ];
   const openCamera = () => router.push({ pathname: '/__states/spot-camera', params: { state: 'framing' } });
   const answer = go(demo.answer);

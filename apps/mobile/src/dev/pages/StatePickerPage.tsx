@@ -8,7 +8,7 @@ import { Text } from '@/components/Text';
 import { approvalStates } from '@/dev/fixtures/approval';
 import { checkInStates } from '@/dev/fixtures/check-in';
 import { clientSiteStates } from '@/dev/fixtures/client-site';
-import { clientProjectStates } from '@/dev/fixtures/client-project';
+import { clientProjectStates, type ClientProjectState } from '@/dev/fixtures/client-project';
 import { myWorkStates } from '@/dev/fixtures/my-work';
 import { pinStates } from '@/dev/fixtures/pin';
 import { projectStates } from '@/dev/fixtures/projects';
@@ -20,6 +20,12 @@ import { wayInStates } from '@/dev/fixtures/way-in';
 import { workerContractStates } from '@/dev/fixtures/worker-contract';
 import { sample } from '@/dev/sample-copy';
 import { colors, spacing } from '@/theme/tokens';
+
+// The client project states built on P4's pilot week: approvals and payments recorded outside the
+// app, which return with slices 2.5 and 2.6 (docs/DECISIONS.md, 23 and 28 Nov 2026). They stay, under
+// their own heading, so a review of today's screens doesn't judge them.
+const clientProjectLater: readonly ClientProjectState[] = ['item-waiting', 'record-payment', 'up-to-date', 'offline', 'no-crew'];
+const clientProjectToday = (Object.keys(clientProjectStates) as ClientProjectState[]).filter((state) => !clientProjectLater.includes(state));
 
 // The state picker at /__states (PLAN.md, section 14, Phase 0 states): every hero screen in every
 // state, each at its own address, for the owner, /qa and /design-review.
@@ -52,13 +58,18 @@ export default function StatePickerPage() {
           ))}
         </Section>
         <Section title={sample.picker.clientProject}>
-          {Object.keys(clientProjectStates).map((state) => (
+          {clientProjectToday.map((state) => (
             <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/client-project', params: { state } })} />
           ))}
         </Section>
         <Section title={sample.picker.clientSite}>
           {Object.keys(clientSiteStates).map((state) => (
             <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/client-site', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.clientProjectLater}>
+          {clientProjectLater.map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/client-project', params: { state } })} />
           ))}
         </Section>
         <Section title={sample.picker.approval}>
