@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -10,6 +11,7 @@ import { EmptyState } from '@/components/EmptyState';
 import { FormError } from '@/components/FormError';
 import { RowSkeleton } from '@/components/RowSkeleton';
 import { ScreenTitle } from '@/components/ScreenTitle';
+import { Slab } from '@/components/Slab';
 import { StatusPill } from '@/components/StatusPill';
 import { Text } from '@/components/Text';
 import { colors, spacing } from '@/theme/tokens';
@@ -85,8 +87,16 @@ export function ConsentsScreen({ view, offline = false, onBack, onRetry, onTurnO
           )}
         </View>
       </ScrollView>
+      {/* Every screen carries the slab with its one fact; a pushed screen carries it without tabs (DESIGN.md, Layout). */}
+      <Slab fact={view.status === 'ready' ? consentsFact(t, view.consents) : undefined} />
     </View>
   );
+}
+
+// One whole sentence for each combination, never assembled from pieces (DESIGN.md, Copy Voice).
+function consentsFact(t: TFunction, consents: Consents): string {
+  if (consents.location.on) return consents.photos.on ? t('consents.slab.bothOn') : t('consents.slab.locationOnly');
+  return consents.photos.on ? t('consents.slab.photosOnly') : t('consents.slab.bothOff');
 }
 
 type ConsentBlockProps = {

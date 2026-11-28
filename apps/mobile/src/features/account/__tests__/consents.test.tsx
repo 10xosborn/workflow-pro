@@ -75,6 +75,18 @@ describe('ConsentsScreen', () => {
     expect(onOpenConsents).toHaveBeenCalledTimes(1);
   });
 
+  it("the slab's one fact says which are on, as one sentence", async () => {
+    const consents = (location: boolean, photos: boolean) => ({ location: { on: location, given: true }, photos: { on: photos, given: true } });
+    const { rerender } = await render(<ConsentsScreen view={{ status: 'ready', consents: consents(true, true) }} onBack={() => {}} />);
+    expect(screen.getByText('Location and photos are on')).toBeOnTheScreen();
+    await rerender(<ConsentsScreen view={{ status: 'ready', consents: consents(true, false) }} onBack={() => {}} />);
+    expect(screen.getByText('Location is on, photos are off')).toBeOnTheScreen();
+    await rerender(<ConsentsScreen view={{ status: 'ready', consents: consents(false, true) }} onBack={() => {}} />);
+    expect(screen.getByText('Location is off, photos are on')).toBeOnTheScreen();
+    await rerender(<ConsentsScreen view={{ status: 'ready', consents: consents(false, false) }} onBack={() => {}} />);
+    expect(screen.getByText('Location and photos are off')).toBeOnTheScreen();
+  });
+
   it('shows loading, then a way to try again', async () => {
     const onRetry = jest.fn();
     const { rerender } = await render(<ConsentsScreen view={{ status: 'loading' }} onBack={() => {}} onRetry={onRetry} />);

@@ -146,6 +146,23 @@ describe('the site-lead setting', () => {
     });
   });
 
+  it("the slab's one fact is who leads the site now", async () => {
+    mockRpc.mockImplementation((name) => Promise.resolve(name === 'project_overview' ? { data: base, error: null } : { data: {}, error: null }));
+    const { unmount } = await render(withQueries(<SiteLeadRoute />));
+    expect(await screen.findByText('No site lead yet')).toBeOnTheScreen();
+    await unmount();
+
+    const withLead = {
+      ...base,
+      project: { ...base.project, site_lead_contract_id: 'contract-kofi' },
+      setup: { ...base.setup, has_site_lead: true },
+      crew: [crew('contract-kofi', 'Kofi Mensah', true), crew('contract-yaw', 'Yaw Boateng')],
+    };
+    mockRpc.mockImplementation((name) => Promise.resolve(name === 'project_overview' ? { data: withLead, error: null } : { data: {}, error: null }));
+    await render(withQueries(<SiteLeadRoute />));
+    expect(await screen.findByText('Kofi Mensah is the site lead')).toBeOnTheScreen();
+  });
+
   it('a lost race says so and reads the project again', async () => {
     mockRpc.mockImplementation((name) =>
       Promise.resolve(name === 'project_overview' ? { data: base, error: null } : { data: null, error: { code: 'state_changed', message: 'state_changed' } }),

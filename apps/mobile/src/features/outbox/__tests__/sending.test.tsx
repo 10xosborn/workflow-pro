@@ -75,6 +75,18 @@ describe('the sending list', () => {
     expect(onDismiss).toHaveBeenCalledWith('ph-0');
   });
 
+  it("the slab's one fact counts what's left, refusals ahead of what waits", async () => {
+    const { rerender } = await render(
+      <SendingScreen view={{ status: 'ready', notAccepted: [refused, itsPhoto].map(sendingRowOf), waiting: [sendingRowOf(waiting)] }} onBack={() => {}} />,
+    );
+    expect(screen.getByText('2 not accepted')).toBeOnTheScreen();
+    expect(screen.queryByText('1 waiting to send')).toBeNull();
+    await rerender(<SendingScreen view={{ status: 'ready', notAccepted: [], waiting: [sendingRowOf(waiting)] }} onBack={() => {}} />);
+    expect(screen.getByText('1 waiting to send')).toBeOnTheScreen();
+    await rerender(<SendingScreen view={{ status: 'ready', notAccepted: [], waiting: [] }} onBack={() => {}} />);
+    expect(screen.getByText('Nothing waiting to send')).toBeOnTheScreen();
+  });
+
   it('says when everything has sent, and while the phone reads its list', async () => {
     const { rerender } = await render(<SendingScreen view={{ status: 'ready', notAccepted: [], waiting: [] }} onBack={() => {}} />);
     expect(screen.getByText('Everything has sent.')).toBeOnTheScreen();

@@ -12,6 +12,7 @@ import { FormError } from '@/components/FormError';
 import { RowSkeleton } from '@/components/RowSkeleton';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Section } from '@/components/Section';
+import { Slab } from '@/components/Slab';
 import { Text } from '@/components/Text';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -76,6 +77,18 @@ export function SendingScreen({ view, offline = false, onBack, onSendAgain, onDi
           )}
         </View>
       </ScrollView>
+      {/* Every screen carries the slab with its one fact; a pushed screen carries it without tabs (DESIGN.md, Layout). */}
+      <Slab
+        fact={
+          view.status === 'loading'
+            ? undefined
+            : view.notAccepted.length > 0
+              ? t('sending.slab.notAccepted', { count: view.notAccepted.length })
+              : view.waiting.length > 0
+                ? t('sending.slab.waiting', { count: view.waiting.length })
+                : t('sending.slab.nothing')
+        }
+      />
     </View>
   );
 }

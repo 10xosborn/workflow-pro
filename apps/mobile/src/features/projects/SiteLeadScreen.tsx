@@ -43,6 +43,7 @@ export function SiteLeadScreen({ view, chosen, offline = false, onChoose, onSave
   const nameOf = (candidate: SiteLeadCandidate) => candidate.name ?? t('project.crew.unnamed');
   const picked = view.status === 'ready' ? view.crew.find((candidate) => candidate.contractId === chosen) : undefined;
   const changes = picked !== undefined && !picked.current;
+  const current = view.status === 'ready' ? view.crew.find((candidate) => candidate.current) : undefined;
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
@@ -74,7 +75,9 @@ export function SiteLeadScreen({ view, chosen, offline = false, onChoose, onSave
           )}
         </View>
       </ScrollView>
+      {/* The slab's one fact is who leads the site now; the action names who it will be. */}
       <Slab
+        fact={view.status !== 'ready' ? undefined : current ? t('project.siteLead.is', { name: nameOf(current) }) : t('project.siteLead.none')}
         action={
           view.status !== 'ready' || picked === undefined
             ? undefined
