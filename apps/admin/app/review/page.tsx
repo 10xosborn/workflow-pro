@@ -94,7 +94,10 @@ export default async function ReviewPage() {
         supabase.rpc("review_queue"),
         supabase
           .from("review_items")
-          .select("id, version, subject, reasons, status, decided_at, decision_note")
+          // Who, which project and when it was taken, so the admin can tell the decisions apart.
+          .select(
+            "id, version, subject, status, decided_at, decision_note, project:projects!review_items_project_id_fkey(name), contract:contracts!review_items_contract_id_fkey(invite:crew_invites!contracts_crew_invite_id_fkey(name_given), worker:profiles!contracts_worker_id_fkey(full_name)), check_in:check_ins!review_items_check_in_id_fkey(device_at), photo:photos!review_items_photo_id_fkey(device_at)",
+          )
           .neq("status", "open")
           .gte("decided_at", since)
           .order("decided_at", { ascending: false })
@@ -144,21 +147,40 @@ export default async function ReviewPage() {
               {!recent?.data?.length ? (
                 <p>{messages.review.recent.none}</p>
               ) : (
-                <table>
-                  <tbody>
-                    {recent.data.map((decision) => (
-                      <tr key={decision.id}>
-                        <td>{messages.review.subject[decision.subject]}</td>
-                        <td>{messages.review.decided[decision.status]}</td>
-                        <td>{decision.decided_at ? at(decision.decided_at) : null}</td>
-                        <td>{decision.decision_note}</td>
-                        <td>
-                          <ReopenForm itemId={decision.id} version={decision.version} />
-                        </td>
+                <div className="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">{messages.review.columns.who}</th>
+                        <th scope="col">{messages.review.columns.project}</th>
+                        <th scope="col">{messages.review.columns.what}</th>
+                        <th scope="col">{messages.review.recent.columns.decision}</th>
+                        <th scope="col">{messages.review.recent.columns.reason}</th>
+                        <th scope="col">
+                          <span className="visually-hidden">{messages.review.recent.reopen}</span>
+                        </th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {recent.data.map((decision) => {
+                        const taken = decision.check_in?.device_at ?? decision.photo?.device_at ?? null;
+                        const subject = messages.review.subject[decision.subject];
+                        return (
+                          <tr key={decision.id}>
+                            <td className="nowrap">{decision.contract?.invite?.name_given ?? decision.contract?.worker?.full_name ?? messages.review.unnamed}</td>
+                            <td className="nowrap">{decision.project?.name}</td>
+                            <td className="nowrap">{taken ? `${subject} · ${at(taken)}` : subject}</td>
+                            <td className="nowrap">{messages.review.recent.decidedAt(messages.review.decided[decision.status], decision.decided_at ? at(decision.decided_at) : null)}</td>
+                            <td>{decision.decision_note}</td>
+                            <td className="queue-action">
+                              <ReopenForm itemId={decision.id} version={decision.version} />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </section>
 

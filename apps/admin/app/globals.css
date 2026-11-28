@@ -629,6 +629,15 @@ tr.deciding > th {
   background: var(--blue-50);
 }
 
+/* Reopening a decision asks why, in the row, once Reopen is pressed. */
+.reopen {
+  display: grid;
+  gap: 8px;
+  min-width: 280px;
+  text-align: left;
+  white-space: normal;
+}
+
 .item-detail {
   display: grid;
   gap: 8px;

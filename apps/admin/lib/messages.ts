@@ -105,7 +105,16 @@ export const messages = {
     } as Record<string, (seconds: number) => string>,
     undo: "Undo",
     stretchChanged: (changed: number, total: number) => `${changed} of ${total} items changed since you opened this stretch. Nothing was decided.`,
-    recent: { heading: "Decided in the last 14 days", none: "No decisions in the last 14 days.", reopen: "Reopen", reopenReason: "Why reopen it" },
+    recent: {
+      heading: "Decided in the last 14 days",
+      none: "No decisions in the last 14 days.",
+      reopen: "Reopen",
+      reopenReason: "Why reopen it",
+      reopenSend: "Reopen it",
+      keep: "Keep it decided",
+      columns: { decision: "Decision", reason: "Reason" },
+      decidedAt: (decision: string, when: string | null) => (when ? `${decision} ${when}` : decision),
+    },
     marked: { heading: "Marked", intro: "Check-ins that counted, with a mark worth a look. The last 30 days.", none: "No marked check-ins in the last 30 days." },
     lenient: {
       heading: "Lenient first week",
