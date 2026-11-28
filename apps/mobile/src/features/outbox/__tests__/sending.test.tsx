@@ -54,9 +54,9 @@ describe('the sending list', () => {
       <SendingScreen view={{ status: 'ready', notAccepted: [refused, itsPhoto, stale].map(sendingRowOf), waiting: [sendingRowOf(waiting)] }} onBack={() => {}} />,
     );
     expect(screen.getByText('Check-in · Mon 23 Nov, 07:12')).toBeOnTheScreen();
-    expect(screen.getByText("Not accepted: This contract isn't active any more.")).toBeOnTheScreen();
-    expect(screen.getByText("Not accepted: its check-in wasn't accepted")).toBeOnTheScreen();
-    expect(screen.getByText('Not sent within 14 days')).toBeOnTheScreen();
+    expect(screen.getByText("Not accepted. This contract isn't active any more.")).toBeOnTheScreen();
+    expect(screen.getByText("Not accepted, because its check-in wasn't accepted.")).toBeOnTheScreen();
+    expect(screen.getByText('Not sent within 14 days.')).toBeOnTheScreen();
     expect(screen.getByText('Waiting to send (1)')).toBeOnTheScreen();
     expect(screen.getByText('Check-out · Mon 23 Nov, 16:30')).toBeOnTheScreen();
   });
@@ -117,7 +117,7 @@ describe('the sending list', () => {
     );
     await userEvent.setup().press((await screen.findAllByRole('button', { name: 'Send again' }))[0]);
     await waitFor(() => expect(mockRpc.mock.calls.map(([name]) => name)).toContain('record_check_in'));
-    expect(await screen.findByText("Not accepted: This contract isn't active any more.")).toBeOnTheScreen();
+    expect(await screen.findByText("Not accepted. This contract isn't active any more.")).toBeOnTheScreen();
   });
 });
 
