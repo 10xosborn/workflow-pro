@@ -95,7 +95,7 @@ export function PinReviewScreen({ view, offline = false, onBack, onConfirm, onRe
                         : t('pinReview.proposedUndated')}
                   </Text>
                   {pin.distance_m !== null && pin.area ? (
-                    <Detail label={t('pinReview.fromArea', { place: pin.area.name })} value={distance(t, pin.distance_m)} separated />
+                    <Detail label={t('pinReview.fromArea', { place: pin.area.name })} value={distance(t, pin.distance_m)} separated figure />
                   ) : null}
                   <Detail
                     label={t('pinReview.fromCrew')}
@@ -110,7 +110,7 @@ export function PinReviewScreen({ view, offline = false, onBack, onConfirm, onRe
                     }
                     separated
                   />
-                  {pin.ghanapost_gps ? <Detail label={t('pinReview.ghanaPost')} value={pin.ghanapost_gps} separated /> : null}
+                  {pin.ghanapost_gps ? <Detail label={t('pinReview.ghanaPost')} value={pin.ghanapost_gps} separated figure /> : null}
                   {pin.accuracy_m !== null ? (
                     <Detail
                       label={t('pinReview.accuracy')}

@@ -98,7 +98,7 @@ function Ready({ project, offline, onChangeDetails, site, onChangeSiteLead }: Re
       <Section title={t('project.setup.detailsHeading')}>
         <Block>
           <Detail label={t('project.setup.area')} value={project.area ? areaLine(t, project.area) : t('project.setup.noArea')} />
-          {project.ghanaPost ? <Detail label={t('project.setup.ghanaPost')} value={project.ghanaPost} separated /> : null}
+          {project.ghanaPost ? <Detail label={t('project.setup.ghanaPost')} value={project.ghanaPost} separated figure /> : null}
           {project.address ? <Detail label={t('project.setup.address')} value={project.address} separated /> : null}
           <Detail label={t('project.setup.days')} value={workingDaysLine(t, project.days)} separated />
           <Detail label={t('project.setup.hours')} value={t('project.setup.hoursValue', { start: project.start, end: project.end })} separated />

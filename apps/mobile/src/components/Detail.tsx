@@ -13,17 +13,19 @@ export type DetailProps = {
   children?: ReactNode;
   /** Rows after the first in a block get a 1 px line above them (DESIGN.md, Layout). */
   separated?: boolean;
+  /** The value is a standalone figure, such as a distance or a code, so it's set in Barlow (DESIGN.md, Typography). */
+  figure?: boolean;
   testID?: string;
 };
 
 /** One row of a details block: a caption label above its value, such as "Hours" and "07:00 to 16:00 Ghana time". */
-export function Detail({ label, value, children, separated = false, testID }: DetailProps) {
+export function Detail({ label, value, children, separated = false, figure = false, testID }: DetailProps) {
   return (
     <View style={[styles.detail, separated && styles.separated]} testID={testID}>
       <Text variant="caption" color="ink-secondary">
         {label}
       </Text>
-      {children ?? <Text variant="body">{value}</Text>}
+      {children ?? <Text variant={figure ? 'figure-row' : 'body'}>{value}</Text>}
     </View>
   );
 }
