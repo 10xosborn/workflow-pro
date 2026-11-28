@@ -89,6 +89,21 @@ describe('ProjectSetupScreen with the site record', () => {
     expect(onSlabAction).toHaveBeenCalledTimes(1);
   });
 
+  // FINDING-008 (/design-review, 2026-11-28): "Name the site lead" was on the screen twice.
+  it("naming the site lead is the slab's action alone; afterwards the section changes it", async () => {
+    const screenWith = (site: Parameters<typeof ProjectSetupScreen>[0]['site']) => (
+      <ProjectSetupScreen view={allJoined} tabs={tabs} site={site} onSlabAction={() => {}} onChangeSiteLead={() => {}} />
+    );
+    const { rerender } = await render(screenWith({ step: { kind: 'name-site-lead' }, lead: null }));
+    expect(screen.getByRole('button', { name: 'Name the site lead' })).toBeOnTheScreen();
+    expect(screen.queryByRole('link', { name: 'Name the site lead' })).toBeNull();
+    await rerender(screenWith({ step: { kind: 'waiting-for-pin', lead: 'Kofi Mensah' }, lead: 'Kofi Mensah' }));
+    expect(screen.getByRole('link', { name: 'Change the site lead' })).toBeOnTheScreen();
+    // Set up, then the site lead's contract ended: the section names a new one.
+    await rerender(screenWith({ step: { kind: 'done' }, lead: null }));
+    expect(screen.getByRole('link', { name: 'Name the site lead' })).toBeOnTheScreen();
+  });
+
   it('waiting on the site lead is a fact with no orange action', async () => {
     await render(
       <ProjectSetupScreen view={allJoined} tabs={tabs} site={{ step: { kind: 'waiting-for-pin', lead: 'Kofi Mensah' }, lead: 'Kofi Mensah' }} onSlabAction={() => {}} />,

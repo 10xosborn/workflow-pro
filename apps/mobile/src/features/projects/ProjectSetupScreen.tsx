@@ -88,8 +88,9 @@ function Ready({ project, offline, onChangeDetails, site, onChangeSiteLead }: Re
             <Text variant="body" color="ink-secondary">
               {t('project.siteLead.what')}
             </Text>
-            {onChangeSiteLead && !offline ? (
-              <TextLink label={site.step.kind === 'name-site-lead' ? t('project.slab.nameSiteLeadAction') : t('project.siteLead.change')} onPress={onChangeSiteLead} />
+            {/* While naming the site lead is the next step, it's the slab's one action; after that, the section holds the quiet way to change one, or name one again. */}
+            {onChangeSiteLead && !offline && site.step.kind !== 'name-site-lead' ? (
+              <TextLink label={site.lead ? t('project.siteLead.change') : t('project.slab.nameSiteLeadAction')} onPress={onChangeSiteLead} />
             ) : null}
           </Block>
         </Section>
