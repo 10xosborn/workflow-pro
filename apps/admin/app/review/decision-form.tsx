@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 
 import type { ReviewState } from "@/app/review/actions";
 import { decisionQueue } from "@/lib/decision-queue";
@@ -55,6 +55,8 @@ export function DecisionForm({ action, fields, queueKey, idPrefix, submitLabel }
   const waiting = decisions.countdown(queueKey);
   const pending = decisions.sending(queueKey);
   const state = decisions.result(queueKey);
+  // Nothing is chosen for the admin: a review mustn't lean one way, so Decide waits for a choice.
+  const [choice, setChoice] = useState<string | null>(null);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,7 +76,7 @@ export function DecisionForm({ action, fields, queueKey, idPrefix, submitLabel }
         <div className="choices">
           {(["accepted", "kept_flagged", "rejected"] as const).map((decision) => (
             <label key={decision}>
-              <input type="radio" name="decision" value={decision} required defaultChecked={decision === "accepted"} />
+              <input type="radio" name="decision" value={decision} required checked={choice === decision} onChange={() => setChoice(decision)} />
               {messages.review.decisions[decision]}
             </label>
           ))}
@@ -109,7 +111,7 @@ export function DecisionForm({ action, fields, queueKey, idPrefix, submitLabel }
         </p>
       ) : (
         <div>
-          <button type="submit" className="primary" disabled={pending}>
+          <button type="submit" className="primary" disabled={pending || choice === null}>
             {submitLabel}
           </button>
         </div>
