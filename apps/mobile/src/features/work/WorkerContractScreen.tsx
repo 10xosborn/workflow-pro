@@ -179,6 +179,19 @@ function Today({ today, now, photosOnPhone = 0, onCheckOut }: { today: TodayChec
   // can't move it on.
   const [asking, setAsking] = useState(false);
   const canCheckOut = (today.kind === 'in' || today.kind === 'being-checked') && onCheckOut !== undefined;
+  // One status for what still waits on the phone (DESIGN.md, queued actions): the check-in or
+  // check-out, today's photos, or both. A photo counts as soon as it's taken, so until it sends the
+  // contract says it's still on the phone.
+  const rowQueued = (today.kind === 'in' || today.kind === 'out') && today.queued === true;
+  const queuedLabel = rowQueued
+    ? photosOnPhone > 0
+      ? today.kind === 'in'
+        ? t('work.queuedInWithPhotos', { count: photosOnPhone })
+        : t('work.queuedOutWithPhotos', { count: photosOnPhone })
+      : t('work.queued')
+    : photosOnPhone > 0
+      ? t('work.photosQueued', { count: photosOnPhone })
+      : undefined;
   const question = asking && canCheckOut;
   return (
     <Section title={t('work.today.heading')}>
@@ -229,9 +242,7 @@ function Today({ today, now, photosOnPhone = 0, onCheckOut }: { today: TodayChec
             <TextLink label={t('work.today.notYet')} onPress={() => setAsking(false)} />
           </View>
         ) : null}
-        {(today.kind === 'in' || today.kind === 'out') && today.queued ? <StatusPill tone="neutral" icon="wifi-slash" label={t('work.queued')} /> : null}
-        {/* A photo counts as soon as it's taken; until it sends, the contract says it's still on the phone. */}
-        {photosOnPhone > 0 ? <StatusPill tone="neutral" icon="wifi-slash" label={t('work.photosQueued', { count: photosOnPhone })} /> : null}
+        {queuedLabel ? <StatusPill tone="neutral" icon="wifi-slash" label={queuedLabel} /> : null}
       </Block>
     </Section>
   );

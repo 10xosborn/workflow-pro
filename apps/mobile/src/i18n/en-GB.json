@@ -358,6 +358,10 @@
   "work.queued": "Saved on your phone. It will send when you have signal.",
   "work.photosQueued_one": "{{count}} photo saved on your phone. It will send when you have signal.",
   "work.photosQueued_other": "{{count}} photos saved on your phone. They will send when you have signal.",
+  "work.queuedInWithPhotos_one": "Your check-in and {{count}} photo are saved on your phone. They will send when you have signal.",
+  "work.queuedInWithPhotos_other": "Your check-in and {{count}} photos are saved on your phone. They will send when you have signal.",
+  "work.queuedOutWithPhotos_one": "Your check-out and {{count}} photo are saved on your phone. They will send when you have signal.",
+  "work.queuedOutWithPhotos_other": "Your check-out and {{count}} photos are saved on your phone. They will send when you have signal.",
 
   "work.today.heading": "Today on site",
   "work.today.notIn": "Not checked in yet",

@@ -63,9 +63,16 @@ export const workerContractStates = {
   offline: {
     status: 'ready',
     offlineSince: '2026-10-30T07:40:00Z',
-    // Offline since 07:40: the check-in and a photo taken since are saved on the phone.
+    contract: { ...kofi, today: { kind: 'in', at: '2026-10-30T07:12:00Z', metres: 31, accuracy: 12, queued: true } },
+  },
+  // Offline since 07:40: the check-in and a photo taken since are both still on the phone.
+  'offline-photo': {
+    status: 'ready',
+    offlineSince: '2026-10-30T07:40:00Z',
     contract: { ...kofi, today: { kind: 'in', at: '2026-10-30T07:12:00Z', metres: 31, accuracy: 12, queued: true }, photosOnPhone: 1 },
   },
+  // The check-in has sent; a photo taken in a patch without signal waits on the phone.
+  'photo-on-phone': { status: 'ready', contract: { ...kofi, photosOnPhone: 1 } },
   'site-lead': {
     status: 'ready',
     contract: {
@@ -101,5 +108,7 @@ export const workerContractDemo: Partial<
   'payment-overdue': { slab: 'checked-out', photo: 'checked-out', checkOut: 'checked-out', answer: 'photos-to-take' },
   'can-submit': { slab: 'checked-out' },
   offline: { slab: 'offline', photo: 'offline', checkOut: 'checked-out', answer: 'offline' },
+  'offline-photo': { slab: 'offline-photo', photo: 'offline-photo', checkOut: 'checked-out', answer: 'offline-photo' },
+  'photo-on-phone': { slab: 'checked-out', photo: 'checked-out', checkOut: 'checked-out', answer: 'checked-out' },
   error: { retry: 'photos-to-take' },
 };
