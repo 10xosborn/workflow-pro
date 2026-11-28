@@ -86,14 +86,13 @@ export const messages = {
     decisionLabel: "Decision",
     reasonLabel: "Reason",
     reasonHint: "The worker sees the reason for a rejection.",
-    // Reasons the admin can pick and edit (DS-20).
-    reasonTemplates: [
-      "Checked with the client",
-      "Late sync after a day without signal",
-      "Can't confirm the place",
-      "Not on site",
-      "A test location was on",
-    ],
+    // Reasons the admin can pick and edit (DS-20), offered for the decision chosen. The clock one is the owner's wording (28 Nov 2026).
+    reasonTemplates: {
+      accepted: ["The phone's clock was wrong; the time fits the day", "Checked with the client", "Late sync after a day without signal"],
+      kept_flagged: ["Can't confirm the place", "A test location was on"],
+      rejected: ["Not on site", "Can't confirm the place", "A test location was on"],
+    } as Record<string, string[]>,
+    reasonTemplatesLabel: "Reasons to pick from",
     send: "Decide",
     close: "Close",
     sending: "Sending the decision",

@@ -57,6 +57,13 @@ export function DecisionForm({ action, fields, queueKey, idPrefix, submitLabel }
   const state = decisions.result(queueKey);
   // Nothing is chosen for the admin: a review mustn't lean one way, so Decide waits for a choice.
   const [choice, setChoice] = useState<string | null>(null);
+  const [note, setNote] = useState("");
+  // A picked reason that doesn't fit the new decision goes; the admin's own words stay.
+  const choose = (decision: string) => {
+    setChoice(decision);
+    const picked = Object.values(messages.review.reasonTemplates).flat();
+    if (picked.includes(note) && !(messages.review.reasonTemplates[decision] ?? []).includes(note)) setNote("");
+  };
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,12 +83,22 @@ export function DecisionForm({ action, fields, queueKey, idPrefix, submitLabel }
         <div className="choices">
           {(["accepted", "kept_flagged", "rejected"] as const).map((decision) => (
             <label key={decision}>
-              <input type="radio" name="decision" value={decision} required checked={choice === decision} onChange={() => setChoice(decision)} />
+              <input type="radio" name="decision" value={decision} required checked={choice === decision} onChange={() => choose(decision)} />
               {messages.review.decisions[decision]}
             </label>
           ))}
         </div>
       </fieldset>
+      {/* The chosen decision's reasons, to pick and edit; typing your own works too. */}
+      {choice ? (
+        <div className="chips" role="group" aria-label={messages.review.reasonTemplatesLabel}>
+          {(messages.review.reasonTemplates[choice] ?? []).map((reason) => (
+            <button key={reason} type="button" className="chip" aria-pressed={note === reason} disabled={busy} onClick={() => setNote(reason)}>
+              {reason}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="field">
         <label htmlFor={`${idPrefix}-note`}>{messages.review.reasonLabel}</label>
         <input
@@ -89,15 +106,11 @@ export function DecisionForm({ action, fields, queueKey, idPrefix, submitLabel }
           name="note"
           required
           maxLength={500}
-          list={`${idPrefix}-reasons`}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
           disabled={busy}
           aria-describedby={`${idPrefix}-hint`}
         />
-        <datalist id={`${idPrefix}-reasons`}>
-          {messages.review.reasonTemplates.map((reason) => (
-            <option key={reason} value={reason} />
-          ))}
-        </datalist>
         <p id={`${idPrefix}-hint`} className="muted">
           {messages.review.reasonHint}
         </p>
