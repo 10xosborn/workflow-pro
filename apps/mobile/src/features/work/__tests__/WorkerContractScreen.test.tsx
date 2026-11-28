@@ -67,6 +67,16 @@ describe("the worker's active contract, pilot mode", () => {
     expect(screen.getByRole('button', { name: 'Check in' })).toBeOnTheScreen();
   });
 
+  // FINDING-010 (/design-review, 2026-11-28): the start stayed in the future tense after it passed.
+  it('once the hours have begun, says work started', async () => {
+    const before = workerContractStates['not-checked-in'];
+    if (before.status !== 'ready') throw new Error('the fixture is ready');
+    await render(<WorkerContractScreen view={{ ...before, contract: { ...before.contract, now: '2026-10-30T07:25:00Z' } }} tabs={tabs} />);
+
+    expect(screen.getByText('Work started at 07:00')).toBeOnTheScreen();
+    expect(screen.queryByText('Work starts at 07:00')).toBeNull();
+  });
+
   it('asks about a recorded payment with two equal answers, never in the slab', async () => {
     const onAnswerPayment = jest.fn();
     await show('photos-to-take', { onAnswerPayment });

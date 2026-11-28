@@ -105,7 +105,7 @@ export function WorkerContractScreen(props: WorkerContractScreenProps) {
           ) : null}
           {offline ? <Banner message={t('state.offline', { time: time(offlineSince) })} /> : null}
           {contract.pilot ? <Banner message={t('work.pilotNotice')} /> : null}
-          {contract.today ? <Today today={contract.today} onCheckOut={props.onCheckOut} /> : null}
+          {contract.today ? <Today today={contract.today} now={contract.now} onCheckOut={props.onCheckOut} /> : null}
           <SpotsLeft spots={contract.spotsLeft} onTakePhoto={props.onTakePhoto} />
           {contract.siteLead ? (
             <SiteLeadSection siteLead={contract.siteLead} onPlacePin={props.onPlacePin} onProposeSpot={props.onProposeSpot} onNewReference={props.onNewReference} />
@@ -173,7 +173,7 @@ function slabFor(t: TFunction, slab: WorkerSlab, offline: boolean, onPress?: () 
   }
 }
 
-function Today({ today, onCheckOut }: { today: TodayCheckIn; onCheckOut?: () => void }) {
+function Today({ today, now, onCheckOut }: { today: TodayCheckIn; now: string; onCheckOut?: () => void }) {
   const { t } = useTranslation();
   // Checking out asks first: the time it records is when the day on site ended, and a later check-out
   // can't move it on.
@@ -188,7 +188,8 @@ function Today({ today, onCheckOut }: { today: TodayCheckIn; onCheckOut?: () => 
             <View style={styles.grow}>
               <Text variant="body-strong">{t('work.today.notIn')}</Text>
               <Text variant="caption" color="ink-secondary">
-                {t('work.today.startsAt', { time: time(today.startsAt) })}
+                {/* Once the hours have begun, the start is past: "Work started at 07:00". */}
+                {Date.parse(today.startsAt) <= Date.parse(now) ? t('work.today.startedAt', { time: time(today.startsAt) }) : t('work.today.startsAt', { time: time(today.startsAt) })}
               </Text>
             </View>
           ) : today.kind === 'out' ? (

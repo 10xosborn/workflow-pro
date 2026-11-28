@@ -58,6 +58,7 @@
   "project.onSite.headingLastDay": "Who was on site",
   "project.lastWorkingDay": "Last working day · {{day}}",
   "project.workStarts": "Work starts at {{time}} Ghana time · {{timeLine}}",
+  "project.workStarted": "Work started at {{time}} Ghana time · {{timeLine}}",
   "project.onSite.beingChecked": "Being checked",
   "project.onSite.noCrew": "No one works on this project yet. Kraphtsmen adds your crew.",
 
@@ -359,6 +360,7 @@
   "work.today.heading": "Today on site",
   "work.today.notIn": "Not checked in yet",
   "work.today.startsAt": "Work starts at {{time}}",
+  "work.today.startedAt": "Work started at {{time}}",
   "work.today.in": "Checked in {{time}}",
   "work.today.distance": "{{metres}} m from the site pin · ±{{accuracy}} m",
   "work.today.accuracyOnly": "No site pin yet · ±{{accuracy}} m",

@@ -140,7 +140,11 @@ function slabFor(t: TFunction, slab: SlabState, offline: boolean, onPress?: () =
 function dayLine(t: TFunction, project: ProjectOverview, now: Date): string {
   const shown = project.day;
   if (shown?.kind === 'last-working-day') return t('project.lastWorkingDay', { day: formatGhanaDay(new Date(`${shown.date}T12:00:00Z`)) });
-  if (shown?.startsAt) return t('project.workStarts', { time: shown.startsAt, timeLine: timeLine(t, project.viewerZone, now) });
+  if (shown?.startsAt) {
+    // Once the hours have begun, the start is past: "Work started at 07:00 Ghana time".
+    const words = { time: shown.startsAt, timeLine: timeLine(t, project.viewerZone, now) };
+    return formatGhanaTime(now) >= shown.startsAt ? t('project.workStarted', words) : t('project.workStarts', words);
+  }
   return t('project.dayLine', { day: formatGhanaDay(now), timeLine: timeLine(t, project.viewerZone, now) });
 }
 

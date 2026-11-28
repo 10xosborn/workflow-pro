@@ -15,6 +15,19 @@ function show(state: ClientProjectState, handlers: Partial<ClientProjectScreenPr
   return render(<ClientProjectScreen view={clientProjectStates[state]} tabs={tabs} renderPhoto={() => null} {...handlers} />);
 }
 
+describe("the client's project screen, before anyone is in", () => {
+  // FINDING-010 (/design-review, 2026-11-28): the start stayed in the future tense after it passed.
+  it('says when work starts, and once the hours have begun, that work started', async () => {
+    const record = clientProjectStates['site-record'];
+    const at = (now: string) => ({ ...record, project: { ...record.project, now, day: { kind: 'today' as const, startsAt: '07:00' } } });
+    const { rerender } = await render(<ClientProjectScreen view={at('2026-11-23T06:40:00Z')} tabs={tabs} renderPhoto={() => null} />);
+    expect(screen.getByText(/^Work starts at 07:00 Ghana time · /)).toBeOnTheScreen();
+
+    await rerender(<ClientProjectScreen view={at('2026-11-23T07:25:00Z')} tabs={tabs} renderPhoto={() => null} />);
+    expect(screen.getByText(/^Work started at 07:00 Ghana time · /)).toBeOnTheScreen();
+  });
+});
+
 describe("the client's project screen", () => {
   it('gives the slab to the pilot item that has waited longest, and its action opens it', async () => {
     const onSlabAction = jest.fn();
