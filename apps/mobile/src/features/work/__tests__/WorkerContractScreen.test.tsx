@@ -42,6 +42,23 @@ describe("the worker's active contract, pilot mode", () => {
     expect(onSlabAction).toHaveBeenCalledTimes(1);
   });
 
+  // Regression: ISSUE-003, checked in before any spot was live, the slab read "Checked in 03:47 · 0 of 0
+  // spots photographed". Found by /qa on 2026-11-28.
+  // Report: .gstack/qa-reports/run-20261128T033757Z/qa-report-127.0.0.1-2026-11-28.md
+  it('checked in before any spot is live, the slab gives the time without a count', async () => {
+    const ready = workerContractStates['photos-to-take'] as Extract<WorkerContractScreenProps['view'], { status: 'ready' }>;
+    await render(
+      <WorkerContractScreen
+        view={{ ...ready, contract: { ...ready.contract, slab: { kind: 'checked-in', at: '2026-10-30T07:12:00Z', done: 0, total: 0 }, spotsLeft: [] } }}
+        tabs={tabs}
+      />,
+    );
+
+    // Today's block and the slab each say it.
+    expect(screen.getAllByText('Checked in 07:12')).toHaveLength(2);
+    expect(screen.queryByText(/0 of 0 spots/)).toBeNull();
+  });
+
   it('before check-in, the slab says so and its action checks in', async () => {
     await show('not-checked-in', { onSlabAction: jest.fn() });
 

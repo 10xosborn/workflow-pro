@@ -460,6 +460,7 @@
   "work.slab.notCheckedIn": "Not checked in today",
   "work.slab.checkIn": "Check in",
   "work.slab.photos": "Checked in {{time}} · {{done}} of {{total}} spots photographed",
+  "work.slab.checkedIn": "Checked in {{time}}",
   "work.slab.changesAsked": "Changes asked on milestone {{number}}",
   "work.slab.resubmit": "Resubmit milestone {{number}}",
   "work.slab.inProgress": "Milestone {{number}} in progress",

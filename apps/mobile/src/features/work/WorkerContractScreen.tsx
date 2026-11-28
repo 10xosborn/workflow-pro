@@ -156,7 +156,10 @@ function slabFor(t: TFunction, slab: WorkerSlab, offline: boolean, onPress?: () 
         ...works(t('work.spots.takeNamed', { spot: slab.nextSpot })),
       };
     case 'checked-in':
-      return { fact: t('work.slab.photos', { time: time(slab.at), done: slab.done, total: slab.total }) };
+      // Before any spot is live there's nothing to count (/qa ISSUE-003).
+      return {
+        fact: slab.total > 0 ? t('work.slab.photos', { time: time(slab.at), done: slab.done, total: slab.total }) : t('work.slab.checkedIn', { time: time(slab.at) }),
+      };
     case 'changes-asked':
       return { fact: t('work.slab.changesAsked', { number: slab.milestone }), ...needsSignal(t('work.slab.resubmit', { number: slab.milestone })) };
     case 'can-submit':
