@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { canDecideTogether, photoPaths, stretchesOf, stretchPayload, type QueueItem } from "./review.ts";
+import { canDecideTogether, photoPaths, shownReasons, stretchesOf, stretchPayload, type QueueItem } from "./review.ts";
 
 const item = (id: string, contract: string, received: string, reasons: string[] = ["late"], extra: Partial<QueueItem> = {}): QueueItem => ({
   id,
@@ -77,5 +77,12 @@ describe("the review queue's stretches", () => {
     const repeat = item("c", "c-kofi", "2026-11-24T07:32:00Z", ["late"], { subject: "photo" });
     repeat.capture!.path = "c-kofi/p-2.jpg";
     assert.deepEqual(photoPaths([checkIn, photo, repeat]), ["c-kofi/p-1.jpg", "c-kofi/p-2.jpg"]);
+  });
+
+  // FINDING-017 (/design-review, 28 Nov 2026): one slow clock read as two problems.
+  it("shows one line per cause: a clock out names the send-time mismatch too", () => {
+    assert.deepEqual(shownReasons(["clock_out", "online_mismatch"]), ["clock_out"]);
+    assert.deepEqual(shownReasons(["online_mismatch"]), ["online_mismatch"]);
+    assert.deepEqual(shownReasons(["late", "clock_out", "test_location"]), ["late", "clock_out", "test_location"]);
   });
 });

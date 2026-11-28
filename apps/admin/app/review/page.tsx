@@ -6,7 +6,7 @@ import { decideReviewItem, decideReviewStretch } from "@/app/review/actions";
 import { QueueTable, type QueueGroup } from "@/app/review/queue-table";
 import { ReopenForm } from "@/app/review/reopen-form";
 import { messages } from "@/lib/messages";
-import { canDecideTogether, photoPaths, stretchesOf, stretchPayload, type QueueItem, type Stretch } from "@/lib/review";
+import { canDecideTogether, photoPaths, shownReasons, stretchesOf, stretchPayload, type QueueItem, type Stretch } from "@/lib/review";
 import { requireAdmin } from "@/lib/session";
 
 // The review queue (P3 build sheet, step 8; PLAN.md sections 5.9 and 14; DS-20), read with the
@@ -70,7 +70,7 @@ function groupsOf(stretches: Stretch[], urls: Map<string, string>): QueueGroup[]
           who,
           project: stretch.projectName,
           what: capture ? `${messages.review.subject[item.subject]} · ${at(capture.device_at)}` : messages.review.subject[item.subject],
-          why: item.reasons.map((reason) => messages.review.reasons[reason] ?? reason).join(" · "),
+          why: shownReasons(item.reasons).map((reason) => messages.review.reasons[reason] ?? reason).join(" · "),
           times: capture ? messages.review.times(at(capture.device_at), at(capture.received_at)) : null,
           facts: facts(item).length > 0 ? facts(item).join(" · ") : null,
           marks: marksOf(item).map((mark) => messages.review.marks[mark]),

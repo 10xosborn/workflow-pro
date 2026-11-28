@@ -50,6 +50,15 @@ export const stretchGapMs = 30 * 60 * 1000;
 /** The reasons that come from the clock checks, which a stretch decision can't wave through. */
 export const clockReasons = new Set(["clock_out", "clock_set_back", "fix_time", "future", "online_mismatch", "clock_changed_offline"]);
 
+/**
+ * The reasons the queue shows, one per cause: a phone sending at once with a time far from the
+ * server's is the same slow or fast clock that "more than 10 minutes out" already names, so with
+ * both, only the clock's line shows. Every reason still counts for deciding a stretch.
+ */
+export function shownReasons(reasons: readonly string[]): string[] {
+  return reasons.includes("clock_out") ? reasons.filter((reason) => reason !== "online_mismatch") : [...reasons];
+}
+
 /** How long the panel waits, with its Undo, before it sends a decision (section 5.9). */
 export const undoWindowMs = 10_000;
 
