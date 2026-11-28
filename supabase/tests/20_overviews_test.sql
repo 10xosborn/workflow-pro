@@ -4,7 +4,7 @@
 -- (20261124090000_spot_days.sql; step 7).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(38);
+select plan(40);
 
 -- As in 12_crew_test.sql: one statement as a Data API role, returning 'ok <rows>', a refusal code or
 -- a SQLSTATE.
@@ -486,6 +486,22 @@ select is(
    from (select pg_temp.spot_view('d1', '2026-11-30 08:00+00') as v) s),
   row('2026-11-30', 'none', '6')::text,
   'once they begin, Monday is a day of its own, with no photo yet'
+);
+
+-- 6. With no site lead. Regression: ISSUE-001, a client couldn't name the first site lead, because
+-- every crew row's is_site_lead was null until a lead existed and the app's schema refused the whole
+-- answer. Found by /qa on 2026-11-28. Report: .gstack/qa-reports/run-20261128T033757Z/qa-report-127.0.0.1-2026-11-28.md
+-- Ending the lead's contract clears the lead, as a project has none before its client names one.
+select is(pg_temp.as_admin(format($$ select public.end_contract(%L, 'completed', 'The walls are done.') $$, (select w from ct))),
+  'ok 1', 'the admin ends the site lead''s contract');
+create temporary table no_lead on commit drop as select pg_temp.project_view('d1', '2026-11-30 09:00+00') as v;
+select is(
+  (select row(v -> 'project' ->> 'site_lead_contract_id', v -> 'setup' ->> 'has_site_lead',
+              (select count(*) from jsonb_array_elements(v -> 'crew') e) > 0,
+              (select bool_and(jsonb_typeof(e -> 'is_site_lead') = 'boolean') from jsonb_array_elements(v -> 'crew') e))::text
+   from no_lead),
+  row(null::text, 'false', true, true)::text,
+  'with no site lead, the overview says so and marks each crew member true or false, never null'
 );
 
 select * from finish();
