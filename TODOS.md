@@ -158,6 +158,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** the owner's wording
 
+### The check-in drawing and keyboard shortcuts on the admin's review queue
+**What:** Show each held check-in's setting-out drawing (where it was against the pin and its ring) inline in the review queue's open row, as P3's build sheet sets for step 8, and add the keyboard shortcuts PLAN.md section 14 asks for: move between rows and decide.
+**Why:** The admin decides a held check-in from words and figures alone ("398 m from the site pin · accurate to 8 m"); the drawing shows at a glance whether it sat just outside the ring or nowhere near the site. With many held items, the keyboard is the fast path.
+**Context:** Found by P3's `/design-review` second pass (29 Nov 2026), which made the queue a table whose rows open their decision (FINDING-012). The app's `SettingOut` component draws the same picture; the panel would need its own SVG, as it draws its status icons. `review_queue()` already gives the distance; a bearing would need adding.
+**Effort:** M
+**Priority:** P2
+**Depends on:** None
+
 ### Context lines on Sending and Location and photos
 **What:** Give the Sending screen and the Location and photos settings the context line above their titles that the other pushed screens have.
 **Why:** P3's `/design-review` trunk test (28 Nov 2026) left them PARTIAL: after FINDING-004 they carry the slab, but nothing above the title says where they sit, and their back link reads only "Back".
