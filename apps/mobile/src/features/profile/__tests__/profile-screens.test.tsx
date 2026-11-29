@@ -149,6 +149,17 @@ describe('step 2, Trade and skills', () => {
     expect(handlers.onChange).toHaveBeenCalledWith(expect.objectContaining({ primary: 'trade-tiler', others: [] }));
   });
 
+  // Regression: QA-002, Other trades repeated all 11 chips before a main trade was chosen
+  // Found by /qa on 2026-11-29
+  // Report: .gstack/qa-reports/run-20261129T201301Z/qa-report-127.0.0.1-2026-11-29.md
+  it('shows Other trades only once a main trade is chosen', async () => {
+    await showTrade(profileStates['trade-start'].view).rendered;
+    expect(screen.queryByText('Other trades (up to 2)')).toBeNull();
+    expect(screen.getAllByRole('checkbox', { name: 'Mason' })).toHaveLength(1);
+    await showTrade(profileStates['trade-chosen'].view).rendered;
+    expect(screen.getByText('Other trades (up to 2)')).toBeOnTheScreen();
+  });
+
   it('takes at most two other trades', async () => {
     await showTrade(profileStates['trade-full-others'].view).rendered;
     expect(screen.getByTestId('profile-other-plumber')).toBeDisabled();

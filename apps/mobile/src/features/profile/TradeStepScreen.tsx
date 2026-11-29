@@ -119,27 +119,30 @@ export function TradeStepScreen({
         </Block>
       </Section>
 
-      <Section title={t('profile.trade.otherHeading', { max: otherTradesMax })}>
-        <Block>
-          <View style={styles.chips}>
-            {view.trades
-              .filter((trade) => trade.id !== values.primary)
-              .map((trade) => {
-                const on = values.others.includes(trade.id);
-                return (
-                  <Chip
-                    key={trade.id}
-                    label={t(trade.nameKey as 'trade.mason')}
-                    selected={on}
-                    disabled={!on && values.others.length >= otherTradesMax}
-                    onPress={() => onChange(toggleOther(values, trade.id, view.skills))}
-                    testID={`profile-other-${trade.slug}`}
-                  />
-                );
-              })}
-          </View>
-        </Block>
-      </Section>
+      {/* Other trades wait for the main one, so the two lists never show the same eleven chips. */}
+      {values.primary !== null ? (
+        <Section title={t('profile.trade.otherHeading', { max: otherTradesMax })}>
+          <Block>
+            <View style={styles.chips}>
+              {view.trades
+                .filter((trade) => trade.id !== values.primary)
+                .map((trade) => {
+                  const on = values.others.includes(trade.id);
+                  return (
+                    <Chip
+                      key={trade.id}
+                      label={t(trade.nameKey as 'trade.mason')}
+                      selected={on}
+                      disabled={!on && values.others.length >= otherTradesMax}
+                      onPress={() => onChange(toggleOther(values, trade.id, view.skills))}
+                      testID={`profile-other-${trade.slug}`}
+                    />
+                  );
+                })}
+            </View>
+          </Block>
+        </Section>
+      ) : null}
 
       {chosen.map((tradeId) => {
         const skills = shown.filter((skill) => skill.tradeId === tradeId);
