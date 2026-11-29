@@ -74,12 +74,6 @@ The script copies the hooks in `.githooks/` into the clone's own `.git/hooks`, s
 - The `commit-msg` hook keeps commit credit with the owner. It removes `Co-Authored-By` lines that name Claude or Anthropic, `Claude-Session` trailers, "Generated with Claude Code" lines and claude.ai session links.
 - The `pre-push` hook refuses a push that would update `main`, force-update or delete a branch, or move or delete a tag. `main` changes only through pull requests.
 
-### On a new PC
+### Outside git
 
-Claude Code and gstack keep part of this project outside git: Claude Code's memory and settings, gstack's settings and records (plans, design docs, learnings, review logs), and the QA and eval reports in the clone's `.gstack` folder. `node scripts/pc-backup.mjs backup` commits them to the `pc-backup` branch, which holds nothing else; then push it with `git push -u origin pc-backup`. On the new PC, after cloning and checking out the working branch:
-
-```bash
-node scripts/pc-backup.mjs restore
-```
-
-Each file goes back under the new PC's own paths. Files that are already the same are left alone; any that differ are kept and listed (`--overwrite` replaces them). `--dry-run` shows what either command would do. Secrets never go in the backup: make the `.env` files again with the database steps above.
+Claude Code's memory and settings, gstack's settings and records, and the QA and eval reports in the clone's `.gstack` folder stay on the PC and aren't backed up. This repository is public: never commit them, or anything else that describes the PC, to any branch.
