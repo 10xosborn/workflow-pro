@@ -126,6 +126,62 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P2
 **Depends on:** slice 2.5
 
+### The district in the worker's terms and the panel
+**What:** Return each place's district from `my_work()` and `my_crew_invites()` and show it in the worker's terms, and show it in the panel's project list and page, as the client's screens do (through the same rule that drops a district named like its town).
+**Why:** The worker and the admin read "Kasoa, Central" where the client reads "Kasoa, Awutu Senya East Municipal, Central"; the district tells same-named towns in one region apart.
+**Context:** Found by P2's `/qa` (ISSUE-002, low, content) and `/design-review` (FINDING-006, polish), 20 Nov 2026. TermsBlock uses the line without a district because the two read functions carry the place and region only; the panel embeds `places(name, region)`. Changing the functions' returned columns is free until the first release (PLAN.md section 15, rule 7).
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+### The client's fact after a worker's note
+**What:** When someone in the crew has said their terms aren't right, give the client's project fact (and the panel's) its own line instead of "Crew invited · waiting for them to join", in wording the owner approves.
+**Why:** The crew line shows a red "Something's not right" while the fact below it says the client is only waiting; the one sentence the slab holds should own the problem the screen shows.
+**Context:** Found by P2's `/design-review` (FINDING-005, medium, content, 20 Nov 2026). Both apps count a note as still in play (`setupFact` in apps/mobile/src/features/projects/project-setup.ts, `projectFact` in apps/admin/lib/crew.ts), so the change is a new fact kind with its strings and tests. The note itself stays the admin's (review D5).
+**Effort:** S
+**Priority:** P2
+**Depends on:** the owner's wording
+
+### Ghana's moving public holidays for the pilot
+**What:** Add each public holiday the seed leaves out once the Ministry of the Interior announces it, by migration until slice 2.5's holidays page: Farmers' Day 2026 (sources disagree between Saturday 5 December and Friday 4 December, the first Friday), Constitution Day 2027 (Thursday 7 January, which may move to Friday 8 January), Eid-ul-Fitr and Shaqq Day 2027 (set by the moon), and any declared substitute day, such as a Monday after Independence Day (Saturday 6 March 2027).
+**Why:** P3 counts gaps on scheduled days, and a public holiday isn't one. A holiday missing from `public_holidays` shows the crew's day off as "No check-in received".
+**Context:** Since the Public Holidays and Commemorative Days (Amendment) Act, 2025 (Act 1142), the President may move a Tuesday-to-Thursday holiday to the Monday or Friday and give the Monday after a weekend one, announced days ahead; Eid-ul-Fitr, Shaqq Day, Eid-ul-Adha, Christmas Day and Boxing Day don't move. The seed (`supabase/migrations/20261121090000_settings_audit_holidays.sql`) holds only the pilot's dates that can't move.
+**Effort:** S each time
+**Priority:** P2, before the pilot week each falls in
+**Depends on:** the Ministry's announcement
+
+### A site lead with no name on the setup screen
+**What:** Key the setup screen's Site lead section on there being a lead, not on the lead's name, with a line for a lead whose name isn't known, in wording the owner approves.
+**Why:** For a crew member with no name on their account, the section reads "No site lead yet" while the slab says "The site lead proposed the site pin".
+**Context:** Seen during P3's `/design-review` fix pass (FINDING-008, 28 Nov 2026). The project route passes only the lead's name (`lead` in `apps/mobile/src/app/(app)/projects/[id]/index.tsx`), so `null` stands for both "no lead" and "a lead with no name"; the slab's facts already have their unnamed forms ("The site lead proposed…").
+**Effort:** S
+**Priority:** P3
+**Depends on:** the owner's wording
+
+### /cso's scanners on a Linux Docker host
+**What:** Run `/cso` where gstack can reach a Linux Docker transport (WSL with Docker, or a Linux machine), so gitleaks (secrets and their history), osv (dependencies), semgrep, zizmor (CI) and trivy run; and decide whether to pin the workflows' actions by commit rather than by major tag.
+**Why:** P3's `/cso` (29 Nov 2026) was static only, because gstack doesn't support native Windows Docker; its three runs found nothing in the storage rules, the commands' authorization, the Edge Functions or CI, but left secrets history, dependencies and the scanners' own checks unassessed.
+**Context:** The runs' reports are in gstack's state folder (`security/cso/`). The workflows use `actions/checkout@v7`, `actions/setup-node@v7` and `denoland/setup-deno@v2` with `contents: read` and no secrets, so a replaced tag's reach is limited; commit pins cost a little upkeep. CLAUDE.md runs the specialist reviews once before the first real user.
+**Effort:** M
+**Priority:** P1, before the first real user
+**Depends on:** WSL or a Linux machine with Docker
+
+### The check-in drawing and keyboard shortcuts on the admin's review queue
+**What:** Show each held check-in's setting-out drawing (where it was against the pin and its ring) inline in the review queue's open row, as P3's build sheet sets for step 8, and add the keyboard shortcuts PLAN.md section 14 asks for: move between rows and decide.
+**Why:** The admin decides a held check-in from words and figures alone ("398 m from the site pin · accurate to 8 m"); the drawing shows at a glance whether it sat just outside the ring or nowhere near the site. With many held items, the keyboard is the fast path.
+**Context:** Found by P3's `/design-review` second pass (29 Nov 2026), which made the queue a table whose rows open their decision (FINDING-012). The app's `SettingOut` component draws the same picture; the panel would need its own SVG, as it draws its status icons. `review_queue()` already gives the distance; a bearing would need adding.
+**Effort:** M
+**Priority:** P2
+**Depends on:** None
+
+### Context lines on Sending and Location and photos
+**What:** Give the Sending screen and the Location and photos settings the context line above their titles that the other pushed screens have.
+**Why:** P3's `/design-review` trunk test (28 Nov 2026) left them PARTIAL: after FINDING-004 they carry the slab, but nothing above the title says where they sit, and their back link reads only "Back".
+**Context:** Both are reached from the Account screen (`SendingScreen.tsx`, `ConsentsScreen.tsx`); `ScreenTitle` takes a `context`.
+**Effort:** XS
+**Priority:** P3
+**Depends on:** None
+
 ## Developer experience
 
 ### On-device diagnostics screen
@@ -178,6 +234,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** D-NATIVE; pilot review data
 
+### Offline captures from before a contract ended
+**What:** Decide whether a check-in captured while its contract was active, but sent after the admin's `end_contract`, is taken (judged by its capture time against `ended_at`) or refused as now, and build the answer with its photos.
+**Why:** `record_check_in` refuses any check-in on a contract that isn't active (`contract_not_live`), so a last offline day that syncs after the contract ends lands in "Not accepted" with its evidence.
+**Context:** P3 step 3 (`supabase/migrations/20261121090300_check_ins.sql`). Section 5.10 judges windows by capture time but doesn't say what happens after a contract ends; P4 settles what an ended contract's last pay week counts. A capture's clock is the phone's, so a taken one still passes every time rule.
+**Effort:** S
+**Priority:** P2
+**Depends on:** P4 (the last pay week of an ended contract)
+
 ### Materialised candidate table
 **What:** Move matching scores to a materialised candidate table refreshed on change.
 **Why:** On-read scoring costs more as the marketplace grows.
@@ -202,4 +266,84 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P1
 **Depends on:** before any secret goes into GitHub (the first planned is DX-19's Sentry token)
 
+### Team rows by role (section 8's site supervisor)
+**What:** Narrow `org_members_select` so a site supervisor reads only their own team row, and the owner, admin and hiring manager read their organisation's rows, with a pgTAP case for a supervisor.
+**Why:** P2's policy lets every active member read all of their organisation's members. Section 8 gives a site supervisor their own row only.
+**Context:** Found by P2's `/review` (database reviewer, 20 Nov 2026). No supervisor can exist until slice 1.4's team invites, so the owner chose to leave it until then (docs/DECISIONS.md, 20 Nov 2026).
+**Effort:** S
+**Priority:** P2
+**Depends on:** slice 1.4 (team invites)
+
+### R1: capture evidence the server can trust (P3 review, finding 14)
+**What:** Clock anchors the server signs (an HMAC of the user and the time `server_time()` gives, checked with each capture), and Play Integrity, with App Attest on iOS, before the first real user.
+**Why:** Every location and time fact comes from the phone. A worker who calls `record_check_in` directly, with the pin's coordinates and a made-up anchor, passes every rule.
+**Context:** The adversarial review of P3 (24 Nov 2026). The worker's overview gives the pin's exact coordinates, for the check-in drawing. `/cso` weighs this with P3's other trust boundaries.
+**Effort:** M
+**Priority:** P1
+**Depends on:** the app ID (now set) for Play Integrity; `/cso`
+
+### R2: a project with no area has no location check before its pin (P3 review, finding 19)
+**What:** Require an area when a project is made, or hold every check-in before the pin when a project has none.
+**Why:** `record_check_in` skips the distance rule when `approx_point` is null, and `create_project` takes the area as optional.
+**Context:** The app's project form asks for an area, so only a direct API call leaves it out.
+**Effort:** S
+**Priority:** P2
+**Depends on:** nothing
+
+### R3: a Storage 403 from an expired sign-in (P3 review, finding 24)
+**What:** Tell a 403 caused by an expired token (refresh the session, then retry) from one caused by the 14-day clean-up (begin the photo again).
+**Why:** Since the review, `photo_missing` begins a photo again with the same id, so a token 403 now begins it again with a growing wait (5 seconds doubling to 15 minutes) for up to 14 days instead of refreshing first.
+**Context:** `features/outbox/transport.ts` maps every 403 to `photo_missing`.
+**Effort:** S
+**Priority:** P2
+**Depends on:** nothing
+
+### R4: check-ins before the working hours aren't marked (P3 review, finding 25)
+**What:** Mark a check-in before `hours_start` "Outside working hours", as one after `hours_end` is.
+**Why:** `private.working_hours_end()` looks at the end of the day only; SR-25 marks both sides.
+**Context:** A crew that starts early would be marked every day, so the owner's view on early starts comes first.
+**Effort:** S
+**Priority:** P2
+**Depends on:** the owner's view on early starts
+
+### R5: an employer on their own crew reads their capture flags (P3 review, finding 26)
+**What:** Hide a capture's flags from a viewer who is also its worker.
+**Why:** `capture_flags_select` lets any member of the client's organisation read the project's flags, and ENG-2 keeps them from workers.
+**Context:** Rare: it needs one person in both roles on one project.
+**Effort:** S
+**Priority:** P3
+**Depends on:** nothing
+
+### R6: a photo over 1 MB can't be sent (P3 review, finding 27)
+**What:** Re-encode at a lower quality until the file is under 1 MiB, before it's saved.
+**Why:** `begin_photo` refuses more than 1,048,576 bytes as `capture_invalid`, a final refusal.
+**Context:** A 1600 px JPEG at quality 0.6 is usually 200 to 400 KB; measure on the reference phones once there's a development build.
+**Effort:** S
+**Priority:** P3
+**Depends on:** a development build
+
+### R7: the admin's review email under-counts (P3 review, finding 28)
+**What:** Count the items that open after a window's email has gone in the next window's email.
+**Why:** The email's upsert only updates while the email is still pending.
+**Context:** `20261121090900_site_record_notices.sql`. The queue itself shows every item; only the email's count is short.
+**Effort:** S
+**Priority:** P3
+**Depends on:** nothing
+
+### The web QA build's location and camera stubs (P3 build sheet, step 5)
+**What:** Build the dev-only stubs step 5 planned for the web QA build: a mocked location whose position and accuracy a tester can set, and a file input in place of the camera; the outbox's stand-ins already exist (`features/outbox/platform.ts`).
+**Why:** Without them the web build reads the browser's own geolocation and camera, which gstack's headless browser can't grant, so P3's `/qa` (28 Nov 2026) used test shims injected into its pages and never saw the location and camera explainers or the phone's prompts.
+**Context:** The owner chose to build them later (docs/DECISIONS.md, 28 Nov 2026). The shims are in that run's report (`.gstack/qa-reports/run-20261128T033757Z`). The state pages already show every screen's states with demo data.
+**Effort:** S
+**Priority:** P3
+**Depends on:** the next slice that touches check-in or the camera
+
 ## Completed
+
+### The area line repeats a town named like its district
+**What:** After choosing Wa, the client's project screen, the Projects list and the form read "Wa, Wa, Upper West", because the GeoNames district is named Wa too (/qa ISSUE-001, low).
+**Fixed by /design-review on phase-0-scaffold, 2026-11-20 (FINDING-001, da193e1, test fdb2f62):** `areaOf` in apps/mobile/src/features/projects/area.ts drops a district named like its place, and the search list's second line uses the same rule, so it reads "Wa, Upper West".
+
+### The full local stack on Windows
+**What:** `npx supabase start` stalled on the owner's Windows PC: the log collector (vector) couldn't reach Docker over TCP and restarted forever, so the edge functions, Studio and postgres-meta never started, and local phone sign-up failed (/qa ISSUE-003, medium).
+**Fixed by /qa on phase-0-scaffold, 2026-11-19:** with the owner's choice (docs/DECISIONS.md), `[analytics] enabled = false` in `supabase/config.toml`. A plain `supabase start` now brings up every service the app uses; Studio has no local Logs page.

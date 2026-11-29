@@ -1,0 +1,2 @@
+-- Seed data for the local and dev databases only (PLAN.md, section 3). None yet: the first tables
+-- arrive with sign-in (slice P1).

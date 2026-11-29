@@ -39,6 +39,9 @@
       "Bash(*eas-cli* channel:rollout*)",
       "Bash(*supabase* db reset*--linked*)",
       "Bash(*supabase* db reset*--db-url*)",
+      "Bash(*supabase* db query*--linked*)",
+      "Bash(*supabase* db query*--db-url*)",
+      "Bash(*supabase* db query*--project-ref*)",
       "Bash(gh run rerun*)"
     ]
   }

@@ -1,0 +1,714 @@
+/* The admin panel on DESIGN.md's tokens: "Operate, dense". Blue frames, one orange action with ink
+   words, white blocks on a hard base, 12 corners, content at most 1200 wide. No inline styles: the
+   Content Security Policy blocks them, so every style lives here. */
+:root {
+  --blue: #004e89;
+  --blue-50: #ebf1f6;
+  --orange: #ff6b35;
+  --orange-base: #b84d26;
+  --ink: #111111;
+  --ink-secondary: #4a5868;
+  --page: #eef2f5;
+  --white: #ffffff;
+  --block-base: #b4c1cc;
+  --line: #dce1e6;
+  --red: #b0173a;
+  --red-base: #6e0e24;
+  --red-50: #fbe9ec;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font-onest), "Fira Sans", sans-serif;
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.bar {
+  background: var(--blue);
+  color: var(--white);
+  /* 10 above and below the 48-high links keep the bar 68 high. */
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.bar strong {
+  font-weight: 700;
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.narrow {
+  max-width: 440px;
+}
+
+h1 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--ink-secondary);
+}
+
+.block {
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--block-base);
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+input {
+  font: inherit;
+  font-size: 17px;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 2px solid var(--block-base);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+input:focus-visible {
+  outline: none;
+  border-color: var(--blue);
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.code {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 56px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 0;
+  cursor: pointer;
+}
+
+.primary {
+  background: var(--orange);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--orange-base);
+}
+
+.secondary {
+  background: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  min-height: 48px;
+}
+
+.on-blue {
+  background: transparent;
+  color: var(--white);
+  border: 2px solid var(--white);
+  min-height: 48px;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  background: var(--page);
+  color: var(--ink-secondary);
+  box-shadow: none;
+  cursor: default;
+}
+
+.error {
+  color: var(--red);
+}
+
+.notice {
+  background: var(--blue-50);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.qr {
+  width: 200px;
+  height: 200px;
+  background: var(--white);
+}
+
+.key {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0 12px;
+  height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-weight: 700;
+}
+
+/* P2's pilot pages: the section links, project details, crew table, forms and the sticky bar. */
+a {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Section headings are body-strong (17/24, 700), so a page keeps to DESIGN.md's ramp under the 24/32 title. */
+h2 {
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+}
+
+.nav a {
+  color: var(--white);
+  text-decoration: none;
+  /* DESIGN.md: every target at least 48, the header links included. */
+  padding: 12px 12px;
+  border-radius: 8px;
+}
+
+.nav a:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* DESIGN.md's active tab: a white bar under the word. */
+.nav a[aria-current="page"] {
+  box-shadow: inset 0 -4px 0 var(--white);
+  border-radius: 8px 8px 0 0;
+}
+
+.nav a:focus-visible {
+  outline-color: var(--white);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+}
+
+.facts dt {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-secondary);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+td {
+  vertical-align: middle;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Status chips pair an icon and a word with a tone: in review blue, a problem red, the rest neutral. */
+/* DESIGN.md's status chip corner (rounded.chip, 8). */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* The icon is drawn in currentColor, so it takes the chip's tone, and is sized to the chip's words. */
+.pill svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
+.pill-invited {
+  background: var(--blue-50);
+  color: var(--blue);
+}
+
+.pill-joined,
+.pill-ended,
+.pill-withdrawn,
+.pill-ran_out {
+  background: var(--page);
+  color: var(--ink);
+}
+
+.pill-something_wrong {
+  background: var(--red-50);
+  color: var(--red);
+}
+
+.detail {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-secondary);
+  max-width: 320px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* DESIGN.md: 48 high for the small size inside rows, and every target at least 48. A row button's
+   words stay on one line: the table gives the column room (or scrolls) rather than break a label. */
+.small {
+  min-height: 48px;
+  padding: 0 12px;
+  font-size: 14px;
+  white-space: nowrap;
+  background: var(--white);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.small:disabled {
+  border-color: var(--line);
+}
+
+/* DESIGN.md's destructive button: a red face with white words, standing on its red base. With
+   .small it keeps the row size; disabled and focus come from the rules every button shares. */
+.destructive {
+  background: var(--red);
+  color: var(--white);
+  border-color: var(--red);
+  box-shadow: 0 4px 0 var(--red-base);
+}
+
+/* DESIGN.md's hover and press for the buttons that stand on a base: hover lifts the face 2 to show
+   more base, and pressing sinks it 4 onto its base. Both are plain state changes, not animations,
+   and both are left out for anyone who asks for reduced motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .primary:hover:not(:disabled),
+  .destructive:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .primary:hover:not(:disabled) {
+    box-shadow: 0 6px 0 var(--orange-base);
+  }
+
+  .destructive:hover:not(:disabled) {
+    box-shadow: 0 6px 0 var(--red-base);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .primary:active:not(:disabled),
+  .destructive:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: none;
+  }
+}
+
+.link {
+  background: none;
+  color: var(--blue);
+  text-decoration: underline;
+  min-height: 48px;
+  padding: 0 4px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+select {
+  font: inherit;
+  font-size: 17px;
+  height: 56px;
+  padding: 0 14px;
+  border: 2px solid var(--block-base);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+select:focus-visible {
+  outline: none;
+  border-color: var(--blue);
+}
+
+select[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+legend {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choices label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--block-base);
+  border-radius: 12px;
+  background: var(--white);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.choices label:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--blue-50);
+}
+
+.choices label:has(input:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.choices input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--blue);
+}
+
+.field-error {
+  color: var(--red);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+textarea {
+  font: inherit;
+  font-size: 17px;
+  line-height: 24px;
+  padding: 12px 14px;
+  border: 2px solid var(--block-base);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink);
+  resize: vertical;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--blue);
+}
+
+textarea[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.copy {
+  display: grid;
+  gap: 8px;
+}
+
+.copy + .copy {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+/* A page with the sticky bar keeps a focused field (and anything scrolled into view) clear of it. */
+html:has(.action-bar) {
+  scroll-padding-bottom: 128px;
+}
+
+/* DESIGN.md: on a desktop detail page the slab becomes a sticky action bar. */
+.action-bar {
+  position: sticky;
+  bottom: 0;
+  background: var(--blue);
+  color: var(--white);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -8px 24px rgba(0, 55, 96, 0.18);
+  padding: 16px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.action-bar p {
+  font-weight: 700;
+}
+
+.action-bar .error {
+  background: var(--red-50);
+  color: var(--red);
+  border-radius: 8px;
+  padding: 4px 8px;
+}
+
+.status-cell {
+  min-width: 190px;
+}
+
+/* "End this contract": the form opens in a full-width row under the person's, read as one with it. */
+tr.ending > td {
+  border-bottom-color: transparent;
+}
+
+.end-row > td {
+  height: auto;
+  padding: 8px 12px 24px;
+}
+
+.end-form {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+.end-heading {
+  font-weight: 700;
+}
+
+.hint {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink-secondary);
+}
+
+/* The review queue (P3 step 8). DESIGN.md: admin queues are tables with 48-high rows. Rows are
+   grouped by crew member's stretch; a row's decision opens in a full-width row under it, read as one
+   with it, one at a time, so the open decision holds the page's one orange action. */
+.queue-group > th {
+  font-weight: 700;
+  padding-top: 12px;
+}
+
+.queue-action {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+tr.deciding > td,
+tr.deciding > th {
+  border-bottom-color: transparent;
+}
+
+.decide-row > td {
+  height: auto;
+  padding: 8px 12px 24px;
+  font-size: 17px;
+  line-height: 24px;
+}
+
+/* A decision's reasons to pick from: chips with a 48-high target, the picked one in the choices' blue. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 2px solid var(--block-base);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: var(--blue-50);
+}
+
+/* Reopening a decision asks why, in the row, once Reopen is pressed. */
+.reopen {
+  display: grid;
+  gap: 8px;
+  min-width: 280px;
+  text-align: left;
+  white-space: normal;
+}
+
+/* A capture's marks: neutral chips with the info icon, side by side. */
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill-mark {
+  background: var(--page);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+  min-height: 28px;
+}
+
+/* DESIGN.md: standalone figures in Barlow 700 with tabular figures, so a column of them lines up;
+   numeric columns sit right. */
+.figure {
+  font-family: var(--font-barlow), var(--font-onest), sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+th.num,
+td.num {
+  text-align: right;
+}
+
+.item-detail {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.thumb {
+  width: 160px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+}
+
+.decision {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+}
+
+.undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

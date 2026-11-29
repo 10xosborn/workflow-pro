@@ -1,6 +1,6 @@
 ---
 # gstack: design-md-format=spec
-name: WorkFlow Pro
+name: Kraphtsmen
 description: "Laid true: a well-built Ghanaian site in an app. White blocks stand on a blue foundation, words are plain and strong, figures read like road signs, and motion lands with weight."
 colors:
   blue: "#004E89"
@@ -159,9 +159,9 @@ components:
     baseColor: "{colors.blue-100}"
 ---
 
-# WorkFlow Pro
+# Kraphtsmen
 
-The design system for the WorkFlow Pro mobile app (Expo SDK 58, React Native 0.88), its web QA build and its desktop admin panel. Sizes are given in px; in React Native read them as dp. The palette's roles and five base hexes are LOCKED in `SUPER_PROMPT.md`; everything else here was set in `/design-consultation` on 2026-10-27 and is changed only with the owner's yes.
+The design system for the Kraphtsmen mobile app (Expo SDK 58, React Native 0.88), its web QA build and its desktop admin panel. Sizes are given in px; in React Native read them as dp. The palette's roles and five base hexes are LOCKED in `SUPER_PROMPT.md`; everything else here was set in `/design-consultation` on 2026-10-27 and is changed only with the owner's yes.
 
 ## Overview
 
@@ -170,7 +170,7 @@ The design system for the WorkFlow Pro mobile app (Expo SDK 58, React Native 0.8
 **Product context.**
 - A two-sided app for Ghana's construction industry. Workers find verified jobs; employers, from site managers to clients building from abroad, hire, follow the site record and release Mobile Money payouts.
 - Peers studied (2026-10-27): [Raken](https://www.rakenapp.com/) and [Fieldwire](https://www.fieldwire.com/) (site and field apps), and [Wave](https://www.wave.com/en/) (West African mobile money).
-- WorkFlow Pro differs where it matters. Photos are evidence, not attachments; ink sits on orange, never white; one big figure and one action per screen.
+- Kraphtsmen differs where it matters. Photos are evidence, not attachments; ink sits on orange, never white; one big figure and one action per screen.
 
 **Approved preview** (local to the owner's machine): `~/.gstack/projects/10xosborn-workflow-pro/designs/design-system-20261027/preview-v2-laid-true.html`. Every token below comes from its CSS, and the contrast figures were computed from the hex values.
 
@@ -321,7 +321,7 @@ Every interactive component has these states:
 - default and pressed (the face sinks 4 onto its base)
 - hover, on web and admin only (the face lifts 2)
 - focus-visible (a 3 `blue` ring with a 3 offset)
-- disabled (`page` face and `ink-secondary` text, no base)
+- disabled (`page` face, a 2 `line` edge and `ink-secondary` text, no base; the edge keeps its shape on the page, whose colour the face shares)
 - loading (the label stays; a small plumb bob replaces the trailing icon)
 
 | Component (SUPER_PROMPT 6.3 name) | What it is here |
@@ -334,7 +334,7 @@ Every interactive component has these states:
 | ListItem | A row inside a block: 48 or 64 minimum, optional leading glyph or portrait, trailing action or chevron. |
 | StatusPill | A status chip, such as "In review" (`blue-50`), "Paid" (`green-50`, kept for money), "Photo unclear" (`red-50`), and "Done 07:30" or "Paid outside the app" (`page`, the neutral chip). |
 | Money | Barlow tabular figures in `green-text`, written "GHS 4,200" or "GHS 4,410.50". Fee lines are always shown where money moves. |
-| MatchMeter | The score in Barlow, its top three reasons in words, and three honest bars (skills fit, availability, track record). Each bar is **five blocks plus a word**, never a percentage. "New on WorkFlow Pro" replaces a missing track record. |
+| MatchMeter | The score in Barlow, its top three reasons in words, and three honest bars (skills fit, availability, track record). Each bar is **five blocks plus a word**, never a percentage. "New on Kraphtsmen" replaces a missing track record. |
 | Stepper/Timeline | **The mason's line:** each engagement is one line of pegs from offer to paid. Pending stretches sag as dashes; done stretches are taut ink; done pegs are green with a check. |
 | BottomSheet | 24 top corners and the top-level shadow, with a spring in and a scrim fade. |
 | Input | 56 high, 12 corners, `block-base` edge (2 `blue` on focus, 2 `red` on error). The label sits above; errors give an icon and a sentence below. |
@@ -457,7 +457,7 @@ Every interactive component has these states:
   - iOS: a 1024 px master.
   - Admin panel: a favicon of the mark.
 - **Never:** outline the blocks, add gradients or shadows, rotate the mark, recolour the top block, or set orange text.
-- **Status:** the concept is chosen; the final drawing and exports are still to make.
+- **Status:** the mark is drawn from this geometry by `npm run icons` (`scripts/icons.mjs`, 17 Nov 2026), which writes the app icon, the Android adaptive and monochrome icons, the splash image and the favicons. The splash image is 128 dp wide, inside the 192 dp circle of Android 12's 288 dp splash canvas. The wordmark is still to draw.
 
 ## Iconography
 
@@ -518,9 +518,9 @@ Every interactive component has these states:
 
 ## Pending
 
-- Final drawings of the Bond logo and the ten trade glyphs, and the app-icon exports.
+- Final drawings of the wordmark and the ten trade glyphs. (The Bond mark and the app-icon exports are drawn: see Logo and App Icon.)
 - How shared photos get their printed proof strip: an Edge Function (no new dependency), or a native view-capture library (needs the owner's approval).
-- The exact Android 12+ splash icon size and the Reanimated 4 version, checked against current docs at implementation.
+- The Reanimated 4 version, checked against current docs at implementation.
 - Dark mode is provisional and not in v1.
 
 ## Decisions Log

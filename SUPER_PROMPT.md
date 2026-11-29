@@ -1,5 +1,7 @@
 # WorkFlow Pro: Super Prompt for Claude Code
 
+> **Updated on 23 Nov 2026** (the owner, `docs/DECISIONS.md`): the app's name is **Kraphtsmen** (`kraphtsmen.com`), and its app ID is `com.kraphtsmen.app` (OPEN-10). It's built for a software company that will publish it for employers and workers across Ghana, on the Play Store first. Employers can pay in the app or outside it (OPEN-8). "WorkFlow Pro" below is the working name.
+
 > **Build this with gstack.** Every phase runs through gstack's sprint (Think → Plan → Build → Review → Test → Ship → Reflect), using the owner's fork of gstack. Don't skip the planning, review or QA skills to save time; they are how this project stays honest.
 
 **Read this whole file before doing anything. Then do Step 0 (section 1) and stop to report.**

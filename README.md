@@ -1,15 +1,64 @@
-# WorkFlow Pro
+# Kraphtsmen
 
 A two-sided mobile app for Ghana's construction industry. Workers find verified jobs near them. Employers post jobs and hire verified workers. Both run the whole engagement in the app: offer, contract, site check-ins, approvals, Mobile Money payments through Paystack, and ratings.
 
 One Expo codebase for Android and iOS, a Supabase backend and a small web admin panel.
 
-**Status:** repo set up (Step 0). No app code yet. Phase 0 adds the Expo app, the admin panel, Supabase, CI and copy-paste setup steps for Windows.
+**Status:** sign-in, a client's project with its crew, and the site record (check-ins, photo spots, the spot camera and the admin's review queue) are built, on a local Supabase stack and in the browser's QA build. Next come the marketplace (profiles, verification, jobs, matching, applying and chat), then offers, signed contracts and approvals, then in-app payments, ratings and the Play Store release. Employers will be able to pay in the app or outside it.
 
 - [SUPER_PROMPT.md](SUPER_PROMPT.md): product, design, stack, phases and open decisions
 - [CLAUDE.md](CLAUDE.md): standing rules for Claude Code
 - [docs/DECISIONS.md](docs/DECISIONS.md): the owner's answers, with dates
 - [docs/mockups/](docs/mockups/): a teammate's HTML mockups. They show what the app does, never how it looks.
+
+## See the screens (Tier 0)
+
+You need Git and Node 22.13+ or 24.3+ (npm comes with it). No accounts, Docker or phone. The repository is private, so cloning needs a GitHub account with access.
+
+```bash
+git clone -c core.longpaths=true https://github.com/10xosborn/workflow-pro.git
+cd workflow-pro
+npm ci
+npm run web:fixtures
+```
+
+Your browser opens on the state pages: every screen in each of its states, filled with invented people and sample site photos. Open a state to see that screen; its buttons move the demo on. If another program is using port 8081, Expo offers the next free port. Press Ctrl+C in the terminal to stop.
+
+## Checks
+
+- `npm test`: the unit tests.
+- `npm run typecheck`: TypeScript, for every workspace.
+- `npm run release:check`: exports the app for the web as a release build, and fails if it no longer bundles or if a dev-only file (the demo data and the state pages, in `apps/mobile/src/dev`) went into it. Takes about two minutes.
+
+CI runs all three on every pull request, and runs Tier 0 (`npm ci`, `npm run release:check`, `npm test`) on Windows too.
+
+## The database (Tier 1)
+
+You need Docker Desktop running. These commands work on a local database on your PC only; none of them touches the hosted Supabase projects.
+
+```bash
+npm run db:start    # local Postgres, with supabase/migrations applied
+npm run db:test     # the pgTAP tests in supabase/tests
+npm run gen:types   # after a migration: the TypeScript types in packages/shared
+```
+
+`npm run db:reset` rebuilds the local database from `supabase/migrations` and `supabase/seed.sql`. `npm run db:test` first installs a test version of the database clock (`supabase/test-setup/app_now.sql`), which tests shift to check time-based rules; it never goes into a migration. CI runs the same tests on every pull request, with `supabase db lint` and Supabase's security and performance advisors.
+
+### Signing in locally
+
+1. Run `npm run db:start` once. Along with the database, it makes this PC's local hook secret, in `supabase/.env` and `supabase/functions/.env` (both git-ignored), which the CLI needs before it starts. Then stop it with `npx supabase stop` (the data stays) and start the whole local stack with `npx supabase start` (Docker Desktop running): while `db:start`'s database is still up, `npx supabase start` starts nothing else, and lists the other services as stopped. Run `npx supabase status` to check.
+2. Copy `apps/mobile/.env.example` to `apps/mobile/.env.local`. Fill in the API URL and the publishable key from the status output. On a phone, use this PC's address on your Wi-Fi network instead of `127.0.0.1`.
+3. Sign in with a test number from `supabase/config.toml` (`[auth.sms.test_otp]`), such as `020 000 0001`, and its fixed code. Local Auth sends no SMS.
+4. Email sign-in sends a six-digit code by email. Locally, the emails land in the local mail viewer at http://127.0.0.1:54324 instead of a real inbox.
+
+### The admin panel locally
+
+With the local stack up:
+
+1. `npm run admin:local` makes a local admin with a password and an authenticator factor. It keeps their details in `supabase/.env.admin` and writes the panel's settings to `apps/admin/.env.local`; git ignores both.
+2. `npm run dev -w @workflow-pro/admin` starts the panel at http://localhost:3000.
+3. Sign in with the email and password from `supabase/.env.admin`. `npm run admin:totp` prints the current six-digit code for the second step.
+4. The Projects page's crew invite texts end with the install page's address once `WFP_INSTALL_URL` (an `https://` address, read on the panel's server) is set. Until the install page exists, leave it unset; the panel then says the link is still to come.
 
 ## After cloning
 
@@ -24,3 +73,13 @@ The script copies the hooks in `.githooks/` into the clone's own `.git/hooks`, s
 
 - The `commit-msg` hook keeps commit credit with the owner. It removes `Co-Authored-By` lines that name Claude or Anthropic, `Claude-Session` trailers, "Generated with Claude Code" lines and claude.ai session links.
 - The `pre-push` hook refuses a push that would update `main`, force-update or delete a branch, or move or delete a tag. `main` changes only through pull requests.
+
+### On a new PC
+
+Claude Code and gstack keep part of this project outside git: Claude Code's memory and settings, gstack's settings and records (plans, design docs, learnings, review logs), and the QA and eval reports in the clone's `.gstack` folder. `node scripts/pc-backup.mjs backup` commits them to the `pc-backup` branch, which holds nothing else; then push it with `git push -u origin pc-backup`. On the new PC, after cloning and checking out the working branch:
+
+```bash
+node scripts/pc-backup.mjs restore
+```
+
+Each file goes back under the new PC's own paths. Files that are already the same are left alone; any that differ are kept and listed (`--overwrite` replaces them). `--dry-run` shows what either command would do. Secrets never go in the backup: make the `.env` files again with the database steps above.

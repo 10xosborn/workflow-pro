@@ -9,6 +9,10 @@ node_modules/
 # Logs
 *.log
 
+# Build and test output
+coverage/
+*.tsbuildinfo
+
 # OS
 .DS_Store
 Thumbs.db

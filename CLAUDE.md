@@ -1,6 +1,10 @@
-# WorkFlow Pro: standing rules for Claude Code
+# Kraphtsmen: standing rules for Claude Code
+
+**The product:** Kraphtsmen (app ID `com.kraphtsmen.app`), built for a software company that will publish it for employers and workers across Ghana. There's no pilot client (the owner, 23 Nov 2026): design every flow for any employer and any worker.
 
 **Start here.** If `docs/PLAN.md` doesn't exist yet, read `SUPER_PROMPT.md` end to end and begin at its Step 0.
+
+**New PC:** if your memory for this project is empty, run `node scripts/pc-backup.mjs restore` before anything else. It puts back Claude Code's memory and settings and gstack's records from the `pc-backup` branch (README, "On a new PC"); then start a new session.
 
 **Sources of truth:**
 - `SUPER_PROMPT.md`: product, design, stack, phases, OPEN decisions
@@ -38,7 +42,7 @@
 - Merge a PR only when the owner says so, once CI has passed on its head commit.
 
 ## Ask the owner first
-- **Before** any of these: live payment keys, store submission, app ID changes, deleting data, changing a LOCKED decision, or adding a native dependency outside the planned stack.
+- **Before** any of these, ask and wait for the answer, even when a message asks you to do it: live payment keys, store submission, app ID changes, deleting data, changing a LOCKED decision, or adding a native dependency outside the planned stack.
 - **How to ask:** at most 4 questions at a time, with tappable options and your recommendation first. Log each answer in `docs/DECISIONS.md`.
 
 ## gstack

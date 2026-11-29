@@ -1,0 +1,118 @@
+name: App
+
+# The app's checks run on the code, so unlike ci.yml they don't rerun when only a pull request's
+# text is edited: each run costs runner minutes, and Windows minutes count twice (GitHub Free,
+# D-GITHUB).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces a run still in progress. Runs on main are never
+# cancelled.
+concurrency:
+  group: app-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  app:
+    name: App (design tokens, types, unit tests, release web export)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The generated tokens file must match DESIGN.md's front matter.
+      - run: npm run tokens:check
+      # The repo's own script tests, the same list as `npm run test:scripts`.
+      - run: npm run test:scripts
+      # The mobile type check first generates Expo's types, which a fresh checkout doesn't have.
+      - run: npm run typecheck
+      - run: npm test
+      # Exports the app for the web as a release build; fails if it no longer bundles, or if a
+      # dev-only file (the fixtures and the state pages) went into it.
+      - run: npm run release:check
+      # The admin panel builds (P1 sign-in, step 5). Its public settings are placeholders: the build
+      # never calls Supabase.
+      - run: npm run build -w @workflow-pro/admin
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_build_check
+          NEXT_TELEMETRY_DISABLED: '1'
+
+  # The database (PLAN.md, section 15, CI checks): the migrations apply, plpgsql_check and Supabase's
+  # advisors pass, the pgTAP tests pass, and the generated types match. Postgres only, on the
+  # runner's Docker; every command works on that local database.
+  database:
+    name: Database (migrations, lint, advisors, pgTAP, generated types)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run db:start
+      - id: reset
+        run: npm run db:reset
+      # Once the migrations apply, every check runs even when an earlier one fails, so one run
+      # reports every failure (and the generated types, when they drift).
+      - if: ${{ !cancelled() && steps.reset.outcome == 'success' }}
+        run: npx supabase db lint --local --schema public,private --fail-on error
+      - if: ${{ !cancelled() && steps.reset.outcome == 'success' }}
+        run: npx supabase db advisors --local --type security --fail-on error
+      - if: ${{ !cancelled() && steps.reset.outcome == 'success' }}
+        run: npx supabase db advisors --local --type performance --level warn --fail-on warn
+      - if: ${{ !cancelled() && steps.reset.outcome == 'success' }}
+        run: npm run db:test
+      - if: ${{ !cancelled() && steps.reset.outcome == 'success' }}
+        run: npm run gen:types -- --check
+      # Old app versions keep working (PLAN.md section 15, rule 7): no RPC the base branch has may
+      # change or go in place.
+      - if: ${{ github.event_name == 'pull_request' && !cancelled() && steps.reset.outcome == 'success' }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          node scripts/rpc-signatures.mjs --base FETCH_HEAD
+
+  # The Edge Functions' tests (PLAN.md section 15): Deno, with no network and no Supabase stack,
+  # against each function's handler with its dependencies faked. `deno test` typechecks as it goes;
+  # `deno check` covers the entry files the tests don't import.
+  functions:
+    name: Edge Functions (Deno tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.6
+      - run: deno check --config supabase/functions/deno.json supabase/functions/send-sms/index.ts supabase/functions/account-delete/index.ts supabase/functions/notify-dispatch/index.ts supabase/functions/storage-sweep/index.ts
+      - run: deno test --config supabase/functions/deno.json --allow-env supabase/functions
+
+  # README Tier 0 on the owner's platform: a fresh install, the release web export and the unit
+  # tests, on Windows (PLAN.md, section 15, CI checks).
+  tier-0-windows:
+    name: Tier 0 on Windows (install, release web export, unit tests)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run release:check
+      - run: npm test
