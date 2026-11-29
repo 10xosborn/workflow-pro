@@ -143,6 +143,9 @@ The owner's answers to questions asked while building WorkFlow Pro, oldest first
 | 2026-11-29 | The `pc-backup` branch (Claude Code's memory, settings and gstack's records) would go public with the repo. Move it to a private repo or delete it? | Delete it | "We don't need it." Deleted through the GitHub API on the owner's confirmation (the pre-push hook blocks branch deletes by push), before the repo went public. `scripts/pc-backup.mjs`, README's "On a new PC" and CLAUDE.md's New PC line still describe it. |
 | 2026-11-29 | Both PRs pass CI at their heads, and their CLAUDE.md passed the v6 eval. Merge them? | Merge both now | PR #2 (the plan) merged into `main` (08a3241), then PR #1 (the app), pointed at `main`, merged (c5aabcd); `main`'s files match PR #1's tested head. |
 | 2026-11-29 | The backup script, README's "On a new PC" and CLAUDE.md's New PC line still describe the deleted branch. Remove them? | In a follow-up PR | One PR removes all three, and README says the PC's records aren't backed up and never go in this public repo. The CLAUDE.md line counts as a CLAUDE.md change, so the eval runs again (v7) before the owner merges it. |
+| 2026-11-29 | PR #3 (removing the PC backup) passes CI at its head, and its CLAUDE.md passed the eval 12 of 12 (v7). Merge it? | Merge it now | Merged into `main` (176942d); `main`'s files match its tested head. |
+| 2026-11-29 | `phase-0-planning`, `phase-0-scaffold` and `remove-pc-backup` are merged into `main`. Delete them on GitHub? | Delete them now | Each was checked to have every commit in `main` first; GitHub now has only `main`. |
+| 2026-11-29 | With the pilot track's slices merged, start the plan's own order, Phase 1? | Start right away | Slice 1.2, the worker profile, first, from its build sheet (`docs/slices/1.2-worker-profile.md`). |
 
 
 ## Notes
