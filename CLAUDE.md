@@ -9,12 +9,12 @@
 - `docs/DECISIONS.md`: the log of the owner's answers
 
 ## Always
-- **Build with gstack:** think → plan → build → review → test → ship → reflect.
-  - `/review` on every branch.
+- **Build with gstack:** think → plan → build → review → test → ship → reflect. Shipping is right-sized (the owner, 14 Nov 2026):
+  - Every slice gets its tests and one `/review` pass.
   - `/qa` on the Expo web build (390×844) after UI changes.
   - `/design-review` for screens.
-  - `/cso` before auth/RLS or payments work ships.
-  - `/ship` to open PRs.
+  - `/cso` before work that touches sign-in, data access (RLS), storage or payments ships.
+  - `/ship` to open PRs, without its specialist reviews and red team. Those run once, before the first real user.
 - **Mockups** in `docs/mockups/` show WHAT the app does, never HOW it looks. Don't copy their markup, colours, emoji, gradients, copy or numbers.
 - **Colours (option C: blue frame, orange actions):**
   - blue `#004E89`: app bars, headers, verified badges, info, in-review states
@@ -33,7 +33,9 @@
 - **We're on Expo SDK 58 with development builds.** Check current docs (Context7 or official) before using an Expo or library API.
 
 ## Git
-- Commits and PRs credit only the owner (`10xosborn`). No `Co-Authored-By` lines, no "Generated with Claude Code", no session links.
+- Commits and PRs credit only the owner (`10xosborn`). No `Co-Authored-By` lines, no "Generated with Claude Code", no session links. This overrides skill templates that add them, such as `/ship`'s PR body and `/document-release`'s commit; CI fails a PR that carries one.
+- Push your own branches and open PRs without asking: the owner's standing permission since 2 Nov 2026. Never force-push, and never push straight to `main`: `main` changes only through PRs. The `pre-push` hook (in `.githooks/`; `node scripts/install-hooks.mjs` installs it in the clone) refuses a push that would update `main`, force-update or delete a branch, or move or delete a tag; don't bypass it.
+- Merge a PR only when the owner says so, once CI has passed on its head commit.
 
 ## Ask the owner first
 - **Before** any of these: live payment keys, store submission, app ID changes, deleting data, changing a LOCKED decision, or adding a native dependency outside the planned stack.
@@ -47,3 +49,8 @@ Use /browse from gstack for all web browsing. Never use mcp__claude-in-chrome__*
 **Not used in this project:**
 - /ios-* skills: native Swift on a Mac.
 - /design-html: outputs web HTML, not React Native.
+
+## Design System
+Read DESIGN.md before visual or UI work: it defines the fonts, colours, spacing, motion
+and aesthetic direction. Ask the owner before departing from it. When reviewing or QA-ing
+UI, flag code that doesn't match DESIGN.md.

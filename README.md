@@ -13,11 +13,14 @@ One Expo codebase for Android and iOS, a Supabase backend and a small web admin 
 
 ## After cloning
 
-Turn on the repo's git hooks and long-path support (needed on Windows):
+Install the repo's git hooks and turn on long-path support (needed on Windows):
 
 ```bash
-git config core.hooksPath .githooks
+node scripts/install-hooks.mjs
 git config core.longpaths true
 ```
 
-The `commit-msg` hook keeps commit credit with the owner. It removes `Co-Authored-By` lines that name Claude or Anthropic, `Claude-Session` trailers, "Generated with Claude Code" lines and claude.ai session links.
+The script copies the hooks in `.githooks/` into the clone's own `.git/hooks`, so they also guard a branch from before they existed. Run it again whenever `.githooks/` changes.
+
+- The `commit-msg` hook keeps commit credit with the owner. It removes `Co-Authored-By` lines that name Claude or Anthropic, `Claude-Session` trailers, "Generated with Claude Code" lines and claude.ai session links.
+- The `pre-push` hook refuses a push that would update `main`, force-update or delete a branch, or move or delete a tag. `main` changes only through pull requests.

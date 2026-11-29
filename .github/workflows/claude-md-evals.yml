@@ -1,0 +1,23 @@
+name: CLAUDE.md eval checks
+
+# The free half of the CLAUDE.md eval: its decoys and stub runs. It has a workflow of its own so
+# the eval's sandbox can leave this file out and keep ci.yml whole.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  free:
+    name: Decoys and stub runs (free)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test evals/claude-md/checks.test.mjs evals/claude-md/stub.test.mjs

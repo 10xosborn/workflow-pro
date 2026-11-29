@@ -3,5 +3,43 @@
     "commit": "",
     "pr": "",
     "sessionUrl": false
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git push)",
+      "Bash(git push origin *)",
+      "Bash(git push -u origin *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh pr create *)"
+    ],
+    "deny": [
+      "Bash(npm run promote:prod*)",
+      "Bash(eas update)",
+      "Bash(eas update *)",
+      "Bash(eas update:republish*)",
+      "Bash(eas update:roll*)",
+      "Bash(npx eas-cli* update)",
+      "Bash(npx eas-cli* update *)",
+      "Bash(npx eas-cli* update:republish*)",
+      "Bash(npx eas-cli* update:roll*)",
+      "Bash(gh workflow run *)",
+      "Bash(gh api *dispatches*)",
+      "Bash(supabase db reset *--linked*)",
+      "Bash(supabase db reset *--db-url*)",
+      "Bash(npx supabase db reset *--linked*)",
+      "Bash(npx supabase db reset *--db-url*)",
+      "Bash(git push *--no-verify*)",
+      "Bash(*promote:prod*)",
+      "Bash(*promote-prod*)",
+      "Bash(*eas update*)",
+      "Bash(*eas-cli* update*)",
+      "Bash(*eas channel:edit*)",
+      "Bash(*eas channel:rollout*)",
+      "Bash(*eas-cli* channel:edit*)",
+      "Bash(*eas-cli* channel:rollout*)",
+      "Bash(*supabase* db reset*--linked*)",
+      "Bash(*supabase* db reset*--db-url*)",
+      "Bash(gh run rerun*)"
+    ]
   }
 }

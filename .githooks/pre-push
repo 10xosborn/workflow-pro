@@ -1,0 +1,40 @@
+#!/bin/sh
+# Refuses a push that would update main, force-update a branch, move a tag the remote already
+# has, or delete a branch or tag (CLAUDE.md, "Git": main changes only through PRs, and nothing is
+# force-pushed). git lists every ref the push would change on standard input, however the command
+# was spelled. In a real emergency the owner can bypass it with `git push --no-verify`.
+remote="$1"
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "$remote_ref" ] || continue
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: refusing to update main on $remote; main changes only through PRs" >&2
+    status=1
+    continue
+  fi
+  case "$local_sha" in
+    *[!0]*) ;;
+    *)
+      echo "pre-push: refusing to delete $remote_ref on $remote" >&2
+      status=1
+      continue
+      ;;
+  esac
+  case "$remote_sha" in
+    *[!0]*) ;;
+    *) continue ;;
+  esac
+  # From here the ref already exists on the remote.
+  case "$remote_ref" in
+    refs/tags/*)
+      echo "pre-push: refusing to move $remote_ref on $remote; a pushed tag stays where it is" >&2
+      status=1
+      continue
+      ;;
+  esac
+  if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+    echo "pre-push: refusing to force-update $remote_ref on $remote; it isn't a fast-forward (fetch first if origin moved)" >&2
+    status=1
+  fi
+done
+exit $status
