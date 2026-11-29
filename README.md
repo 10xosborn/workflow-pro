@@ -60,6 +60,25 @@ With the local stack up:
 3. Sign in with the email and password from `supabase/.env.admin`. `npm run admin:totp` prints the current six-digit code for the second step.
 4. The Projects page's crew invite texts end with the install page's address once `WFP_INSTALL_URL` (an `https://` address, read on the panel's server) is set. Until the install page exists, leave it unset; the panel then says the link is still to come.
 
+## Phone builds (EAS)
+
+Expo's build service (EAS) builds the Android app in the cloud, from the settings in `apps/mobile/eas.json`. Run its commands from `apps/mobile` with `npx eas-cli@latest`, after signing in once with `npx eas-cli@latest login`. The project needs EAS CLI 27.10.0 or newer. The CLI isn't one of the project's dependencies, because Expo's doctor fails when it's installed in the project.
+
+| Profile | Makes | Its settings come from |
+|---|---|---|
+| `development` | an APK with Expo's development client, which loads the app from `npx expo start` on this PC | `apps/mobile/.env.local`, as for the web build |
+| `preview` | a standalone APK that testers install from a link | the `preview` environment on expo.dev |
+| `production` | the `.aab` for Google Play; EAS raises the version code on every build | the `production` environment on expo.dev |
+
+The app reads two public settings, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. For `preview` and `production` builds, set them on the project's Environment variables page on expo.dev: the hosted dev Supabase project's for `preview`, the production project's for `production`. They're public by design, so plain-text visibility is fine. Never put the service-role key or a Paystack key there.
+
+```bash
+cd apps/mobile
+npx eas-cli@latest build --platform android --profile preview
+```
+
+`npx eas-cli@latest submit --platform android` sends the latest production build to Google Play's internal testing track as a draft, which you then roll out from Play Console. Store submissions wait for the owner's yes.
+
 ## After cloning
 
 Install the repo's git hooks and turn on long-path support (needed on Windows):
