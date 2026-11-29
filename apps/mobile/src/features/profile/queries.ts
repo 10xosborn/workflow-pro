@@ -174,11 +174,14 @@ function useRefresh(userId: string, { skills = false }: { skills?: boolean } = {
 export function useSaveAbout(userId: string) {
   const refresh = useRefresh(userId);
   return useMutation({
-    mutationFn: async ({ values, portrait, savedEmail }: { values: AboutValues; portrait: PortraitChange; savedEmail: string | null }) => {
+    mutationFn: async ({ values, portrait, savedEmail, started }: { values: AboutValues; portrait: PortraitChange; savedEmail: string | null; started: boolean }) => {
       const supabase = getSupabase();
-      const start = await supabase.from('worker_profiles').insert({ profile_id: userId });
-      // 23505: already started, by an earlier save.
-      if (start.error && start.error.code !== '23505') throw start.error;
+      // The profile row starts with the first save; an edit from the Profile tab leaves it be.
+      if (!started) {
+        const start = await supabase.from('worker_profiles').insert({ profile_id: userId });
+        // 23505: already started, by an earlier save whose answer was lost.
+        if (start.error && start.error.code !== '23505') throw start.error;
+      }
       // A new portrait's file goes up first, so the profile only ever names one that's there.
       let path: string | null | undefined;
       if (portrait.kind === 'new') {

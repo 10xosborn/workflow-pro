@@ -129,8 +129,8 @@ jest.mock('expo-router', () => ({
   Redirect: () => null,
 }));
 
-function show(step: string) {
-  mockParams = { step, mode: 'build' };
+function show(step: string, mode: 'build' | 'edit' = 'build') {
+  mockParams = { step, mode };
   // An endless cache time schedules no clean-up timer, so nothing is left running after a test.
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
   const wrap = (children: ReactNode) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
@@ -165,6 +165,20 @@ describe('building the profile', () => {
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith(toStep('trade')));
     expect(writes()).toEqual([
       { table: 'worker_profiles', op: 'insert', payload: { profile_id: 'worker-1' }, filters: [] },
+      { table: 'profiles', op: 'update', payload: { full_name: 'Kofi Mensah', area_place_id: 'place-kasoa' }, filters: [['id', 'worker-1']] },
+    ]);
+  });
+
+  // Regression: QA-001, saving About you from the Profile tab sent the profile-row insert again (409)
+  // Found by /qa on 2026-11-29
+  // Report: .gstack/qa-reports/run-20261129T201301Z/qa-report-127.0.0.1-2026-11-29.md
+  it('edits About you on a started profile without starting the row again', async () => {
+    db.worker = workerRow();
+    await show('about', 'edit');
+    expect(await screen.findByLabelText('Your name')).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(mockDismissTo).toHaveBeenCalledWith('/profile'));
+    expect(writes()).toEqual([
       { table: 'profiles', op: 'update', payload: { full_name: 'Kofi Mensah', area_place_id: 'place-kasoa' }, filters: [['id', 'worker-1']] },
     ]);
   });

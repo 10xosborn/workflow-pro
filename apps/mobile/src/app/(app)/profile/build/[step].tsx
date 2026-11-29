@@ -193,7 +193,7 @@ function AboutStep({ userId, profile, mode, offline, onSaved, back }: StepProps)
         setTried(true);
         if (Object.keys(checkAbout(values, profile.email)).length > 0) return;
         save.mutate(
-          { values, portrait, savedEmail: profile.email },
+          { values, portrait, savedEmail: profile.email, started: profile.started },
           { onSuccess: ({ sentTo }) => (sentTo ? setEmailCode({ email: sentTo, code: '' }) : onSaved()) },
         );
       }}
