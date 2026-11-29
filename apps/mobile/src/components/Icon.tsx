@@ -2,8 +2,10 @@
 import { ArrowClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowClockwise';
 import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
 import { BriefcaseIcon } from 'phosphor-react-native/src/icons/Briefcase';
+import { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
 import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
+import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight';
 import { ChatsCircleIcon } from 'phosphor-react-native/src/icons/ChatsCircle';
 import { CheckCircleIcon } from 'phosphor-react-native/src/icons/CheckCircle';
 import { CheckSquareIcon } from 'phosphor-react-native/src/icons/CheckSquare';
@@ -14,6 +16,7 @@ import { EyeSlashIcon } from 'phosphor-react-native/src/icons/EyeSlash';
 import { HardHatIcon } from 'phosphor-react-native/src/icons/HardHat';
 import { HourglassMediumIcon } from 'phosphor-react-native/src/icons/HourglassMedium';
 import { HouseIcon } from 'phosphor-react-native/src/icons/House';
+import { ImageIcon } from 'phosphor-react-native/src/icons/Image';
 import { InfoIcon } from 'phosphor-react-native/src/icons/Info';
 import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
 import { MinusIcon } from 'phosphor-react-native/src/icons/Minus';
@@ -36,8 +39,10 @@ const icons = {
   'arrow-clockwise': ArrowClockwiseIcon,
   'arrow-right': ArrowRightIcon,
   briefcase: BriefcaseIcon,
+  calendar: CalendarBlankIcon,
   camera: CameraIcon,
   'caret-left': CaretLeftIcon,
+  'caret-right': CaretRightIcon,
   chats: ChatsCircleIcon,
   'check-circle': CheckCircleIcon,
   'check-square': CheckSquareIcon,
@@ -48,6 +53,7 @@ const icons = {
   'hard-hat': HardHatIcon,
   hourglass: HourglassMediumIcon,
   house: HouseIcon,
+  image: ImageIcon,
   info: InfoIcon,
   'map-pin': MapPinIcon,
   minus: MinusIcon,

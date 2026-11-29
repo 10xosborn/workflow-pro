@@ -1,0 +1,358 @@
+import { checkHistory, ghanaDate, isMeterField, parseYears, publishFields, tidySkillName, type HistoryInput, type MeterField } from '@workflow-pro/shared';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, View } from 'react-native';
+
+import { EmptyState } from '@/components/EmptyState';
+import { PlumbBob } from '@/components/PlumbBob';
+import { failureKey, refusalParams } from '@/features/account/failures';
+import { AboutStepScreen } from '@/features/profile/AboutStepScreen';
+import type { PlaceResults } from '@/features/profile/AreaField';
+import { AvailabilityStepScreen } from '@/features/profile/AvailabilityStepScreen';
+import { pickPortrait } from '@/features/profile/portrait-file';
+import { ProfileStepFrame } from '@/features/profile/ProfileStepFrame';
+import {
+  useAddCustomSkill,
+  useAddHistory,
+  useConfirmEmail,
+  usePortraitUrl,
+  usePublish,
+  useRemoveHistory,
+  useSaveAbout,
+  useSaveAvailability,
+  useSaveTrade,
+  useSkills,
+  useTrades,
+  useWorkerProfile,
+  type PortraitChange,
+} from '@/features/profile/queries';
+import { ReviewStepScreen } from '@/features/profile/ReviewStepScreen';
+import { TradeStepScreen } from '@/features/profile/TradeStepScreen';
+import {
+  aboutValues,
+  availabilityValues,
+  busyUntilRange,
+  checkAbout,
+  checkAvailability,
+  checkCustomSkill,
+  checkTrade,
+  isBuildStep,
+  meterOf,
+  nextStep,
+  stepFor,
+  tradeValues,
+  buildSteps,
+  type BuildStep,
+  type SkillRef,
+  type TradeRef,
+  type WorkerProfile,
+} from '@/features/profile/worker-profile';
+import { usePlaceSearch } from '@/features/projects/queries';
+import { useSession } from '@/lib/session';
+import { useOnline } from '@/lib/use-online';
+import { spacing } from '@/theme/tokens';
+
+export default function ProfileBuildRoute() {
+  const session = useSession();
+  const { step, mode } = useLocalSearchParams<{ step?: string; mode?: string }>();
+  // The guard opens the app only with a session.
+  if (session.status !== 'signed_in') return null;
+  if (!isBuildStep(step)) return <Redirect href="/profile" />;
+  return <ProfileBuild key={step} userId={session.session.user.id} step={step} mode={mode === 'edit' ? 'edit' : 'build'} />;
+}
+
+type StepProps = {
+  userId: string;
+  profile: WorkerProfile;
+  mode: 'build' | 'edit';
+  offline: boolean;
+  /** After a save: on to the next step, or back to the profile. */
+  onSaved: () => void;
+  back: { label: string; onPress: () => void };
+};
+
+/**
+ * Building the profile, a step at a time, or editing one section from the Profile tab (slice 1.2,
+ * steps 4 and 5). Each step saves when the worker goes on; what they typed stays on the screen.
+ */
+function ProfileBuild({ userId, step, mode }: { userId: string; step: BuildStep; mode: 'build' | 'edit' }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const online = useOnline();
+  const profile = useWorkerProfile(userId);
+  const trades = useTrades();
+  const skills = useSkills(userId);
+
+  const toProfile = () => router.dismissTo('/profile');
+  const goTo = (to: BuildStep) => router.replace({ pathname: '/profile/build/[step]', params: { step: to, mode: 'build' } });
+  const before = buildSteps[buildSteps.indexOf(step) - 1];
+  const back =
+    mode === 'build' && before
+      ? { label: t('profile.build.backToStep', { step: t(`profile.step.${before}.title`) }), onPress: () => goTo(before) }
+      : { label: t('profile.build.backToProfile'), onPress: toProfile };
+  const onSaved = () => {
+    const next = nextStep(step);
+    if (mode === 'build' && next) goTo(next);
+    else toProfile();
+  };
+
+  if (!profile.data || !trades.data || !skills.data) {
+    const failed = profile.isError || trades.isError || skills.isError;
+    return (
+      <ProfileStepFrame step={step} mode={mode} offline={!online} action={{ label: t('profile.build.saveAndGoOn'), onPress: () => {}, disabled: true }} back={back}>
+        {failed ? (
+          <EmptyState
+            message={t('profile.loadFailed')}
+            action={{
+              label: t('state.retry'),
+              onPress: () => {
+                void profile.refetch();
+                void trades.refetch();
+                void skills.refetch();
+              },
+            }}
+          />
+        ) : (
+          <View style={styles.waiting} accessibilityLabel={t('profile.loading')}>
+            <PlumbBob size={88} />
+          </View>
+        )}
+      </ProfileStepFrame>
+    );
+  }
+
+  const props: StepProps = { userId, profile: profile.data, mode, offline: !online, onSaved, back };
+  if (step === 'about') return <AboutStep {...props} />;
+  if (step === 'trade') return <TradeStep {...props} trades={trades.data} skills={skills.data} />;
+  if (step === 'availability') return <AvailabilityStep {...props} />;
+  return <ReviewStep {...props} onAdd={(field) => goTo(stepFor(field))} onFinishLater={toProfile} />;
+}
+
+function AboutStep({ userId, profile, mode, offline, onSaved, back }: StepProps) {
+  const { t } = useTranslation();
+  const [values, setValues] = useState(() => aboutValues(profile));
+  const [tried, setTried] = useState(false);
+  const [placeQuery, setPlaceQuery] = useState('');
+  const search = usePlaceSearch(placeQuery);
+  const [portrait, setPortrait] = useState<PortraitChange>({ kind: 'keep' });
+  const [portraitProblem, setPortraitProblem] = useState<'denied' | 'failed'>();
+  const [emailCode, setEmailCode] = useState<{ email: string; code: string } | null>(null);
+  const saved = usePortraitUrl(portrait.kind === 'keep' ? profile.portraitPath : null);
+  const save = useSaveAbout(userId);
+  const confirm = useConfirmEmail(userId);
+
+  const placeResults: PlaceResults =
+    placeQuery.trim().length < 2
+      ? { status: 'idle' }
+      : search.isError
+        ? { status: 'error' }
+        : search.data
+          ? { status: 'done', places: search.data }
+          : { status: 'searching' };
+  const pick = async (from: 'camera' | 'photos') => {
+    setPortraitProblem(undefined);
+    try {
+      const picked = await pickPortrait(from);
+      if (picked.status === 'picked') setPortrait({ kind: 'new', uri: picked.uri });
+      if (picked.status === 'denied') setPortraitProblem('denied');
+    } catch {
+      setPortraitProblem('failed');
+    }
+  };
+
+  return (
+    <AboutStepScreen
+      view={{
+        mode,
+        values,
+        problems: tried ? checkAbout(values) : {},
+        phone: profile.phone,
+        placeQuery,
+        placeResults,
+        portraitUri: portrait.kind === 'new' ? portrait.uri : portrait.kind === 'keep' ? saved.data : undefined,
+        portraitPicked: portrait.kind === 'new',
+        portraitProblem,
+        emailCode: emailCode
+          ? { ...emailCode, confirming: confirm.isPending, error: confirm.isError ? t(failureKey(confirm.error)) : undefined }
+          : undefined,
+        saving: save.isPending,
+        error: save.isError ? t(failureKey(save.error)) : undefined,
+      }}
+      offline={offline}
+      onChange={setValues}
+      onPlaceQuery={setPlaceQuery}
+      onTakePortrait={() => void pick('camera')}
+      onChoosePortrait={() => void pick('photos')}
+      onRemovePortrait={() => setPortrait({ kind: 'remove' })}
+      onCodeChange={(code) => setEmailCode((current) => (current ? { ...current, code } : current))}
+      onConfirmEmail={() => {
+        if (emailCode) confirm.mutate({ email: emailCode.email, code: emailCode.code }, { onSuccess: onSaved });
+      }}
+      onSkipEmail={onSaved}
+      onSave={() => {
+        setTried(true);
+        if (Object.keys(checkAbout(values)).length > 0) return;
+        save.mutate(
+          { values, portrait, savedEmail: profile.email },
+          { onSuccess: ({ sentTo }) => (sentTo ? setEmailCode({ email: sentTo, code: '' }) : onSaved()) },
+        );
+      }}
+      back={back}
+    />
+  );
+}
+
+function TradeStep({ userId, profile, mode, offline, onSaved, back, trades, skills }: StepProps & { trades: TradeRef[]; skills: SkillRef[] }) {
+  const { t } = useTranslation();
+  const [values, setValues] = useState(() => tradeValues(profile));
+  const [tried, setTried] = useState(false);
+  const [custom, setCustom] = useState<{ tradeId: string; name: string; tried: boolean } | null>(null);
+  const [historyDraft, setHistoryDraft] = useState<HistoryInput | null>(null);
+  const [historyTried, setHistoryTried] = useState(false);
+  const save = useSaveTrade(userId);
+  const addCustom = useAddCustomSkill(userId);
+  const addHistory = useAddHistory(userId);
+  const removeHistory = useRemoveHistory(userId);
+
+  const customProblem = custom?.tried ? checkCustomSkill(custom.name) : null;
+  const historyProblems = historyDraft && historyTried ? checkHistory(historyDraft) : {};
+  const failure = save.error ?? removeHistory.error;
+
+  return (
+    <TradeStepScreen
+      view={{
+        mode,
+        values,
+        problems: tried ? checkTrade(values) : {},
+        trades,
+        skills,
+        custom: custom
+          ? {
+              tradeId: custom.tradeId,
+              name: custom.name,
+              adding: addCustom.isPending || (save.isPending && addCustom.isIdle),
+              error: customProblem
+                ? t(customProblem === 'length' ? 'profile.trade.problem.customLength' : 'profile.trade.problem.customCharacters')
+                : addCustom.isError
+                  ? t(failureKey(addCustom.error))
+                  : undefined,
+            }
+          : null,
+        history: profile.history,
+        historyDraft: historyDraft
+          ? { ...historyDraft, problems: historyProblems, adding: addHistory.isPending, error: addHistory.isError ? t(failureKey(addHistory.error)) : undefined }
+          : null,
+        removingHistoryId: removeHistory.isPending ? (removeHistory.variables ?? null) : null,
+        saving: save.isPending,
+        error: failure ? t(failureKey(failure)) : undefined,
+      }}
+      offline={offline}
+      onChange={setValues}
+      onCustomOpen={(tradeId) => setCustom({ tradeId, name: '', tried: false })}
+      onCustomName={(name) => setCustom((current) => (current ? { ...current, name } : current))}
+      onAddCustom={() => {
+        if (!custom) return;
+        setCustom({ ...custom, tried: true });
+        if (checkCustomSkill(custom.name) !== null) return;
+        // The trade has to be saved before a skill of the worker's own can join it.
+        save.mutate(
+          { saved: profile, values },
+          {
+            onSuccess: () =>
+              addCustom.mutate(
+                { tradeId: custom.tradeId, name: tidySkillName(custom.name) },
+                {
+                  onSuccess: (skill) => {
+                    setValues((current) => (current.skills.includes(skill.id) ? current : { ...current, skills: [...current.skills, skill.id] }));
+                    setCustom(null);
+                  },
+                },
+              ),
+          },
+        );
+      }}
+      onHistoryOpen={() => {
+        setHistoryTried(false);
+        setHistoryDraft({ role: '', company: '', years: '', town: '' });
+      }}
+      onHistoryChange={setHistoryDraft}
+      onAddHistory={() => {
+        if (!historyDraft) return;
+        setHistoryTried(true);
+        if (Object.keys(checkHistory(historyDraft)).length > 0) return;
+        addHistory.mutate(
+          { role: historyDraft.role.trim(), company: historyDraft.company.trim(), years: parseYears(historyDraft.years) ?? 0, town: historyDraft.town.trim() || null },
+          { onSuccess: () => setHistoryDraft(null) },
+        );
+      }}
+      onHistoryCancel={() => setHistoryDraft(null)}
+      onRemoveHistory={(id) => removeHistory.mutate(id)}
+      onSave={() => {
+        setTried(true);
+        if (Object.keys(checkTrade(values)).length > 0) return;
+        save.mutate({ saved: profile, values }, { onSuccess: onSaved });
+      }}
+      back={back}
+    />
+  );
+}
+
+function AvailabilityStep({ userId, profile, mode, offline, onSaved, back }: StepProps) {
+  const { t } = useTranslation();
+  const [values, setValues] = useState(() => availabilityValues(profile));
+  const [tried, setTried] = useState(false);
+  const save = useSaveAvailability(userId);
+  const now = new Date();
+  return (
+    <AvailabilityStepScreen
+      view={{
+        mode,
+        values,
+        problems: tried ? checkAvailability(values) : {},
+        startRange: { first: ghanaDate(now), last: busyUntilRange(now).last },
+        saving: save.isPending,
+        error: save.isError ? t(failureKey(save.error)) : undefined,
+      }}
+      offline={offline}
+      onChange={setValues}
+      onSave={() => {
+        setTried(true);
+        if (Object.keys(checkAvailability(values)).length > 0) return;
+        save.mutate(values, { onSuccess: onSaved });
+      }}
+      back={back}
+    />
+  );
+}
+
+function ReviewStep({ userId, profile, offline, back, onAdd, onFinishLater }: StepProps & { onAdd: (field: MeterField) => void; onFinishLater: () => void }) {
+  const { t } = useTranslation();
+  const publish = usePublish(userId);
+  const portrait = usePortraitUrl(profile.card?.portraitPath ?? null);
+  // A refusal names what's missing; until then the profile's own list says.
+  const named = publish.isError ? refusalParams(publish.error).missing : undefined;
+  const needs = Array.isArray(named) ? named.filter(isMeterField) : publishFields.filter((field) => profile.missing.includes(field));
+  return (
+    <ReviewStepScreen
+      view={{
+        card: profile.card,
+        portraitUri: portrait.data,
+        meter: meterOf(profile),
+        needs,
+        published: profile.publishedAt !== null,
+        publishing: publish.isPending,
+        error: publish.isError ? t(failureKey(publish.error)) : undefined,
+      }}
+      offline={offline}
+      onPublish={() => publish.mutate(undefined, { onSuccess: onFinishLater })}
+      onAdd={onAdd}
+      onFinishLater={onFinishLater}
+      back={back}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  waiting: { alignItems: 'center', paddingVertical: spacing['2xl'] },
+});

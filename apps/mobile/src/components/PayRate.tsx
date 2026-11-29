@@ -8,8 +8,8 @@ import { Money } from './Money';
 import { Text } from './Text';
 
 export type PayRateProps = {
-  /** A day rate or a weekly wage, in whole pesewas. */
-  pay: { basis: 'daily' | 'weekly'; pesewas: number };
+  /** A day rate, a weekly wage or a monthly expectation, in whole pesewas. */
+  pay: { basis: 'daily' | 'weekly' | 'monthly'; pesewas: number };
   testID?: string;
 };
 
@@ -19,12 +19,12 @@ export type PayRateProps = {
  */
 export function PayRate({ pay, testID }: PayRateProps) {
   const { t } = useTranslation();
-  const weekly = pay.basis === 'weekly';
-  const spoken = t(weekly ? 'pay.weekly' : 'pay.daily', { money: formatGhs(pay.pesewas) });
+  const spoken = t(`pay.${pay.basis}`, { money: formatGhs(pay.pesewas) });
+  const unit = ({ daily: 'pay.unitDaily', weekly: 'pay.unitWeekly', monthly: 'pay.unitMonthly' } as const)[pay.basis];
   return (
     <View accessible aria-label={spoken} style={styles.rate} testID={testID}>
       <Money pesewas={pay.pesewas} />
-      <Text variant="body">{t(weekly ? 'pay.unitWeekly' : 'pay.unitDaily')}</Text>
+      <Text variant="body">{t(unit)}</Text>
     </View>
   );
 }

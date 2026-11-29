@@ -120,6 +120,23 @@ function isUnanswered(error: unknown): boolean {
   return code === '' && typeof message === 'string' && /^\w+: /.test(message);
 }
 
+/**
+ * What a database refusal says beyond its code (wfp_refuse's params, which PostgREST passes on in
+ * the error's `details`), such as the fields `profile_incomplete` names; an empty object otherwise.
+ */
+export function refusalParams(error: unknown): Record<string, unknown> {
+  if (typeof error !== 'object' || error === null) return {};
+  const { details } = error as { details?: unknown };
+  if (typeof details !== 'string') return {};
+  try {
+    const parsed: unknown = JSON.parse(details);
+    const params = typeof parsed === 'object' && parsed !== null ? (parsed as { params?: unknown }).params : undefined;
+    return typeof params === 'object' && params !== null && !Array.isArray(params) ? (params as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
 // What went wrong, as the key of the line the app shows (PLAN.md section 3: every code maps to its
 // line). Auth's errors carry a stable code, the database's refusals carry ours, and a request that
 // never reached the server means no signal.

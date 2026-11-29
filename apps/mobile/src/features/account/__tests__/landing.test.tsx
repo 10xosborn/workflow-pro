@@ -64,12 +64,17 @@ describe('the tabs each role gets', () => {
     expect(mockReplace).toHaveBeenCalledWith('/projects');
   });
 
-  it('gives a worker My work and Account, each leading to its screen', async () => {
-    await render(<Probe role="worker" active="account" />);
-    expect(screen.getByText('My work | Account*')).toBeOnTheScreen();
+  it('gives a worker My work and Profile, each leading to its screen', async () => {
+    await render(<Probe role="worker" active="profile" />);
+    expect(screen.getByText('My work | Profile*')).toBeOnTheScreen();
     tabs?.[0].onPress();
     tabs?.[1].onPress();
-    expect(mockReplace.mock.calls).toEqual([['/work'], ['/account']]);
+    expect(mockReplace.mock.calls).toEqual([['/work'], ['/profile']]);
+  });
+
+  it("keeps a worker's Profile tab lit on the account screen, which opens from it", async () => {
+    await render(<Probe role="worker" active="account" />);
+    expect(screen.getByText('My work | Profile*')).toBeOnTheScreen();
   });
 
   it('gives no tabs before a role is chosen', async () => {

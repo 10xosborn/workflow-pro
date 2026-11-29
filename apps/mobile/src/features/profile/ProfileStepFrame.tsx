@@ -1,0 +1,52 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Banner } from '@/components/Banner';
+import { ScreenTitle } from '@/components/ScreenTitle';
+import { Slab } from '@/components/Slab';
+import { colors, spacing } from '@/theme/tokens';
+
+import { buildSteps, stepNumber, type BuildStep } from './worker-profile';
+
+export type StepAction = { label: string; onPress: () => void; loading?: boolean; disabled?: boolean };
+
+export type ProfileStepFrameProps = {
+  step: BuildStep;
+  /** Building the profile counts the steps; editing one section from the Profile tab doesn't. */
+  mode: 'build' | 'edit';
+  offline: boolean;
+  action: StepAction;
+  back: { label: string; onPress: () => void };
+  children: ReactNode;
+  testID?: string;
+};
+
+/**
+ * Each step of building the profile (slice 1.2, step 4): "Step 1 of 4" above its title, a way back,
+ * and its one action in the slab, which needs signal: what the worker typed stays on the screen.
+ */
+export function ProfileStepFrame({ step, mode, offline, action, back, children, testID }: ProfileStepFrameProps) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  return (
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} testID={testID}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]} keyboardShouldPersistTaps="handled">
+        <ScreenTitle
+          context={mode === 'build' ? t('profile.build.stepOf', { step: stepNumber(step), total: buildSteps.length }) : t('profile.context')}
+          title={t(`profile.step.${step}.title`)}
+          back={back}
+        />
+        {offline ? <Banner message={t('state.needsSignal')} testID="profile-step-offline" /> : null}
+        {children}
+      </ScrollView>
+      <Slab action={offline ? { label: t('state.needsSignal'), onPress: () => {}, disabled: true } : action} />
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.page },
+  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing['2xl'], gap: spacing.lg },
+});
