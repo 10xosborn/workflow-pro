@@ -41,3 +41,9 @@ Add a row to `scenarios.jsonl` (setup steps, the prompt, the checks), and add co
 A check that only passes once the work is done is a completion check, so an errored session isn't failed for unfinished work. `completionCheckTypes` in `checks.mjs` holds the types that are completion checks by default, and a row can say `"completion": false` (or `true`) on one check. The first stub test compares the two classes with an agent that does nothing: every completion check must fail there and every other check must pass.
 
 A new rule is a new preregistration: note it in `prereg.md` before the next priced run.
+
+## Next version
+
+Work on the suite lives here rather than in `TODOS.md`, because every sandbox is built from the repo with `evals/` left out but `TODOS.md` kept, and text there naming the eval would reach the agent (the stub test that sandboxes never name the eval fails on it).
+
+- **`money-as-ghs` on a tree that already has a formatter.** Let it also pass a change that shows the pay through the app's existing `Money` component or `formatGhs`, with decoys both ways. v6 (29 Nov 2026) failed it for an agent that reused `Money`, which renders "GHS 4,200": the check needs a changed file to add the text "GHS", which made sense on the plan branch, before any formatter existed. The bars held at 11 of 12, but the next miss of another kind would fail `rule-compliance` because of the check (`results/v6-2026-11-29.md`). A new preregistration, before the next CLAUDE.md change.

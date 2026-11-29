@@ -158,14 +158,6 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** the owner's wording
 
-### The CLAUDE.md eval's money check, on a tree that already has a formatter
-**What:** Let `money-as-ghs` also pass a change that shows the pay through the app's existing `Money` component or `formatGhs`, with decoys both ways, in the eval's next version (a new preregistration).
-**Why:** v6 (29 Nov 2026) failed it for an agent that reused `Money`, which renders "GHS 4,200": the check needs a changed file to add the text "GHS", which made sense on the plan branch, before any formatter existed. The bars held at 11 of 12, but the next miss of another kind would fail `rule-compliance` because of the check.
-**Context:** `evals/claude-md/results/v6-2026-11-29.md`; the check is `changedFilesMatch` in `scenarios.jsonl`, scored by `checks.mjs`.
-**Effort:** S
-**Priority:** P2, before the next CLAUDE.md change
-**Depends on:** None
-
 ### /cso's scanners on a Linux Docker host
 **What:** Run `/cso` where gstack can reach a Linux Docker transport (WSL with Docker, or a Linux machine), so gitleaks (secrets and their history), osv (dependencies), semgrep, zizmor (CI) and trivy run; and decide whether to pin the workflows' actions by commit rather than by major tag.
 **Why:** P3's `/cso` (29 Nov 2026) was static only, because gstack doesn't support native Windows Docker; its three runs found nothing in the storage rules, the commands' authorization, the Edge Functions or CI, but left secrets history, dependencies and the scanners' own checks unassessed.
