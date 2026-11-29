@@ -158,6 +158,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** the owner's wording
 
+### /cso's scanners on a Linux Docker host
+**What:** Run `/cso` where gstack can reach a Linux Docker transport (WSL with Docker, or a Linux machine), so gitleaks (secrets and their history), osv (dependencies), semgrep, zizmor (CI) and trivy run; and decide whether to pin the workflows' actions by commit rather than by major tag.
+**Why:** P3's `/cso` (29 Nov 2026) was static only, because gstack doesn't support native Windows Docker; its three runs found nothing in the storage rules, the commands' authorization, the Edge Functions or CI, but left secrets history, dependencies and the scanners' own checks unassessed.
+**Context:** The runs' reports are in gstack's state folder (`security/cso/`). The workflows use `actions/checkout@v7`, `actions/setup-node@v7` and `denoland/setup-deno@v2` with `contents: read` and no secrets, so a replaced tag's reach is limited; commit pins cost a little upkeep. CLAUDE.md runs the specialist reviews once before the first real user.
+**Effort:** M
+**Priority:** P1, before the first real user
+**Depends on:** WSL or a Linux machine with Docker
+
 ### The check-in drawing and keyboard shortcuts on the admin's review queue
 **What:** Show each held check-in's setting-out drawing (where it was against the pin and its ring) inline in the review queue's open row, as P3's build sheet sets for step 8, and add the keyboard shortcuts PLAN.md section 14 asks for: move between rows and decide.
 **Why:** The admin decides a held check-in from words and figures alone ("398 m from the site pin · accurate to 8 m"); the drawing shows at a glance whether it sat just outside the ring or nowhere near the site. With many held items, the keyboard is the fast path.
