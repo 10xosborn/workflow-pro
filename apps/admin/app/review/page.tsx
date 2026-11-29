@@ -50,6 +50,11 @@ const marksOf = (item: QueueItem) => (item.capture?.flags ?? []).filter((flag) =
 const flagWord = (flag: string) =>
   (messages.review.reasons as Record<string, string>)[flag] ?? (messages.review.marks as Record<string, string>)[flag] ?? flag;
 
+/** A readout figure in whole metres, in Barlow's tabular figures; a missing one says so in words. */
+function Metres({ value }: { value: number | null }) {
+  return value === null ? <span className="muted">{messages.review.lenient.notMeasured}</span> : <span className="figure">{messages.review.lenient.metres(value)}</span>;
+}
+
 /** The queue's stretches as the table's groups and rows, in the words the page shows. */
 function groupsOf(stretches: Stretch[], urls: Map<string, string>): QueueGroup[] {
   return stretches.map((stretch) => {
@@ -218,11 +223,21 @@ export default async function ReviewPage() {
                   <thead>
                     <tr>
                       <th scope="col">{messages.review.lenient.columns.phone}</th>
-                      <th scope="col">{messages.review.lenient.columns.checkIns}</th>
-                      <th scope="col">{messages.review.lenient.columns.distance}</th>
-                      <th scope="col">{messages.review.lenient.columns.distanceLimit}</th>
-                      <th scope="col">{messages.review.lenient.columns.accuracy}</th>
-                      <th scope="col">{messages.review.lenient.columns.accuracyLimit}</th>
+                      <th scope="col" className="num">
+                        {messages.review.lenient.columns.checkIns}
+                      </th>
+                      <th scope="col" className="num">
+                        {messages.review.lenient.columns.distance}
+                      </th>
+                      <th scope="col" className="num">
+                        {messages.review.lenient.columns.distanceLimit}
+                      </th>
+                      <th scope="col" className="num">
+                        {messages.review.lenient.columns.accuracy}
+                      </th>
+                      <th scope="col" className="num">
+                        {messages.review.lenient.columns.accuracyLimit}
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -230,11 +245,21 @@ export default async function ReviewPage() {
                       (row) => (
                         <tr key={row.label}>
                           <td>{row.label}</td>
-                          <td>{row.check_ins}</td>
-                          <td>{messages.review.lenient.metres(row.distance_p95_m)}</td>
-                          <td>{messages.review.lenient.metres(row.distance_limit_m)}</td>
-                          <td>{messages.review.lenient.metres(row.accuracy_p95_m)}</td>
-                          <td>{messages.review.lenient.metres(row.accuracy_limit_m)}</td>
+                          <td className="num">
+                            <span className="figure">{row.check_ins}</span>
+                          </td>
+                          <td className="num">
+                            <Metres value={row.distance_p95_m} />
+                          </td>
+                          <td className="num">
+                            <Metres value={row.distance_limit_m} />
+                          </td>
+                          <td className="num">
+                            <Metres value={row.accuracy_p95_m} />
+                          </td>
+                          <td className="num">
+                            <Metres value={row.accuracy_limit_m} />
+                          </td>
                         </tr>
                       ),
                     )}

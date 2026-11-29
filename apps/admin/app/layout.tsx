@@ -15,6 +15,13 @@ const onest = localFont({
   display: "swap",
 });
 
+// DESIGN.md: Barlow 700 for standalone figures (distances, accuracy, counts), the same file the app ships.
+const barlow = localFont({
+  src: [{ path: "../../../node_modules/@expo-google-fonts/barlow/700Bold/Barlow_700Bold.ttf", weight: "700" }],
+  variable: "--font-barlow",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: messages.title,
   robots: { index: false, follow: false },
@@ -22,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={onest.variable}>
+    <html lang="en-GB" className={`${onest.variable} ${barlow.variable}`}>
       <body>{children}</body>
     </html>
   );

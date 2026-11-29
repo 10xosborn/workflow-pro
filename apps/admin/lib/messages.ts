@@ -123,7 +123,9 @@ export const messages = {
       overall: "All phones",
       noModel: "Model not reported",
       columns: { phone: "Phone", checkIns: "Check-ins", distance: "Distance, 95th percentile", distanceLimit: "Geofence from it", accuracy: "Accuracy, 95th percentile", accuracyLimit: "Accuracy limit from it" },
-      metres: (metres: number | null) => (metres === null ? "Not measured" : `${metres} m`),
+      notMeasured: "Not measured",
+      // Whole metres: the readout's figures sit in one column, so one precision.
+      metres: (metres: number) => `${Math.round(metres)} m`,
     },
     photoAlt: (spot: string | null) => (spot ? `Photo of ${spot}` : "Site photo"),
     photoFlags: (spot: string | null, words: string) => `${spot ? `Photo of ${spot}` : "A photo"}: ${words}`,

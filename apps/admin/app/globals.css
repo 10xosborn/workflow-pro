@@ -653,6 +653,19 @@ tr.deciding > th {
   min-height: 28px;
 }
 
+/* DESIGN.md: standalone figures in Barlow 700 with tabular figures, so a column of them lines up;
+   numeric columns sit right. */
+.figure {
+  font-family: var(--font-barlow), var(--font-onest), sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+th.num,
+td.num {
+  text-align: right;
+}
+
 .item-detail {
   display: grid;
   gap: 8px;
