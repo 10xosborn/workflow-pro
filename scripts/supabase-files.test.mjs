@@ -52,6 +52,29 @@ describe('the refusal codes', () => {
   });
 });
 
+// Every Auth email the app asks a code from carries it, typed into the app instead of a link (P1
+// sign-in; slice 1.2's About you, which confirms an added email the same way): each template
+// config.toml names holds {{ .Token }}, and an email change has one.
+describe('the Auth email templates', () => {
+  const config = read('config.toml');
+  const templates = [...config.matchAll(/^\[auth\.email\.template\.([a-z_]+)\]\n(?:[^[\n].*\n)*?content_path = "\.\/supabase\/templates\/([a-z_]+\.html)"/gm)].map((match) => ({
+    kind: match[1],
+    file: match[2],
+  }));
+
+  it('include one for an email change', () => {
+    assert.ok(templates.length > 0, 'found no email templates in config.toml');
+    assert.ok(
+      templates.some((template) => template.kind === 'email_change'),
+      'config.toml has no [auth.email.template.email_change], so Auth sends a link the app cannot use',
+    );
+  });
+
+  it('each carry the six-digit code', () => {
+    for (const { kind, file } of templates) assert.ok(read('templates', file).includes('{{ .Token }}'), `${kind} (${file}) carries no {{ .Token }}`);
+  });
+});
+
 // Every skill the migrations seed has its en-GB name in the app's strings (slice 1.2, step 2;
 // PLAN.md section 4.2: skills are i18n keys, so Twi can follow), and the strings name no skill
 // nothing seeds.

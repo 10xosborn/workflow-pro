@@ -257,6 +257,11 @@ content_path = "./supabase/templates/confirmation.html"
 subject = "Your Kraphtsmen password code"
 content_path = "./supabase/templates/recovery.html"
 
+# Adding an email to an account takes the same code (slice 1.2, About you).
+[auth.email.template.email_change]
+subject = "Your Kraphtsmen code"
+content_path = "./supabase/templates/email_change.html"
+
 # Tells the owner of an account when its password changes, in case it wasn't them.
 [auth.email.notification.password_changed]
 enabled = true

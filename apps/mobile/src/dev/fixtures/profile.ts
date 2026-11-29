@@ -112,7 +112,6 @@ const about = (patch: Partial<AboutStepView> = {}): AboutStepView => ({
   phone: '+233241234567',
   placeQuery: '',
   placeResults: { status: 'idle' },
-  portraitPicked: false,
   saving: false,
   ...patch,
 });

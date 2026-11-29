@@ -146,6 +146,10 @@ The owner's answers to questions asked while building WorkFlow Pro, oldest first
 | 2026-11-29 | PR #3 (removing the PC backup) passes CI at its head, and its CLAUDE.md passed the eval 12 of 12 (v7). Merge it? | Merge it now | Merged into `main` (176942d); `main`'s files match its tested head. |
 | 2026-11-29 | `phase-0-planning`, `phase-0-scaffold` and `remove-pc-backup` are merged into `main`. Delete them on GitHub? | Delete them now | Each was checked to have every commit in `main` first; GitHub now has only `main`. |
 | 2026-11-29 | With the pilot track's slices merged, start the plan's own order, Phase 1? | Start right away | Slice 1.2, the worker profile, first, from its build sheet (`docs/slices/1.2-worker-profile.md`). |
+| 2026-11-29 | Slice 1.2's /review: step 1's email code can't work, because Auth has no email-change template with the code (a live probe got a link only). Add one? | Add the code template | An email-change template carrying the six-digit code, as P1's confirmation and recovery templates do; the live probe reruns to prove it. The hosted project takes the same template when it's set up. |
+| 2026-11-29 | Slice 1.2's /review: a worker can upload portrait files without limit, and the daily cleanup marks at most 1,000. Cap them? | Cap at 10 files | The upload rule refuses a worker's 11th portrait file held at once, and the daily cleanup marks every file due. |
+| 2026-11-29 | Slice 1.2's /review: eight smaller findings (stale data after a failed save, a passed Busy-until day pre-filled, two email messages, a dead field, a typing cast, no route test, steps 4 and 5 unrecorded). Fix them? | Fix all eight | Including the new route test and the build sheet's notes for steps 4 and 5. |
+| 2026-11-29 | Slice 1.2's /review: the RPC signature check now lets a return gain fields (confirm_age and switch_role return the profile row, which gained four columns). Keep it? | Keep, justified | PLAN.md rule 7 lets a migration add a column, and old apps read the fields they know; the check still fails a changed or removed field and any argument change. |
 
 
 ## Notes

@@ -169,7 +169,8 @@
   "profile.about.problem.name.required": "Add your name, as employers will know you.",
   "profile.about.problem.name.tooLong": "Keep your name to 100 characters.",
   "profile.about.problem.name.invalid": "Use letters, spaces and punctuation in your name.",
-  "profile.about.problem.email": "Check the email address, such as ama@example.com.",
+  "profile.about.problem.emailInvalid": "Check the email address, such as ama@example.com.",
+  "profile.about.problem.emailRemoval": "To remove your email, contact Kraphtsmen. To change it, type the new one.",
   "profile.about.problem.place": "Choose your town or area.",
   "profile.trade.mainHeading": "Your main trade",
   "profile.trade.otherHeading": "Other trades (up to {{max}})",
@@ -946,6 +947,7 @@
   "failure.emailNotConfirmed": "Your email isn't confirmed yet. Enter the code we email you.",
   "failure.weakPassword": "That password is too easy to guess. Use at least 10 characters, with letters and numbers.",
   "failure.suspended": "This account is suspended. Contact Kraphtsmen.",
+  "failure.emailTaken": "That email is already used by another account. Use a different one.",
   "failure.unknown": "Something went wrong. Try again.",
 
   "refusal.adminRequired": "Only Kraphtsmen's team can do that.",

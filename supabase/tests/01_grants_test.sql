@@ -143,7 +143,8 @@ insert into allowed_helpers values
   ('authenticated', 'private.my_hiring_project_ids()'),
   ('authenticated', 'private.my_org_ids()'),
   ('authenticated', 'private.my_org_project_ids()'),
-  ('authenticated', 'private.my_project_ids()');
+  ('authenticated', 'private.my_project_ids()'),
+  ('authenticated', 'private.portrait_files_held()');
 
 select is_empty(
   $$

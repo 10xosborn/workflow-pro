@@ -105,7 +105,12 @@ export function meterOf(profile: Pick<WorkerProfile, 'missing'>): { filled: numb
 // 1. About you.
 
 export type AboutValues = { name: string; email: string; place: PlaceRef | null };
-export type AboutProblems = Partial<Record<'name' | 'email' | 'place', 'required' | 'tooLong' | 'invalid'>>;
+export type AboutProblems = {
+  name?: 'required' | 'tooLong' | 'invalid';
+  /** `removal`: the field was emptied, but a confirmed email isn't removed from here. */
+  email?: 'invalid' | 'removal';
+  place?: 'required';
+};
 
 export function aboutValues(profile: WorkerProfile): AboutValues {
   return { name: profile.name ?? '', email: profile.email ?? '', place: profile.area };
@@ -115,7 +120,7 @@ export function aboutValues(profile: WorkerProfile): AboutValues {
 // the code.
 const emailShape = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function checkAbout(values: AboutValues): AboutProblems {
+export function checkAbout(values: AboutValues, savedEmail: string | null = null): AboutProblems {
   const problems: AboutProblems = {};
   const name = values.name.trim();
   if (name === '') problems.name = 'required';
@@ -123,6 +128,7 @@ export function checkAbout(values: AboutValues): AboutProblems {
   else if (hasControl(name)) problems.name = 'invalid';
   const email = values.email.trim();
   if (email !== '' && !emailShape.test(email)) problems.email = 'invalid';
+  if (email === '' && savedEmail !== null) problems.email = 'removal';
   if (values.place === null) problems.place = 'required';
   return problems;
 }
@@ -264,6 +270,11 @@ const addDays = (date: string, days: number) => new Date(Date.parse(`${date}T12:
 export function busyUntilRange(now: Date): { first: string; last: string } {
   const today = ghanaDate(now);
   return { first: addDays(today, 1), last: addDays(today, busyUntilMaxDays) };
+}
+
+/** The day "Busy until" opens on: the saved one, while it can still be chosen; none otherwise. */
+export function busyDraftDay(availability: Availability, now: Date): string | null {
+  return availability.kind === 'busy_until' && availability.until >= busyUntilRange(now).first ? availability.until : null;
 }
 
 /** A past "Busy until" no longer holds: the worker is available again. */

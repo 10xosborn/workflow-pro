@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { failureKey } from '@/features/account/failures';
 import { ProfileScreen, type ProfileView } from '@/features/profile/ProfileScreen';
 import { usePortraitUrl, usePublish, useSetAvailability, useSkills, useTrades, useUnpublish, useWorkerProfile } from '@/features/profile/queries';
-import { availabilityNow, busyUntilRange, resumeStep, type BuildStep } from '@/features/profile/worker-profile';
+import { availabilityNow, busyDraftDay, busyUntilRange, resumeStep, type BuildStep } from '@/features/profile/worker-profile';
 import { useSession } from '@/lib/session';
 import { useRoleTabs } from '@/lib/tabs';
 import { useOnline } from '@/lib/use-online';
@@ -70,7 +70,7 @@ function Profile({ userId }: { userId: string }) {
       onPublish={() => publish.mutate()}
       onUnpublish={() => unpublish.mutate()}
       onAvailableNow={() => setAvailability.mutate({ kind: 'available_now' })}
-      onBusyOpen={() => setBusyDraft({ day: profile.data?.availability.kind === 'busy_until' ? profile.data.availability.until : null })}
+      onBusyOpen={() => setBusyDraft({ day: profile.data ? busyDraftDay(profile.data.availability, new Date()) : null })}
       onBusyDay={(day) => setBusyDraft({ day })}
       onBusySave={() => {
         const day = busyDraft?.day;

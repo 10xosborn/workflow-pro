@@ -8,6 +8,7 @@ import {
   availabilityColumns,
   availabilityNow,
   availabilityValues,
+  busyDraftDay,
   busyUntilRange,
   checkAbout,
   checkAvailability,
@@ -64,6 +65,12 @@ describe('About you', () => {
     expect(checkAbout({ name: 'Kofi Mensah', email: '', place: kofiProfile.area })).toEqual({});
     expect(checkAbout({ name: '  ', email: 'kofi@', place: null })).toEqual({ name: 'required', email: 'invalid', place: 'required' });
     expect(checkAbout({ name: 'K'.repeat(101), email: 'kofi@example.com', place: kofiProfile.area })).toEqual({ name: 'tooLong' });
+  });
+
+  it('says how to remove a saved email, rather than keeping it without a word', () => {
+    expect(checkAbout({ name: 'Kofi Mensah', email: ' ', place: kofiProfile.area }, 'kofi@example.com')).toEqual({ email: 'removal' });
+    expect(checkAbout({ name: 'Kofi Mensah', email: 'kofi@example.com', place: kofiProfile.area }, 'kofi@example.com')).toEqual({});
+    expect(checkAbout({ name: 'Kofi Mensah', email: '', place: kofiProfile.area }, null)).toEqual({});
   });
 });
 
@@ -136,6 +143,14 @@ describe('availability', () => {
 
   it('is busy until a day from tomorrow to a year ahead, by the Ghana date', () => {
     expect(busyUntilRange(new Date('2026-11-30T23:30:00Z'))).toEqual({ first: '2026-12-01', last: '2027-11-30' });
+  });
+
+  it('opens the day chooser on the saved "Busy until" day only while it can still be chosen', () => {
+    const busy = { kind: 'busy_until', until: '2026-12-08' } as const;
+    expect(busyDraftDay(busy, new Date('2026-12-01T09:00:00Z'))).toBe('2026-12-08');
+    expect(busyDraftDay(busy, new Date('2026-12-08T09:00:00Z'))).toBeNull();
+    expect(busyDraftDay(busy, new Date('2026-12-09T09:00:00Z'))).toBeNull();
+    expect(busyDraftDay({ kind: 'available_now' }, new Date('2026-12-01T09:00:00Z'))).toBeNull();
   });
 
   it('is available again once a "Busy until" day has passed', () => {

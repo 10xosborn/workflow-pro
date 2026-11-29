@@ -150,9 +150,20 @@ export function usePortraitUrl(path: string | null) {
   });
 }
 
-function useRefresh(userId: string) {
+/**
+ * Reads the profile again after a save, whether it worked or not: a save of several writes that
+ * fails part-way has changed some rows, and the next try works out its writes from what the server
+ * holds, never from the copy taken before it. `skills` also reads the skills list, which a trade
+ * save changes when it takes a waiting custom skill off the profile.
+ */
+function useRefresh(userId: string, { skills = false }: { skills?: boolean } = {}) {
   const queryClient = useQueryClient();
-  return () => Promise.all([queryClient.invalidateQueries({ queryKey: workerProfileKey(userId) }), queryClient.invalidateQueries({ queryKey: accountKey(userId) })]);
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: workerProfileKey(userId) }),
+      queryClient.invalidateQueries({ queryKey: accountKey(userId) }),
+      skills ? queryClient.invalidateQueries({ queryKey: skillsKey(userId) }) : undefined,
+    ]);
 }
 
 /**
@@ -188,7 +199,7 @@ export function useSaveAbout(userId: string) {
       fail(change.error);
       return { sentTo: email };
     },
-    onSuccess: () => refresh(),
+    onSettled: () => refresh(),
   });
 }
 
@@ -200,13 +211,13 @@ export function useConfirmEmail(userId: string) {
       const { error } = await getSupabase().auth.verifyOtp({ email, token: code, type: 'email_change' });
       fail(error);
     },
-    onSuccess: () => refresh(),
+    onSettled: () => refresh(),
   });
 }
 
 /** Step 2, Trade and skills: the trades and skills in the order the database accepts, then the years and languages. */
 export function useSaveTrade(userId: string) {
-  const refresh = useRefresh(userId);
+  const refresh = useRefresh(userId, { skills: true });
   return useMutation({
     mutationFn: async ({ saved, values }: { saved: WorkerProfile; values: TradeValues }) => {
       const supabase = getSupabase();
@@ -223,21 +234,20 @@ export function useSaveTrade(userId: string) {
       fail((await supabase.from('worker_profiles').update({ years_experience: years }).eq('profile_id', userId)).error);
       fail((await supabase.from('profiles').update({ languages: values.languages }).eq('id', userId)).error);
     },
-    onSuccess: () => refresh(),
+    onSettled: () => refresh(),
   });
 }
 
 /** A skill of the worker's own for one of their trades, waiting for review (add_custom_skill). */
 export function useAddCustomSkill(userId: string) {
-  const queryClient = useQueryClient();
-  const refresh = useRefresh(userId);
+  const refresh = useRefresh(userId, { skills: true });
   return useMutation({
     mutationFn: async ({ tradeId, name }: { tradeId: string; name: string }) => {
       const { data, error } = await getSupabase().rpc('add_custom_skill', { p_trade_id: tradeId, p_name: name });
       fail(error);
       return data!;
     },
-    onSuccess: () => Promise.all([refresh(), queryClient.invalidateQueries({ queryKey: skillsKey(userId) })]),
+    onSettled: () => refresh(),
   });
 }
 
@@ -250,7 +260,7 @@ export function useAddHistory(userId: string) {
         .insert({ worker_id: userId, role: entry.role, company_or_project: entry.company, years: entry.years, town: entry.town });
       fail(error);
     },
-    onSuccess: () => refresh(),
+    onSettled: () => refresh(),
   });
 }
 
@@ -258,7 +268,7 @@ export function useRemoveHistory(userId: string) {
   const refresh = useRefresh(userId);
   return useMutation({
     mutationFn: async (id: string) => fail((await getSupabase().from('work_history').delete().eq('id', id).eq('worker_id', userId)).error),
-    onSuccess: () => refresh(),
+    onSettled: () => refresh(),
   });
 }
 
@@ -273,7 +283,7 @@ export function useSaveAvailability(userId: string) {
         .eq('profile_id', userId);
       fail(error);
     },
-    onSuccess: () => refresh(),
+    onSettled: () => refresh(),
   });
 }
 
@@ -281,7 +291,7 @@ export function usePublish(userId: string) {
   const refresh = useRefresh(userId);
   return useMutation({
     mutationFn: async () => fail((await getSupabase().rpc('publish_worker_profile')).error),
-    onSuccess: () => refresh(),
+    onSettled: () => refresh(),
   });
 }
 
@@ -289,7 +299,7 @@ export function useUnpublish(userId: string) {
   const refresh = useRefresh(userId);
   return useMutation({
     mutationFn: async () => fail((await getSupabase().rpc('unpublish_worker_profile')).error),
-    onSuccess: () => refresh(),
+    onSettled: () => refresh(),
   });
 }
 
@@ -304,6 +314,6 @@ export function useSetAvailability(userId: string) {
       });
       fail(error);
     },
-    onSuccess: () => refresh(),
+    onSettled: () => refresh(),
   });
 }

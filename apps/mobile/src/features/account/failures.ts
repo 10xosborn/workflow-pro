@@ -91,6 +91,7 @@ export type FailureKey =
   | 'failure.emailNotConfirmed'
   | 'failure.weakPassword'
   | 'failure.suspended'
+  | 'failure.emailTaken'
   | 'failure.unknown'
   | 'phone.problem.notGhana'
   | (typeof refusalLines)[RefusalCode];
@@ -174,6 +175,9 @@ export function failureKey(error: unknown): FailureKey {
         return 'failure.weakPassword';
       case 'user_banned':
         return 'failure.suspended';
+      // Adding an email another account already uses (slice 1.2, About you).
+      case 'email_exists':
+        return 'failure.emailTaken';
       default:
         return 'failure.unknown';
     }

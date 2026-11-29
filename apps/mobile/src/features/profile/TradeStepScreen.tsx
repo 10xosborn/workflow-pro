@@ -49,8 +49,6 @@ export type TradeStepScreenProps = {
   back: { label: string; onPress: () => void };
 };
 
-const skillName = (t: (key: never) => string, skill: SkillRef) => (skill.nameKey ? t(skill.nameKey as never) : (skill.customName ?? ''));
-
 /**
  * Step 2, Trade and skills (slice 1.2, step 4): the main trade and up to two more, each trade's
  * skills plus the worker's own (waiting for review until the admin checks them, 1.11), years of
@@ -77,6 +75,7 @@ export function TradeStepScreen({
     const trade = view.trades.find((candidate) => candidate.id === id);
     return trade ? t(trade.nameKey as 'trade.mason') : '';
   };
+  const skillName = (skill: SkillRef) => (skill.nameKey ? t(skill.nameKey as 'skill.mason.blockLaying') : (skill.customName ?? ''));
   const chosen = [values.primary, ...values.others].filter((id): id is string => id !== null);
   const shown = skillsFor(values, view.skills);
   const toggleSkill = (id: string) =>
@@ -153,7 +152,7 @@ export function TradeStepScreen({
                 {skills.map((skill) => (
                   <Chip
                     key={skill.id}
-                    label={skillName(t as never, skill)}
+                    label={skillName(skill)}
                     selected={values.skills.includes(skill.id)}
                     onPress={() => toggleSkill(skill.id)}
                     testID={`profile-skill-${skill.id}`}

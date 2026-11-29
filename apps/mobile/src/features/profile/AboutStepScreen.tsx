@@ -29,7 +29,6 @@ export type AboutStepView = {
   placeResults: PlaceResults;
   /** The portrait as it shows now: the saved one, a new one picked, or none. */
   portraitUri?: string;
-  portraitPicked: boolean;
   /** The phone said no to the camera, or the photo couldn't be read. */
   portraitProblem?: 'denied' | 'failed';
   /** After saving a new email: the code Auth sent, being entered. */
@@ -81,7 +80,7 @@ export function AboutStepScreen({
     ? { label: t('profile.about.confirmEmail'), onPress: onConfirmEmail, loading: code.confirming, disabled: code.code.length < 6 }
     : { label: t(view.mode === 'build' ? 'profile.build.saveAndGoOn' : 'profile.build.save'), onPress: onSave, loading: view.saving };
   const nameLine = problems.name ? t(`profile.about.problem.name.${problems.name}`) : undefined;
-  const emailLine = problems.email ? t('profile.about.problem.email') : undefined;
+  const emailLine = problems.email ? t(problems.email === 'removal' ? 'profile.about.problem.emailRemoval' : 'profile.about.problem.emailInvalid') : undefined;
   const placeLine = problems.place ? t('profile.about.problem.place') : undefined;
 
   return (

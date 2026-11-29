@@ -166,12 +166,11 @@ function AboutStep({ userId, profile, mode, offline, onSaved, back }: StepProps)
       view={{
         mode,
         values,
-        problems: tried ? checkAbout(values) : {},
+        problems: tried ? checkAbout(values, profile.email) : {},
         phone: profile.phone,
         placeQuery,
         placeResults,
         portraitUri: portrait.kind === 'new' ? portrait.uri : portrait.kind === 'keep' ? saved.data : undefined,
-        portraitPicked: portrait.kind === 'new',
         portraitProblem,
         emailCode: emailCode
           ? { ...emailCode, confirming: confirm.isPending, error: confirm.isError ? t(failureKey(confirm.error)) : undefined }
@@ -192,7 +191,7 @@ function AboutStep({ userId, profile, mode, offline, onSaved, back }: StepProps)
       onSkipEmail={onSaved}
       onSave={() => {
         setTried(true);
-        if (Object.keys(checkAbout(values)).length > 0) return;
+        if (Object.keys(checkAbout(values, profile.email)).length > 0) return;
         save.mutate(
           { values, portrait, savedEmail: profile.email },
           { onSuccess: ({ sentTo }) => (sentTo ? setEmailCode({ email: sentTo, code: '' }) : onSaved()) },

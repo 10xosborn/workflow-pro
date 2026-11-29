@@ -3,7 +3,7 @@
 -- publishing, the card and who reads it, availability, the portraits bucket, and account deletion.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(98);
+select plan(101);
 
 -- As in 05_accounts_test.sql: one statement as a Data API role. Returns 'ok' and the row count, a
 -- wfp_refuse code, or the SQLSTATE of any other error.
@@ -503,6 +503,42 @@ select is(
   'a file no profile names a day after its upload is marked too, Ama''s and Yaw''s; the portrait in use isn''t'
 );
 select ok(exists (select from cron.job where jobname = 'portraits_unused_cleanup' and schedule = '50 2 * * *'), 'that job runs daily at 02:50');
+
+-- A worker holds at most 10 portrait files at once (the owner's answer of 29 Nov 2026), so one
+-- account can't grow the bucket without bound: Yaw has one file, then nine more.
+insert into storage.objects (bucket_id, name, owner_id, metadata)
+select 'portraits', '00000000-0000-4000-8000-000000000262/81000000-0000-4000-8000-00000000000' || n || '.jpg', '00000000-0000-4000-8000-000000000262', '{"size": 90000, "mimetype": "image/jpeg"}'
+from generate_series(1, 9) n;
+select is(
+  pg_temp.as_user('262', $$ insert into storage.objects (bucket_id, name, owner_id, metadata)
+    values ('portraits', auth.uid() || '/81000000-0000-4000-8000-000000000010.jpg', auth.uid()::text, '{"size": 90000, "mimetype": "image/jpeg"}') $$),
+  '42501',
+  'a worker holds at most 10 portrait files at once'
+);
+do $$
+begin
+  perform set_config('storage.allow_delete_query', 'true', true);
+  delete from storage.objects where bucket_id = 'portraits' and name = '00000000-0000-4000-8000-000000000262/81000000-0000-4000-8000-000000000001.jpg';
+  perform set_config('storage.allow_delete_query', 'false', true);
+end
+$$;
+select is(
+  pg_temp.as_user('262', $$ insert into storage.objects (bucket_id, name, owner_id, metadata)
+    values ('portraits', auth.uid() || '/81000000-0000-4000-8000-000000000010.jpg', auth.uid()::text, '{"size": 90000, "mimetype": "image/jpeg"}') $$),
+  'ok 1',
+  'a file storage-sweep deletes makes room for the next'
+);
+
+-- The daily cleanup marks every file due, not just a thousand: 1,001 unused files from one folder.
+insert into storage.objects (bucket_id, name, owner_id, metadata, created_at)
+select 'portraits', '00000000-0000-4000-8000-000000000269/' || gen_random_uuid() || '.jpg', '00000000-0000-4000-8000-000000000269', '{"size": 1, "mimetype": "image/jpeg"}', now() - interval '3 days'
+from generate_series(1, 1001);
+do $$ begin perform private.portraits_unused_cleanup(); end $$;
+select is(
+  (select count(*) from private.storage_deletions where bucket_id = 'portraits' and name like '00000000-0000-4000-8000-000000000269/%'),
+  1001::bigint,
+  'the daily cleanup marks every file due in one run'
+);
 
 -- 11. A completed contract counts on the card.
 do $$
