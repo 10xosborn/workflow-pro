@@ -6,6 +6,7 @@ import { isRefusalCode, type RefusalCode } from '@workflow-pro/shared';
 // line in en-GB.json fail it too.
 const refusalLines = {
   admin_required: 'refusal.adminRequired',
+  busy_until_invalid: 'refusal.busyUntilInvalid',
   capture_invalid: 'refusal.captureInvalid',
   check_in_missing: 'refusal.checkInMissing',
   check_in_open: 'refusal.checkInOpen',
@@ -23,6 +24,8 @@ const refusalLines = {
   crew_invite_missing: 'refusal.crewInviteMissing',
   crew_invite_not_live: 'refusal.crewInviteNotLive',
   crew_member_exists: 'refusal.crewMemberExists',
+  custom_skill_invalid: 'refusal.customSkillInvalid',
+  custom_skill_limit: 'refusal.customSkillLimit',
   employer_required: 'refusal.employerRequired',
   location_consent_required: 'refusal.locationConsentRequired',
   name_required: 'refusal.nameRequired',
@@ -43,6 +46,8 @@ const refusalLines = {
   pin_capture_weak: 'refusal.pinCaptureWeak',
   place_unknown: 'refusal.placeUnknown',
   point_invalid: 'refusal.pointInvalid',
+  portrait_not_uploaded: 'refusal.portraitNotUploaded',
+  profile_incomplete: 'refusal.profileIncomplete',
   profile_missing: 'refusal.profileMissing',
   profile_not_active: 'refusal.profileNotActive',
   profile_required: 'refusal.profileRequired',
@@ -59,6 +64,7 @@ const refusalLines = {
   role_required: 'refusal.roleRequired',
   site_lead_check_in_held: 'refusal.siteLeadCheckInHeld',
   site_lead_required: 'refusal.siteLeadRequired',
+  skill_not_allowed: 'refusal.skillNotAllowed',
   spot_missing: 'refusal.spotMissing',
   spot_name_invalid: 'refusal.spotNameInvalid',
   spot_name_taken: 'refusal.spotNameTaken',
@@ -69,8 +75,10 @@ const refusalLines = {
   stretch_changed: 'refusal.stretchChanged',
   stretch_invalid: 'refusal.stretchInvalid',
   time_zone_unknown: 'refusal.timeZoneUnknown',
+  trade_limit: 'refusal.tradeLimit',
   trade_unknown: 'refusal.tradeUnknown',
   transition_not_allowed: 'refusal.transitionNotAllowed',
+  work_history_limit: 'refusal.workHistoryLimit',
   worker_required: 'refusal.workerRequired',
 } as const satisfies Record<RefusalCode, string>;
 

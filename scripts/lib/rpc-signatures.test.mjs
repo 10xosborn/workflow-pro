@@ -52,4 +52,22 @@ describe('the RPC signature check', () => {
       { name: 'switch_role', kind: 'changed' },
     ]);
   });
+
+  // A column added to the table an RPC returns, as slice 1.2's on profiles: switch_role returns
+  // a profile, and gains its new fields.
+  const withLanguages = switchRole.replace('"id": string', '"id": string,\n"languages": (string)[],\n"role": Database["public"][\'Enums\']["app_role"] | null');
+
+  it('lets a return gain fields, as a column added to the table it returns does', () => {
+    assert.deepEqual(signatureChanges(types(switchRole), types(withLanguages)), []);
+  });
+
+  it('still catches a return field that changed or went, and new arguments with new fields', () => {
+    assert.deepEqual(signatureChanges(types(switchRole), types(withLanguages.replace('"id": string', '"id": number'))), [{ name: 'switch_role', kind: 'changed' }]);
+    assert.deepEqual(signatureChanges(types(withLanguages), types(switchRole)), [{ name: 'switch_role', kind: 'changed' }]);
+    assert.deepEqual(signatureChanges(types(switchRole), types(withLanguages.replace('"p_role"', '"p_new_role"'))), [{ name: 'switch_role', kind: 'changed' }]);
+  });
+
+  it("treats a return that isn't an object as changed whenever its text does", () => {
+    assert.deepEqual(signatureChanges(types(confirmAge), types(confirmAge.replace('undefined', 'string'))), [{ name: 'confirm_age', kind: 'changed' }]);
+  });
 });

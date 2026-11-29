@@ -52,6 +52,28 @@ describe('the refusal codes', () => {
   });
 });
 
+// Every skill the migrations seed has its en-GB name in the app's strings (slice 1.2, step 2;
+// PLAN.md section 4.2: skills are i18n keys, so Twi can follow), and the strings name no skill
+// nothing seeds.
+describe('the skills list', () => {
+  const seeded = new Set(migrations.flatMap((name) => [...read('migrations', name).matchAll(/'(skill\.[a-z][A-Za-z]*\.[a-z][A-Za-z]*)'/g)].map((match) => match[1])));
+  const strings = JSON.parse(readFileSync(join(supabase, '..', 'apps', 'mobile', 'src', 'i18n', 'en-GB.json'), 'utf8'));
+  const named = new Set(Object.keys(strings).filter((key) => key.startsWith('skill.')));
+
+  it('can find the skills on both sides', () => {
+    assert.ok(seeded.size > 0, 'found no seeded skill keys in the migrations');
+    assert.ok(named.size > 0, 'found no skill names in en-GB.json');
+  });
+
+  it('are the same on both sides', () => {
+    assert.deepEqual([...seeded].sort(), [...named].sort());
+  });
+
+  it('each have a name', () => {
+    for (const key of named) assert.ok(typeof strings[key] === 'string' && strings[key].trim() !== '', `${key} has no en-GB name`);
+  });
+});
+
 // Each code the send-sms hook refuses a sign-in code with reaches the app through Auth as its
 // error's message, and the app has a line for it (failures.ts), so a refusal never shows as
 // "Something went wrong". The list holds no code the hook doesn't send.
