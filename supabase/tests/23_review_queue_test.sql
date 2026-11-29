@@ -2,7 +2,7 @@
 -- step 8; PLAN.md section 5.9; CEO-14).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(25);
 
 -- As in 12_crew_test.sql: one statement as a Data API role, returning 'ok <rows>', a refusal code or
 -- a SQLSTATE.
@@ -337,7 +337,7 @@ from generate_series(1, 4) n;
 create temporary table readout on commit drop as select pg_temp.admin_reads('select public.lenient_week_readout()') as v;
 select is(
   (select v -> 'overall' from readout),
-  '{"check_ins": 4, "measured": 3, "distance_p95_m": 44.3, "distance_limit_m": 50, "accuracy_p95_m": 29.9, "accuracy_limit_m": 30}'::jsonb,
+  '{"check_ins": 4, "measured": 3, "distance_p95_m": 44.3, "distance_limit_m": 50, "distance_floor": false, "accuracy_p95_m": 29.9, "accuracy_limit_m": 30}'::jsonb,
   'overall: the 95th percentile of the distances measured and of every accuracy, each rounded up to the next 10 m'
 );
 select is(
@@ -345,6 +345,27 @@ select is(
    from readout, jsonb_array_elements(v -> 'by_model') e),
   array['Pixel 7 3 50 40', 'itel A70 1 - 20'],
   'and by phone model, most check-ins first'
+);
+
+-- The suggested geofence's floor (the owner's answer of 28 Nov 2026, FINDING-020): readings all on
+-- the pin suggest the pilot geofence, 50 m, not 0 m, and say the floor applied.
+insert into public.check_ins (id, contract_id, worker_id, project_id, device_at, received_at, point, accuracy_m, distance_m, pin_version, pin_status, pin_method,
+                              photo_window_ends_at, ghana_date, passed, review_status, payload_hash, out_kind, out_device_at, out_received_at)
+select ('8d000000-0000-4000-8000-00000000000' || n)::uuid, (select x from ct), '00000000-0000-4000-8000-0000000000f2', '68000000-0000-4000-8000-000000000001',
+       d.at, d.at, p.approx_point, 6.0, d.distance, 1, 'confirmed'::public.site_pin_status, 'gps'::public.pin_method,
+       d.at + interval '8 hours', (d.at at time zone 'Africa/Accra')::date, true, 'none', repeat('e', 64), 'manual', d.at + interval '8 hours', d.at + interval '8 hours'
+from (values (5, '2026-01-09 07:00+00'::timestamptz, 0.0), (6, '2026-01-10 07:00+00', 1.0), (7, '2026-01-12 07:00+00', 2.0)) as d (n, at, distance),
+     public.projects p
+where p.id = '68000000-0000-4000-8000-000000000001';
+insert into public.capture_flags (subject, subject_id, flags, device_model)
+select 'check_in', ('8d000000-0000-4000-8000-00000000000' || n)::uuid, '{lenient_week}', 'Tecno Spark 20'
+from generate_series(5, 7) n;
+select is(
+  (select (e ->> 'distance_limit_m') || ' ' || (e ->> 'distance_floor')
+   from jsonb_array_elements(pg_temp.admin_reads('select public.lenient_week_readout()') -> 'by_model') e
+   where e ->> 'device_model' = 'Tecno Spark 20'),
+  '50 true',
+  'readings all on the pin suggest the pilot geofence, 50 m, and say the floor applied'
 );
 
 select * from finish();

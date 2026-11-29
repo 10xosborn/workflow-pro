@@ -124,6 +124,8 @@ export const messages = {
       noModel: "Model not reported",
       columns: { phone: "Phone", checkIns: "Check-ins", distance: "Distance, 95th percentile", distanceLimit: "Geofence from it", accuracy: "Accuracy, 95th percentile", accuracyLimit: "Accuracy limit from it" },
       notMeasured: "Not measured",
+      // After the suggested geofence when it is the floor, the pilot geofence (the owner's answer, 28 Nov 2026).
+      floor: ", the floor",
       // Whole metres: the readout's figures sit in one column, so one precision.
       metres: (metres: number) => `${Math.round(metres)} m`,
     },

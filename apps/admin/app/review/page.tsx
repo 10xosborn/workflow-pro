@@ -21,6 +21,8 @@ type Spread = {
   check_ins: number;
   distance_p95_m: number | null;
   distance_limit_m: number | null;
+  /** The suggested geofence is the floor, the pilot geofence (FINDING-020): the readings sat closer. */
+  distance_floor?: boolean;
   accuracy_p95_m: number | null;
   accuracy_limit_m: number | null;
 };
@@ -253,6 +255,7 @@ export default async function ReviewPage() {
                           </td>
                           <td className="num">
                             <Metres value={row.distance_limit_m} />
+                            {row.distance_floor ? <span className="muted">{messages.review.lenient.floor}</span> : null}
                           </td>
                           <td className="num">
                             <Metres value={row.accuracy_p95_m} />
