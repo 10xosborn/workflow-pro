@@ -11,6 +11,7 @@ import { DayChooser } from '@/components/DayChooser';
 import { Detail } from '@/components/Detail';
 import { EmptyState } from '@/components/EmptyState';
 import { FormError } from '@/components/FormError';
+import { Icon } from '@/components/Icon';
 import { PayRate } from '@/components/PayRate';
 import { RowSkeleton } from '@/components/RowSkeleton';
 import { ScreenTitle } from '@/components/ScreenTitle';
@@ -117,6 +118,8 @@ export function ProfileScreen(props: ProfileScreenProps) {
             <Text variant="body-strong" style={styles.grow}>
               {t('profile.account')}
             </Text>
+            {/* A row that opens a screen ends in an arrow (DESIGN.md, ListItem). */}
+            <Icon name="caret-right" />
           </View>
         </Block>
       </ScrollView>
