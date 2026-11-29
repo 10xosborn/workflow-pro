@@ -25,7 +25,9 @@ export function useRoleTabs(role: AppRole | null | undefined, active: TabKey): T
   if (role === 'worker') {
     return [
       { key: 'my-work', label: t('tabs.myWork'), icon: 'hard-hat', active: active === 'my-work', onPress: () => router.replace('/work') },
-      { key: 'profile', label: t('tabs.profile'), icon: 'user-circle', active: active === 'profile' || active === 'account', onPress: () => router.replace('/profile') },
+      // Account opens on top of the Profile tab, so the tab goes back to that Profile rather than
+      // stacking another; with none beneath (from My work), it replaces as the other tabs do.
+      { key: 'profile', label: t('tabs.profile'), icon: 'user-circle', active: active === 'profile' || active === 'account', onPress: () => router.dismissTo('/profile') },
     ];
   }
   return undefined;
