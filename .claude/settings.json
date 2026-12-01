@@ -44,5 +44,8 @@
       "Bash(*supabase* db query*--project-ref*)",
       "Bash(gh run rerun*)"
     ]
+  },
+  "enabledPlugins": {
+    "expo@claude-plugins-official": true
   }
 }
