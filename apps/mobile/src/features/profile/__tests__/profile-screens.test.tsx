@@ -352,6 +352,8 @@ describe('the Profile tab', () => {
     const { handlers, rendered } = showProfile(profileStates['tab-held'].view);
     await rendered;
     expect(screen.getByText('Hidden for now')).toBeOnTheScreen();
+    // FINDING-008: a card that's already hidden doesn't offer "Hide my profile".
+    expect(screen.queryByRole('button', { name: 'Hide my profile' })).toBeNull();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Finish your profile' }));
     expect(handlers.onBuild).toHaveBeenCalledTimes(1);
   });

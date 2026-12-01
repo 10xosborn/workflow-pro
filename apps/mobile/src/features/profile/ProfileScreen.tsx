@@ -157,7 +157,9 @@ function ReadyProfile({ view, offline, onEdit, onUnpublish, onAvailableNow, onBu
           <Text variant="body" color="ink-secondary">
             {visible ? t('profile.status.publishedLine') : published ? t('profile.status.heldLine') : t('profile.status.notPublishedLine')}
           </Text>
-          {published ? (
+          {/* Only a card employers can see can be hidden: a held one is hidden already, and the slab's
+              "Finish your profile" is its way back (/design-review, FINDING-008). */}
+          {visible ? (
             <Button kind="secondary" size="small" label={t('profile.unpublish')} onPress={onUnpublish} loading={view.unpublishing} disabled={offline} testID="profile-unpublish" />
           ) : null}
         </View>
