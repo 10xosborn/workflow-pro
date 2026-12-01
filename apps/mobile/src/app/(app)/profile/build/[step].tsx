@@ -311,7 +311,13 @@ function TradeStep({ userId, profile, mode, offline, onSaved, back, trades, skil
           {
             onSuccess: async () => {
               try {
-                if (typedSkill) await addCustom.mutateAsync({ tradeId: typedSkill.tradeId, name: tidySkillName(typedSkill.name) });
+                if (typedSkill) {
+                  const skill = await addCustom.mutateAsync({ tradeId: typedSkill.tradeId, name: tidySkillName(typedSkill.name) });
+                  // As "Add the skill" does: chosen and its form closed, so a retry after a failed
+                  // job keeps it rather than saving the trades without it.
+                  setValues((current) => (current.skills.includes(skill.id) ? current : { ...current, skills: [...current.skills, skill.id] }));
+                  setCustom(null);
+                }
                 if (job) {
                   await addHistory.mutateAsync({ role: job.role.trim(), company: job.company.trim(), years: parseYears(job.years) ?? 0, town: job.town.trim() || null });
                 }
