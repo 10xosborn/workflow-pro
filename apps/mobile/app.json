@@ -2,6 +2,7 @@
   "expo": {
     "name": "Kraphtsmen",
     "slug": "kraphtsmen",
+    "owner": "tech-10xspace",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -80,6 +81,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "b6e884c5-35a6-48c2-a579-eb1ac4b7bee5"
+      }
     }
   }
 }
