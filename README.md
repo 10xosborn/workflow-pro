@@ -62,7 +62,7 @@ With the local stack up:
 
 ## Phone builds (EAS)
 
-Expo's build service (EAS) builds the Android app in the cloud, from the settings in `apps/mobile/eas.json`. Run its commands from `apps/mobile` with `npx eas-cli@latest`, after signing in once with `npx eas-cli@latest login`. The project needs EAS CLI 27.10.0 or newer. The CLI isn't one of the project's dependencies, because Expo's doctor fails when it's installed in the project.
+Expo's build service (EAS) builds the Android app in the cloud, from the settings in `apps/mobile/eas.json`. The Expo project is `@tech-10xspace/kraphtsmen`, linked in `apps/mobile/app.json`, so sign in with an Expo account that belongs to `tech-10xspace`. Run its commands from `apps/mobile` with `npx eas-cli@latest`, after signing in once with `npx eas-cli@latest login`. The project needs EAS CLI 27.10.0 or newer. The CLI isn't one of the project's dependencies, because Expo's doctor fails when it's installed in the project.
 
 | Profile | Makes | Its settings come from |
 |---|---|---|
