@@ -115,7 +115,9 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   step: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   hidden: { opacity: 0 },
-  row: { flexDirection: 'row' },
+  // The grid reaches 8 into its block's 16 padding, so seven days are 48 wide on a 390 phone and
+  // still 44 on a 360 one (DESIGN.md, Layout: targets of at least 48; /design-review, FINDING-011).
+  row: { flexDirection: 'row', marginHorizontal: -spacing.sm },
   weekday: { flex: 1, textAlign: 'center' },
   cell: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   day: { borderRadius: rounded.chip },

@@ -93,7 +93,8 @@ const styles = StyleSheet.create({
   search: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   grow: { flex: 1 },
-  place: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 56, paddingVertical: spacing.sm },
+  // A worker-facing row is at least 64 high (DESIGN.md, Layout).
+  place: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 64, paddingVertical: spacing.sm },
   separated: { borderTopWidth: 1, borderTopColor: colors.line },
   pressed: { opacity: 0.7 },
 });
