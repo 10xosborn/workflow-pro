@@ -114,6 +114,31 @@ describe('step 1, About you', () => {
     expect(screen.getByText("The camera isn't allowed. Allow it in your phone's settings, or choose a photo.")).toBeOnTheScreen();
   });
 
+  // Regression: FINDING-010, a refused camera said "allow it in your phone's settings" with no way there
+  // Found by /design-review on 2026-12-01
+  it('opens the phone settings when the camera is not allowed', async () => {
+    const onOpenSettings = jest.fn();
+    await render(
+      <AboutStepScreen
+        view={profileStates['about-camera-denied'].view as AboutStepView}
+        offline={false}
+        back={back}
+        onChange={jest.fn()}
+        onPlaceQuery={jest.fn()}
+        onTakePortrait={jest.fn()}
+        onChoosePortrait={jest.fn()}
+        onRemovePortrait={jest.fn()}
+        onOpenSettings={onOpenSettings}
+        onCodeChange={jest.fn()}
+        onConfirmEmail={jest.fn()}
+        onSkipEmail={jest.fn()}
+        onSave={jest.fn()}
+      />,
+    );
+    await userEvent.setup().press(screen.getByRole('link', { name: 'Open phone settings' }));
+    expect(onOpenSettings).toHaveBeenCalledTimes(1);
+  });
+
   it('saves and goes on from the slab', async () => {
     const { handlers, rendered } = showAbout(profileStates['about-filled'].view);
     await rendered;

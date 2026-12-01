@@ -2,7 +2,7 @@ import { checkHistory, ghanaDate, isMeterField, parseYears, publishFields, tidyS
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
 import { PlumbBob } from '@/components/PlumbBob';
@@ -184,6 +184,7 @@ function AboutStep({ userId, profile, mode, offline, onSaved, back }: StepProps)
       onTakePortrait={() => void pick('camera')}
       onChoosePortrait={() => void pick('photos')}
       onRemovePortrait={() => setPortrait({ kind: 'remove' })}
+      onOpenSettings={() => void Linking.openSettings().catch(() => {})}
       onCodeChange={(code) => setEmailCode((current) => (current ? { ...current, code } : current))}
       onConfirmEmail={() => {
         if (emailCode) confirm.mutate({ email: emailCode.email, code: emailCode.code }, { onSuccess: onSaved });

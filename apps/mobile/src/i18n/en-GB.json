@@ -165,6 +165,7 @@
   "profile.about.removePhoto": "Remove the portrait",
   "profile.about.portraitProblem.denied": "The camera isn't allowed. Allow it in your phone's settings, or choose a photo.",
   "profile.about.portraitProblem.failed": "That photo couldn't be used. Try another.",
+  "profile.about.openSettings": "Open phone settings",
   "profile.about.codeSent": "We sent a code to {{email}}. Enter it to confirm your email.",
   "profile.about.code": "Code from the email",
   "profile.about.confirmEmail": "Confirm your email",

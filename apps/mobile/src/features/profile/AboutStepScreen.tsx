@@ -45,6 +45,8 @@ export type AboutStepScreenProps = {
   onTakePortrait: () => void;
   onChoosePortrait: () => void;
   onRemovePortrait: () => void;
+  /** Opens the phone's settings, where the camera can be allowed. */
+  onOpenSettings?: () => void;
   onCodeChange: (code: string) => void;
   onConfirmEmail: () => void;
   onSkipEmail: () => void;
@@ -66,6 +68,7 @@ export function AboutStepScreen({
   onTakePortrait,
   onChoosePortrait,
   onRemovePortrait,
+  onOpenSettings,
   onCodeChange,
   onConfirmEmail,
   onSkipEmail,
@@ -165,6 +168,10 @@ export function AboutStepScreen({
           </View>
           {view.portraitUri ? <TextLink label={t('profile.about.removePhoto')} onPress={onRemovePortrait} testID="profile-portrait-remove" /> : null}
           {view.portraitProblem ? <FormError message={t(`profile.about.portraitProblem.${view.portraitProblem}`)} /> : null}
+          {/* A camera the phone refused comes with the way to allow it, as check-in's does (/design-review, FINDING-010). */}
+          {view.portraitProblem === 'denied' && onOpenSettings ? (
+            <TextLink label={t('profile.about.openSettings')} onPress={onOpenSettings} testID="profile-portrait-settings" />
+          ) : null}
         </Block>
       </Section>
 

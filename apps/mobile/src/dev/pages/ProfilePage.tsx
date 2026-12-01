@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Linking } from 'react-native';
 
 import type { TabItem } from '@/components/TabBar';
 import { profileStates, type ProfileState, type ProfileStateName } from '@/dev/fixtures/profile';
@@ -42,6 +43,7 @@ export default function ProfilePage() {
         onTakePortrait={go('about-camera-denied')}
         onChoosePortrait={go('about-filled')}
         onRemovePortrait={go('about-filled')}
+        onOpenSettings={() => void Linking.openSettings().catch(() => {})}
         onCodeChange={(code) => setView({ ...about, emailCode: about.emailCode ? { ...about.emailCode, code } : undefined })}
         onConfirmEmail={go('trade-start')}
         onSkipEmail={go('trade-start')}
