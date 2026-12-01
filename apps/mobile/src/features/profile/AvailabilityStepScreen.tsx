@@ -75,9 +75,12 @@ export function AvailabilityStepScreen({ view, offline, onChange, onSave, back }
             ))}
           </View>
           {problems.days ? <FormError message={t('profile.availability.problem.days')} /> : null}
-          <Text variant="label" style={styles.label}>
-            {t('profile.availability.jobTypes')}
-          </Text>
+        </Block>
+      </Section>
+
+      {/* Its own section, so each heading names one thing (/design-review, FINDING-014). */}
+      <Section title={t('profile.availability.jobTypes')}>
+        <Block>
           <View style={styles.chips}>
             {jobTypes.map((job) => (
               <Chip key={job} label={t(`profile.jobType.${job}`)} selected={values.jobTypes.includes(job)} onPress={() => toggleJob(job)} testID={`profile-job-type-${job}`} />
@@ -158,7 +161,6 @@ export function AvailabilityStepScreen({ view, offline, onChange, onSave, back }
 
 const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  label: { paddingTop: spacing.lg, paddingBottom: spacing.sm },
   fields: { gap: spacing.lg },
   field: { gap: spacing.xs },
 });
