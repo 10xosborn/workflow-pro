@@ -4,6 +4,8 @@ import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/
 import type { ReactNode } from 'react';
 
 import ProfileBuildRoute from '@/app/(app)/profile/build/[step]';
+import ProfileTabRoute from '@/app/(app)/profile/index';
+import { busyUntilRange } from '@/features/profile/worker-profile';
 
 // The build route's wiring (slice 1.2, step 4): each step saves through the database calls the
 // screens can't see, then moves on; the email code, a custom skill and a refused publish follow
@@ -104,6 +106,7 @@ jest.mock('@/lib/supabase', () => ({
       mockRecorded.push({ rpc: name, args });
       if (name === 'publish_worker_profile') return Promise.resolve(mockPublishAnswer);
       if (name === 'add_custom_skill') return Promise.resolve({ data: { id: 'skill-kofi-kerb' }, error: null });
+      if (name === 'unpublish_worker_profile' || name === 'set_availability') return Promise.resolve({ data: null, error: null });
       return Promise.resolve({ data: null, error: { message: `unexpected call: ${name}` } });
     },
     storage: { from: () => ({ upload: () => Promise.resolve({ error: null }), createSignedUrl: () => Promise.resolve({ data: { signedUrl: 'https://example.com/p.jpg' }, error: null }) }) },
@@ -128,6 +131,16 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
   Redirect: () => null,
 }));
+
+// The Profile tab's route, with the same in-memory database.
+function showTab() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
+  return render(
+    <QueryClientProvider client={client}>
+      <ProfileTabRoute />
+    </QueryClientProvider>,
+  );
+}
 
 function show(step: string, mode: 'build' | 'edit' = 'build') {
   mockParams = { step, mode };
@@ -284,5 +297,57 @@ describe('building the profile', () => {
     // The row names it; there's no second, red line saying the same (FINDING-005).
     expect(screen.queryByText('Some details are still missing. Add them, then publish.')).toBeNull();
     expect(mockDismissTo).not.toHaveBeenCalled();
+  });
+});
+
+// The tab's route container wires publishing, hiding and availability to their commands; until
+// /ship's coverage audit (1 Dec 2026) only the screen and the build steps had tests.
+describe('the Profile tab', () => {
+  const card = (patch: Row = {}): Row => ({
+    full_name: 'Kofi Mensah',
+    portrait_path: null,
+    area_label: 'Kasoa, Central',
+    trades: [{ trade_id: 'trade-mason', name_key: 'trade.mason', primary: true }],
+    skills: [],
+    years_experience: 8,
+    languages: [],
+    completed_contracts: 0,
+    published: false,
+    ...patch,
+  });
+  const ready = (patch: Row = {}) => {
+    db.worker = workerRow({ missing: ['portrait'], ...patch });
+    db.trades = [{ trade_id: 'trade-mason', is_primary: true }];
+  };
+
+  // Value: protects=the tab's Publish button calls publish_worker_profile; fails_when=the container stops wiring onPublish to the command; why_new=no test rendered the tab's route; seam=none; no_claim=the database's publish rules (pgTAP covers them)
+  it('publishes from the tab', async () => {
+    ready();
+    db.card = card();
+    await showTab();
+    await userEvent.setup().press(await screen.findByRole('button', { name: 'Publish your profile' }));
+    await waitFor(() => expect(mockRecorded).toContainEqual({ rpc: 'publish_worker_profile', args: undefined }));
+  });
+
+  // Value: protects=Hide my profile calls unpublish_worker_profile; fails_when=the container stops wiring onUnpublish; why_new=no test rendered the tab's route; seam=none; no_claim=the card leaving employers' lists (pgTAP covers the card rules)
+  it('hides a card employers can see', async () => {
+    ready({ published_at: '2026-11-30T10:00:00Z' });
+    db.card = card({ published: true });
+    await showTab();
+    await userEvent.setup().press(await screen.findByRole('button', { name: 'Hide my profile' }));
+    await waitFor(() => expect(mockRecorded).toContainEqual({ rpc: 'unpublish_worker_profile', args: undefined }));
+  });
+
+  // Value: protects=a chosen busy-until day reaches set_availability as that day; fails_when=the container drops the draft day or sends another kind; why_new=no test rendered the tab's route; seam=none; no_claim=the date range rule on the server (pgTAP covers busy_until_invalid)
+  it('sets busy until the chosen day', async () => {
+    ready();
+    db.card = card();
+    await showTab();
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole("button", { name: "I'm busy until…" }));
+    const day = busyUntilRange(new Date()).first;
+    await user.press(screen.getByTestId(`profile-busy-day-${day}`));
+    await user.press(screen.getByTestId('profile-busy-save'));
+    await waitFor(() => expect(mockRecorded).toContainEqual({ rpc: 'set_availability', args: { p_availability: 'busy_until', p_busy_until: day } }));
   });
 });
