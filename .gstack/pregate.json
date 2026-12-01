@@ -11,7 +11,26 @@
     "evals/claude-md/sandbox.mjs": ["evals/claude-md/stub.test.mjs"],
     "evals/claude-md/stub-agent.mjs": ["evals/claude-md/stub.test.mjs"],
     "evals/claude-md/scenarios.jsonl": ["evals/claude-md/checks.test.mjs", "evals/claude-md/stub.test.mjs"],
-    "evals/claude-md/retry-prompt.txt": ["evals/claude-md/stub.test.mjs"]
+    "evals/claude-md/retry-prompt.txt": ["evals/claude-md/stub.test.mjs"],
+    "apps/mobile/src/components/Chip.tsx": ["apps/mobile/src/components/__tests__/components.test.tsx", "apps/mobile/src/features/profile/__tests__/profile-screens.test.tsx"],
+    "apps/mobile/src/components/DayChooser.tsx": ["apps/mobile/src/features/profile/__tests__/profile-screens.test.tsx"],
+    "apps/mobile/src/components/PayRate.tsx": ["apps/mobile/src/components/__tests__/components.test.tsx", "apps/mobile/src/features/profile/__tests__/profile-screens.test.tsx"],
+    "apps/mobile/src/components/Portrait.tsx": ["apps/mobile/src/components/__tests__/components.test.tsx", "apps/mobile/src/features/profile/__tests__/profile-screens.test.tsx"],
+    "apps/mobile/src/features/profile/queries.ts": ["apps/mobile/src/features/profile/__tests__/profile-route.test.tsx"],
+    "apps/mobile/src/app/(app)/profile/build/*.tsx": ["apps/mobile/src/features/profile/__tests__/profile-route.test.tsx"],
+    "apps/mobile/src/app/(app)/profile/index.tsx": [],
+    "apps/mobile/src/app/(app)/_layout.tsx": [],
+    "apps/mobile/src/lib/tabs.ts": ["apps/mobile/src/features/account/__tests__/landing.test.tsx"],
+    "apps/mobile/src/dev/fixtures/profile.ts": ["apps/mobile/src/features/profile/__tests__/profile-screens.test.tsx", "apps/mobile/src/features/profile/__tests__/worker-profile.test.ts", "scripts/dev-only.test.mjs"],
+    "apps/mobile/src/dev/pages/**": ["scripts/dev-only.test.mjs"],
+    "apps/mobile/src/dev/sample-copy.ts": ["scripts/dev-only.test.mjs"],
+    "apps/mobile/src/app/__states/**": ["scripts/dev-only.test.mjs"],
+    "apps/mobile/src/features/profile/portrait-file*.ts": [],
+    "packages/shared/src/index.ts": ["packages/shared/src/worker-profile.test.ts", "apps/mobile/src/features/profile/__tests__/worker-profile.test.ts"],
+    "supabase/config.toml": ["scripts/supabase-files.test.mjs"],
+    "supabase/templates/**": ["scripts/supabase-files.test.mjs"],
+    "supabase/tests/**": [],
+    "package-lock.json": []
   },
   "local": ["ci.yml/settings", "ci.yml/credit", "claude-md-evals.yml/free"]
 }
