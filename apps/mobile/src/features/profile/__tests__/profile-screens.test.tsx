@@ -158,8 +158,9 @@ describe('step 1, About you', () => {
   it('offline, says it needs signal and keeps what was typed', async () => {
     const { handlers, rendered } = showAbout(profileStates['about-offline'].view, true);
     await rendered;
-    expect(screen.getAllByText(needsSignal).length).toBeGreaterThan(0);
-    expect(screen.getByRole('button', { name: needsSignal })).toBeDisabled();
+    // The banner says it needs signal once; the button keeps its words, switched off (FINDING-007).
+    expect(screen.getAllByText(needsSignal)).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Save and go on' })).toBeDisabled();
     expect(screen.getByDisplayValue('Kofi Mensah')).toBeOnTheScreen();
     expect(handlers.onSave).not.toHaveBeenCalled();
   });

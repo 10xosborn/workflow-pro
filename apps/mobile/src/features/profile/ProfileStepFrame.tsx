@@ -43,7 +43,8 @@ export function ProfileStepFrame({ step, mode, offline, action, fact, back, chil
         {offline ? <Banner message={t('state.needsSignal')} testID="profile-step-offline" /> : null}
         {children}
       </ScrollView>
-      <Slab fact={fact} action={offline ? { label: t('state.needsSignal'), onPress: () => {}, disabled: true } : action} />
+      {/* Offline, the banner says why and the button keeps its own words, switched off (/design-review, FINDING-007). */}
+      <Slab fact={fact} action={offline ? { label: action.label, onPress: () => {}, disabled: true } : action} />
     </KeyboardAvoidingView>
   );
 }

@@ -78,7 +78,8 @@ export function ProfileScreen(props: ProfileScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { view, tabs, offline, savedAt, onBuild, onRetry, onAccount } = props;
-  const needsSignal = { label: t('state.needsSignal'), onPress: () => {}, disabled: true };
+  // Offline, the banner says why and the slab's button keeps its own words, switched off (FINDING-007).
+  const offlineVersion = (action: { label: string }) => ({ label: action.label, onPress: () => {}, disabled: true });
 
   let body: ReactNode;
   let slab: SlabProps = { tabs };
@@ -88,7 +89,8 @@ export function ProfileScreen(props: ProfileScreenProps) {
     body = <EmptyState message={t('profile.loadFailed')} action={{ label: t('state.retry'), onPress: onRetry }} />;
   } else if (view.status === 'empty') {
     body = <EmptyState message={t('profile.empty')} testID="profile-empty" />;
-    slab = { tabs, fact: t('profile.slab.hidden'), action: offline ? needsSignal : { label: t('profile.build.start'), onPress: onBuild } };
+    const start = { label: t('profile.build.start'), onPress: onBuild };
+    slab = { tabs, fact: t('profile.slab.hidden'), action: offline ? offlineVersion(start) : start };
   } else {
     const missingToPublish = publishFields.filter((field) => view.profile.missing.includes(field));
     const published = view.profile.publishedAt !== null;
@@ -102,7 +104,7 @@ export function ProfileScreen(props: ProfileScreenProps) {
     slab = {
       tabs,
       fact: visible ? t('profile.slab.visible') : published ? t('profile.slab.held') : t('profile.slab.hidden'),
-      action: action && offline ? needsSignal : action,
+      action: action && offline ? offlineVersion(action) : action,
     };
     body = <ReadyProfile {...props} view={view} />;
   }
