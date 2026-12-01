@@ -4,7 +4,13 @@ A two-sided mobile app for Ghana's construction industry. Workers find verified 
 
 One Expo codebase for Android and iOS, a Supabase backend and a small web admin panel.
 
-**Status:** sign-in, a client's project with its crew, and the site record (check-ins, photo spots, the spot camera and the admin's review queue) are built, on a local Supabase stack and in the browser's QA build. Next come the marketplace (profiles, verification, jobs, matching, applying and chat), then offers, signed contracts and approvals, then in-app payments, ratings and the Play Store release. Employers will be able to pay in the app or outside it.
+**Status:** built so far, on a local Supabase stack and in the browser's QA build:
+- sign-in;
+- a client's project with its crew;
+- the site record (check-ins, photo spots, the spot camera and the admin's review queue);
+- the worker's profile (its four steps, the Profile tab, the portrait and the card employers see).
+
+Next come the rest of the marketplace (verification, jobs, matching, applying and chat), then offers, signed contracts and approvals, then in-app payments, ratings and the Play Store release. Employers will be able to pay in the app or outside it.
 
 - [SUPER_PROMPT.md](SUPER_PROMPT.md): product, design, stack, phases and open decisions
 - [CLAUDE.md](CLAUDE.md): standing rules for Claude Code

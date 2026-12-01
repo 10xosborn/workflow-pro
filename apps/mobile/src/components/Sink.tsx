@@ -54,8 +54,22 @@ export type SinkProps = {
   testID?: string;
   /** Layout of the whole control, base included. */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Space added above the face and below its base, so a small face still has a full touch target
+   * (a 32-high chip in a 48 target). The base stays right under the face.
+   */
+  targetPadding?: number;
   children: ReactNode;
 };
+
+// The control's own padding and its base's place for a given target padding: the base stands `base`
+// lower than the face, however much space surrounds them.
+function padded(targetPadding: number | undefined) {
+  const pad = targetPadding ?? 0;
+  return pad > 0
+    ? { root: { paddingTop: pad, paddingBottom: base + pad }, base: { top: base + pad, bottom: pad } }
+    : { root: undefined, base: undefined };
+}
 
 /**
  * A face on its base. With `onPress` it is a control and presses in. Switched off or busy, it
@@ -68,8 +82,9 @@ export function Sink(props: SinkProps) {
   return <Pressing {...props} onPress={onPress} />;
 }
 
-function Still({ faceStyle, baseColor, radius, role, label, disabled, busy, checked, testID, style, children }: SinkProps) {
+function Still({ faceStyle, baseColor, radius, role, label, disabled, busy, checked, testID, style, targetPadding, children }: SinkProps) {
   const shape = { borderRadius: radius };
+  const pad = padded(targetPadding);
   return (
     <View
       // A control that is switched off or busy is still read out, with its state.
@@ -80,9 +95,9 @@ function Still({ faceStyle, baseColor, radius, role, label, disabled, busy, chec
       aria-busy={busy}
       aria-checked={checked}
       testID={testID}
-      style={[styles.root, style]}
+      style={[styles.root, pad.root, style]}
     >
-      {baseColor === null ? null : <View style={[styles.base, shape, { backgroundColor: baseColor }]} />}
+      {baseColor === null ? null : <View style={[styles.base, shape, { backgroundColor: baseColor }, pad.base]} />}
       <View style={[faceStyle, shape, baseColor === null && styles.flat]}>{children}</View>
     </View>
   );
@@ -108,6 +123,7 @@ function Pressing({
   checked,
   testID,
   style,
+  targetPadding,
   children,
 }: SinkProps & { onPress: () => void }) {
   const reduceMotion = useReducedMotion();
@@ -137,6 +153,7 @@ function Pressing({
   };
 
   const shape = { borderRadius: radius };
+  const pad = padded(targetPadding);
   return (
     <Pressable
       role={role}
@@ -155,9 +172,9 @@ function Pressing({
       onHoverOut={() => lifted.set(withTiming(0, { duration: hoverMs }))}
       onFocus={(event) => setFocusRing(cameFromKeyboard(event))}
       onBlur={() => setFocusRing(false)}
-      style={[styles.root, shape, focusRing ? styles.focusRing : styles.noRing, style]}
+      style={[styles.root, pad.root, shape, focusRing ? styles.focusRing : styles.noRing, style]}
     >
-      {baseColor === null ? null : <View style={[styles.base, shape, { backgroundColor: baseColor }]} />}
+      {baseColor === null ? null : <View style={[styles.base, shape, { backgroundColor: baseColor }, pad.base]} />}
       <Animated.View style={[faceStyle, shape, baseColor === null ? styles.flat : face]}>{children}</Animated.View>
     </Pressable>
   );

@@ -8,6 +8,7 @@ import { useRoleTabs, type TabKey } from '@/lib/tabs';
 
 const mockRedirect = jest.fn();
 const mockReplace = jest.fn();
+const mockDismissTo = jest.fn();
 let mockRole: 'employer' | 'worker' = 'employer';
 
 jest.mock('@/lib/app-env', () => ({ fixturesMode: false }));
@@ -23,7 +24,7 @@ jest.mock('expo-router', () => ({
     mockRedirect(href);
     return null;
   },
-  useRouter: () => ({ replace: (to: unknown) => mockReplace(to) }),
+  useRouter: () => ({ replace: (to: unknown) => mockReplace(to), dismissTo: (to: unknown) => mockDismissTo(to) }),
 }));
 
 describe('where a set-up person lands', () => {
@@ -54,6 +55,7 @@ describe('the tabs each role gets', () => {
 
   beforeEach(() => {
     mockReplace.mockReset();
+    mockDismissTo.mockReset();
     tabs = undefined;
   });
 
@@ -64,12 +66,28 @@ describe('the tabs each role gets', () => {
     expect(mockReplace).toHaveBeenCalledWith('/projects');
   });
 
-  it('gives a worker My work and Account, each leading to its screen', async () => {
-    await render(<Probe role="worker" active="account" />);
-    expect(screen.getByText('My work | Account*')).toBeOnTheScreen();
+  it('gives a worker My work and Profile, each leading to its screen', async () => {
+    await render(<Probe role="worker" active="profile" />);
+    expect(screen.getByText('My work | Profile*')).toBeOnTheScreen();
     tabs?.[0].onPress();
     tabs?.[1].onPress();
-    expect(mockReplace.mock.calls).toEqual([['/work'], ['/account']]);
+    expect(mockReplace.mock.calls).toEqual([['/work']]);
+    expect(mockDismissTo.mock.calls).toEqual([['/profile']]);
+  });
+
+  it("keeps a worker's Profile tab lit on the account screen, which opens from it", async () => {
+    await render(<Probe role="worker" active="account" />);
+    expect(screen.getByText('My work | Profile*')).toBeOnTheScreen();
+  });
+
+  // Regression: QA-004, Profile then Account then the Profile tab stacked a second Profile screen
+  // Found by /qa on 2026-11-29
+  // Report: .gstack/qa-reports/run-20261129T201301Z/qa-report-127.0.0.1-2026-11-29.md
+  it('takes a worker from the account screen back to the Profile beneath it, adding no second one', async () => {
+    await render(<Probe role="worker" active="account" />);
+    tabs?.[1].onPress();
+    expect(mockDismissTo).toHaveBeenCalledWith('/profile');
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 
   it('gives no tabs before a role is chosen', async () => {

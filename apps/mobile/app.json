@@ -61,10 +61,18 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Kraphtsmen uses the camera to take photos of your work on site.",
+          "cameraPermission": "Kraphtsmen uses the camera to take photos of your work on site and your profile portrait.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Kraphtsmen opens your photos only when you choose one for your profile portrait.",
+          "cameraPermission": "Kraphtsmen uses the camera to take photos of your work on site and your profile portrait.",
+          "microphonePermission": false
         }
       ],
       "expo-task-manager",

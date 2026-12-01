@@ -52,6 +52,51 @@ describe('the refusal codes', () => {
   });
 });
 
+// Every Auth email the app asks a code from carries it, typed into the app instead of a link (P1
+// sign-in; slice 1.2's About you, which confirms an added email the same way): each template
+// config.toml names holds {{ .Token }}, and an email change has one.
+describe('the Auth email templates', () => {
+  const config = read('config.toml');
+  const templates = [...config.matchAll(/^\[auth\.email\.template\.([a-z_]+)\]\n(?:[^[\n].*\n)*?content_path = "\.\/supabase\/templates\/([a-z_]+\.html)"/gm)].map((match) => ({
+    kind: match[1],
+    file: match[2],
+  }));
+
+  it('include one for an email change', () => {
+    assert.ok(templates.length > 0, 'found no email templates in config.toml');
+    assert.ok(
+      templates.some((template) => template.kind === 'email_change'),
+      'config.toml has no [auth.email.template.email_change], so Auth sends a link the app cannot use',
+    );
+  });
+
+  it('each carry the six-digit code', () => {
+    for (const { kind, file } of templates) assert.ok(read('templates', file).includes('{{ .Token }}'), `${kind} (${file}) carries no {{ .Token }}`);
+  });
+});
+
+// Every skill the migrations seed has its en-GB name in the app's strings (slice 1.2, step 2;
+// PLAN.md section 4.2: skills are i18n keys, so Twi can follow), and the strings name no skill
+// nothing seeds.
+describe('the skills list', () => {
+  const seeded = new Set(migrations.flatMap((name) => [...read('migrations', name).matchAll(/'(skill\.[a-z][A-Za-z]*\.[a-z][A-Za-z]*)'/g)].map((match) => match[1])));
+  const strings = JSON.parse(readFileSync(join(supabase, '..', 'apps', 'mobile', 'src', 'i18n', 'en-GB.json'), 'utf8'));
+  const named = new Set(Object.keys(strings).filter((key) => key.startsWith('skill.')));
+
+  it('can find the skills on both sides', () => {
+    assert.ok(seeded.size > 0, 'found no seeded skill keys in the migrations');
+    assert.ok(named.size > 0, 'found no skill names in en-GB.json');
+  });
+
+  it('are the same on both sides', () => {
+    assert.deepEqual([...seeded].sort(), [...named].sort());
+  });
+
+  it('each have a name', () => {
+    for (const key of named) assert.ok(typeof strings[key] === 'string' && strings[key].trim() !== '', `${key} has no en-GB name`);
+  });
+});
+
 // Each code the send-sms hook refuses a sign-in code with reaches the app through Auth as its
 // error's message, and the app has a line for it (failures.ts), so a refusal never shows as
 // "Something went wrong". The list holds no code the hook doesn't send.
