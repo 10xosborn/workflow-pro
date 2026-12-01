@@ -182,6 +182,22 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** None
 
+### The Profile tab lists the trade details twice
+**What:** "How employers see you" (the card preview) and "Your trade and skills" both list the main trade, other trades, skills, experience and languages, so the tab runs to about 2,800 px. One option: keep the card preview, and make each edit section a compact summary with its Edit button.
+**Why:** Slice 1.2's `/design-review` (1 Dec 2026, FINDING-015, polish). The owner chose to leave the tab's structure until real workers have used it.
+**Context:** `apps/mobile/src/features/profile/ProfileScreen.tsx` (`ReadyProfile`).
+**Effort:** S
+**Priority:** P3
+**Depends on:** Feedback from real workers
+
+### One offline pattern for the slab's button
+**What:** Offline, the app treats the slab's action three ways: sign-in screens relabel the switched-off button "Needs signal…" with no banner; approvals and the worker's contract show the banner and relabel the button; P2's project form and slice 1.2 show the banner and keep the button's own words. Pick one and use it everywhere. The last is the clearest, because the screen says why once and the button still names its action.
+**Why:** Found by slice 1.2's `/design-review` (1 Dec 2026, FINDING-007): the same state reads three ways.
+**Context:** `grep -rn "label: t('state.needsSignal')" apps/mobile/src` lists the relabelling screens.
+**Effort:** S
+**Priority:** P3
+**Depends on:** None
+
 ## Developer experience
 
 ### On-device diagnostics screen
