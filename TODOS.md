@@ -250,14 +250,6 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P4
 **Depends on:** marketplace growth
 
-### Settle the credential boundary before prod exists
-**What:** Put the prod Supabase project and the pilot EAS channel under accounts, or robot tokens, that are never signed in on the dev PC, and keep the dev PC's Supabase CLI signed in to nothing but the dev project.
-**Why:** The dev PC's Supabase CLI login (3 Nov 2026) is account-wide, and `eas login` would be too, so once prod exists under the same accounts an agent shell on that PC could read prod's keys or move the pilot channel. D-DENY's rules only catch the spellings they list.
-**Context:** Found by `/ship`'s review of the plan branch (Red Team, 5 Nov 2026); PLAN.md's secrets table and risk table now say so. Decide it, and log the answer in docs/DECISIONS.md, before slice 1.12 creates the prod project.
-**Effort:** S
-**Priority:** P1
-**Depends on:** before slice 1.12
-
 ### Git pushes with Claude Code's own token
 **What:** Make `git push` in Claude Code's sessions use Claude Code's fine-grained token, which has no Workflows permission, or keep every secret out of GitHub while the repo is on GitHub Free.
 **Why:** `git push` uses the owner's sign-in, so Claude Code can push workflow changes, and on GitHub Free a workflow on any pushed branch can read the repository's secrets.
