@@ -24,9 +24,12 @@ const chosen = components['chip-filter-selected'];
  * is never the only signal.
  */
 export function Chip({ label, selected, onPress, accessibilityLabel, disabled, testID }: ChipProps) {
+  // Switched off, a chip looks it (DESIGN.md, Components): a page-coloured face with a line edge and
+  // secondary words. A chosen chip keeps its orange, so what's chosen still shows.
+  const off = disabled === true && !selected;
   return (
     <Sink
-      faceStyle={[styles.face, selected ? styles.chosen : styles.plain]}
+      faceStyle={[styles.face, selected ? styles.chosen : off ? styles.off : styles.plain]}
       baseColor={disabled ? null : selected ? chosen.baseColor : colors['block-base']}
       radius={face.rounded}
       onPress={onPress}
@@ -37,7 +40,7 @@ export function Chip({ label, selected, onPress, accessibilityLabel, disabled, t
       testID={testID}
       style={styles.target}
     >
-      <Text variant="label" color="ink">
+      <Text variant="label" color={off ? 'ink-secondary' : 'ink'}>
         {label}
       </Text>
     </Sink>
@@ -50,4 +53,5 @@ const styles = StyleSheet.create({
   face: { height: face.height, justifyContent: 'center', paddingHorizontal: spacing.md, borderWidth: 2 },
   plain: { backgroundColor: face.backgroundColor, borderColor: face.borderColor },
   chosen: { backgroundColor: chosen.backgroundColor, borderColor: chosen.backgroundColor },
+  off: { backgroundColor: colors.page, borderColor: colors.line },
 });
