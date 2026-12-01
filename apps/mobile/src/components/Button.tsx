@@ -29,10 +29,13 @@ export type ButtonProps = {
   disabled?: boolean;
   /** The label stays and a small plumb bob takes the right-hand place until the work is done. */
   loading?: boolean;
+  /** What a screen reader says when the words alone don't say what the button acts on, such as
+   * "Edit about you" for one of several "Edit" buttons. */
+  accessibilityLabel?: string;
   testID?: string;
 };
 
-export function Button({ label, onPress, kind = 'secondary', size = 'large', trailing, disabled = false, loading = false, testID }: ButtonProps) {
+export function Button({ label, onPress, kind = 'secondary', size = 'large', trailing, disabled = false, loading = false, accessibilityLabel, testID }: ButtonProps) {
   const { face, ink, money, bob } = kinds[kind];
   const large = size === 'large';
   // A primary button points on to where it leads, unless it can't be pressed.
@@ -62,7 +65,7 @@ export function Button({ label, onPress, kind = 'secondary', size = 'large', tra
       haptic={kind === 'primary'}
       role="button"
       // The words and the amount are separate texts; read them as one phrase.
-      label={right !== 'arrow' && right !== 'none' ? `${label}, ${formatGhs(right.pesewas)}` : undefined}
+      label={accessibilityLabel ?? (right !== 'arrow' && right !== 'none' ? `${label}, ${formatGhs(right.pesewas)}` : undefined)}
       disabled={disabled}
       busy={loading}
       testID={testID}

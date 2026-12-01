@@ -4,6 +4,7 @@
 // same change as the migration that sends it.
 export const refusalCodes = [
   'admin_required',
+  'busy_until_invalid',
   'capture_invalid',
   'check_in_missing',
   'check_in_open',
@@ -21,6 +22,8 @@ export const refusalCodes = [
   'crew_invite_missing',
   'crew_invite_not_live',
   'crew_member_exists',
+  'custom_skill_invalid',
+  'custom_skill_limit',
   'employer_required',
   'location_consent_required',
   'name_required',
@@ -41,6 +44,8 @@ export const refusalCodes = [
   'pin_capture_weak',
   'place_unknown',
   'point_invalid',
+  'portrait_not_uploaded',
+  'profile_incomplete',
   'profile_missing',
   'profile_not_active',
   'profile_required',
@@ -57,6 +62,7 @@ export const refusalCodes = [
   'role_required',
   'site_lead_check_in_held',
   'site_lead_required',
+  'skill_not_allowed',
   'spot_missing',
   'spot_name_invalid',
   'spot_name_taken',
@@ -67,8 +73,10 @@ export const refusalCodes = [
   'stretch_changed',
   'stretch_invalid',
   'time_zone_unknown',
+  'trade_limit',
   'trade_unknown',
   'transition_not_allowed',
+  'work_history_limit',
   'worker_required',
 ] as const;
 

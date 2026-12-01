@@ -6,6 +6,7 @@ import { isRefusalCode, type RefusalCode } from '@workflow-pro/shared';
 // line in en-GB.json fail it too.
 const refusalLines = {
   admin_required: 'refusal.adminRequired',
+  busy_until_invalid: 'refusal.busyUntilInvalid',
   capture_invalid: 'refusal.captureInvalid',
   check_in_missing: 'refusal.checkInMissing',
   check_in_open: 'refusal.checkInOpen',
@@ -23,6 +24,8 @@ const refusalLines = {
   crew_invite_missing: 'refusal.crewInviteMissing',
   crew_invite_not_live: 'refusal.crewInviteNotLive',
   crew_member_exists: 'refusal.crewMemberExists',
+  custom_skill_invalid: 'refusal.customSkillInvalid',
+  custom_skill_limit: 'refusal.customSkillLimit',
   employer_required: 'refusal.employerRequired',
   location_consent_required: 'refusal.locationConsentRequired',
   name_required: 'refusal.nameRequired',
@@ -43,6 +46,8 @@ const refusalLines = {
   pin_capture_weak: 'refusal.pinCaptureWeak',
   place_unknown: 'refusal.placeUnknown',
   point_invalid: 'refusal.pointInvalid',
+  portrait_not_uploaded: 'refusal.portraitNotUploaded',
+  profile_incomplete: 'refusal.profileIncomplete',
   profile_missing: 'refusal.profileMissing',
   profile_not_active: 'refusal.profileNotActive',
   profile_required: 'refusal.profileRequired',
@@ -59,6 +64,7 @@ const refusalLines = {
   role_required: 'refusal.roleRequired',
   site_lead_check_in_held: 'refusal.siteLeadCheckInHeld',
   site_lead_required: 'refusal.siteLeadRequired',
+  skill_not_allowed: 'refusal.skillNotAllowed',
   spot_missing: 'refusal.spotMissing',
   spot_name_invalid: 'refusal.spotNameInvalid',
   spot_name_taken: 'refusal.spotNameTaken',
@@ -69,8 +75,10 @@ const refusalLines = {
   stretch_changed: 'refusal.stretchChanged',
   stretch_invalid: 'refusal.stretchInvalid',
   time_zone_unknown: 'refusal.timeZoneUnknown',
+  trade_limit: 'refusal.tradeLimit',
   trade_unknown: 'refusal.tradeUnknown',
   transition_not_allowed: 'refusal.transitionNotAllowed',
+  work_history_limit: 'refusal.workHistoryLimit',
   worker_required: 'refusal.workerRequired',
 } as const satisfies Record<RefusalCode, string>;
 
@@ -83,6 +91,7 @@ export type FailureKey =
   | 'failure.emailNotConfirmed'
   | 'failure.weakPassword'
   | 'failure.suspended'
+  | 'failure.emailTaken'
   | 'failure.unknown'
   | 'phone.problem.notGhana'
   | (typeof refusalLines)[RefusalCode];
@@ -110,6 +119,23 @@ function isUnanswered(error: unknown): boolean {
   if (typeof error !== 'object' || error === null) return false;
   const { code, message } = error as { code?: unknown; message?: unknown };
   return code === '' && typeof message === 'string' && /^\w+: /.test(message);
+}
+
+/**
+ * What a database refusal says beyond its code (wfp_refuse's params, which PostgREST passes on in
+ * the error's `details`), such as the fields `profile_incomplete` names; an empty object otherwise.
+ */
+export function refusalParams(error: unknown): Record<string, unknown> {
+  if (typeof error !== 'object' || error === null) return {};
+  const { details } = error as { details?: unknown };
+  if (typeof details !== 'string') return {};
+  try {
+    const parsed: unknown = JSON.parse(details);
+    const params = typeof parsed === 'object' && parsed !== null ? (parsed as { params?: unknown }).params : undefined;
+    return typeof params === 'object' && params !== null && !Array.isArray(params) ? (params as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
 }
 
 // What went wrong, as the key of the line the app shows (PLAN.md section 3: every code maps to its
@@ -149,6 +175,9 @@ export function failureKey(error: unknown): FailureKey {
         return 'failure.weakPassword';
       case 'user_banned':
         return 'failure.suspended';
+      // Adding an email another account already uses (slice 1.2, About you).
+      case 'email_exists':
+        return 'failure.emailTaken';
       default:
         return 'failure.unknown';
     }

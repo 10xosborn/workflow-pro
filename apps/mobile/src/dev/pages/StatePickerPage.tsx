@@ -11,6 +11,7 @@ import { clientSiteStates } from '@/dev/fixtures/client-site';
 import { clientProjectStates, type ClientProjectState } from '@/dev/fixtures/client-project';
 import { myWorkStates } from '@/dev/fixtures/my-work';
 import { pinStates } from '@/dev/fixtures/pin';
+import { profileStates } from '@/dev/fixtures/profile';
 import { projectStates } from '@/dev/fixtures/projects';
 import { sendingStates } from '@/dev/fixtures/sending';
 import { signInStates } from '@/dev/fixtures/sign-in';
@@ -55,6 +56,11 @@ export default function StatePickerPage() {
         <Section title={sample.picker.myWork}>
           {Object.keys(myWorkStates).map((state) => (
             <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/my-work', params: { state } })} />
+          ))}
+        </Section>
+        <Section title={sample.picker.profile}>
+          {Object.keys(profileStates).map((state) => (
+            <TextLink key={state} label={state} onPress={() => router.push({ pathname: '/__states/profile', params: { state } })} />
           ))}
         </Section>
         <Section title={sample.picker.clientProject}>

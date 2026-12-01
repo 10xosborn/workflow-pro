@@ -471,17 +471,23 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "active_role": Database["public"]['Enums']["app_role"] | null,"age_confirmed_at": string | null,"created_at": string,"deleted_at": string | null,"email": string | null,"full_name": string | null,"id": string,"is_employer": boolean,"is_worker": boolean,"phone_e164": string | null,"phone_region": string | null,"quiet_end": string,"quiet_start": string,"status": Database["public"]['Enums']["profile_status"],"time_zone": string,"updated_at": string
+                    "active_role": Database["public"]['Enums']["app_role"] | null,"age_confirmed_at": string | null,"area_place_id": string | null,"created_at": string,"deleted_at": string | null,"email": string | null,"full_name": string | null,"home_point": unknown,"id": string,"is_employer": boolean,"is_worker": boolean,"languages": (string)[],"phone_e164": string | null,"phone_region": string | null,"portrait_path": string | null,"quiet_end": string,"quiet_start": string,"status": Database["public"]['Enums']["profile_status"],"time_zone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active_role"?: Database["public"]['Enums']["app_role"] | null,"age_confirmed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"full_name"?: string | null,"id": string,"is_employer"?: boolean,"is_worker"?: boolean,"phone_e164"?: string | null,"phone_region"?: never,"quiet_end"?: string,"quiet_start"?: string,"status"?: Database["public"]['Enums']["profile_status"],"time_zone"?: string,"updated_at"?: string
+                    "active_role"?: Database["public"]['Enums']["app_role"] | null,"age_confirmed_at"?: string | null,"area_place_id"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"full_name"?: string | null,"home_point"?: unknown,"id": string,"is_employer"?: boolean,"is_worker"?: boolean,"languages"?: (string)[],"phone_e164"?: string | null,"phone_region"?: never,"portrait_path"?: string | null,"quiet_end"?: string,"quiet_start"?: string,"status"?: Database["public"]['Enums']["profile_status"],"time_zone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "active_role"?: Database["public"]['Enums']["app_role"] | null,"age_confirmed_at"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"full_name"?: string | null,"id"?: string,"is_employer"?: boolean,"is_worker"?: boolean,"phone_e164"?: string | null,"phone_region"?: never,"quiet_end"?: string,"quiet_start"?: string,"status"?: Database["public"]['Enums']["profile_status"],"time_zone"?: string,"updated_at"?: string
+                    "active_role"?: Database["public"]['Enums']["app_role"] | null,"age_confirmed_at"?: string | null,"area_place_id"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"email"?: string | null,"full_name"?: string | null,"home_point"?: unknown,"id"?: string,"is_employer"?: boolean,"is_worker"?: boolean,"languages"?: (string)[],"phone_e164"?: string | null,"phone_region"?: never,"portrait_path"?: string | null,"quiet_end"?: string,"quiet_start"?: string,"status"?: Database["public"]['Enums']["profile_status"],"time_zone"?: string,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "profiles_area_place_id_fkey"
+      columns: ["area_place_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"projects": {
                   Row: {
@@ -699,6 +705,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"skills": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"custom_name": string | null,"id": string,"is_custom": boolean,"moderation_status": Database["public"]['Enums']["skill_status"],"name_key": string | null,"sort": number | null,"trade_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"custom_name"?: string | null,"id"?: string,"is_custom"?: boolean,"moderation_status"?: Database["public"]['Enums']["skill_status"],"name_key"?: string | null,"sort"?: number | null,"trade_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"custom_name"?: string | null,"id"?: string,"is_custom"?: boolean,"moderation_status"?: Database["public"]['Enums']["skill_status"],"name_key"?: string | null,"sort"?: number | null,"trade_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "skills_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "skills_trade_id_fkey"
+      columns: ["trade_id"]
+isOneToOne: false
+      referencedRelation: "trades"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"spot_reference_transitions": {
                   Row: {
                     "actor": string,"command": string,"from_state": Database["public"]['Enums']["spot_reference_status"],"to_state": Database["public"]['Enums']["spot_reference_status"]
@@ -727,13 +759,143 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"work_history": {
+                  Row: {
+                    "company_or_project": string,"created_at": string,"id": string,"role": string,"town": string | null,"updated_at": string,"worker_id": string,"years": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_or_project": string,"created_at"?: string,"id"?: string,"role": string,"town"?: string | null,"updated_at"?: string,"worker_id": string,"years": number
+                  }
+                  Update: {
+                    "company_or_project"?: string,"created_at"?: string,"id"?: string,"role"?: string,"town"?: string | null,"updated_at"?: string,"worker_id"?: string,"years"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "work_history_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"worker_cards": {
+                  Row: {
+                    "area_label": string | null,"badges": (string)[],"completed_contracts": number,"full_name": string | null,"languages": (string)[],"portrait_path": string | null,"published": boolean,"rating_average": number | null,"rating_count": number,"skills": NonNullable<Json>,"trades": NonNullable<Json>,"updated_at": string,"worker_id": string,"years_experience": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area_label"?: string | null,"badges"?: (string)[],"completed_contracts"?: number,"full_name"?: string | null,"languages"?: (string)[],"portrait_path"?: string | null,"published"?: boolean,"rating_average"?: number | null,"rating_count"?: number,"skills"?: NonNullable<Json>,"trades"?: NonNullable<Json>,"updated_at"?: string,"worker_id": string,"years_experience"?: number | null
+                  }
+                  Update: {
+                    "area_label"?: string | null,"badges"?: (string)[],"completed_contracts"?: number,"full_name"?: string | null,"languages"?: (string)[],"portrait_path"?: string | null,"published"?: boolean,"rating_average"?: number | null,"rating_count"?: number,"skills"?: NonNullable<Json>,"trades"?: NonNullable<Json>,"updated_at"?: string,"worker_id"?: string,"years_experience"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "worker_cards_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"worker_profiles": {
+                  Row: {
+                    "availability": Database["public"]['Enums']["worker_availability"],"available_from": string | null,"busy_until": string | null,"completeness_pct": number,"created_at": string,"expected_daily_pesewas": number | null,"expected_monthly_pesewas": number | null,"job_types": (Database["public"]['Enums']["job_type"])[],"missing": (string)[],"notes": string | null,"profile_id": string,"published_at": string | null,"travel_radius_km": number | null,"updated_at": string,"working_days": number,"years_experience": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "availability"?: Database["public"]['Enums']["worker_availability"],"available_from"?: string | null,"busy_until"?: string | null,"completeness_pct"?: number,"created_at"?: string,"expected_daily_pesewas"?: number | null,"expected_monthly_pesewas"?: number | null,"job_types"?: (Database["public"]['Enums']["job_type"])[],"missing"?: (string)[],"notes"?: string | null,"profile_id": string,"published_at"?: string | null,"travel_radius_km"?: number | null,"updated_at"?: string,"working_days"?: number,"years_experience"?: number | null
+                  }
+                  Update: {
+                    "availability"?: Database["public"]['Enums']["worker_availability"],"available_from"?: string | null,"busy_until"?: string | null,"completeness_pct"?: number,"created_at"?: string,"expected_daily_pesewas"?: number | null,"expected_monthly_pesewas"?: number | null,"job_types"?: (Database["public"]['Enums']["job_type"])[],"missing"?: (string)[],"notes"?: string | null,"profile_id"?: string,"published_at"?: string | null,"travel_radius_km"?: number | null,"updated_at"?: string,"working_days"?: number,"years_experience"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "worker_profiles_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"worker_skills": {
+                  Row: {
+                    "created_at": string,"skill_id": string,"worker_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"skill_id": string,"worker_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"skill_id"?: string,"worker_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "worker_skills_skill_id_fkey"
+      columns: ["skill_id"]
+isOneToOne: false
+      referencedRelation: "skills"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "worker_skills_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"worker_trades": {
+                  Row: {
+                    "created_at": string,"is_primary": boolean,"trade_id": string,"worker_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"is_primary": boolean,"trade_id": string,"worker_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"is_primary"?: boolean,"trade_id"?: string,"worker_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "worker_trades_trade_id_fkey"
+      columns: ["trade_id"]
+isOneToOne: false
+      referencedRelation: "trades"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "worker_trades_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "approve_photo_spot":
+            "add_custom_skill":
+{ Args: { "p_name": string,"p_trade_id": string }; Returns: {
+              "created_at": string,
+"created_by": string | null,
+"custom_name": string | null,
+"id": string,
+"is_custom": boolean,
+"moderation_status": Database["public"]['Enums']["skill_status"],
+"name_key": string | null,
+"sort": number | null,
+"trade_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "skills"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"approve_photo_spot":
 { Args: { "p_command_id": string,"p_expected_status": Database["public"]['Enums']["photo_spot_status"],"p_id": string }; Returns: {
               "approved_by": string | null,
 "created_at": string,
@@ -802,15 +964,19 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "active_role": Database["public"]['Enums']["app_role"] | null,
 "age_confirmed_at": string | null,
+"area_place_id": string | null,
 "created_at": string,
 "deleted_at": string | null,
 "email": string | null,
 "full_name": string | null,
+"home_point": unknown,
 "id": string,
 "is_employer": boolean,
 "is_worker": boolean,
+"languages": (string)[],
 "phone_e164": string | null,
 "phone_region": string | null,
+"portrait_path": string | null,
 "quiet_end": string,
 "quiet_start": string,
 "status": Database["public"]['Enums']["profile_status"],
@@ -1177,6 +1343,29 @@ isOneToOne: false
               "key": string,"value": Json
             }[]
                            },
+"publish_worker_profile":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "area_label": string | null,
+"badges": (string)[],
+"completed_contracts": number,
+"full_name": string | null,
+"languages": (string)[],
+"portrait_path": string | null,
+"published": boolean,
+"rating_average": number | null,
+"rating_count": number,
+"skills": NonNullable<Json>,
+"trades": NonNullable<Json>,
+"updated_at": string,
+"worker_id": string,
+"years_experience": number | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "worker_cards"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "record_check_in":
 { Args: { "p_accuracy_m": number,"p_anchor_device_at": string,"p_anchor_server_at": string,"p_anchor_uptime_ms": number,"p_contract_id": string,"p_device_at": string,"p_device_at_upload": string,"p_device_model": string,"p_fix_at": string,"p_id": string,"p_lat": number,"p_lng": number,"p_mocked": boolean,"p_uptime_ms_capture": number,"p_uptime_ms_upload": number }; Returns: {
               "accuracy_m": number,"clock_minutes_out": number,"contract_id": string,"device_at": string,"distance_m": number,"ghana_date": string,"id": string,"notices": (string)[],"out_device_at": string,"out_kind": Database["public"]['Enums']["check_out_kind"],"out_received_at": string,"passed": boolean,"photo_window_ends_at": string,"pin_method": Database["public"]['Enums']["pin_method"],"pin_status": Database["public"]['Enums']["site_pin_status"],"pin_version": number,"project_id": string,"received_at": string,"review_status": Database["public"]['Enums']["capture_review_status"]
@@ -1398,6 +1587,31 @@ isOneToOne: false
 "server_time":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"set_availability":
+{ Args: { "p_availability": Database["public"]['Enums']["worker_availability"],"p_busy_until": string }; Returns: {
+              "availability": Database["public"]['Enums']["worker_availability"],
+"available_from": string | null,
+"busy_until": string | null,
+"completeness_pct": number,
+"created_at": string,
+"expected_daily_pesewas": number | null,
+"expected_monthly_pesewas": number | null,
+"job_types": (Database["public"]['Enums']["job_type"])[],
+"missing": (string)[],
+"notes": string | null,
+"profile_id": string,
+"published_at": string | null,
+"travel_radius_km": number | null,
+"updated_at": string,
+"working_days": number,
+"years_experience": number | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "worker_profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_project_pilot":
 { Args: { "p_id": string,"p_is_pilot": boolean }; Returns: {
               "accuracy_threshold_m": number,
@@ -1475,15 +1689,19 @@ isOneToOne: false
 { Args: { "p_role": Database["public"]['Enums']["app_role"] }; Returns: {
               "active_role": Database["public"]['Enums']["app_role"] | null,
 "age_confirmed_at": string | null,
+"area_place_id": string | null,
 "created_at": string,
 "deleted_at": string | null,
 "email": string | null,
 "full_name": string | null,
+"home_point": unknown,
 "id": string,
 "is_employer": boolean,
 "is_worker": boolean,
+"languages": (string)[],
 "phone_e164": string | null,
 "phone_region": string | null,
+"portrait_path": string | null,
 "quiet_end": string,
 "quiet_start": string,
 "status": Database["public"]['Enums']["profile_status"],
@@ -1499,6 +1717,29 @@ isOneToOne: false
 "take_rate_limit":
 { Args: { "p_bucket": string,"p_key_hash": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
                            },
+"unpublish_worker_profile":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "area_label": string | null,
+"badges": (string)[],
+"completed_contracts": number,
+"full_name": string | null,
+"languages": (string)[],
+"portrait_path": string | null,
+"published": boolean,
+"rating_average": number | null,
+"rating_count": number,
+"skills": NonNullable<Json>,
+"trades": NonNullable<Json>,
+"updated_at": string,
+"worker_id": string,
+"years_experience": number | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "worker_cards"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "update_project":
 { Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string }; Returns: {
               "accuracy_threshold_m": number,
@@ -1566,7 +1807,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "app_role": "worker"|"employer","audit_actor_kind": "user"|"admin"|"system","capture_review_status": "none"|"held"|"accepted"|"kept_flagged"|"rejected","capture_subject": "check_in"|"photo","check_out_kind": "manual"|"auto_end_of_hours"|"auto_12h","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","contract_mode": "standard"|"pilot","contract_origin": "offer"|"pilot_record","contract_status": "draft"|"awaiting_signatures"|"active"|"completed"|"terminated"|"voided","crew_invite_status": "sent"|"confirmed"|"declined"|"withdrawn"|"expired","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","org_member_status": "invited"|"active"|"removed","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","pay_basis": "daily"|"weekly"|"monthly"|"fixed","photo_spot_status": "proposed"|"live"|"rejected"|"retired","photo_upload_status": "pending"|"complete","pin_method": "gps"|"map"|"ghanapost","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed","review_item_status": "open"|"accepted"|"kept_flagged"|"rejected","site_pin_status": "none"|"proposed"|"confirmed","spot_reference_status": "proposed"|"approved"|"rejected"
+            "app_role": "worker"|"employer","audit_actor_kind": "user"|"admin"|"system","capture_review_status": "none"|"held"|"accepted"|"kept_flagged"|"rejected","capture_subject": "check_in"|"photo","check_out_kind": "manual"|"auto_end_of_hours"|"auto_12h","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","contract_mode": "standard"|"pilot","contract_origin": "offer"|"pilot_record","contract_status": "draft"|"awaiting_signatures"|"active"|"completed"|"terminated"|"voided","crew_invite_status": "sent"|"confirmed"|"declined"|"withdrawn"|"expired","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","job_type": "full_time"|"contract"|"day_labour","org_member_status": "invited"|"active"|"removed","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","pay_basis": "daily"|"weekly"|"monthly"|"fixed","photo_spot_status": "proposed"|"live"|"rejected"|"retired","photo_upload_status": "pending"|"complete","pin_method": "gps"|"map"|"ghanapost","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed","review_item_status": "open"|"accepted"|"kept_flagged"|"rejected","site_pin_status": "none"|"proposed"|"confirmed","skill_status": "approved"|"pending"|"rejected","spot_reference_status": "proposed"|"approved"|"rejected","worker_availability": "available_now"|"busy_until"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -1682,7 +1923,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["worker", "employer"],"audit_actor_kind": ["user", "admin", "system"],"capture_review_status": ["none", "held", "accepted", "kept_flagged", "rejected"],"capture_subject": ["check_in", "photo"],"check_out_kind": ["manual", "auto_end_of_hours", "auto_12h"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"contract_mode": ["standard", "pilot"],"contract_origin": ["offer", "pilot_record"],"contract_status": ["draft", "awaiting_signatures", "active", "completed", "terminated", "voided"],"crew_invite_status": ["sent", "confirmed", "declined", "withdrawn", "expired"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"org_member_status": ["invited", "active", "removed"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"pay_basis": ["daily", "weekly", "monthly", "fixed"],"photo_spot_status": ["proposed", "live", "rejected", "retired"],"photo_upload_status": ["pending", "complete"],"pin_method": ["gps", "map", "ghanapost"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"],"review_item_status": ["open", "accepted", "kept_flagged", "rejected"],"site_pin_status": ["none", "proposed", "confirmed"],"spot_reference_status": ["proposed", "approved", "rejected"]
+            "app_role": ["worker", "employer"],"audit_actor_kind": ["user", "admin", "system"],"capture_review_status": ["none", "held", "accepted", "kept_flagged", "rejected"],"capture_subject": ["check_in", "photo"],"check_out_kind": ["manual", "auto_end_of_hours", "auto_12h"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"contract_mode": ["standard", "pilot"],"contract_origin": ["offer", "pilot_record"],"contract_status": ["draft", "awaiting_signatures", "active", "completed", "terminated", "voided"],"crew_invite_status": ["sent", "confirmed", "declined", "withdrawn", "expired"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"job_type": ["full_time", "contract", "day_labour"],"org_member_status": ["invited", "active", "removed"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"pay_basis": ["daily", "weekly", "monthly", "fixed"],"photo_spot_status": ["proposed", "live", "rejected", "retired"],"photo_upload_status": ["pending", "complete"],"pin_method": ["gps", "map", "ghanapost"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"],"review_item_status": ["open", "accepted", "kept_flagged", "rejected"],"site_pin_status": ["none", "proposed", "confirmed"],"skill_status": ["approved", "pending", "rejected"],"spot_reference_status": ["proposed", "approved", "rejected"],"worker_availability": ["available_now", "busy_until"]
           }
         }
 } as const

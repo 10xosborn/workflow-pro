@@ -18,6 +18,10 @@ const profile: Profile = {
   time_zone: 'Africa/Accra',
   quiet_start: '21:00:00',
   quiet_end: '06:00:00',
+  languages: [],
+  area_place_id: null,
+  home_point: null,
+  portrait_path: null,
   age_confirmed_at: '2026-11-17T09:30:00Z',
   status: 'active',
   deleted_at: null,
@@ -121,6 +125,8 @@ describe('the line for a failure', () => {
     expect(failureKey(new AuthApiError('Too many', 429, 'over_sms_send_rate_limit'))).toBe('failure.tooManyCodes');
     expect(failureKey(new AuthApiError('Error sending', 500, 'sms_send_failed'))).toBe('failure.codeNotSent');
     expect(failureKey(new AuthApiError('User is banned', 403, 'user_banned'))).toBe('failure.suspended');
+    // Adding an email another account already uses (slice 1.2, About you).
+    expect(failureKey(new AuthApiError('A user with this email address has already been registered', 422, 'email_exists'))).toBe('failure.emailTaken');
     expect(failureKey(new AuthApiError('Something new', 400, 'some_new_code'))).toBe('failure.unknown');
   });
 
