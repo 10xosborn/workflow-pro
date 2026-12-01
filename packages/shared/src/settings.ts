@@ -31,6 +31,13 @@ export const settingSchemas = {
   lenient_week_days: z.int().min(1).max(28),
   lenient_label_geofence_m: metres(20, 2000),
   lenient_label_accuracy_m: metres(5, 500),
+  /**
+   * Whether ID documents may be uploaded (slice 1.3; the owner's answer of 1 Dec 2026): off until the
+   * privacy notice is approved and the company is registered or has the lawyer's written view.
+   */
+  id_uploads_open: z.boolean(),
+  /** How many days an ID image is kept after the admin's decision (the owner's answer of 1 Dec 2026). */
+  id_image_retention_days: z.int().min(1).max(3650),
 } as const;
 
 export type SettingKey = keyof typeof settingSchemas;

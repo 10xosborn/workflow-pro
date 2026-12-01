@@ -46,6 +46,12 @@ export const transitions = {
     { from: 'kept_flagged', to: 'held', command: 'reopen_review_item', actor: 'admin' },
     { from: 'rejected', to: 'held', command: 'reopen_review_item', actor: 'admin' },
   ] as const satisfies readonly Transition<Enums['capture_review_status']>[],
+  // A worker's ID, selfie or certificate (slice 1.3: 20261201090000_documents.sql).
+  document: [
+    { from: 'pending', to: 'approved', command: 'review_document', actor: 'admin' },
+    { from: 'pending', to: 'rejected', command: 'review_document', actor: 'admin' },
+    { from: 'approved', to: 'expired', command: 'documents_expire', actor: 'system' },
+  ] as const satisfies readonly Transition<Enums['document_status']>[],
 } as const;
 
 export type Machine = keyof typeof transitions;

@@ -111,4 +111,30 @@ export const messages: Record<string, Lines> = {
   'project.site_lead_needed': {
     push: () => ({ title: 'Site update', body: 'Your crew has started. Name a site lead so the site pin can be placed.' }),
   },
+  // Kraphtsmen's team checked a document (slice 1.3; section 11): its owner, by push and the inbox.
+  'document.approved': {
+    push: () => ({ title: 'Document checked', body: 'A document you added was approved. Open Kraphtsmen to see your badges.' }),
+  },
+  'document.rejected': {
+    push: () => ({ title: 'Document checked', body: "A document you added wasn't accepted. Open Kraphtsmen to see why and add it again." }),
+  },
+  // A certificate passed its expiry date (slice 1.3's documents_expire): its owner.
+  'document.expired': {
+    push: () => ({ title: 'Certificate expired', body: 'One of your certificates has expired. Open Kraphtsmen to add the new one.' }),
+  },
+  // Documents wait for verification (slice 1.3; section 11): admins, by email, at most one in each
+  // 15-minute window, with how many arrived in it, as captures waiting for review are told.
+  'admin.document_waiting': {
+    email: (notice, links) => {
+      const count = typeof notice.payload.count === 'number' && notice.payload.count > 1 ? notice.payload.count : 1;
+      return {
+        subject: 'Kraphtsmen: documents are waiting to be verified',
+        text: [
+          count === 1 ? 'A document is waiting to be verified.' : `${count} documents are waiting to be verified.`,
+          links.adminPanel ? `Open the verification queue: ${links.adminPanel.replace(/\/$/, '')}/verification` : 'Open the admin panel to verify them.',
+          'This email holds no names, numbers or documents; the panel shows the details.',
+        ].join('\n\n'),
+      };
+    },
+  },
 };
