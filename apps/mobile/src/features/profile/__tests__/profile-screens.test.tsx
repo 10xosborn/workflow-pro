@@ -256,11 +256,15 @@ describe('step 4, Review and publish', () => {
   it("names what publishing needs, and opens the step to add it", async () => {
     const { handlers, rendered } = showReview(profileStates['review-needs'].view);
     await rendered;
-    expect(screen.getByText("Before you publish, add your main trade, your working days, how far you'll travel, your daily rate.")).toBeOnTheScreen();
+    // Said once, as a row per field (FINDING-005), not a banner and a link for each as well.
+    expect(screen.getByText('Before you publish')).toBeOnTheScreen();
+    for (const row of ['Add your main trade', 'Add your working days', "Add how far you'll travel", 'Add your daily rate']) {
+      expect(screen.getByRole('button', { name: row })).toBeOnTheScreen();
+    }
     const user = userEvent.setup();
     await user.press(screen.getByRole('button', { name: "Add what's missing" }));
     expect(handlers.onAdd).toHaveBeenCalledWith('primary_trade');
-    await user.press(screen.getByRole('link', { name: 'Add your daily rate' }));
+    await user.press(screen.getByRole('button', { name: 'Add your daily rate' }));
     expect(handlers.onAdd).toHaveBeenLastCalledWith('daily_rate');
   });
 
@@ -277,10 +281,11 @@ describe('step 4, Review and publish', () => {
     expect(handlers.onPublish).toHaveBeenCalledTimes(1);
   });
 
-  it('when publishing is refused, says so with the fields named', async () => {
+  it('when publishing is refused, names the fields it needs, once', async () => {
     await showReview(profileStates['review-refused'].view).rendered;
-    expect(screen.getByText('Some details are still missing. Add them, then publish.')).toBeOnTheScreen();
-    expect(screen.getByText('Before you publish, add your daily rate.')).toBeOnTheScreen();
+    expect(screen.getByText('Before you publish')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Add your daily rate' })).toBeOnTheScreen();
+    expect(screen.queryByText('Some details are still missing. Add them, then publish.')).toBeNull();
   });
 
   it('once published, says so and goes back to the profile', async () => {

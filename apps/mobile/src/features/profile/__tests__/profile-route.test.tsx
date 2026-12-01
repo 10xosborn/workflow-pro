@@ -280,8 +280,9 @@ describe('building the profile', () => {
     };
     await show('review');
     await userEvent.setup().press(await screen.findByRole('button', { name: 'Publish your profile' }));
-    expect(await screen.findByText('Before you publish, add your daily rate.')).toBeOnTheScreen();
-    expect(screen.getByText('Some details are still missing. Add them, then publish.')).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Add your daily rate' })).toBeOnTheScreen();
+    // The row names it; there's no second, red line saying the same (FINDING-005).
+    expect(screen.queryByText('Some details are still missing. Add them, then publish.')).toBeNull();
     expect(mockDismissTo).not.toHaveBeenCalled();
   });
 });

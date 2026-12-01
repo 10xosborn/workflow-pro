@@ -1,15 +1,15 @@
 import type { MeterField } from '@workflow-pro/shared';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Banner } from '@/components/Banner';
 import { Block } from '@/components/Block';
 import { TextLink } from '@/components/Button';
 import { FormError } from '@/components/FormError';
+import { Icon } from '@/components/Icon';
 import { Section } from '@/components/Section';
 import { StatusPill } from '@/components/StatusPill';
 import { Text } from '@/components/Text';
-import { spacing } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 import { CompletenessMeter } from './CompletenessMeter';
 import { ProfileStepFrame, type StepAction } from './ProfileStepFrame';
@@ -73,13 +73,29 @@ export function ReviewStepScreen({ view, offline, onPublish, onAdd, onFinishLate
         </Block>
       ) : null}
 
+      {/* What publishing needs, said once: a row per field, each opening its step (/design-review, FINDING-005). */}
       {view.needs.length > 0 ? (
-        <View style={styles.needs} testID="profile-review-needs">
-          <Banner message={t('profile.review.needs', { list: view.needs.map((field) => t(`profile.missing.${field}`)).join(', ') })} />
-          {view.needs.map((field) => (
-            <TextLink key={field} label={t(`profile.add.${field}`)} onPress={() => onAdd(field)} testID={`profile-review-add-${field}`} />
-          ))}
-        </View>
+        <Section title={t('profile.review.needsHeading')}>
+          <Block testID="profile-review-needs">
+            <View role="list">
+              {view.needs.map((field, index) => (
+                <Pressable
+                  key={field}
+                  role="button"
+                  accessibilityLabel={t(`profile.add.${field}`)}
+                  onPress={() => onAdd(field)}
+                  style={({ pressed }) => [styles.need, index > 0 && styles.separated, pressed && styles.pressed]}
+                  testID={`profile-review-add-${field}`}
+                >
+                  <Text variant="body-strong" style={styles.grow}>
+                    {t(`profile.add.${field}`)}
+                  </Text>
+                  <Icon name="caret-right" />
+                </Pressable>
+              ))}
+            </View>
+          </Block>
+        </Section>
       ) : null}
 
       <Section title={t('profile.review.cardHeading')}>
@@ -100,13 +116,18 @@ export function ReviewStepScreen({ view, offline, onPublish, onAdd, onFinishLate
         </Block>
       </Section>
 
-      {view.error ? <FormError message={view.error} testID="profile-review-error" /> : null}
+      {/* A refused publish names its fields in the rows above, so only other failures need a line. */}
+      {view.error && view.needs.length === 0 ? <FormError message={view.error} testID="profile-review-error" /> : null}
       {view.published ? null : <TextLink label={t('profile.review.later')} onPress={onFinishLater} testID="profile-review-later" />}
     </ProfileStepFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  needs: { gap: spacing.sm },
   status: { alignItems: 'flex-start', gap: spacing.sm },
+  // A worker-facing row: 64 high, ending in an arrow because it opens a step (DESIGN.md, ListItem).
+  need: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 64 },
+  separated: { borderTopWidth: 1, borderTopColor: colors.line },
+  pressed: { opacity: 0.7 },
+  grow: { flex: 1 },
 });

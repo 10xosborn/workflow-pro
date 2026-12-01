@@ -251,7 +251,7 @@
   "profile.review.cardHeading": "How employers will see you",
   "profile.review.noCard": "Your card shows here once you save your trade.",
   "profile.review.meterHeading": "How complete your profile is",
-  "profile.review.needs": "Before you publish, add {{list}}.",
+  "profile.review.needsHeading": "Before you publish",
   "profile.review.addMissing": "Add what's missing",
   "profile.review.publish": "Publish your profile",
   "profile.review.done": "Back to your profile",
