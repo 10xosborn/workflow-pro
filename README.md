@@ -19,7 +19,7 @@ Next come the rest of the marketplace (verification, jobs, matching, applying an
 
 ## See the screens (Tier 0)
 
-You need Git and Node 22.13+ or 24.3+ (npm comes with it). No accounts, Docker or phone. The repository is private, so cloning needs a GitHub account with access.
+You need Git and Node 22.13+ or 24.3+ (npm comes with it). No accounts, Docker or phone. The repository is public, so cloning needs no GitHub account.
 
 ```bash
 git clone -c core.longpaths=true https://github.com/10xosborn/workflow-pro.git
@@ -65,6 +65,30 @@ With the local stack up:
 2. `npm run dev -w @workflow-pro/admin` starts the panel at http://localhost:3000.
 3. Sign in with the email and password from `supabase/.env.admin`. `npm run admin:totp` prints the current six-digit code for the second step.
 4. The Projects page's crew invite texts end with the install page's address once `WFP_INSTALL_URL` (an `https://` address, read on the panel's server) is set. Until the install page exists, leave it unset; the panel then says the link is still to come.
+
+## The hosted dev project
+
+Phone builds talk to the hosted Supabase project `kraphtsmen-dev`. It's on Supabase's Free plan, which pauses a project after a week without use, so resume it from its dashboard page before testing on a phone. Production is a separate project, set up at release; nothing here touches it.
+
+This PC's Supabase CLI is linked to the dev project only. The owner links it once, in their own terminal:
+
+```bash
+npx supabase login
+npx supabase link --project-ref <the dev project's Reference ID>
+```
+
+Then, from the repo root:
+
+- **The database:** `npx supabase db push --linked --dry-run` lists the migrations the project doesn't have yet; without `--dry-run`, the command applies them.
+- **The Edge Functions:** `npx supabase functions deploy --use-api`.
+- **The sign-in settings:** `npm run dev:config` shows how the project differs from `supabase/config.toml`, and changes nothing. `npm run dev:config -- --push` applies the file, asking before each part. Both leave out what only the local stack uses; `scripts/lib/hosted-config.mjs` lists those parts, with the reasons. On the Free plan, Supabase refuses new email texts until the project sends email through its own SMTP server, and refuses the rest of the sign-in settings with them, so set up SMTP (below) before the first push.
+
+A few settings are made on the dashboard, because they hold secrets or Supabase makes them there:
+
+- **Edge Functions → Secrets:** `ARKESEL_API_KEY`, `SMS_SENDER_ID` (`KRAFT`), `RESEND_API_KEY`, `EMAIL_FROM` (`Kraphtsmen <no-reply@mail.kraphtsmen.com>`) and `SEND_SMS_HOOK_SECRETS`. Leave `ARKESEL_SANDBOX` unset, so codes go out as real texts.
+- **Authentication → Auth Hooks:** the Send SMS hook, over HTTPS, to the project's `/functions/v1/send-sms`. Supabase makes the hook's secret; copy it into `SEND_SMS_HOOK_SECRETS`.
+- **Authentication → Emails → SMTP Settings:** Resend (host `smtp.resend.com`, port 465, user `resend`, the Resend API key as the password), sending as `no-reply@mail.kraphtsmen.com` with the name Kraphtsmen, once that domain shows Verified in Resend.
+- **SQL Editor, once:** `select vault.create_secret('https://<ref>.supabase.co/functions/v1', 'functions_url');`, with the project's Reference ID for `<ref>`, so the scheduled jobs can reach the functions.
 
 ## Phone builds (EAS)
 
