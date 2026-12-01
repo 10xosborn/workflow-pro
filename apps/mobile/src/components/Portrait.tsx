@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { colors, rounded } from '@/theme/tokens';
 
+import { Icon } from './Icon';
 import { Text } from './Text';
 
 const sizes = { row: { width: 36, height: 48 }, large: { width: 96, height: 128 } } as const;
@@ -32,11 +33,17 @@ export function Portrait({ name, photoUri, size = 'row' }: PortraitProps) {
   if (photoUri) {
     return <Image {...hidden} source={{ uri: photoUri }} style={box} contentFit="cover" />;
   }
+  const initials = initialsOf(name);
   return (
     <View {...hidden} style={[box, styles.initials]}>
-      <Text variant={size === 'large' ? 'title' : 'label'} color="blue">
-        {initialsOf(name)}
-      </Text>
+      {/* With no name yet there are no initials to show, so a person stands in, never made-up letters. */}
+      {initials === '' ? (
+        <Icon name="user-circle" tone="blue" />
+      ) : (
+        <Text variant={size === 'large' ? 'title' : 'label'} color="blue">
+          {initials}
+        </Text>
+      )}
     </View>
   );
 }

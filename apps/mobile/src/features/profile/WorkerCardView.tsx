@@ -31,7 +31,8 @@ export function WorkerCardView({ card, portraitUri, testID }: WorkerCardViewProp
   return (
     <Block testID={testID}>
       <View style={styles.top}>
-        <Portrait name={name} photoUri={portraitUri} size="large" />
+        {/* Initials come from the real name only, never from "No name yet" (/design-review, FINDING-012). */}
+        <Portrait name={card.fullName ?? ''} photoUri={portraitUri} size="large" />
         <View style={styles.who}>
           <Text variant="title">{name}</Text>
           {card.areaLabel ? (

@@ -94,6 +94,13 @@ describe('step 1, About you', () => {
     expect(screen.getByText('Choose your town or area.')).toBeOnTheScreen();
   });
 
+  // Regression: FINDING-012, an empty name gave the portrait "NN", the initials of "No name yet"
+  // Found by /design-review on 2026-12-01
+  it('shows no made-up initials while the name is empty', async () => {
+    await showAbout(profileStates['about-problems'].view).rendered;
+    expect(screen.queryByText('NN', { includeHiddenElements: true })).toBeNull();
+  });
+
   it('searches the places list and chooses one', async () => {
     const { handlers, rendered } = showAbout(profileStates['about-searching'].view);
     await rendered;

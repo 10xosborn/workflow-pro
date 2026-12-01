@@ -155,7 +155,7 @@ export function AboutStepScreen({
       <Section title={t('profile.about.portraitHeading')}>
         <Block>
           <View style={styles.portrait}>
-            <Portrait name={values.name.trim() || t('profile.card.noName')} photoUri={view.portraitUri} size="large" />
+            <Portrait name={values.name.trim()} photoUri={view.portraitUri} size="large" />
             <View style={styles.portraitWords}>
               <Text variant="body" color="ink-secondary">
                 {t('profile.about.portraitHint')}
