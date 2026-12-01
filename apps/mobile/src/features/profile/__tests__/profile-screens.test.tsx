@@ -172,7 +172,18 @@ describe('step 2, Trade and skills', () => {
     expect(screen.getByText('Tiler skills')).toBeOnTheScreen();
     expect(screen.getByRole('checkbox', { name: 'Block laying', checked: true })).toBeOnTheScreen();
     expect(screen.getByText('Waiting for review')).toBeOnTheScreen();
-    expect(screen.getByText("Kerb laying: shown on your card once they've been checked.")).toBeOnTheScreen();
+    // One skill is "it" (FINDING-006: the line used to say "they" for one).
+    expect(screen.getByText("Kerb laying: shown on your card once it's been checked.")).toBeOnTheScreen();
+  });
+
+  // Regression: FINDING-006, the waiting line joined names with commas and said "they" for one
+  // Found by /design-review on 2026-12-01
+  it('names two waiting skills in one sentence with "and"', async () => {
+    const view = profileStates['trade-chosen'].view;
+    const kerb = view.skills.find((skill) => skill.waiting)!;
+    const stone = { ...kerb, id: 'skill-kofi-stone', customName: 'Stone carving' };
+    await showTrade({ ...view, skills: [...view.skills, stone], values: { ...view.values, skills: [...view.values.skills, stone.id] } }).rendered;
+    expect(screen.getByText("Kerb laying and Stone carving: shown on your card once they've been checked.")).toBeOnTheScreen();
   });
 
   it('shows the work history, a job at a time, each with a way to remove it', async () => {

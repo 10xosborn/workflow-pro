@@ -79,6 +79,14 @@ export function TradeStepScreen({
     return trade ? t(trade.nameKey as 'trade.mason') : '';
   };
   const skillName = (skill: SkillRef) => (skill.nameKey ? t(skill.nameKey as 'skill.mason.blockLaying') : (skill.customName ?? ''));
+  // Whole sentences for one, two or more skills, as the meter does, never pieces joined with commas
+  // (DESIGN.md, Copy Voice; /design-review, FINDING-006).
+  const waitingLine = (names: string[]) =>
+    names.length === 1
+      ? t('profile.trade.waitingOne', { first: names[0] })
+      : names.length === 2
+        ? t('profile.trade.waitingTwo', { first: names[0], second: names[1] })
+        : t('profile.trade.waitingMore', { first: names[0], second: names[1], count: names.length - 2 });
   const chosen = [values.primary, ...values.others].filter((id): id is string => id !== null);
   const shown = skillsFor(values, view.skills);
   const toggleSkill = (id: string) =>
@@ -169,7 +177,7 @@ export function TradeStepScreen({
                 <View style={styles.waiting}>
                   <StatusPill tone="in-review" icon="hourglass" label={t('profile.trade.waiting')} />
                   <Text variant="body" color="ink-secondary">
-                    {t('profile.trade.waitingLine', { skills: waiting.map((skill) => skill.customName).join(', ') })}
+                    {waitingLine(waiting.map((skill) => skill.customName ?? ''))}
                   </Text>
                 </View>
               ) : null}
