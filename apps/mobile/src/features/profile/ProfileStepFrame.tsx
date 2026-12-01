@@ -18,6 +18,8 @@ export type ProfileStepFrameProps = {
   mode: 'build' | 'edit';
   offline: boolean;
   action: StepAction;
+  /** The slab's one fact, such as what publishing just did (DESIGN.md, Layout: the fact row). */
+  fact?: string;
   back: { label: string; onPress: () => void };
   children: ReactNode;
   testID?: string;
@@ -27,7 +29,7 @@ export type ProfileStepFrameProps = {
  * Each step of building the profile (slice 1.2, step 4): "Step 1 of 4" above its title, a way back,
  * and its one action in the slab, which needs signal: what the worker typed stays on the screen.
  */
-export function ProfileStepFrame({ step, mode, offline, action, back, children, testID }: ProfileStepFrameProps) {
+export function ProfileStepFrame({ step, mode, offline, action, fact, back, children, testID }: ProfileStepFrameProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
@@ -41,7 +43,7 @@ export function ProfileStepFrame({ step, mode, offline, action, back, children, 
         {offline ? <Banner message={t('state.needsSignal')} testID="profile-step-offline" /> : null}
         {children}
       </ScrollView>
-      <Slab action={offline ? { label: t('state.needsSignal'), onPress: () => {}, disabled: true } : action} />
+      <Slab fact={fact} action={offline ? { label: t('state.needsSignal'), onPress: () => {}, disabled: true } : action} />
     </KeyboardAvoidingView>
   );
 }

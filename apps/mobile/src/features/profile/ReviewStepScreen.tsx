@@ -7,6 +7,7 @@ import { Block } from '@/components/Block';
 import { TextLink } from '@/components/Button';
 import { FormError } from '@/components/FormError';
 import { Section } from '@/components/Section';
+import { StatusPill } from '@/components/StatusPill';
 import { Text } from '@/components/Text';
 import { spacing } from '@/theme/tokens';
 
@@ -51,7 +52,27 @@ export function ReviewStepScreen({ view, offline, onPublish, onAdd, onFinishLate
       : { label: t('profile.review.publish'), onPress: onPublish, loading: view.publishing };
 
   return (
-    <ProfileStepFrame step="review" mode="build" offline={offline} action={action} back={back} testID="profile-review">
+    <ProfileStepFrame
+      step="review"
+      mode="build"
+      offline={offline}
+      action={action}
+      fact={view.published ? t('profile.slab.visible') : undefined}
+      back={back}
+      testID="profile-review"
+    >
+      {/* Publishing is the flow's outcome, so it says so, as the Profile tab does. */}
+      {view.published ? (
+        <Block testID="profile-review-published">
+          <View style={styles.status}>
+            <StatusPill tone="neutral" icon="eye" label={t('profile.status.published')} />
+            <Text variant="body" color="ink-secondary">
+              {t('profile.status.publishedLine')}
+            </Text>
+          </View>
+        </Block>
+      ) : null}
+
       {view.needs.length > 0 ? (
         <View style={styles.needs} testID="profile-review-needs">
           <Banner message={t('profile.review.needs', { list: view.needs.map((field) => t(`profile.missing.${field}`)).join(', ') })} />
@@ -87,4 +108,5 @@ export function ReviewStepScreen({ view, offline, onPublish, onAdd, onFinishLate
 
 const styles = StyleSheet.create({
   needs: { gap: spacing.sm },
+  status: { alignItems: 'flex-start', gap: spacing.sm },
 });

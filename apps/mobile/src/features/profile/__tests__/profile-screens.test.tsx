@@ -261,9 +261,13 @@ describe('step 4, Review and publish', () => {
     expect(screen.getByText('Before you publish, add your daily rate.')).toBeOnTheScreen();
   });
 
-  it('once published, goes back to the profile', async () => {
+  it('once published, says so and goes back to the profile', async () => {
     const { handlers, rendered } = showReview(profileStates['review-published'].view);
     await rendered;
+    // FINDING-001 (/design-review): publishing used to change only the button's words.
+    expect(screen.getByText('Published')).toBeOnTheScreen();
+    expect(screen.getByText('Verified employers can see your card.')).toBeOnTheScreen();
+    expect(screen.getByText('Employers can see your profile')).toBeOnTheScreen();
     expect(screen.queryByRole('link', { name: 'Finish later' })).toBeNull();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Back to your profile' }));
     expect(handlers.onFinishLater).toHaveBeenCalled();
