@@ -209,6 +209,8 @@ function TradeStep({ userId, profile, mode, offline, onSaved, back, trades, skil
   const [custom, setCustom] = useState<{ tradeId: string; name: string; tried: boolean } | null>(null);
   const [historyDraft, setHistoryDraft] = useState<HistoryInput | null>(null);
   const [historyTried, setHistoryTried] = useState(false);
+  // True from the slab's press until the trades and any typed job or skill are all saved.
+  const [finishing, setFinishing] = useState(false);
   const save = useSaveTrade(userId);
   const addCustom = useAddCustomSkill(userId);
   const addHistory = useAddHistory(userId);
@@ -243,7 +245,7 @@ function TradeStep({ userId, profile, mode, offline, onSaved, back, trades, skil
           ? { ...historyDraft, problems: historyProblems, adding: addHistory.isPending, error: addHistory.isError ? t(failureKey(addHistory.error)) : undefined }
           : null,
         removingHistoryId: removeHistory.isPending ? (removeHistory.variables ?? null) : null,
-        saving: save.isPending,
+        saving: save.isPending || finishing,
         error: failure ? t(failureKey(failure)) : undefined,
       }}
       offline={offline}
@@ -290,7 +292,39 @@ function TradeStep({ userId, profile, mode, offline, onSaved, back, trades, skil
       onSave={() => {
         setTried(true);
         if (Object.keys(checkTrade(values)).length > 0) return;
-        save.mutate({ saved: profile, values }, { onSuccess: onSaved });
+        // The slab's button keeps what was typed into an open job or skill: it adds them too, or
+        // stays to show what's wrong with them (/design-review, FINDING-002).
+        const job = historyDraft && Object.values(historyDraft).some((field) => field.trim() !== '') ? historyDraft : null;
+        const typedSkill = custom && custom.name.trim() !== '' ? custom : null;
+        if (job) {
+          setHistoryTried(true);
+          if (Object.keys(checkHistory(job)).length > 0) return;
+        }
+        if (typedSkill) {
+          setCustom({ ...typedSkill, tried: true });
+          if (checkCustomSkill(typedSkill.name) !== null) return;
+        }
+        setFinishing(true);
+        save.mutate(
+          { saved: profile, values },
+          {
+            onSuccess: async () => {
+              try {
+                if (typedSkill) await addCustom.mutateAsync({ tradeId: typedSkill.tradeId, name: tidySkillName(typedSkill.name) });
+                if (job) {
+                  await addHistory.mutateAsync({ role: job.role.trim(), company: job.company.trim(), years: parseYears(job.years) ?? 0, town: job.town.trim() || null });
+                }
+              } catch {
+                // Its own form says why, and the step stays with nothing lost.
+                setFinishing(false);
+                return;
+              }
+              setFinishing(false);
+              onSaved();
+            },
+            onError: () => setFinishing(false),
+          },
+        );
       }}
       back={back}
     />

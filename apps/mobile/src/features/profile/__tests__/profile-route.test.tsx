@@ -210,6 +210,43 @@ describe('building the profile', () => {
     expect(order.indexOf('worker_profiles.update')).toBeLessThan(order.indexOf('add_custom_skill'));
   });
 
+  // Regression: FINDING-002, "Save and go on" dropped a job or skill typed into its open form
+  // Found by /design-review on 2026-12-01
+  it('adds a job and a skill typed into their open forms when Save and go on is pressed', async () => {
+    db.worker = workerRow();
+    db.trades = [{ trade_id: 'trade-mason', is_primary: true }];
+    await show('trade');
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('link', { name: 'Add a skill of your own' }));
+    await fireEvent.changeText(screen.getByLabelText('Your own skill'), 'Kerb laying');
+    await user.press(screen.getByRole('link', { name: 'Add a job' }));
+    await fireEvent.changeText(screen.getByLabelText('Role, such as Mason'), 'Mason');
+    await fireEvent.changeText(screen.getByLabelText('Company or project'), 'Kasoa market stalls');
+    await fireEvent.changeText(screen.getByLabelText('Years'), '3');
+    await user.press(screen.getByRole('button', { name: 'Save and go on' }));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith(toStep('availability')));
+    expect(mockRecorded).toContainEqual({ rpc: 'add_custom_skill', args: { p_trade_id: 'trade-mason', p_name: 'Kerb laying' } });
+    expect(mockRecorded).toContainEqual({
+      table: 'work_history',
+      op: 'insert',
+      payload: { worker_id: 'worker-1', role: 'Mason', company_or_project: 'Kasoa market stalls', years: 3, town: null },
+      filters: [],
+    });
+  });
+
+  it('stays on the step, naming the problem, when the typed job is incomplete', async () => {
+    db.worker = workerRow();
+    db.trades = [{ trade_id: 'trade-mason', is_primary: true }];
+    await show('trade');
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('link', { name: 'Add a job' }));
+    await fireEvent.changeText(screen.getByLabelText('Role, such as Mason'), 'Mason');
+    await user.press(screen.getByRole('button', { name: 'Save and go on' }));
+    expect(await screen.findByText('Add the company or project.')).toBeOnTheScreen();
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(writes()).toEqual([]);
+  });
+
   it('reads the profile again after a save fails part-way, so a retry starts from what was saved', async () => {
     db.worker = workerRow();
     await show('trade');
