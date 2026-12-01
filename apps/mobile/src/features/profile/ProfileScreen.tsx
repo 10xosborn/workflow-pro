@@ -179,7 +179,8 @@ function ReadyProfile({ view, offline, onEdit, onUnpublish, onAvailableNow, onBu
                 <Button
                   kind="secondary"
                   size="small"
-                  label={t('profile.busySave')}
+                  // Names the outcome, with the day (DESIGN.md, Copy Voice; /design-review, FINDING-013).
+                  label={view.busyDraft.day ? t('profile.busyUntil', { day: formatGhanaDay(ghanaNoonOf(view.busyDraft.day)) }) : t('profile.busySaveNoDay')}
                   onPress={onBusySave}
                   disabled={offline || view.busyDraft.day === null}
                   loading={view.settingAvailability}

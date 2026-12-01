@@ -395,7 +395,7 @@ describe('the Profile tab', () => {
     const available = showProfile(profileStates['tab-published'].view);
     await available.rendered;
     expect(screen.getByText('Available now')).toBeOnTheScreen();
-    await userEvent.setup().press(screen.getByRole('button', { name: 'Set busy until a day' }));
+    await userEvent.setup().press(screen.getByRole('button', { name: "I'm busy until…" }));
     expect(available.handlers.onBusyOpen).toHaveBeenCalledTimes(1);
 
     const choosing = showProfile(profileStates['tab-choosing-day'].view);
@@ -403,7 +403,7 @@ describe('the Profile tab', () => {
     const user = userEvent.setup();
     await user.press(screen.getByRole('button', { name: 'Thu 10 Dec' }));
     expect(choosing.handlers.onBusyDay).toHaveBeenCalledWith('2026-12-10');
-    await user.press(screen.getByRole('button', { name: 'Save the day' }));
+    await user.press(screen.getByRole('button', { name: 'Busy until Tue 8 Dec' }));
     expect(choosing.handlers.onBusySave).toHaveBeenCalledTimes(1);
 
     const busy = showProfile(profileStates['tab-busy'].view);
@@ -448,7 +448,7 @@ describe('the Profile tab', () => {
     await rendered;
     expect(screen.getByText(/You're offline\. Showing what was saved at/)).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Hide my profile' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Set busy until a day' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: "I'm busy until…" })).toBeDisabled();
     expect(handlers.onUnpublish).not.toHaveBeenCalled();
   });
 
