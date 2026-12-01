@@ -81,7 +81,7 @@ Then, from the repo root:
 
 - **The database:** `npx supabase db push --linked --dry-run` lists the migrations the project doesn't have yet; without `--dry-run`, the command applies them.
 - **The Edge Functions:** `npx supabase functions deploy --use-api`.
-- **The sign-in settings:** `npm run dev:config` shows how the project differs from `supabase/config.toml`, and changes nothing. `npm run dev:config -- --push` applies the file, asking before each part. Both leave out what only the local stack uses; `scripts/lib/hosted-config.mjs` lists those parts, with the reasons.
+- **The sign-in settings:** `npm run dev:config` shows how the project differs from `supabase/config.toml`, and changes nothing. `npm run dev:config -- --push` applies the file, asking before each part. Both leave out what only the local stack uses; `scripts/lib/hosted-config.mjs` lists those parts, with the reasons. On the Free plan, Supabase refuses new email texts until the project sends email through its own SMTP server, and refuses the rest of the sign-in settings with them, so set up SMTP (below) before the first push.
 
 A few settings are made on the dashboard, because they hold secrets or Supabase makes them there:
 
