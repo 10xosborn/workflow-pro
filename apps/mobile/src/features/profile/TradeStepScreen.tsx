@@ -240,7 +240,7 @@ export function TradeStepScreen({
                   </Text>
                 </View>
                 {confirming === entry.id ? null : (
-                  <Button kind="secondary" size="small" label={t('profile.history.remove')} onPress={() => setConfirming(entry.id)} testID={`profile-job-remove-${entry.id}`} />
+                  <Button kind="secondary" size="small" label={t('profile.history.remove')} accessibilityLabel={t('profile.history.removeNamed', { job: t('profile.history.line', { role: entry.role, company: entry.company }) })} onPress={() => setConfirming(entry.id)} testID={`profile-job-remove-${entry.id}`} />
                 )}
               </View>
               {/* A job the worker typed isn't gone on one tap: removing it asks once (/design-review, FINDING-004). */}
@@ -252,6 +252,7 @@ export function TradeStepScreen({
                       kind="destructive"
                       size="small"
                       label={t('profile.history.remove')}
+                      accessibilityLabel={t('profile.history.removeNamed', { job: t('profile.history.line', { role: entry.role, company: entry.company }) })}
                       onPress={() => onRemoveHistory(entry.id)}
                       loading={view.removingHistoryId === entry.id}
                       testID={`profile-job-remove-yes-${entry.id}`}

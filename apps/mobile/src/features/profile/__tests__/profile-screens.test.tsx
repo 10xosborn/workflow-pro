@@ -396,6 +396,20 @@ describe('the Profile tab', () => {
     expect(handlers.onAccount).toHaveBeenCalledTimes(1);
   });
 
+  // Regression: FINDING-009, three buttons a screen reader heard as just "Edit"
+  // Found by /design-review on 2026-12-01
+  it('names what each Edit button acts on, for a screen reader', async () => {
+    await showProfile(profileStates['tab-published'].view).rendered;
+    for (const name of ['Edit about you', 'Edit your trade and skills', 'Edit when and where you work']) {
+      expect(screen.getByRole('button', { name })).toBeOnTheScreen();
+    }
+  });
+
+  it('names the job each Remove button acts on, for a screen reader', async () => {
+    await showTrade(profileStates['trade-chosen'].view).rendered;
+    expect(screen.getByRole('button', { name: 'Remove Mason · Kasoa market stalls' })).toBeOnTheScreen();
+  });
+
   it('offline, shows what was saved and holds the changes', async () => {
     const { handlers, rendered } = showProfile(profileStates['tab-offline'].view, true);
     await rendered;

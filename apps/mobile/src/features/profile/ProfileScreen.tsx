@@ -224,7 +224,7 @@ function ReadyProfile({ view, offline, onEdit, onUnpublish, onAvailableNow, onBu
           <Detail label={t('profile.about.emailShort')} value={profile.email ?? t('profile.notGiven')} separated />
           <Detail label={t('profile.about.area')} value={profile.area ? areaLine(t, areaOf(profile.area)) : t('profile.notGiven')} separated />
           <View style={styles.edit}>
-            <Button kind="secondary" size="small" label={t('profile.edit')} onPress={() => onEdit('about')} testID="profile-edit-about" />
+            <Button kind="secondary" size="small" label={t('profile.edit')} accessibilityLabel={t('profile.editAbout')} onPress={() => onEdit('about')} testID="profile-edit-about" />
           </View>
         </Block>
       </Section>
@@ -246,7 +246,7 @@ function ReadyProfile({ view, offline, onEdit, onUnpublish, onAvailableNow, onBu
           />
           <Detail label={t('profile.history.heading')} value={t('profile.history.count', { count: profile.history.length })} separated />
           <View style={styles.edit}>
-            <Button kind="secondary" size="small" label={t('profile.edit')} onPress={() => onEdit('trade')} testID="profile-edit-trade" />
+            <Button kind="secondary" size="small" label={t('profile.edit')} accessibilityLabel={t('profile.editTrade')} onPress={() => onEdit('trade')} testID="profile-edit-trade" />
           </View>
         </Block>
       </Section>
@@ -282,7 +282,7 @@ function ReadyProfile({ view, offline, onEdit, onUnpublish, onAvailableNow, onBu
           />
           {profile.notes ? <Detail label={t('profile.availability.notes')} value={profile.notes} separated /> : null}
           <View style={styles.edit}>
-            <Button kind="secondary" size="small" label={t('profile.edit')} onPress={() => onEdit('availability')} testID="profile-edit-availability" />
+            <Button kind="secondary" size="small" label={t('profile.edit')} accessibilityLabel={t('profile.editAvailability')} onPress={() => onEdit('availability')} testID="profile-edit-availability" />
           </View>
         </Block>
       </Section>
