@@ -1,4 +1,5 @@
 import { historyMax, otherTradesMax, workerLanguages, type HistoryField, type HistoryInput, type HistoryProblem, type WorkerLanguage } from '@workflow-pro/shared';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -71,6 +72,8 @@ export function TradeStepScreen({
 }: TradeStepScreenProps) {
   const { t } = useTranslation();
   const { values, problems } = view;
+  // The job whose removal is being asked about, if any.
+  const [confirming, setConfirming] = useState<string | null>(null);
   const tradeName = (id: string) => {
     const trade = view.trades.find((candidate) => candidate.id === id);
     return trade ? t(trade.nameKey as 'trade.mason') : '';
@@ -220,21 +223,35 @@ export function TradeStepScreen({
             </Text>
           ) : null}
           {view.history.map((entry, index) => (
-            <View key={entry.id} style={[styles.job, index > 0 && styles.separated]} testID={`profile-job-${entry.id}`}>
-              <View style={styles.grow}>
-                <Text variant="body-strong">{t('profile.history.line', { role: entry.role, company: entry.company })}</Text>
-                <Text variant="caption" color="ink-secondary">
-                  {entry.town ? t('profile.history.yearsIn', { count: entry.years, town: entry.town }) : t('profile.history.years', { count: entry.years })}
-                </Text>
+            <View key={entry.id} style={[styles.jobRow, index > 0 && styles.separated]} testID={`profile-job-${entry.id}`}>
+              <View style={styles.job}>
+                <View style={styles.grow}>
+                  <Text variant="body-strong">{t('profile.history.line', { role: entry.role, company: entry.company })}</Text>
+                  <Text variant="caption" color="ink-secondary">
+                    {entry.town ? t('profile.history.yearsIn', { count: entry.years, town: entry.town }) : t('profile.history.years', { count: entry.years })}
+                  </Text>
+                </View>
+                {confirming === entry.id ? null : (
+                  <Button kind="secondary" size="small" label={t('profile.history.remove')} onPress={() => setConfirming(entry.id)} testID={`profile-job-remove-${entry.id}`} />
+                )}
               </View>
-              <Button
-                kind="secondary"
-                size="small"
-                label={t('profile.history.remove')}
-                onPress={() => onRemoveHistory(entry.id)}
-                loading={view.removingHistoryId === entry.id}
-                testID={`profile-job-remove-${entry.id}`}
-              />
+              {/* A job the worker typed isn't gone on one tap: removing it asks once (/design-review, FINDING-004). */}
+              {confirming === entry.id ? (
+                <View style={styles.confirm}>
+                  <Text variant="body">{t('profile.history.removeAsk')}</Text>
+                  <View style={styles.buttons}>
+                    <Button
+                      kind="destructive"
+                      size="small"
+                      label={t('profile.history.remove')}
+                      onPress={() => onRemoveHistory(entry.id)}
+                      loading={view.removingHistoryId === entry.id}
+                      testID={`profile-job-remove-yes-${entry.id}`}
+                    />
+                    <TextLink label={t('profile.history.keep')} onPress={() => setConfirming(null)} testID={`profile-job-keep-${entry.id}`} />
+                  </View>
+                </View>
+              ) : null}
             </View>
           ))}
           {draft ? (
@@ -281,7 +298,9 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   waiting: { gap: spacing.xs, paddingTop: spacing.md },
   custom: { gap: spacing.sm, paddingTop: spacing.md },
-  job: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 64, paddingVertical: spacing.sm },
+  jobRow: { paddingVertical: spacing.sm, gap: spacing.sm },
+  job: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 48 },
+  confirm: { gap: spacing.sm },
   separated: { borderTopWidth: 1, borderTopColor: colors.line },
   grow: { flex: 1 },
   draft: { gap: spacing.md, paddingTop: spacing.md },

@@ -181,7 +181,10 @@ describe('step 2, Trade and skills', () => {
     expect(screen.getByText('Mason · Kasoa market stalls')).toBeOnTheScreen();
     expect(screen.getByText('3 years · Kasoa')).toBeOnTheScreen();
     expect(screen.getByText('2 years')).toBeOnTheScreen();
-    await userEvent.setup().press(screen.getAllByRole('button', { name: 'Remove' })[0]);
+    // Removing asks once first (FINDING-004).
+    const user = userEvent.setup();
+    await user.press(screen.getByTestId('profile-job-remove-job-1'));
+    await user.press(screen.getByTestId('profile-job-remove-yes-job-1'));
     expect(handlers.onRemoveHistory).toHaveBeenCalledWith('job-1');
   });
 
@@ -195,6 +198,25 @@ describe('step 2, Trade and skills', () => {
   it('needs the main trade before it saves', async () => {
     await showTrade(profileStates['trade-problems'].view).rendered;
     expect(screen.getByText('Choose your main trade.')).toBeOnTheScreen();
+  });
+
+  // Regression: FINDING-004, Remove deleted a work-history job on one tap
+  // Found by /design-review on 2026-12-01
+  it('asks once before removing a job, and keeps it when told to', async () => {
+    const view = profileStates['trade-chosen'].view;
+    const job = view.history[0]!.id;
+    const { handlers, rendered } = showTrade(view);
+    await rendered;
+    const user = userEvent.setup();
+    await user.press(screen.getByTestId(`profile-job-remove-${job}`));
+    expect(handlers.onRemoveHistory).not.toHaveBeenCalled();
+    expect(screen.getByText('Remove this job?')).toBeOnTheScreen();
+    await user.press(screen.getByRole('link', { name: 'Keep it' }));
+    expect(screen.queryByText('Remove this job?')).toBeNull();
+    expect(handlers.onRemoveHistory).not.toHaveBeenCalled();
+    await user.press(screen.getByTestId(`profile-job-remove-${job}`));
+    await user.press(screen.getByTestId(`profile-job-remove-yes-${job}`));
+    expect(handlers.onRemoveHistory).toHaveBeenCalledWith(job);
   });
 });
 

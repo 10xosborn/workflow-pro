@@ -208,6 +208,8 @@
   "profile.history.add": "Add the job",
   "profile.history.cancel": "Cancel",
   "profile.history.remove": "Remove",
+  "profile.history.removeAsk": "Remove this job?",
+  "profile.history.keep": "Keep it",
   "profile.history.full": "You've listed {{max}} jobs, the most there's room for.",
   "profile.history.role": "Role, such as Mason",
   "profile.history.company": "Company or project",
