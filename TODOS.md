@@ -198,6 +198,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** None
 
+### A keyboard focus ring on plain list rows
+**What:** Give the rows built from a plain `Pressable` (the town search results in `AreaField.tsx` and the "Before you publish" rows in `ReviewStepScreen.tsx`) the keyboard-only focus ring that `Sink` gives buttons and blocks, through one small shared row component.
+**Why:** DESIGN.md asks for focus-visible rings on the web QA build; a keyboard tester there can't see which row is selected. Phones are unaffected.
+**Context:** Found by slice 1.2's `/ship` pre-landing review (1 Dec 2026); the owner chose to log it rather than change a shared component at ship time. `Sink.tsx`'s `cameFromKeyboard` shows how to tell keyboard focus from a tap.
+**Effort:** S
+**Priority:** P3
+**Depends on:** None
+
 ## Developer experience
 
 ### On-device diagnostics screen
