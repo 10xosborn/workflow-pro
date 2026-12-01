@@ -38,9 +38,12 @@ if (process.argv.includes('--check')) {
     console.error('fix: npm run gen:types, then commit the file');
     console.error(`--- what npm run gen:types writes to ${typesPath} ---`);
     console.error(types);
-    process.exit(1);
+    // Not process.exit(1): it can end the process before a piped stderr (CI's log) takes the
+    // whole file, which then stops partway through.
+    process.exitCode = 1;
+  } else {
+    console.log(`${typesPath} matches the local database`);
   }
-  console.log(`${typesPath} matches the local database`);
 } else {
   writeFileSync(typesFile, types);
   console.log(`Wrote ${typesPath}`);

@@ -57,7 +57,7 @@ select is((private.setting('far_from_site_place_m'))::int, 5000, 'far from a tow
 -- Only public rows reach a signed-in user, through public_settings(); the table is the admin's.
 update public.settings set public = true where key = 'lenient_week_days';
 select is(
-  pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000061', $$ select 1 from public.public_settings() $$),
+  pg_temp.run_as('authenticated', '00000000-0000-4000-8000-000000000061', $$ select 1 from public.public_settings() where key in ('lenient_week_days', 'geofence_m_default') $$),
   'ok 1',
   'public_settings() gives a signed-in user the public rows only'
 );

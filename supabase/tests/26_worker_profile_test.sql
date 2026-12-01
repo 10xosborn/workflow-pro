@@ -109,7 +109,7 @@ do $$ begin perform set_config('app.now', '2026-11-30 09:00+00', true); end $$;
 select columns_are(
   'public', 'worker_cards',
   array['worker_id', 'full_name', 'portrait_path', 'area_label', 'trades', 'skills', 'years_experience', 'languages', 'badges',
-        'rating_average', 'rating_count', 'completed_contracts', 'published', 'updated_at'],
+        'other_certificates', 'rating_average', 'rating_count', 'completed_contracts', 'published', 'updated_at'],
   'the card holds only its listed columns: no phone, point, document or expected rate'
 );
 select is(
