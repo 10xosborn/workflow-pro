@@ -4,7 +4,7 @@
 -- files' cleanup and account deletion.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(72);
+select plan(75);
 
 -- As in 26_worker_profile_test.sql: one statement as a Data API role. Returns 'ok' and the row
 -- count, a wfp_refuse code, or the SQLSTATE of any other error.
@@ -431,6 +431,28 @@ select ok(
   exists (select from private.storage_deletions where bucket_id = 'documents' and name = (select spare from files) and reason = 'document_unused')
     and not exists (select from private.storage_deletions where bucket_id = 'documents' and name = (select other_cert from files)),
   'an upload no document names is marked for storage-sweep, and a named one isn''t'
+);
+
+-- Regression: a certificate that expired while it waited could be approved, so its worker was told
+-- "approved", then "expired" that night. Found by /review on 2026-12-02.
+do $$ begin perform set_config('app.now', '2027-08-01 09:00+00', true); end $$;
+select is(
+  pg_temp.as_user('271', format($$ insert into public.documents (id, owner_profile_id, type, front_path, expires_on)
+    values ('27d00000-0000-4000-8000-000000000007', auth.uid(), 'site_safety_card', %L, '2027-08-31') $$,
+    pg_temp.file('271', '27100000-0000-4000-8000-0000000000a9'))),
+  'ok 1',
+  'Kofi adds a site safety card, valid to the end of August 2027'
+);
+do $$ begin perform set_config('app.now', '2027-09-02 09:00+00', true); end $$;
+select is(
+  pg_temp.as_admin($$ select public.review_document('27d00000-0000-4000-8000-000000000007', 1, gen_random_uuid(), 'approved', null, null) $$),
+  'document_expired',
+  'once it has expired while waiting, the admin can''t approve it'
+);
+select is(
+  pg_temp.as_admin($$ select public.review_document('27d00000-0000-4000-8000-000000000007', 1, gen_random_uuid(), 'rejected', 'expired_document', null) $$),
+  'ok 1',
+  'and rejects it as expired instead'
 );
 
 -- 8. Account deletion (step 1): the documents go, and every file in the folder is marked.
