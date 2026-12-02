@@ -1065,7 +1065,7 @@
   "legal.privacy.seen.heading": "Who sees it",
   "legal.privacy.seen.body": "The other side of your contract sees its record of work. Your phone number stays hidden from them until a contract is signed. Kraphtsmen's team sees what it needs to run and check the service.",
   "legal.privacy.services.heading": "Services we use",
-  "legal.privacy.services.body": "Our database and file storage, the SMS services that send your codes, and an email service. They handle your data only to run Kraphtsmen.",
+  "legal.privacy.services.body": "Our database and file storage, the SMS services that send your codes, an email service, and Expo, which receives how fast the app opens and its error reports, with your phone's model, system and language, its battery and connection at the time, the app's version, a code for this install, and your internet (IP) address, from which it works out your country. Expo keeps them for 90 days, on servers in the United States. These services handle your data only to run Kraphtsmen.",
   "legal.privacy.location.heading": "Your location and photos",
   "legal.privacy.location.body": "The app reads your location only when you check in, and asks you first. Photos are taken in the app for the work on a contract.",
   "legal.privacy.keeping.heading": "How long we keep it",

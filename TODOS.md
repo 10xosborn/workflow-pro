@@ -234,6 +234,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 
 ## Engineering
 
+### Error reporting for the pilot: Expo Observe or Sentry
+**What:** Decide whether Expo Observe keeps the app's error reports or Sentry takes them as PLAN.md planned. Then settle consent, Play's data safety answers and source maps for over-the-air updates.
+**Why:** Observe has no filter like the plan's Sentry `beforeSend` allowlist, so error messages stay free of personal data by convention alone. `expo-observe` 58.1 can wait for the user's consent (the config plugin's `consent: 'not-granted'` and `Observe.setConsent()`). Expo stores the IP address of every report, and the country it gives, for 90 days in the US, so Play's data safety form declares approximate location, device or other IDs (the install code), and crash logs and diagnostics (Expo's "App store privacy declarations" page). Updates published by the preview workflow carry no source maps, so their JavaScript stack traces stay minified: `eas update --upload-source-maps` (eas-cli 24.9) uploads them, but the workflow's pre-packaged update job has no such parameter, so it needs a custom step. Once the privacy notice is approved, a change to it bumps `documentVersions.privacy` (`apps/mobile/src/features/account/account.ts`), so everyone agrees to the new text; until then it stays a draft at version 1.
+**Context:** The owner chose Observe for timings and error reports on 2 Dec 2026, for now (`apps/mobile/src/lib/observe.ts`).
+**Effort:** S
+**Priority:** P2
+**Depends on:** the privacy notice and consent work before the pilot (P5)
+
 ### An api schema of views
 **What:** Expose only an `api` schema of views (with `security_invoker` on) and functions to the app, instead of base tables.
 **Why:** Base-table renames would never reach app versions in the field.

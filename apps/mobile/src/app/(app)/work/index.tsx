@@ -10,6 +10,7 @@ import { checkReason, type ConfirmWorkView, type CrewInvite, type MyWorkView, ty
 import { MyWorkScreen } from '@/features/work/MyWorkScreen';
 import { useConfirmInvite, useDeclineInvite, useMyCrewInvites, useMyWork } from '@/features/work/queries';
 import { useSession } from '@/lib/session';
+import { useMarkInteractive } from '@/lib/observe';
 import { useRoleTabs } from '@/lib/tabs';
 import { useOnline } from '@/lib/use-online';
 
@@ -40,6 +41,8 @@ function Work({ userId }: { userId: string }) {
   const decline = useDeclineInvite(userId, { onSent: () => setNotice('work.confirm.sent'), onEnded: ended });
   const noticeLine = notice ? t(notice) : undefined;
   const savedAt = online ? undefined : new Date(work.dataUpdatedAt).toISOString();
+  // A worker's app opens here, ready once their terms and work have loaded.
+  useMarkInteractive(!invites.isPending && !work.isPending);
 
   const invite = invites.data?.[0];
   if (invite) {

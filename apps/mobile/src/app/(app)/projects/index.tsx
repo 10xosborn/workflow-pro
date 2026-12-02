@@ -2,6 +2,7 @@ import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { useMyProjects } from '@/features/projects/queries';
 import { ProjectsScreen, type ProjectsView } from '@/features/projects/ProjectsScreen';
+import { useMarkInteractive } from '@/lib/observe';
 import { useSession } from '@/lib/session';
 import { useRoleTabs } from '@/lib/tabs';
 import { useOnline } from '@/lib/use-online';
@@ -22,7 +23,11 @@ function Projects({ userId }: { userId: string }) {
 
   // Opening the app, a client with one project goes straight to it, as the pilot's clients do. The
   // Projects tab always shows the list, so a second project can be made from it.
-  if (from === 'start' && projects.data?.length === 1) return <Redirect href={{ pathname: '/projects/[id]', params: { id: projects.data[0].id } }} />;
+  const opensProject = from === 'start' && projects.data?.length === 1;
+  // An employer's app opens here, ready once the list (or its error) shows; the project marks
+  // itself when the app goes straight there.
+  useMarkInteractive(!projects.isPending && !opensProject);
+  if (opensProject && projects.data) return <Redirect href={{ pathname: '/projects/[id]', params: { id: projects.data[0].id } }} />;
 
   let view: ProjectsView;
   // Offline, the saved list stays readable, with when it was saved (DESIGN.md, States).
