@@ -129,7 +129,8 @@ describe('adding a document', () => {
     await showAdd('add-certificate-problems');
     expect(screen.getByText('Use at least 2 characters.')).toBeOnTheScreen();
     expect(screen.getByText('Enter a month from 1 to 12 and a four-figure year, or leave both empty.')).toBeOnTheScreen();
-    expect(screen.getByText('Add a photo of each side first.')).toBeOnTheScreen();
+    // Regression: ISSUE-002 — a one-photo document asked for "each side". Found by /qa on 2026-12-02
+    expect(screen.getByText('Add the photo first.')).toBeOnTheScreen();
   });
 
   it('sends for checking', async () => {

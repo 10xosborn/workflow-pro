@@ -163,7 +163,9 @@ export function AddDocumentScreen({ kind, values, problems, photoProblem, sendin
         ))}
         {photoProblem ? <FormError message={t(`documents.add.problem.${photoProblem}`)} testID="documents-add-photo-problem" /> : null}
         {photoProblem === 'denied' && onOpenSettings ? <TextLink label={t('documents.add.openSettings')} onPress={onOpenSettings} testID="documents-add-settings" /> : null}
-        {problems.photos ? <FormError message={t('documents.add.problem.photos')} testID="documents-add-photos-problem" /> : null}
+        {problems.photos ? (
+          <FormError message={t(sidesOf(type).length > 1 ? 'documents.add.problem.photos' : 'documents.add.problem.photo')} testID="documents-add-photos-problem" />
+        ) : null}
         {error ? <FormError message={error} testID="documents-add-error" /> : null}
         <Button kind="primary" label={t('documents.add.send')} onPress={onSend} loading={sending} disabled={offline} testID="documents-add-send" />
       </ScrollView>

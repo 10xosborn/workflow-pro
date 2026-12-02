@@ -380,6 +380,7 @@
   "documents.add.send": "Send for checking",
   "documents.add.sent": "Sent. Kraphtsmen's team will check it.",
   "documents.add.problem.photos": "Add a photo of each side first.",
+  "documents.add.problem.photo": "Add the photo first.",
   "documents.add.problem.label.required": "Give the certificate's name.",
   "documents.add.problem.label.tooShort": "Use at least 2 characters.",
   "documents.add.problem.label.tooLong": "Use 60 characters or fewer.",
