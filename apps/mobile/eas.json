@@ -18,13 +18,15 @@
       "android": {
         "buildType": "apk"
       },
-      "channel": "preview"
+      "channel": "preview",
+      "uploadSourceMaps": true
     },
     "production": {
       "node": "24.22.3",
       "environment": "production",
       "autoIncrement": true,
-      "channel": "production"
+      "channel": "production",
+      "uploadSourceMaps": true
     }
   },
   "submit": {

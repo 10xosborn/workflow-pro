@@ -19,3 +19,15 @@ require('./src/i18n');
 
 // Device storage, as the package's own mock keeps it: in memory, for the read cache and the session.
 jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
+
+// Expo Observe's native module isn't there under Jest. Its calls record nothing and send nothing;
+// tests read `useObserve().markInteractive` to see a screen mark itself ready.
+jest.mock('expo-observe', () => {
+  const markInteractive = jest.fn();
+  return {
+    Observe: { configure: jest.fn(), reportError: jest.fn(), logEvent: jest.fn() },
+    ObserveRoot: { wrap: (Component) => Component },
+    ObserveInteractiveMarker: () => null,
+    useObserve: () => ({ markInteractive }),
+  };
+});

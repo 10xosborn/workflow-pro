@@ -1,7 +1,8 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DefaultTheme, Stack, ThemeProvider, type ErrorBoundaryProps } from 'expo-router';
+import { Observe, ObserveRoot } from 'expo-observe';
 import * as SplashScreen from 'expo-splash-screen';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
@@ -14,6 +15,7 @@ import { routeGuards, setupStep } from '@/features/account/account';
 import { useAccount } from '@/features/account/queries';
 import { useSignInIntent } from '@/features/account/sign-in-intent';
 import { fixturesMode } from '@/lib/app-env';
+import { observeConfig } from '@/lib/observe';
 import { queryClient, useAppStateFocus } from '@/lib/query-client';
 import { readCacheOptions } from '@/lib/read-cache';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -23,11 +25,18 @@ import { useAppFonts } from '@/theme/use-app-fonts';
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: false });
 
+// Expo Observe's settings go in before any screen mounts, as its Expo Router integration needs
+// (src/lib/observe.ts says what it sends).
+Observe.configure(observeConfig);
+
 // Every screen stands on DESIGN.md's page colour, behind and between screens too, where React
 // Navigation would otherwise show its own grey (#F2F2F2) as screens move.
 const navigationTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.page } };
 
-export default function RootLayout() {
+// Observe's root wrapper measures the time to the first render at launch.
+export default ObserveRoot.wrap(RootLayout);
+
+function RootLayout() {
   const [fontsLoaded, fontError] = useAppFonts();
   useAppStateFocus();
 
@@ -127,8 +136,12 @@ function FixturesNavigator() {
 }
 
 // Any screen that throws while it draws shows ScreenError instead of a blank app. It lets the
-// splash go too, which an error before the first layout would otherwise leave on screen.
-export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+// splash go too, which an error before the first layout would otherwise leave on screen. A caught
+// error never reaches Observe's handler for unhandled ones, so it goes to Observe from here.
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    Observe.reportError(error);
+  }, [error]);
   return (
     <View style={styles.root} onLayout={() => SplashScreen.hideAsync()}>
       <ScreenError onRetry={() => void retry()} />

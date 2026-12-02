@@ -6,6 +6,7 @@ import { setupFact, type ProjectSetupView } from '@/features/projects/project-se
 import { ProjectSetupScreen } from '@/features/projects/ProjectSetupScreen';
 import { useProjectOverview, useProjectSetup } from '@/features/projects/queries';
 import { SpotImage } from '@/features/projects/SpotImage';
+import { useMarkInteractive } from '@/lib/observe';
 import { phoneTimeZone } from '@/lib/phone-zone';
 import { useRoleTabs } from '@/lib/tabs';
 import { useOnline } from '@/lib/use-online';
@@ -21,6 +22,8 @@ export default function ProjectRoute() {
   const tabs = useRoleTabs('employer', 'projects') ?? [];
   const step = overview.data ? siteSetupStep(overview.data) : undefined;
   const lead = overview.data?.crew.find((crew) => crew.is_site_lead)?.name ?? null;
+  // A client with one project opens here, ready once the project has loaded.
+  useMarkInteractive(overview.data !== undefined || !setup.isPending);
 
   const openPin = () => router.push({ pathname: '/projects/[id]/pin', params: { id } });
   const openSpot = (spotId: string) => router.push({ pathname: '/projects/[id]/spots/[spotId]/review', params: { id, spotId } });
