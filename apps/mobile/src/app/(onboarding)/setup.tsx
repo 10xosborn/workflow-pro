@@ -7,6 +7,7 @@ import { failureKey } from '@/features/account/failures';
 import { useAccount, useAgree, useSignOut, useSwitchRole } from '@/features/account/queries';
 import { SetupScreen, type Agreement, type SetupView } from '@/features/account/SetupScreen';
 import { useSignInIntent } from '@/features/account/sign-in-intent';
+import { useMarkInteractive } from '@/lib/observe';
 import { useSession } from '@/lib/session';
 import { useOnline } from '@/lib/use-online';
 
@@ -42,6 +43,9 @@ function Setup({ userId }: { userId: string }) {
       });
     }
   }, [step, intendedRole, switchRole, forgetIntent]);
+
+  // With setup unfinished, the app opens here, ready once the account has loaded.
+  useMarkInteractive(!account.isPending);
 
   const lineFor = (error: unknown) => t(failureKey(error));
   let view: SetupView;

@@ -37,6 +37,8 @@
       "Bash(*eas channel:rollout*)",
       "Bash(*eas-cli* channel:edit*)",
       "Bash(*eas-cli* channel:rollout*)",
+      "Bash(*eas workflow:run*)",
+      "Bash(*eas-cli* workflow:run*)",
       "Bash(*supabase* db reset*--linked*)",
       "Bash(*supabase* db reset*--db-url*)",
       "Bash(*supabase* db query*--linked*)",

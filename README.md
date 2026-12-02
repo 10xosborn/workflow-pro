@@ -100,7 +100,7 @@ Expo's build service (EAS) builds the Android app in the cloud, from the setting
 | Profile | Makes | Its settings come from |
 |---|---|---|
 | `development` | an APK with Expo's development client, which loads the app from `npx expo start` on this PC | `apps/mobile/.env.local`, as for the web build |
-| `preview` | a standalone APK that testers install from a link | the `preview` environment on expo.dev |
+| `preview` | a standalone APK that testers install from a link; it follows `main` by itself (below) | the `preview` environment on expo.dev |
 | `production` | the `.aab` for Google Play; EAS raises the version code on every build | the `production` environment on expo.dev |
 
 The app reads two public settings, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. For `preview` and `production` builds, set them on the project's Environment variables page on expo.dev: the hosted dev Supabase project's for `preview`, the production project's for `production`. They're public by design, so plain-text visibility is fine. Never put the service-role key or a Paystack key there.
@@ -111,6 +111,32 @@ npx eas-cli@latest build --platform android --profile preview
 ```
 
 `npx eas-cli@latest submit --platform android` sends the latest production build to Google Play's internal testing track as a draft, which you then roll out from Play Console. Store submissions wait for the owner's yes.
+
+### The preview builds follow main
+
+Every merge to `main` that touches the app reaches the testers' preview builds by itself (the owner's answers of 2 Dec 2026). The workflow in `apps/mobile/.eas/workflows/preview.yml` runs on Expo's servers and checks whether the app's native parts changed:
+
+- **They didn't:** it publishes the new code to the `preview` channel. A phone downloads it on one launch and runs it from the next, so a tester closes the app fully and reopens it, up to twice.
+- **They did** (a new native library or permission, the icon or splash, an Expo SDK upgrade): an update can't carry that, so it makes a new preview build. Testers install it once from its link on expo.dev, and updates flow again after that.
+
+Nobody runs a command, and no EAS token sits in GitHub, because Expo runs the workflow through its GitHub app. Claude Code can't start it by hand: `.claude/settings.json` denies `eas workflow:run`, and because project settings load only in sessions started inside the repo, a session started elsewhere needs the same rule in its user settings. The pre-push hook refuses a commit whose workflow starts on anything but a push to `main`, because Expo runs a workflow from the pushed commit itself. Pilot and production updates stay manual (promote-prod). A slice's migrations reach the hosted dev project before its PR merges, so an update never calls what the dev database doesn't have yet. Each run is on expo.dev, under the project's Workflows.
+
+Set up once, by the owner:
+
+1. In `apps/mobile`, run `npx eas-cli@latest update:configure`. It writes the update URL and the runtime version into `app.json` and a channel per release profile into `eas.json`; the runtime version then follows the app's fingerprint (PLAN.md, DX-8).
+2. On expo.dev, open the project's GitHub settings, install Expo's GitHub app, connect `10xosborn/workflow-pro` and set the base directory to `apps/mobile`.
+3. Make the first preview build by hand, with the command above, so EAS can create the app's signing key: answer yes when it offers to generate a new Android keystore. EAS keeps the key, and every later build signs with it, so a new APK installs over the old one and keeps its data. The workflow's builds need that key to exist.
+
+### Expo Observe
+
+Release builds report how fast the app starts and each screen opens, plus their errors and crashes, to the project's Observe tab on expo.dev. Debug builds and the web build send nothing. `apps/mobile/src/lib/observe.ts` holds the settings:
+
+- route parameters that carry personal data or name a record stay on the phone, and `src/lib/__tests__/observe-route-params.test.ts` fails on any new one that is neither filtered nor listed there as harmless;
+- network traces stay off.
+
+Expo stores each report's IP address, and the country it gives, for 90 days in the US; the privacy notice's draft says so.
+
+Observe has no filter for error messages, so keep personal data out of every thrown error. Preview and production builds upload their source maps, so stack traces read as source. Observe stands in for the plan's Sentry until the error-reporting decision for the pilot (TODOS.md).
 
 ## After cloning
 
@@ -124,7 +150,7 @@ git config core.longpaths true
 The script copies the hooks in `.githooks/` into the clone's own `.git/hooks`, so they also guard a branch from before they existed. Run it again whenever `.githooks/` changes.
 
 - The `commit-msg` hook keeps commit credit with the owner. It removes `Co-Authored-By` lines that name Claude or Anthropic, `Claude-Session` trailers, "Generated with Claude Code" lines and claude.ai session links.
-- The `pre-push` hook refuses a push that would update `main`, force-update or delete a branch, or move or delete a tag. `main` changes only through pull requests.
+- The `pre-push` hook refuses a push that would update `main`, force-update or delete a branch, or move or delete a tag. `main` changes only through pull requests. It also refuses a commit whose Expo workflow (a file in an `.eas/workflows` folder) starts on anything but a push to `main`, because Expo runs a workflow from the pushed commit itself. Commits made through GitHub's API or web editor skip it.
 
 ### Outside git
 
