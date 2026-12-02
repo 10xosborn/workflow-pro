@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Banner } from '@/components/Banner';
 import { Block } from '@/components/Block';
 import { Button } from '@/components/Button';
-import { EmptyState } from '@/components/EmptyState';
 import { FormError } from '@/components/FormError';
 import { RowSkeleton } from '@/components/RowSkeleton';
 import { ScreenError } from '@/components/ScreenError';
@@ -71,7 +70,8 @@ export function DocumentsScreen({ view, offline, onAdd, onRemove, onRetry, onBac
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing['2xl'] }]}>
         {offline ? <Banner message={t('documents.offline')} testID="documents-offline" /> : null}
         {view.status === 'loading' ? <RowSkeleton rows={4} accessibilityLabel={t('documents.loading')} /> : null}
-        {view.status === 'closed' ? <EmptyState message={t('documents.closed')} testID="documents-closed" /> : null}
+        {/* Closed is a notice, not content: DESIGN.md's Banner explains (/design-review, FINDING-005). */}
+        {view.status === 'closed' ? <Banner message={t('documents.closed')} testID="documents-closed" /> : null}
         {view.status === 'ready' ? <DocumentsPanel view={view} offline={offline} onAdd={onAdd} onRemove={onRemove} /> : null}
       </ScrollView>
     </View>
