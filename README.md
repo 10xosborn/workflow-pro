@@ -128,8 +128,10 @@ Set up once, by the owner:
 
 Release builds report how fast the app starts and each screen opens, plus their errors and crashes, to the project's Observe tab on expo.dev. Debug builds and the web build send nothing. `apps/mobile/src/lib/observe.ts` holds the settings:
 
-- route parameters that carry personal data or name a record stay on the phone;
+- route parameters that carry personal data or name a record stay on the phone, and `src/lib/__tests__/observe-route-params.test.ts` fails on any new one that is neither filtered nor listed there as harmless;
 - network traces stay off.
+
+Expo stores each report's IP address, and the country it gives, for 90 days in the US; the privacy notice's draft says so.
 
 Observe has no filter for error messages, so keep personal data out of every thrown error. Preview and production builds upload their source maps, so stack traces read as source. Observe stands in for the plan's Sentry until the error-reporting decision for the pilot (TODOS.md).
 

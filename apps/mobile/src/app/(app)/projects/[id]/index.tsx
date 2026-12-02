@@ -22,8 +22,9 @@ export default function ProjectRoute() {
   const tabs = useRoleTabs('employer', 'projects') ?? [];
   const step = overview.data ? siteSetupStep(overview.data) : undefined;
   const lead = overview.data?.crew.find((crew) => crew.is_site_lead)?.name ?? null;
-  // A client with one project opens here, ready once the project has loaded.
-  useMarkInteractive(overview.data !== undefined || !setup.isPending);
+  // A client with one project opens here, ready once they see the project past its setup or the
+  // setup itself, never the skeleton while the setup read loads (the /review of PR #11).
+  useMarkInteractive(step?.kind === 'done' || !setup.isPending);
 
   const openPin = () => router.push({ pathname: '/projects/[id]/pin', params: { id } });
   const openSpot = (spotId: string) => router.push({ pathname: '/projects/[id]/spots/[spotId]/review', params: { id, spotId } });
