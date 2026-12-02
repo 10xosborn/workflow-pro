@@ -98,6 +98,8 @@ export function DocumentsPanel({
   const idOpen = id === null || id.status === 'rejected' || id.status === 'expired';
   const selfieOpen = selfie === null || selfie.status === 'rejected';
   const adding = !view.closed;
+  const addId = adding && idOpen && canAdd(view.documents, 'ghana_card') && canAdd(view.documents, 'passport');
+  const addSelfie = adding && selfieOpen && canAdd(view.documents, 'selfie');
   return (
     <>
       {intro ? <Text color="ink-secondary">{t('documents.intro')}</Text> : null}
@@ -105,26 +107,13 @@ export function DocumentsPanel({
       {view.error ? <FormError message={view.error} testID="documents-error" /> : null}
       <Section title={t('documents.idHeading')} testID="documents-id">
         <Text color="ink-secondary">{verified ? t('documents.verified') : t('documents.idHint')}</Text>
-        {id ? <DocumentRow document={id} view={view} offline={offline} onRemove={onRemove} /> : null}
-        {adding && idOpen && canAdd(view.documents, 'ghana_card') && canAdd(view.documents, 'passport') ? (
-          <Button
-            kind="secondary"
-            label={id ? t('documents.addAgain') : t('documents.addId')}
-            onPress={() => onAdd('id')}
-            disabled={offline}
-            testID="documents-add-id"
-          />
+        {/* A document that wasn't accepted carries its own "Add it again", inside its block (/design-review, FINDING-003). */}
+        {id ? <DocumentRow document={id} view={view} offline={offline} onRemove={onRemove} onAddAgain={addId ? () => onAdd('id') : undefined} addAgainTestID="documents-add-id" /> : null}
+        {addId && !id ? <Button kind="secondary" label={t('documents.addId')} onPress={() => onAdd('id')} disabled={offline} testID="documents-add-id" /> : null}
+        {selfie ? (
+          <DocumentRow document={selfie} view={view} offline={offline} onRemove={onRemove} onAddAgain={addSelfie ? () => onAdd('selfie') : undefined} addAgainTestID="documents-add-selfie" />
         ) : null}
-        {selfie ? <DocumentRow document={selfie} view={view} offline={offline} onRemove={onRemove} /> : null}
-        {adding && selfieOpen && canAdd(view.documents, 'selfie') ? (
-          <Button
-            kind="secondary"
-            label={selfie ? t('documents.addAgain') : t('documents.takeSelfie')}
-            onPress={() => onAdd('selfie')}
-            disabled={offline}
-            testID="documents-add-selfie"
-          />
-        ) : null}
+        {addSelfie && !selfie ? <Button kind="secondary" label={t('documents.takeSelfie')} onPress={() => onAdd('selfie')} disabled={offline} testID="documents-add-selfie" /> : null}
       </Section>
       <Section title={t('documents.certificatesHeading')} testID="documents-certificates">
         {certificates.length === 0 ? <Text color="ink-secondary">{t('documents.noCertificates')}</Text> : null}
@@ -144,11 +133,16 @@ function DocumentRow({
   view,
   offline,
   onRemove,
+  onAddAgain,
+  addAgainTestID,
 }: {
   document: WorkerDocument;
   view: Extract<DocumentsView, { status: 'ready' }>;
   offline: boolean;
   onRemove: (id: string) => void;
+  /** Set when the document wasn't accepted (or has expired) and can be added again. */
+  onAddAgain?: () => void;
+  addAgainTestID?: string;
 }) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
@@ -174,6 +168,7 @@ function DocumentRow({
             {fact}
           </Text>
         ))}
+        {onAddAgain ? <Button kind="secondary" size="small" label={t('documents.addAgain')} onPress={onAddAgain} disabled={offline} testID={addAgainTestID} /> : null}
         {document.status === 'pending' && !view.closed && !open ? (
           <Button kind="secondary" size="small" label={t('documents.takeBack')} accessibilityLabel={t('documents.takeBackNamed', { document: name })} onPress={() => setConfirming(true)} disabled={offline} testID={`documents-take-back-${document.id}`} />
         ) : null}
