@@ -1,0 +1,50 @@
+# The preview builds follow main (the owner's answers of 2 Dec 2026). Each push to main, which is
+# each merged pull request that touches the app, checks whether the app's native parts changed:
+# - if not, it publishes the app's code to the preview channel, and the testers' phones pick it up
+#   within one or two restarts;
+# - if so, it makes a new preview build, which the testers install once from its link.
+#
+# Expo runs it on its own servers through its GitHub app, so no EAS token sits in GitHub
+# (D-GITHUB). The pilot and production builds stay manual (promote-prod). Claude Code can't start
+# it by hand (the eas workflow:run deny rules), the pre-push hook refuses this file if it starts on
+# anything but a push to main, and scripts/settings.test.mjs keeps every job on preview.
+name: Preview follows main
+
+on:
+  push:
+    branches: ['main']
+    paths:
+      - apps/mobile/**
+      - packages/**
+      - package.json
+      - package-lock.json
+
+jobs:
+  fingerprint:
+    name: Fingerprint the native parts
+    type: fingerprint
+    environment: preview
+  get_android_build:
+    name: Find a preview build with that fingerprint
+    needs: [fingerprint]
+    type: get-build
+    params:
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+      profile: preview
+  build_android:
+    name: Build a new preview APK
+    needs: [get_android_build]
+    if: ${{ !needs.get_android_build.outputs.build_id }}
+    type: build
+    params:
+      platform: android
+      profile: preview
+  update_android:
+    name: Publish an update to the preview channel
+    needs: [get_android_build]
+    if: ${{ needs.get_android_build.outputs.build_id }}
+    type: update
+    environment: preview
+    params:
+      platform: android
+      channel: preview
