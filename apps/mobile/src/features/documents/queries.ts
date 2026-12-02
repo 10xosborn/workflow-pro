@@ -5,7 +5,7 @@ import { workerProfileKey } from '@/features/profile/queries';
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
 import { documentBytes } from './document-file';
-import { certificateTypes, documentPath, idTypes, rejectCodes, sidesOf, type RejectCode, type WorkerDocument, type WorkerDocumentType } from './documents';
+import { certificateTypes, documentPath, idTypes, rejectCodes, sidesOf, type NewDocument, type RejectCode, type WorkerDocument, type WorkerDocumentType } from './documents';
 
 // A worker's documents through the Data API (slice 1.3, step 5). The database checks every rule
 // again; these only read and write what the worker may.
@@ -67,14 +67,6 @@ export function useDocuments(userId: string | null) {
     retry: 1,
   });
 }
-
-/** What the add flow sends: the document's type, an "other" certificate's name, its expiry, and a photo for each side. */
-export type NewDocument = {
-  type: WorkerDocumentType;
-  label: string | null;
-  expiresOn: string | null;
-  photos: { front: string; back?: string };
-};
 
 /**
  * Adds a document: each photo goes up first, into the worker's own folder under a new name, then the

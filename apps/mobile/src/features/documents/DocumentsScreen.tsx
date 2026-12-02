@@ -1,0 +1,193 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Banner } from '@/components/Banner';
+import { Block } from '@/components/Block';
+import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
+import { FormError } from '@/components/FormError';
+import { RowSkeleton } from '@/components/RowSkeleton';
+import { ScreenError } from '@/components/ScreenError';
+import { ScreenTitle } from '@/components/ScreenTitle';
+import { Section } from '@/components/Section';
+import { StatusPill, type StatusPillProps } from '@/components/StatusPill';
+import { Text } from '@/components/Text';
+import { colors, spacing } from '@/theme/tokens';
+
+import { canAdd, certificatesOf, idCheck, type AddKind, type DocumentStatus, type WorkerDocument } from './documents';
+
+/** What the add flow adds: the ID (a Ghana Card or a passport), the selfie, or a certificate. */
+export type { AddKind } from './documents';
+
+export type DocumentsView =
+  | { status: 'loading' }
+  | { status: 'error' }
+  /** Uploads aren't open on this project yet (the owner's answer of 1 Dec 2026). */
+  | { status: 'closed' }
+  | { status: 'ready'; documents: WorkerDocument[]; removingId: string | null; error?: string };
+
+export type DocumentsScreenProps = {
+  view: DocumentsView;
+  offline: boolean;
+  onAdd: (kind: AddKind) => void;
+  onRemove: (id: string) => void;
+  onRetry: () => void;
+  onBack: () => void;
+};
+
+const pill: Record<DocumentStatus, Pick<StatusPillProps, 'tone' | 'icon'>> = {
+  pending: { tone: 'in-review', icon: 'hourglass' },
+  approved: { tone: 'neutral', icon: 'check-circle' },
+  rejected: { tone: 'error', icon: 'x-circle' },
+  expired: { tone: 'neutral', icon: 'calendar' },
+};
+
+/** "Jun 2027" from a certificate's last valid day. */
+function monthOf(day: string): string {
+  const [year, month] = day.split('-').map(Number);
+  return new Date(Date.UTC(year, month - 1, 15)).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+/**
+ * The worker's documents (slice 1.3, step 5; section 14's documents centre): their ID and selfie,
+ * which together earn "ID verified", and their certificates, each with its status and, when it
+ * wasn't accepted, the reason in plain words. A document still waiting can be taken back.
+ */
+export function DocumentsScreen({ view, offline, onAdd, onRemove, onRetry, onBack }: DocumentsScreenProps) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const back = { label: t('nav.back'), onPress: onBack };
+
+  if (view.status === 'error') return <ScreenError onRetry={onRetry} />;
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top }]} testID="documents-screen">
+      <ScreenTitle title={t('documents.title')} back={back} />
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing['2xl'] }]}>
+        {offline ? <Banner message={t('documents.offline')} testID="documents-offline" /> : null}
+        {view.status === 'loading' ? <RowSkeleton rows={4} accessibilityLabel={t('documents.loading')} /> : null}
+        {view.status === 'closed' ? <EmptyState message={t('documents.closed')} testID="documents-closed" /> : null}
+        {view.status === 'ready' ? <Documents view={view} offline={offline} onAdd={onAdd} onRemove={onRemove} /> : null}
+      </ScrollView>
+    </View>
+  );
+}
+
+function Documents({
+  view,
+  offline,
+  onAdd,
+  onRemove,
+}: {
+  view: Extract<DocumentsView, { status: 'ready' }>;
+  offline: boolean;
+  onAdd: (kind: AddKind) => void;
+  onRemove: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const { id, selfie, verified } = idCheck(view.documents);
+  const certificates = certificatesOf(view.documents);
+  const idOpen = id === null || id.status === 'rejected' || id.status === 'expired';
+  const selfieOpen = selfie === null || selfie.status === 'rejected';
+  return (
+    <>
+      <Text color="ink-secondary">{t('documents.intro')}</Text>
+      {view.error ? <FormError message={view.error} testID="documents-error" /> : null}
+      <Section title={t('documents.idHeading')} testID="documents-id">
+        <Text color="ink-secondary">{verified ? t('documents.verified') : t('documents.idHint')}</Text>
+        {id ? <DocumentRow document={id} view={view} offline={offline} onRemove={onRemove} /> : null}
+        {idOpen && canAdd(view.documents, 'ghana_card') && canAdd(view.documents, 'passport') ? (
+          <Button
+            kind="secondary"
+            label={id ? t('documents.addAgain') : t('documents.addId')}
+            onPress={() => onAdd('id')}
+            disabled={offline}
+            testID="documents-add-id"
+          />
+        ) : null}
+        {selfie ? <DocumentRow document={selfie} view={view} offline={offline} onRemove={onRemove} /> : null}
+        {selfieOpen && canAdd(view.documents, 'selfie') ? (
+          <Button
+            kind="secondary"
+            label={selfie ? t('documents.addAgain') : t('documents.takeSelfie')}
+            onPress={() => onAdd('selfie')}
+            disabled={offline}
+            testID="documents-add-selfie"
+          />
+        ) : null}
+      </Section>
+      <Section title={t('documents.certificatesHeading')} testID="documents-certificates">
+        {certificates.length === 0 ? <Text color="ink-secondary">{t('documents.noCertificates')}</Text> : null}
+        {certificates.map((document) => (
+          <DocumentRow key={document.id} document={document} view={view} offline={offline} onRemove={onRemove} />
+        ))}
+        <Button kind="secondary" label={t('documents.addCertificate')} onPress={() => onAdd('certificate')} disabled={offline} testID="documents-add-certificate" />
+      </Section>
+    </>
+  );
+}
+
+function DocumentRow({
+  document,
+  view,
+  offline,
+  onRemove,
+}: {
+  document: WorkerDocument;
+  view: Extract<DocumentsView, { status: 'ready' }>;
+  offline: boolean;
+  onRemove: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [confirming, setConfirming] = useState(false);
+  const name = document.type === 'other_cert' && document.label ? document.label : t(`documents.type.${document.type}`);
+  const facts = [
+    document.status === 'rejected' && document.rejectCode ? t(`documents.reject.${document.rejectCode}`) : null,
+    document.status === 'rejected' && document.rejectNote ? document.rejectNote : null,
+    document.expiresOn && document.status !== 'rejected' ? t('documents.validTo', { month: monthOf(document.expiresOn) }) : null,
+    document.filesDeleted && document.status !== 'expired' ? t('documents.filesRemoved') : null,
+  ].filter((fact): fact is string => fact !== null);
+  const removing = view.removingId === document.id;
+  return (
+    <Block testID={`documents-row-${document.id}`}>
+      <View style={styles.row}>
+        <Text variant="label">{name}</Text>
+        <StatusPill {...pill[document.status]} label={t(`documents.status.${document.status}`)} testID={`documents-status-${document.id}`} />
+        {facts.map((fact) => (
+          <Text key={fact} color="ink-secondary">
+            {fact}
+          </Text>
+        ))}
+        {document.status === 'pending' && !confirming ? (
+          <Button kind="secondary" size="small" label={t('documents.takeBack')} onPress={() => setConfirming(true)} disabled={offline} testID={`documents-take-back-${document.id}`} />
+        ) : null}
+        {document.status === 'pending' && confirming ? (
+          <View style={styles.confirm}>
+            <Text>{t('documents.takeBackAsk')}</Text>
+            <View style={styles.choices}>
+              <Button
+                kind="destructive"
+                size="small"
+                label={t('documents.takeBackConfirm')}
+                onPress={() => onRemove(document.id)}
+                loading={removing}
+                disabled={offline}
+                testID={`documents-take-back-confirm-${document.id}`}
+              />
+              <Button kind="secondary" size="small" label={t('documents.keep')} onPress={() => setConfirming(false)} testID={`documents-keep-${document.id}`} />
+            </View>
+          </View>
+        ) : null}
+      </View>
+    </Block>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.page },
+  content: { paddingHorizontal: spacing.lg, gap: spacing.lg },
+  row: { gap: spacing.sm },
+  confirm: { gap: spacing.sm },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+});

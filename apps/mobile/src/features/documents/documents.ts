@@ -84,3 +84,62 @@ export const certificatesOf = (documents: readonly WorkerDocument[]) =>
 /** A document of this type can be added unless one of the same type is waiting for review (the database allows one). */
 export const canAdd = (documents: readonly WorkerDocument[], type: WorkerDocumentType) =>
   !documents.some((document) => document.type === type && document.status === 'pending');
+
+// The add flow (step 5): what the worker is adding, what they've entered, and what's wrong with it.
+
+/** What the add flow adds: the ID (a Ghana Card or a passport), the selfie, or a certificate. */
+export type AddKind = 'id' | 'selfie' | 'certificate';
+
+export type AddValues = {
+  idType: IdType;
+  certificateType: CertificateType;
+  /** An "other" certificate's name. */
+  label: string;
+  /** The expiry month (1 to 12) and four-figure year, as typed; both empty when it has none. */
+  month: string;
+  year: string;
+  photos: { front?: string; back?: string };
+};
+
+export const emptyAddValues: AddValues = { idType: 'ghana_card', certificateType: 'nvti_cert', label: '', month: '', year: '', photos: {} };
+
+export type AddProblems = { photos?: true; label?: LabelProblem; expiry?: 'invalid' | 'passed' };
+
+/** What the add flow sends once its values pass. */
+export type NewDocument = { type: WorkerDocumentType; label: string | null; expiresOn: string | null; photos: { front: string; back?: string } };
+
+/** The type a kind adds, from the worker's choice. */
+export const typeOf = (kind: AddKind, values: AddValues): WorkerDocumentType =>
+  kind === 'id' ? values.idType : kind === 'selfie' ? 'selfie' : values.certificateType;
+
+/** A certificate's expiry from its typed month and year: none, its last valid day, or what's wrong. */
+export function expiryOf(month: string, year: string, now: Date): { ok: true; day: string | null } | { ok: false; problem: 'invalid' | 'passed' } {
+  if (month.trim() === '' && year.trim() === '') return { ok: true, day: null };
+  if (!/^\d{1,2}$/.test(month.trim()) || !/^\d{4}$/.test(year.trim())) return { ok: false, problem: 'invalid' };
+  const m = Number(month.trim());
+  const y = Number(year.trim());
+  if (m < 1 || m > 12 || y < 2000 || y > 2100) return { ok: false, problem: 'invalid' };
+  if (expiryPassed(y, m, now)) return { ok: false, problem: 'passed' };
+  return { ok: true, day: lastDayOf(y, m) };
+}
+
+/** Checks the add flow's values. Every problem is reported at once, so the screen can mark them all. */
+export function checkNewDocument(kind: AddKind, values: AddValues, now: Date): { ok: true; document: NewDocument } | { ok: false; problems: AddProblems } {
+  const type = typeOf(kind, values);
+  const problems: AddProblems = {};
+  if (sidesOf(type).some((side) => !values.photos[side])) problems.photos = true;
+  const label = type === 'other_cert' ? checkLabel(values.label) : null;
+  if (label) problems.label = label;
+  const expiry = kind === 'certificate' ? expiryOf(values.month, values.year, now) : ({ ok: true, day: null } as const);
+  if (!expiry.ok) problems.expiry = expiry.problem;
+  if (Object.keys(problems).length > 0 || !expiry.ok || !values.photos.front) return { ok: false, problems };
+  return {
+    ok: true,
+    document: {
+      type,
+      label: type === 'other_cert' ? values.label.trim() : null,
+      expiresOn: expiry.day,
+      photos: type === 'ghana_card' ? { front: values.photos.front, back: values.photos.back } : { front: values.photos.front },
+    },
+  };
+}

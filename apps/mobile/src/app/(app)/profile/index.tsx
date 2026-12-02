@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { failureKey } from '@/features/account/failures';
+import { useUploadsOpen } from '@/features/documents/queries';
 import { ProfileScreen, type ProfileView } from '@/features/profile/ProfileScreen';
 import { usePortraitUrl, usePublish, useSetAvailability, useSkills, useTrades, useUnpublish, useWorkerProfile } from '@/features/profile/queries';
 import { availabilityNow, busyDraftDay, busyUntilRange, resumeStep, type BuildStep } from '@/features/profile/worker-profile';
@@ -30,6 +31,7 @@ function Profile({ userId }: { userId: string }) {
   const publish = usePublish(userId);
   const unpublish = useUnpublish(userId);
   const setAvailability = useSetAvailability(userId);
+  const uploadsOpen = useUploadsOpen();
   const [busyDraft, setBusyDraft] = useState<{ day: string | null } | null>(null);
   const now = new Date();
 
@@ -78,6 +80,7 @@ function Profile({ userId }: { userId: string }) {
       }}
       onBusyCancel={() => setBusyDraft(null)}
       onAccount={() => router.push('/account')}
+      onDocuments={uploadsOpen.data ? () => router.push('/profile/documents') : undefined}
       onRetry={() => {
         void profile.refetch();
         void trades.refetch();
