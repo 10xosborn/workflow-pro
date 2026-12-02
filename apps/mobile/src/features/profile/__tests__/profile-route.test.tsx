@@ -103,6 +103,8 @@ jest.mock('@/lib/supabase', () => ({
   getSupabase: () => ({
     from: mockFrom,
     rpc: (name: string, args?: Record<string, unknown>) => {
+      // A read, not a write: whether ID uploads are open (slice 1.3), closed here as on a hosted project.
+      if (name === 'public_settings') return Promise.resolve({ data: [{ key: 'id_uploads_open', value: false }], error: null });
       mockRecorded.push({ rpc: name, args });
       if (name === 'publish_worker_profile') return Promise.resolve(mockPublishAnswer);
       if (name === 'add_custom_skill') return Promise.resolve({ data: { id: 'skill-kofi-kerb' }, error: null });

@@ -68,13 +68,13 @@ export function DocumentsScreen({ view, offline, onAdd, onRemove, onRetry, onBac
         {offline ? <Banner message={t('documents.offline')} testID="documents-offline" /> : null}
         {view.status === 'loading' ? <RowSkeleton rows={4} accessibilityLabel={t('documents.loading')} /> : null}
         {view.status === 'closed' ? <EmptyState message={t('documents.closed')} testID="documents-closed" /> : null}
-        {view.status === 'ready' ? <Documents view={view} offline={offline} onAdd={onAdd} onRemove={onRemove} /> : null}
+        {view.status === 'ready' ? <DocumentsPanel view={view} offline={offline} onAdd={onAdd} onRemove={onRemove} /> : null}
       </ScrollView>
     </View>
   );
 }
 
-function Documents({
+export function DocumentsPanel({
   view,
   offline,
   onAdd,

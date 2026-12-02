@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,7 +8,13 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { Slab } from '@/components/Slab';
 import { colors, spacing } from '@/theme/tokens';
 
-import { buildSteps, stepNumber, type BuildStep } from './worker-profile';
+import { stepNumber, stepsFor, type BuildStep } from './worker-profile';
+
+/**
+ * The steps the worker is going through, for "Step 2 of 5": the build route gives five while ID
+ * uploads are open (slice 1.3), and every other screen sees the four.
+ */
+export const StepsContext = createContext<readonly BuildStep[]>(stepsFor(false));
 
 export type StepAction = { label: string; onPress: () => void; loading?: boolean; disabled?: boolean };
 
@@ -32,11 +38,12 @@ export type ProfileStepFrameProps = {
 export function ProfileStepFrame({ step, mode, offline, action, fact, back, children, testID }: ProfileStepFrameProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const steps = useContext(StepsContext);
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} testID={testID}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]} keyboardShouldPersistTaps="handled">
         <ScreenTitle
-          context={mode === 'build' ? t('profile.build.stepOf', { step: stepNumber(step), total: buildSteps.length }) : t('profile.context')}
+          context={mode === 'build' ? t('profile.build.stepOf', { step: stepNumber(step, steps), total: steps.length }) : t('profile.context')}
           title={t(`profile.step.${step}.title`)}
           back={back}
         />
