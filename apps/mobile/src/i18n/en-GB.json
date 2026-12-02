@@ -340,6 +340,7 @@
   "documents.reject.name_mismatch": "The name doesn't match your profile.",
   "documents.reject.other": "Kraphtsmen's team didn't accept it.",
   "documents.validTo": "Valid to {{month}}",
+  "documents.wasValidTo": "Was valid to {{month}}",
   "documents.filesRemoved": "Its photos were deleted after the retention period.",
   "documents.addId": "Add your Ghana Card or passport",
   "documents.takeSelfie": "Take your selfie",

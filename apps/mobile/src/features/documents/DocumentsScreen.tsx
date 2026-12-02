@@ -153,7 +153,9 @@ function DocumentRow({
   const facts = [
     document.status === 'rejected' && document.rejectCode ? t(`documents.reject.${document.rejectCode}`) : null,
     document.status === 'rejected' && document.rejectNote ? document.rejectNote : null,
-    document.expiresOn && document.status !== 'rejected' ? t('documents.validTo', { month: monthOf(document.expiresOn) }) : null,
+    document.expiresOn && document.status !== 'rejected'
+      ? t(document.status === 'expired' ? 'documents.wasValidTo' : 'documents.validTo', { month: monthOf(document.expiresOn) })
+      : null,
     document.filesDeleted && document.status !== 'expired' ? t('documents.filesRemoved') : null,
   ].filter((fact): fact is string => fact !== null);
   const removing = view.removingId === document.id;

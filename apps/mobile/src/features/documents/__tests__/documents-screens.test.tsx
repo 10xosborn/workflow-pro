@@ -89,6 +89,15 @@ describe('the documents screen', () => {
     expect(screen.getByRole('button', { name: 'Take back NVTI certificate' })).toBeOnTheScreen();
   });
 
+  // Regression: ISSUE-003 — an expired certificate read "Valid to" beside "Expired"
+  // Found by /qa on 2026-12-02
+  // Report: .gstack/qa-reports/run-20261202T173720Z/qa-report-localhost-2026-12-02.md
+  it('says an expired certificate was valid to its month', async () => {
+    await showList('list-expired');
+    expect(screen.getByText('Was valid to Jun 2026')).toBeOnTheScreen();
+    expect(screen.queryByText('Valid to Jun 2026')).toBeNull();
+  });
+
   it('shows an expired certificate, and photos deleted after the retention period', async () => {
     await showList('list-expired');
     expect(screen.getByText('Expired')).toBeOnTheScreen();
