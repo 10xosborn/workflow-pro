@@ -300,6 +300,11 @@ begin
   ) then
     perform private.wfp_refuse('transition_not_allowed', 409, jsonb_build_object('status', v_doc.status));
   end if;
+  -- A certificate that expired while it waited isn't approved: the admin rejects it as expired, so
+  -- its worker isn't told "approved", then "expired" that night (the /review of 2 Dec 2026).
+  if p_decision = 'approved' and v_doc.expires_on is not null and v_doc.expires_on < (v_now at time zone 'Africa/Accra')::date then
+    perform private.wfp_refuse('document_expired', 409, jsonb_build_object('expires_on', v_doc.expires_on));
+  end if;
   if p_decision = 'rejected' then
     if p_reject_code is null then
       perform private.wfp_refuse('reject_reason_required', 400);

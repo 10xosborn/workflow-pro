@@ -26,6 +26,7 @@ const refusalLines = {
   crew_member_exists: 'refusal.crewMemberExists',
   custom_skill_invalid: 'refusal.customSkillInvalid',
   custom_skill_limit: 'refusal.customSkillLimit',
+  document_expired: 'refusal.documentExpired',
   document_expiry_invalid: 'refusal.documentExpiryInvalid',
   document_label: 'refusal.documentLabel',
   document_missing: 'refusal.documentMissing',

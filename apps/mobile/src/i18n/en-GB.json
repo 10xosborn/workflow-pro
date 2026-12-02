@@ -1056,6 +1056,7 @@
   "refusal.crewMemberExists": "This person already works on this project.",
   "refusal.customSkillInvalid": "Give the skill a short name, such as Kerb laying.",
   "refusal.customSkillLimit": "You already have 5 skills waiting to be checked. Add more once they're checked.",
+  "refusal.documentExpired": "That certificate has expired, so it can't be approved.",
   "refusal.documentExpiryInvalid": "Choose an expiry date that hasn't passed.",
   "refusal.documentLabel": "Give the certificate's name, from 2 to 60 characters.",
   "refusal.documentMissing": "That document isn't there any more.",

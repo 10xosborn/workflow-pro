@@ -24,6 +24,7 @@ export const refusalCodes = [
   'crew_member_exists',
   'custom_skill_invalid',
   'custom_skill_limit',
+  'document_expired',
   'document_expiry_invalid',
   'document_label',
   'document_missing',
