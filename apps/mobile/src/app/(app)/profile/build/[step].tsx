@@ -8,8 +8,6 @@ import { EmptyState } from '@/components/EmptyState';
 import { PlumbBob } from '@/components/PlumbBob';
 import { Text } from '@/components/Text';
 import { failureKey, refusalParams } from '@/features/account/failures';
-import { DocumentsPanel } from '@/features/documents/DocumentsScreen';
-import { idCheck } from '@/features/documents/documents';
 import { useDocuments, useRemoveDocument, useUploadsOpen } from '@/features/documents/queries';
 import { AboutStepScreen } from '@/features/profile/AboutStepScreen';
 import type { PlaceResults } from '@/features/profile/AreaField';
@@ -33,6 +31,7 @@ import {
 } from '@/features/profile/queries';
 import { ReviewStepScreen } from '@/features/profile/ReviewStepScreen';
 import { TradeStepScreen } from '@/features/profile/TradeStepScreen';
+import { VerifyStepScreen } from '@/features/profile/VerifyStepScreen';
 import {
   aboutValues,
   availabilityValues,
@@ -167,39 +166,28 @@ function ProfileBuildStep({
 /**
  * Step 3 while ID uploads are open: the worker's ID, selfie and certificates (slice 1.3, step 5),
  * added from the documents screens. Nothing here is needed to publish, so "Verify later" goes on.
+ * Until the ID is added, adding it is the step's orange button and "Verify later" a plain one under
+ * the documents; then "Go on" takes the slab (/design-review, FINDING-001).
  */
 function VerifyStep({ userId, offline, onSaved, back }: StepProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const documents = useDocuments(userId);
   const remove = useRemoveDocument(userId);
-  const started = documents.data ? idCheck(documents.data).id !== null : false;
   return (
-    <ProfileStepFrame
-      step="verify"
-      mode="build"
+    <VerifyStepScreen
+      view={
+        documents.data
+          ? { status: 'ready', documents: documents.data, removingId: remove.isPending ? (remove.variables ?? null) : null, error: remove.error ? t(failureKey(remove.error)) : undefined }
+          : { status: documents.isError ? 'error' : 'loading' }
+      }
       offline={offline}
-      action={{ label: started ? t('profile.verify.goOn') : t('profile.verify.later'), onPress: onSaved }}
+      onAdd={(kind) => router.push({ pathname: '/profile/documents/add', params: { kind } })}
+      onRemove={(id) => remove.mutate(id)}
+      onRetry={() => void documents.refetch()}
+      onGoOn={onSaved}
       back={back}
-      testID="profile-verify-step"
-    >
-      <Text color="ink-secondary">{t('profile.verify.intro')}</Text>
-      {documents.data ? (
-        <DocumentsPanel
-          view={{ status: 'ready', documents: documents.data, removingId: remove.isPending ? (remove.variables ?? null) : null, error: remove.error ? t(failureKey(remove.error)) : undefined }}
-          offline={offline}
-          onAdd={(kind) => router.push({ pathname: '/profile/documents/add', params: { kind } })}
-          onRemove={(id) => remove.mutate(id)}
-          intro={false}
-        />
-      ) : documents.isError ? (
-        <EmptyState message={t('profile.loadFailed')} action={{ label: t('state.retry'), onPress: () => void documents.refetch() }} />
-      ) : (
-        <View style={styles.waiting} accessibilityLabel={t('documents.loading')}>
-          <PlumbBob size={88} />
-        </View>
-      )}
-    </ProfileStepFrame>
+    />
   );
 }
 

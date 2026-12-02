@@ -85,6 +85,29 @@ export const certificatesOf = (documents: readonly WorkerDocument[]) =>
 export const canAdd = (documents: readonly WorkerDocument[], type: WorkerDocumentType) =>
   !documents.some((document) => document.type === type && document.status === 'pending');
 
+/**
+ * Which of the ID and the selfie can be added now: one is missing, wasn't accepted, or (an ID)
+ * has expired, and none of its kind is waiting for review.
+ */
+export function addableOf(documents: readonly WorkerDocument[]): { id: boolean; selfie: boolean } {
+  const { id, selfie } = idCheck(documents);
+  const idOpen = id === null || id.status === 'rejected' || id.status === 'expired';
+  const selfieOpen = selfie === null || selfie.status === 'rejected';
+  return {
+    id: idOpen && canAdd(documents, 'ghana_card') && canAdd(documents, 'passport'),
+    selfie: selfieOpen && canAdd(documents, 'selfie'),
+  };
+}
+
+/**
+ * The first thing left to add towards "ID verified", which takes the screen's one orange button:
+ * the ID, then the selfie (/design-review, FINDING-001).
+ */
+export function firstStepOf(documents: readonly WorkerDocument[]): 'id' | 'selfie' | null {
+  const addable = addableOf(documents);
+  return addable.id ? 'id' : addable.selfie ? 'selfie' : null;
+}
+
 // The add flow (step 5): what the worker is adding, what they've entered, and what's wrong with it.
 
 /** What the add flow adds: the ID (a Ghana Card or a passport), the selfie, or a certificate. */

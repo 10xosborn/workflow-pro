@@ -3,12 +3,12 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking } from 'react-native';
 
-import { Text } from '@/components/Text';
 import { documentsStates, sampleCardPhoto, sampleSelfiePhoto, type DocumentsState, type DocumentsStateName } from '@/dev/fixtures/documents';
 import { AddDocumentScreen } from '@/features/documents/AddDocumentScreen';
-import { DocumentsPanel, DocumentsScreen } from '@/features/documents/DocumentsScreen';
+import { DocumentsScreen } from '@/features/documents/DocumentsScreen';
 import type { AddKind, AddValues } from '@/features/documents/documents';
-import { ProfileStepFrame, StepsContext } from '@/features/profile/ProfileStepFrame';
+import { StepsContext } from '@/features/profile/ProfileStepFrame';
+import { VerifyStepScreen } from '@/features/profile/VerifyStepScreen';
 import { stepsFor } from '@/features/profile/worker-profile';
 
 const isState = (value: unknown): value is DocumentsStateName => typeof value === 'string' && Object.hasOwn(documentsStates, value);
@@ -61,22 +61,15 @@ export default function DocumentsPage() {
   }
   return (
     <StepsContext.Provider value={stepsFor(true)}>
-      <ProfileStepFrame
-        step="verify"
-        mode="build"
+      <VerifyStepScreen
+        view={{ status: 'ready', documents: state.documents, removingId: null }}
         offline={state.offline ?? false}
-        action={{ label: state.documents.length > 0 ? t('profile.verify.goOn') : t('profile.verify.later'), onPress: () => router.push({ pathname: '/__states/profile', params: { state: 'availability-start' } }) }}
+        onAdd={(kind) => go(addState[kind])()}
+        onRemove={go('verify-start')}
+        onRetry={go('verify-start')}
+        onGoOn={() => router.push({ pathname: '/__states/profile', params: { state: 'availability-start' } })}
         back={{ label: t('profile.build.backToStep', { step: t('profile.step.trade.title') }), onPress: () => router.push({ pathname: '/__states/profile', params: { state: 'trade-chosen' } }) }}
-      >
-        <Text color="ink-secondary">{t('profile.verify.intro')}</Text>
-        <DocumentsPanel
-          view={{ status: 'ready', documents: state.documents, removingId: null }}
-          offline={state.offline ?? false}
-          onAdd={(kind) => go(addState[kind])()}
-          onRemove={go('verify-start')}
-          intro={false}
-        />
-      </ProfileStepFrame>
+      />
     </StepsContext.Provider>
   );
 }

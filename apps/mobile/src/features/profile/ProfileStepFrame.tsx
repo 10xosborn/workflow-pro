@@ -23,7 +23,11 @@ export type ProfileStepFrameProps = {
   /** Building the profile counts the steps; editing one section from the Profile tab doesn't. */
   mode: 'build' | 'edit';
   offline: boolean;
-  action: StepAction;
+  /**
+   * The step's one orange action in the slab. The verify step leaves it out until a document is
+   * added, so adding the ID is the orange button there (/design-review, FINDING-001).
+   */
+  action?: StepAction;
   /** The slab's one fact, such as what publishing just did (DESIGN.md, Layout: the fact row). */
   fact?: string;
   back: { label: string; onPress: () => void };
@@ -51,7 +55,7 @@ export function ProfileStepFrame({ step, mode, offline, action, fact, back, chil
         {children}
       </ScrollView>
       {/* Offline, the banner says why and the button keeps its own words, switched off (/design-review, FINDING-007). */}
-      <Slab fact={fact} action={offline ? { label: action.label, onPress: () => {}, disabled: true } : action} />
+      <Slab fact={fact} action={action && offline ? { label: action.label, onPress: () => {}, disabled: true } : action} />
     </KeyboardAvoidingView>
   );
 }
