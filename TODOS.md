@@ -102,6 +102,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 
 ## Design
 
+### Keyboard shortcuts in the verification queue
+**What:** Move between documents and decide from the keyboard, as the review queue does (DS-20).
+**Why:** The admin works through the queue at a desk, and a queue that grows with sign-ups is faster from the keyboard.
+**Context:** Slice 1.3 built the queue as one block and form per document (`apps/admin/app/verification/`). The review queue's table (`apps/admin/app/review/queue-table.tsx`) has the shortcuts, so sharing that table is the likely way.
+**Effort:** S
+**Priority:** P3
+**Depends on:** slice 1.3
+
 ### Dark mode
 **What:** A dark theme from DESIGN.md's provisional dark values.
 **Why:** Night use and battery on OLED phones.
