@@ -167,8 +167,11 @@ function DocumentRow({
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
   const name = document.type === 'other_cert' && document.label ? document.label : t(`documents.type.${document.type}`);
+  // An "other" reason with the team's note shows the note alone: the pill already says it wasn't
+  // accepted (/design-review, FINDING-004).
+  const noteAlone = document.rejectCode === 'other' && document.rejectNote;
   const facts = [
-    document.status === 'rejected' && document.rejectCode ? t(`documents.reject.${document.rejectCode}`) : null,
+    document.status === 'rejected' && document.rejectCode && !noteAlone ? t(`documents.reject.${document.rejectCode}`) : null,
     document.status === 'rejected' && document.rejectNote ? document.rejectNote : null,
     document.expiresOn && document.status !== 'rejected'
       ? t(document.status === 'expired' ? 'documents.wasValidTo' : 'documents.validTo', { month: monthOf(document.expiresOn) })
