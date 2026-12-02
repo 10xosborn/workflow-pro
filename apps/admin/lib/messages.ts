@@ -138,6 +138,7 @@ export const messages = {
     heading: "Verification",
     intro: "Documents waiting for a decision, oldest first. Photo links last 5 minutes; refresh the page for new ones. Each decision waits 10 seconds, with Undo, before it's sent.",
     empty: "No documents are waiting.",
+    showing: (shown: number, total: number) => `Showing the oldest ${shown} of ${total} waiting. Decide these to see the rest.`,
     loadFailed: "The queue didn't load. Refresh the page to try again.",
     unnamed: "A person with no name yet",
     type: {
@@ -328,6 +329,7 @@ export const messages = {
       command_id_required: "That form has lost its id. Refresh the page and try again.",
       command_id_reused: "That form was already used for something else. Refresh the page and try again.",
       contract_missing: "That contract doesn't exist any more. Refresh the page.",
+      document_expired: "That certificate has expired, so it can't be approved. Reject it as expired instead.",
       document_missing: "That document doesn't exist any more. Refresh the page.",
       contract_not_live: "That contract isn't active, so it can't be ended. Refresh the page.",
       contract_outcome_invalid: "Choose whether the work is finished or it ended early.",

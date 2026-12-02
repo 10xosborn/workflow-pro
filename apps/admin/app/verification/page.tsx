@@ -6,7 +6,7 @@ import { reviewDocument } from "@/app/verification/actions";
 import { VerificationForm } from "@/app/verification/decision-form";
 import { messages } from "@/lib/messages";
 import { requireAdmin } from "@/lib/session";
-import { comparisonOf, historyOf, pathsOf, type PersonDocument, type WaitingDocument } from "@/lib/verification";
+import { comparisonOf, historyOf, moreWaiting, pathsOf, queueLimit, type PersonDocument, type WaitingDocument } from "@/lib/verification";
 
 // The verification queue (slice 1.3, step 6; PLAN.md section 14), read with the admin's own
 // two-factor session: the documents waiting for a decision, oldest first, each with its photos,
@@ -37,7 +37,11 @@ export default async function VerificationPage() {
         .eq("status", "pending")
         .not("owner_profile_id", "is", null)
         .order("created_at")
-        .limit(50)
+        .limit(queueLimit)
+    : null;
+  // How many are waiting in all, so the page says when it shows only the oldest.
+  const countRead = admin
+    ? await supabase.from("documents").select("id", { count: "exact", head: true }).eq("status", "pending").not("owner_profile_id", "is", null)
     : null;
   const waiting = (waitingRead?.data ?? []) as unknown as WaitingDocument[];
   const owners = [...new Set(waiting.map((document) => document.owner_profile_id))];
@@ -76,6 +80,7 @@ export default async function VerificationPage() {
               </p>
             ) : null}
             {rows.length === 0 && !loadFailed ? <p className="block">{messages.verification.empty}</p> : null}
+            {moreWaiting(rows.length, countRead?.count ?? null) ? <p className="notice">{messages.verification.showing(rows.length, countRead?.count ?? 0)}</p> : null}
             {rows.map(({ document, comparison, history }) => {
               const name = typeName(document.type, document.label);
               return (

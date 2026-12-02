@@ -79,3 +79,9 @@ export function decisionOf(fields: { decision: string; rejectCode: string; note:
   if (note.length > 500) return { ok: false, problem: "note" };
   return { ok: true, value: { decision: "rejected", rejectCode: fields.rejectCode, note: note === "" ? null : note } };
 }
+
+/** The queue reads the oldest documents waiting, at most this many at once. */
+export const queueLimit = 50;
+
+/** Whether more documents are waiting than the queue shows, so the page can say so (the /review of 2 Dec 2026). */
+export const moreWaiting = (shown: number, total: number | null) => total !== null && total > shown;

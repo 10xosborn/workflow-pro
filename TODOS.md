@@ -242,6 +242,22 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 
 ## Engineering
 
+### Unused document uploads and the 20-file limit
+**What:** Clean up photos that never reached a document within the hour, rather than at the nightly run.
+**Why:** A photo from a failed send counts toward the worker's 20-file limit until `documents_unused_cleanup` marks it (a day after upload, at 02:55). Many failed sends in one day could block uploads until the next day.
+**Context:** Found by slice 1.3's /review (2 Dec 2026) and logged, not fixed, on the owner's answer: it needs repeated failures after the upload and before the row is saved. The fix is an hourly schedule and a one-hour age in the job, with its pgTAP case.
+**Effort:** S
+**Priority:** P3
+**Depends on:** slice 1.3
+
+### Re-encode document photos on the server
+**What:** Re-encode every uploaded document photo in an Edge Function, so none keeps its metadata.
+**Why:** The app re-encodes each photo before upload, which drops its location tag. A photo sent straight to the storage service, bypassing the app, keeps its metadata.
+**Context:** Found by slice 1.3's /review (2 Dec 2026) and logged on the owner's answer. Only the admin ever sees these photos, and the metadata is the sender's own.
+**Effort:** M
+**Priority:** P3
+**Depends on:** slice 1.3
+
 ### An api schema of views
 **What:** Expose only an `api` schema of views (with `security_invoker` on) and functions to the app, instead of base tables.
 **Why:** Base-table renames would never reach app versions in the field.

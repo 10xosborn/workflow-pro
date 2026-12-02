@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { comparisonOf, decisionOf, historyOf, pathsOf, type PersonDocument, type WaitingDocument } from "./verification.ts";
+import { comparisonOf, decisionOf, historyOf, moreWaiting, pathsOf, type PersonDocument, type WaitingDocument } from "./verification.ts";
 
 const waiting = (overrides: Partial<WaitingDocument>): WaitingDocument => ({
   id: "card",
@@ -67,5 +67,16 @@ describe("the verification queue", () => {
       ok: true,
       value: { decision: "rejected", rejectCode: "other", note: "Someone else's card" },
     });
+  });
+});
+
+// Regression: the queue showed the oldest 50 without saying more were waiting.
+// Found by /review on 2026-12-02
+describe("the queue's size", () => {
+  it("says more are waiting only when the count passes what's shown", () => {
+    assert.equal(moreWaiting(50, 51), true);
+    assert.equal(moreWaiting(50, 50), false);
+    assert.equal(moreWaiting(3, 3), false);
+    assert.equal(moreWaiting(50, null), false);
   });
 });
