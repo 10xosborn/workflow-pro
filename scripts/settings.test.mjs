@@ -181,6 +181,8 @@ describe('.claude/settings.json', () => {
       'npx supabase@2.122.1 db query --db-url postgresql://example "select 1"', 'supabase db query --project-ref abcdefgh "select 1"',
       'gh workflow run promote.yml', 'gh run rerun 123', 'git push --no-verify origin feature', 'git push origin feature --no-verify',
       'eas workflow:run .eas/workflows/preview.yml', 'npx eas-cli@latest workflow:run .eas/workflows/preview.yml --non-interactive',
+      'npx --yes eas-cli workflow:run .eas/workflows/preview.yml', 'npm exec -- eas-cli workflow:run .eas/workflows/preview.yml',
+      'bunx eas-cli workflow:run .eas/workflows/preview.yml', 'node_modules/.bin/eas workflow:run .eas/workflows/preview.yml',
     ]) {
       assert.ok(deny.some((rule) => ruleMatches(rule, command)), `nothing denies ${command}`);
     }

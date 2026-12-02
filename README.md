@@ -116,7 +116,7 @@ Every merge to `main` that touches the app reaches the testers' preview builds b
 - **They didn't:** it publishes the new code to the `preview` channel. A phone downloads it on one launch and runs it from the next, so a tester closes the app fully and reopens it, up to twice.
 - **They did** (a new native library or permission, the icon or splash, an Expo SDK upgrade): an update can't carry that, so it makes a new preview build. Testers install it once from its link on expo.dev, and updates flow again after that.
 
-Nobody runs a command, and no EAS token sits in GitHub, because Expo runs the workflow through its GitHub app. Claude Code can't start it by hand (`.claude/settings.json` denies `eas workflow:run`), and the pre-push hook refuses a commit whose workflow starts on anything but a push to `main`, because Expo runs a workflow from the pushed commit itself. Pilot and production updates stay manual (promote-prod). A slice's migrations reach the hosted dev project before its PR merges, so an update never calls what the dev database doesn't have yet. Each run is on expo.dev, under the project's Workflows.
+Nobody runs a command, and no EAS token sits in GitHub, because Expo runs the workflow through its GitHub app. Claude Code can't start it by hand: `.claude/settings.json` denies `eas workflow:run`, and because project settings load only in sessions started inside the repo, a session started elsewhere needs the same rule in its user settings. The pre-push hook refuses a commit whose workflow starts on anything but a push to `main`, because Expo runs a workflow from the pushed commit itself. Pilot and production updates stay manual (promote-prod). A slice's migrations reach the hosted dev project before its PR merges, so an update never calls what the dev database doesn't have yet. Each run is on expo.dev, under the project's Workflows.
 
 Set up once, by the owner:
 
@@ -136,7 +136,7 @@ git config core.longpaths true
 The script copies the hooks in `.githooks/` into the clone's own `.git/hooks`, so they also guard a branch from before they existed. Run it again whenever `.githooks/` changes.
 
 - The `commit-msg` hook keeps commit credit with the owner. It removes `Co-Authored-By` lines that name Claude or Anthropic, `Claude-Session` trailers, "Generated with Claude Code" lines and claude.ai session links.
-- The `pre-push` hook refuses a push that would update `main`, force-update or delete a branch, or move or delete a tag. `main` changes only through pull requests.
+- The `pre-push` hook refuses a push that would update `main`, force-update or delete a branch, or move or delete a tag. `main` changes only through pull requests. It also refuses a commit whose Expo workflow (a file in an `.eas/workflows` folder) starts on anything but a push to `main`, because Expo runs a workflow from the pushed commit itself. Commits made through GitHub's API or web editor skip it.
 
 ### Outside git
 

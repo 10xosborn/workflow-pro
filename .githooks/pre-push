@@ -4,10 +4,11 @@
 # force-pushed). git lists every ref the push would change on standard input, however the command
 # was spelled. In a real emergency the owner can bypass it with `git push --no-verify`.
 #
-# It also refuses a pushed commit whose Expo workflow files (any .eas/workflows folder; the app's is
-# apps/mobile/.eas/workflows, beside eas.json) start on anything but a push to main. Expo runs a workflow from the pushed commit itself, so a branch that widened the
-# trigger would publish its unreviewed code to the testers' preview builds (the owner's answers of
-# 2 Dec 2026: the preview builds follow main).
+# It also refuses a pushed commit whose Expo workflow files (any .eas/workflows folder; the app's
+# is apps/mobile/.eas/workflows, beside eas.json) start on anything but a push to main. Expo runs
+# a workflow from the pushed commit itself, so a branch that widened the trigger would publish its
+# unreviewed code to the testers' preview builds (the owner's answers of 2 Dec 2026: the preview
+# builds follow main).
 remote="$1"
 status=0
 
