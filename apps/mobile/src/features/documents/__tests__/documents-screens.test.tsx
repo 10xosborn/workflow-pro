@@ -80,6 +80,15 @@ describe('the documents screen', () => {
     expect(screen.getByTestId('documents-add-certificate')).toBeDisabled();
   });
 
+  // Regression: ISSUE-001 — repeated take-back buttons didn't say which document they take back
+  // Found by /qa on 2026-12-02
+  // Report: .gstack/qa-reports/run-20261202T173720Z/qa-report-localhost-2026-12-02.md
+  it('names each take-back for its document, so a screen reader can tell them apart', async () => {
+    await showList('list-waiting');
+    expect(screen.getByRole('button', { name: 'Take back Ghana Card' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Take back NVTI certificate' })).toBeOnTheScreen();
+  });
+
   it('shows an expired certificate, and photos deleted after the retention period', async () => {
     await showList('list-expired');
     expect(screen.getByText('Expired')).toBeOnTheScreen();
@@ -98,6 +107,15 @@ describe('adding a document', () => {
     await showAdd('add-passport');
     expect(screen.getByText("The passport's photo page")).toBeOnTheScreen();
     expect(screen.queryByText('Back of the card')).toBeNull();
+  });
+
+  // Regression: ISSUE-001 — the photo buttons didn't say which side they take
+  // Found by /qa on 2026-12-02
+  // Report: .gstack/qa-reports/run-20261202T173720Z/qa-report-localhost-2026-12-02.md
+  it('names each photo button for its side', async () => {
+    await showAdd('add-id');
+    expect(screen.getByRole('button', { name: 'Take a photo of the front of the card' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Choose a photo of the back of the card' })).toBeOnTheScreen();
   });
 
   it('takes the selfie live with the camera, never from the photos (SR-27)', async () => {

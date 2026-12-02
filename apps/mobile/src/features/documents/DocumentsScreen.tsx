@@ -168,7 +168,7 @@ function DocumentRow({
           </Text>
         ))}
         {document.status === 'pending' && !view.closed && !confirming ? (
-          <Button kind="secondary" size="small" label={t('documents.takeBack')} onPress={() => setConfirming(true)} disabled={offline} testID={`documents-take-back-${document.id}`} />
+          <Button kind="secondary" size="small" label={t('documents.takeBack')} accessibilityLabel={t('documents.takeBackNamed', { document: name })} onPress={() => setConfirming(true)} disabled={offline} testID={`documents-take-back-${document.id}`} />
         ) : null}
         {document.status === 'pending' && !view.closed && confirming ? (
           <View style={styles.confirm}>

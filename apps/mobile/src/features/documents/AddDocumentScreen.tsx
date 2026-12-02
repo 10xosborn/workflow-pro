@@ -58,6 +58,18 @@ export function AddDocumentScreen({ kind, values, problems, photoProblem, sendin
           ? t('documents.add.side.photoPage')
           : t(`documents.add.side.${side}`);
 
+  // The same side in a sentence, for each photo button's name (the /qa of 2 Dec 2026).
+  const sideName = (side: 'front' | 'back') =>
+    t(
+      kind === 'selfie'
+        ? 'documents.add.sideName.selfie'
+        : kind === 'certificate'
+          ? 'documents.add.sideName.certificate'
+          : type === 'passport'
+            ? 'documents.add.sideName.photoPage'
+            : `documents.add.sideName.${side}`,
+    );
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]} testID={`documents-add-${kind}`}>
       <ScreenTitle title={t(titles[kind])} back={{ label: t('nav.back'), onPress: onBack }} />
@@ -129,12 +141,20 @@ export function AddDocumentScreen({ kind, values, problems, photoProblem, sendin
                     kind="secondary"
                     size="small"
                     label={values.photos[side] ? t('documents.add.takeAgain') : t('documents.add.takePhoto')}
+                    accessibilityLabel={t(values.photos[side] ? 'documents.add.takeAgainOf' : 'documents.add.takePhotoOf', { side: sideName(side) })}
                     onPress={() => onPhoto(side, kind === 'selfie' ? 'selfie' : 'camera')}
                     testID={`documents-add-camera-${side}`}
                   />
                   {/* The selfie is taken live; it never comes from the photos (SR-27). */}
                   {kind === 'selfie' ? null : (
-                    <Button kind="secondary" size="small" label={t('documents.add.choosePhoto')} onPress={() => onPhoto(side, 'photos')} testID={`documents-add-photos-${side}`} />
+                    <Button
+                      kind="secondary"
+                      size="small"
+                      label={t('documents.add.choosePhoto')}
+                      accessibilityLabel={t('documents.add.choosePhotoOf', { side: sideName(side) })}
+                      onPress={() => onPhoto(side, 'photos')}
+                      testID={`documents-add-photos-${side}`}
+                    />
                   )}
                 </View>
               </View>
