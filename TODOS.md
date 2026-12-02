@@ -214,6 +214,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** None
 
+### Curly quotes and apostrophes in the app's strings
+**What:** Set the app's strings in typographic quotes: the three "ID verified" phrases in `en-GB.json` use straight double quotes, and its 206 lines with an apostrophe ("isn't", "Kraphtsmen's") use the straight one. Pick the en-GB style (‘single’ quotes and ’ apostrophes), change every string in one pass, and add a check to the tokens or i18n test so new strings follow it.
+**Why:** Slice 1.3's `/design-review` (2 Dec 2026, FINDING-006, polish). The owner chose "Banner now, quotes later": the change reaches every screen, so it's one sweep, not part of a slice.
+**Context:** `apps/mobile/src/i18n/en-GB.json`, and the admin panel's strings. Tests that read a string by its exact text change with it.
+**Effort:** S
+**Priority:** P3
+**Depends on:** None
+
 ## Developer experience
 
 ### On-device diagnostics screen
