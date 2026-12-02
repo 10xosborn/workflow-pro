@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/Banner';
@@ -46,14 +46,12 @@ export function ProfileStepFrame({ step, mode, offline, action, fact, back, chil
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} testID={testID}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]} keyboardShouldPersistTaps="handled">
-        {/* The title pads itself like the content, so it stands out of the content's padding: one left edge (/design-review, FINDING-002). */}
-        <View style={styles.title}>
-          <ScreenTitle
-            context={mode === 'build' ? t('profile.build.stepOf', { step: stepNumber(step, steps), total: steps.length }) : t('profile.context')}
-            title={t(`profile.step.${step}.title`)}
-            back={back}
-          />
-        </View>
+        <ScreenTitle
+          context={mode === 'build' ? t('profile.build.stepOf', { step: stepNumber(step, steps), total: steps.length }) : t('profile.context')}
+          title={t(`profile.step.${step}.title`)}
+          back={back}
+          inPaddedContent
+        />
         {offline ? <Banner message={t('state.needsSignal')} testID="profile-step-offline" /> : null}
         {children}
       </ScrollView>
@@ -66,5 +64,4 @@ export function ProfileStepFrame({ step, mode, offline, action, fact, back, chil
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing['2xl'], gap: spacing.lg },
-  title: { marginHorizontal: -spacing.lg },
 });

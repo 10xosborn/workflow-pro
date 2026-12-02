@@ -52,6 +52,7 @@ export function ProjectFormScreen({ view, offline = false, onChange, onPlaceQuer
           context={t('project.context')}
           title={t(view.mode === 'create' ? 'project.form.newTitle' : 'project.form.editTitle')}
           back={{ label: t('project.form.back'), onPress: onBack }}
+          inPaddedContent
         />
         {offline ? <Banner message={t('failure.needsSignal')} testID="project-form-offline" /> : null}
 

@@ -114,7 +114,7 @@ export function ProfileScreen(props: ProfileScreenProps) {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
-        <ScreenTitle title={t('profile.title')} />
+        <ScreenTitle title={t('profile.title')} inPaddedContent />
         {offline ? <Banner message={savedAt ? t('state.offline', { time: formatGhanaTime(new Date(savedAt)) }) : t('state.needsSignal')} testID="profile-offline" /> : null}
         {body}
         {onDocuments ? (

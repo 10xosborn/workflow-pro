@@ -56,7 +56,7 @@ export function ProjectSetupScreen({ view, tabs, offline = false, onRetry, onCha
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
-        <ScreenTitle context={t('project.context')} title={title} />
+        <ScreenTitle context={t('project.context')} title={title} inPaddedContent />
         {savedAt ? (
           <Banner message={t('state.offline', { time: formatGhanaTime(new Date(savedAt)) })} testID="project-setup-offline" />
         ) : offline ? (
