@@ -294,4 +294,13 @@ describe('the preview builds follow main', () => {
     }
     assert.deepEqual([...workflow.matchAll(/^ {4}type: (\S+)$/gm)].map((match) => match[1]).sort(), ['build', 'fingerprint', 'get-build', 'update']);
   });
+
+  // Value: protects=a merge that lands while a build with the same native parts is still being made
+  // waits for that build and updates it, rather than starting a second one; fails_when=the get-build
+  // job stops waiting; why_new=the owner's answer of 2 Dec 2026; seam=none; no_claim=how Expo waits
+  // (a text check)
+  it('waits for a matching build in progress instead of starting a second one', () => {
+    const getBuild = workflow.slice(workflow.indexOf('  get_android_build:'), workflow.indexOf('  build_android:'));
+    assert.match(getBuild, /^ {6}wait_for_in_progress: true$/m);
+  });
 });

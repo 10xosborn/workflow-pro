@@ -3,6 +3,8 @@
 # - if not, it publishes the app's code to the preview channel, and the testers' phones pick it up
 #   within one or two restarts;
 # - if so, it makes a new preview build, which the testers install once from its link.
+# A push that lands while a build with the same native parts is still being made waits for that
+# build, then updates it, instead of making a second one (the owner's answer of 2 Dec 2026).
 #
 # Expo runs it on its own servers through its GitHub app, so no EAS token sits in GitHub
 # (D-GITHUB). The pilot and production builds stay manual (promote-prod). Claude Code can't start
@@ -31,6 +33,7 @@ jobs:
     params:
       fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
       profile: preview
+      wait_for_in_progress: true
   build_android:
     name: Build a new preview APK
     needs: [get_android_build]
