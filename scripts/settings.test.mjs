@@ -1,6 +1,7 @@
 // Checks .claude/settings.json against the project's rules: commits credit only the owner,
 // no-prompt pushes go to this repo's origin only, and D-DENY's deny rules stay in place.
-// Also checks that CI runs every tracked test file and gives the credit check what it needs.
+// Also checks that CI runs every tracked test file and gives the credit check what it needs, and
+// that the preview builds follow main and nothing else (the owner's answers of 2 Dec 2026).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -51,6 +52,10 @@ const denyRules = [
   'Bash(*supabase* db query*--db-url*)',
   'Bash(*supabase* db query*--project-ref*)',
   'Bash(gh run rerun*)',
+  // Added 2 Dec 2026 (the owner's answers): the preview builds follow main through an Expo
+  // workflow, and a run started from this PC would publish unmerged work to the testers.
+  'Bash(*eas workflow:run*)',
+  'Bash(*eas-cli* workflow:run*)',
 ];
 
 // Claude Code's documented matching for a Bash rule: `*` matches any run of characters, spaces
@@ -175,6 +180,9 @@ describe('.claude/settings.json', () => {
       'supabase db query --linked "select 1"', 'npx supabase db query --linked --file supabase/test-setup/app_now.sql',
       'npx supabase@2.122.1 db query --db-url postgresql://example "select 1"', 'supabase db query --project-ref abcdefgh "select 1"',
       'gh workflow run promote.yml', 'gh run rerun 123', 'git push --no-verify origin feature', 'git push origin feature --no-verify',
+      'eas workflow:run .eas/workflows/preview.yml', 'npx eas-cli@latest workflow:run .eas/workflows/preview.yml --non-interactive',
+      'npx --yes eas-cli workflow:run .eas/workflows/preview.yml', 'npm exec -- eas-cli workflow:run .eas/workflows/preview.yml',
+      'bunx eas-cli workflow:run .eas/workflows/preview.yml', 'node_modules/.bin/eas workflow:run .eas/workflows/preview.yml',
     ]) {
       assert.ok(deny.some((rule) => ruleMatches(rule, command)), `nothing denies ${command}`);
     }
@@ -182,6 +190,7 @@ describe('.claude/settings.json', () => {
       'git push -u origin phase-0-planning', 'git push origin feature', 'git push', 'eas build --profile development',
       'supabase db reset', 'supabase start', 'gh pr create --fill',
       'npx supabase db query --local --file supabase/test-setup/app_now.sql',
+      'npx eas-cli@latest build --platform android --profile preview', 'eas workflow:create --template build',
     ]) {
       assert.ok(!deny.some((rule) => ruleMatches(rule, command)), `a deny rule blocks ${command}`);
     }
@@ -242,5 +251,47 @@ describe('.github/workflows', () => {
     assert.match(credit, /fetch-depth: 0\n/);
     assert.match(credit, /PR_BODY: \$\{\{ github\.event\.pull_request\.body \}\}\n/);
     assert.match(credit, /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}\n/);
+  });
+});
+
+// The owner's answers of 2 Dec 2026: the preview builds follow main. Each merge publishes the app's
+// code to the preview channel, or makes a new preview build when native parts changed; pilot and
+// production stay manual (promote-prod).
+describe('the preview builds follow main', () => {
+  const mobile = join(root, 'apps/mobile');
+  const app = JSON.parse(readFileSync(join(mobile, 'app.json'), 'utf8')).expo;
+  const eas = JSON.parse(readFileSync(join(mobile, 'eas.json'), 'utf8'));
+  const workflow = readFileSync(join(mobile, '.eas/workflows/preview.yml'), 'utf8');
+
+  // Value: protects=installed builds ask the linked project for updates, and an update reaches only
+  // builds with the same native parts; fails_when=the URL names another project, or the runtime
+  // policy changes, so updates stop arriving or reach builds they would break; why_new=nothing read
+  // these settings; seam=none; no_claim=Expo matching the fingerprint at runtime
+  it('asks the linked project for updates, matched by fingerprint', () => {
+    assert.equal(app.updates?.url, `https://u.expo.dev/${app.extra.eas.projectId}`);
+    assert.deepEqual(app.runtimeVersion, { policy: 'fingerprint' });
+  });
+
+  // Value: protects=preview and production builds listen on their own channels; fails_when=a channel
+  // goes or is shared, so an update meant for testers reaches production builds; why_new=as above;
+  // seam=none; no_claim=the channel-to-branch mapping on expo.dev
+  it('gives the preview and production builds their own channels', () => {
+    assert.equal(eas.build.preview.channel, 'preview');
+    assert.equal(eas.build.production.channel, 'production');
+  });
+
+  // Value: protects=the workflow starts on a push to main only, and publishes to or builds for
+  // preview only; fails_when=it widens its trigger or names production; why_new=the pre-push hook
+  // checks the trigger before a push, and this checks it on every PR too; seam=none; no_claim=the
+  // jobs Expo runs (a text check)
+  it('starts on a push to main only, and touches nothing but preview', () => {
+    const on = workflow.slice(workflow.search(/^on:$/m), workflow.search(/^jobs:$/m));
+    assert.match(on, /^on:\n {2}push:\n {4}branches: \['main'\]\n {4}paths:\n(?: {6}- \S+\n)+\n?$/);
+    const code = workflow.replace(/^\s*#.*\n/gm, '');
+    assert.doesNotMatch(code, /production|pilot/);
+    for (const [, key, value] of code.matchAll(/^\s+(channel|environment|profile): (\S+)$/gm)) {
+      assert.equal(value, 'preview', `${key}: ${value}`);
+    }
+    assert.deepEqual([...workflow.matchAll(/^ {4}type: (\S+)$/gm)].map((match) => match[1]).sort(), ['build', 'fingerprint', 'get-build', 'update']);
   });
 });
