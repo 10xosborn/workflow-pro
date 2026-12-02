@@ -24,14 +24,16 @@ function Documents({ userId }: { userId: string }) {
   const remove = useRemoveDocument(userId);
 
   let view: DocumentsView;
-  if (open.data === false) {
+  if (open.data === false && documents.data?.length === 0) {
     view = { status: 'closed' };
-  } else if (open.data && documents.data) {
+  } else if (open.data !== undefined && documents.data) {
+    // Closed after some were added, they show read-only (the /review of 2 Dec 2026).
     view = {
       status: 'ready',
       documents: documents.data,
       removingId: remove.isPending ? (remove.variables ?? null) : null,
       error: remove.error ? t(failureKey(remove.error)) : undefined,
+      closed: !open.data,
     };
   } else if (open.isError || documents.isError) {
     view = { status: 'error' };

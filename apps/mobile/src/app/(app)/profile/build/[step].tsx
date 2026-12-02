@@ -78,7 +78,8 @@ function ProfileBuild({ userId, step, mode }: { userId: string; step: BuildStep;
   const steps = stepsFor(uploadsOpen.data === true);
   return (
     <StepsContext.Provider value={steps}>
-      <ProfileBuildStep userId={userId} step={step} mode={mode} steps={steps} />
+      {/* A step waits for the setting, as it waits for the profile, so it counts and goes on by the right list. */}
+      <ProfileBuildStep userId={userId} step={step} mode={mode} steps={steps} stepsReady={!uploadsOpen.isPending} />
     </StepsContext.Provider>
   );
 }
@@ -97,7 +98,19 @@ type StepProps = {
  * Building the profile, a step at a time, or editing one section from the Profile tab (slice 1.2,
  * steps 4 and 5). Each step saves when the worker goes on; what they typed stays on the screen.
  */
-function ProfileBuildStep({ userId, step, mode, steps }: { userId: string; step: BuildStep; mode: 'build' | 'edit'; steps: readonly BuildStep[] }) {
+function ProfileBuildStep({
+  userId,
+  step,
+  mode,
+  steps,
+  stepsReady,
+}: {
+  userId: string;
+  step: BuildStep;
+  mode: 'build' | 'edit';
+  steps: readonly BuildStep[];
+  stepsReady: boolean;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const online = useOnline();
@@ -118,7 +131,7 @@ function ProfileBuildStep({ userId, step, mode, steps }: { userId: string; step:
     else toProfile();
   };
 
-  if (!profile.data || !trades.data || !skills.data) {
+  if (!profile.data || !trades.data || !skills.data || !stepsReady) {
     const failed = profile.isError || trades.isError || skills.isError;
     return (
       <ProfileStepFrame step={step} mode={mode} offline={!online} action={{ label: t('profile.build.saveAndGoOn'), onPress: () => {}, disabled: true }} back={back}>

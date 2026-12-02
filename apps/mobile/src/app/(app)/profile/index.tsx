@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { failureKey } from '@/features/account/failures';
-import { useUploadsOpen } from '@/features/documents/queries';
+import { useDocuments, useUploadsOpen } from '@/features/documents/queries';
 import { ProfileScreen, type ProfileView } from '@/features/profile/ProfileScreen';
 import { usePortraitUrl, usePublish, useSetAvailability, useSkills, useTrades, useUnpublish, useWorkerProfile } from '@/features/profile/queries';
 import { availabilityNow, busyDraftDay, busyUntilRange, resumeStep, type BuildStep } from '@/features/profile/worker-profile';
@@ -32,6 +32,8 @@ function Profile({ userId }: { userId: string }) {
   const unpublish = useUnpublish(userId);
   const setAvailability = useSetAvailability(userId);
   const uploadsOpen = useUploadsOpen();
+  // With uploads closed, the row stays for a worker who already has documents, to see them.
+  const documents = useDocuments(uploadsOpen.data === false ? userId : null);
   const [busyDraft, setBusyDraft] = useState<{ day: string | null } | null>(null);
   const now = new Date();
 
@@ -80,7 +82,7 @@ function Profile({ userId }: { userId: string }) {
       }}
       onBusyCancel={() => setBusyDraft(null)}
       onAccount={() => router.push('/account')}
-      onDocuments={uploadsOpen.data ? () => router.push('/profile/documents') : undefined}
+      onDocuments={uploadsOpen.data || (documents.data?.length ?? 0) > 0 ? () => router.push('/profile/documents') : undefined}
       onRetry={() => {
         void profile.refetch();
         void trades.refetch();

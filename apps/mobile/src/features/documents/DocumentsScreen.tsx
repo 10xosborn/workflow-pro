@@ -26,7 +26,11 @@ export type DocumentsView =
   | { status: 'error' }
   /** Uploads aren't open on this project yet (the owner's answer of 1 Dec 2026). */
   | { status: 'closed' }
-  | { status: 'ready'; documents: WorkerDocument[]; removingId: string | null; error?: string };
+  /**
+   * The worker's documents. `closed`: uploads were closed again after some were added, so they show
+   * read-only, with nothing to add or take back (the /review of 2 Dec 2026).
+   */
+  | { status: 'ready'; documents: WorkerDocument[]; removingId: string | null; error?: string; closed?: boolean };
 
 export type DocumentsScreenProps = {
   view: DocumentsView;
@@ -90,14 +94,16 @@ export function DocumentsPanel({
   const certificates = certificatesOf(view.documents);
   const idOpen = id === null || id.status === 'rejected' || id.status === 'expired';
   const selfieOpen = selfie === null || selfie.status === 'rejected';
+  const adding = !view.closed;
   return (
     <>
       <Text color="ink-secondary">{t('documents.intro')}</Text>
+      {view.closed ? <Banner message={t('documents.closed')} testID="documents-closed-banner" /> : null}
       {view.error ? <FormError message={view.error} testID="documents-error" /> : null}
       <Section title={t('documents.idHeading')} testID="documents-id">
         <Text color="ink-secondary">{verified ? t('documents.verified') : t('documents.idHint')}</Text>
         {id ? <DocumentRow document={id} view={view} offline={offline} onRemove={onRemove} /> : null}
-        {idOpen && canAdd(view.documents, 'ghana_card') && canAdd(view.documents, 'passport') ? (
+        {adding && idOpen && canAdd(view.documents, 'ghana_card') && canAdd(view.documents, 'passport') ? (
           <Button
             kind="secondary"
             label={id ? t('documents.addAgain') : t('documents.addId')}
@@ -107,7 +113,7 @@ export function DocumentsPanel({
           />
         ) : null}
         {selfie ? <DocumentRow document={selfie} view={view} offline={offline} onRemove={onRemove} /> : null}
-        {selfieOpen && canAdd(view.documents, 'selfie') ? (
+        {adding && selfieOpen && canAdd(view.documents, 'selfie') ? (
           <Button
             kind="secondary"
             label={selfie ? t('documents.addAgain') : t('documents.takeSelfie')}
@@ -122,7 +128,9 @@ export function DocumentsPanel({
         {certificates.map((document) => (
           <DocumentRow key={document.id} document={document} view={view} offline={offline} onRemove={onRemove} />
         ))}
-        <Button kind="secondary" label={t('documents.addCertificate')} onPress={() => onAdd('certificate')} disabled={offline} testID="documents-add-certificate" />
+        {adding ? (
+          <Button kind="secondary" label={t('documents.addCertificate')} onPress={() => onAdd('certificate')} disabled={offline} testID="documents-add-certificate" />
+        ) : null}
       </Section>
     </>
   );
@@ -159,10 +167,10 @@ function DocumentRow({
             {fact}
           </Text>
         ))}
-        {document.status === 'pending' && !confirming ? (
+        {document.status === 'pending' && !view.closed && !confirming ? (
           <Button kind="secondary" size="small" label={t('documents.takeBack')} onPress={() => setConfirming(true)} disabled={offline} testID={`documents-take-back-${document.id}`} />
         ) : null}
-        {document.status === 'pending' && confirming ? (
+        {document.status === 'pending' && !view.closed && confirming ? (
           <View style={styles.confirm}>
             <Text>{t('documents.takeBackAsk')}</Text>
             <View style={styles.choices}>
