@@ -74,6 +74,7 @@ export default function DocumentsPage() {
           offline={state.offline ?? false}
           onAdd={(kind) => go(addState[kind])()}
           onRemove={go('verify-start')}
+          intro={false}
         />
       </ProfileStepFrame>
     </StepsContext.Provider>

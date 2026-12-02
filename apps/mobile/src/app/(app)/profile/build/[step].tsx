@@ -190,6 +190,7 @@ function VerifyStep({ userId, offline, onSaved, back }: StepProps) {
           offline={offline}
           onAdd={(kind) => router.push({ pathname: '/profile/documents/add', params: { kind } })}
           onRemove={(id) => remove.mutate(id)}
+          intro={false}
         />
       ) : documents.isError ? (
         <EmptyState message={t('profile.loadFailed')} action={{ label: t('state.retry'), onPress: () => void documents.refetch() }} />

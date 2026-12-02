@@ -83,11 +83,14 @@ export function DocumentsPanel({
   offline,
   onAdd,
   onRemove,
+  intro = true,
 }: {
   view: Extract<DocumentsView, { status: 'ready' }>;
   offline: boolean;
   onAdd: (kind: AddKind) => void;
   onRemove: (id: string) => void;
+  /** The verify step says it in its own intro, so it shows one paragraph, not two (the /qa of 2 Dec 2026). */
+  intro?: boolean;
 }) {
   const { t } = useTranslation();
   const { id, selfie, verified } = idCheck(view.documents);
@@ -97,7 +100,7 @@ export function DocumentsPanel({
   const adding = !view.closed;
   return (
     <>
-      <Text color="ink-secondary">{t('documents.intro')}</Text>
+      {intro ? <Text color="ink-secondary">{t('documents.intro')}</Text> : null}
       {view.closed ? <Banner message={t('documents.closed')} testID="documents-closed-banner" /> : null}
       {view.error ? <FormError message={view.error} testID="documents-error" /> : null}
       <Section title={t('documents.idHeading')} testID="documents-id">

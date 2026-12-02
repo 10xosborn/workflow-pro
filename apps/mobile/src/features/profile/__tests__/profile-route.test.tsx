@@ -266,6 +266,18 @@ describe('building the profile', () => {
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith(toStep('verify')));
   });
 
+  // Regression: ISSUE-004 — the verify step stacked two intros before its first button
+  // Found by /qa on 2026-12-02
+  // Report: .gstack/qa-reports/run-20261202T173720Z/qa-report-localhost-2026-12-02.md
+  it('shows the verify step with one intro, while ID uploads are open', async () => {
+    mockUploadsOpen = true;
+    db.worker = workerRow();
+    await show('verify');
+    expect(await screen.findByText('Step 3 of 5')).toBeOnTheScreen();
+    expect(screen.getByText(/employers see your badges, never your documents. You can also do this later from your profile./)).toBeOnTheScreen();
+    expect(screen.queryByText("Kraphtsmen's team checks each one. Employers see your badges, never your documents.")).toBeNull();
+  });
+
   it('sends a link to the verify step on to Availability while ID uploads are closed', async () => {
     db.worker = workerRow();
     await show('verify');
