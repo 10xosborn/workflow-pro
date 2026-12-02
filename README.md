@@ -124,6 +124,15 @@ Set up once, by the owner:
 2. On expo.dev, open the project's GitHub settings, install Expo's GitHub app, connect `10xosborn/workflow-pro` and set the base directory to `apps/mobile`.
 3. Make the first preview build by hand, with the command above, so EAS can create the app's signing key: answer yes when it offers to generate a new Android keystore. EAS keeps the key, and every later build signs with it, so a new APK installs over the old one and keeps its data. The workflow's builds need that key to exist.
 
+### Expo Observe
+
+Release builds report how fast the app starts and each screen opens, plus their errors and crashes, to the project's Observe tab on expo.dev. Debug builds and the web build send nothing. `apps/mobile/src/lib/observe.ts` holds the settings:
+
+- route parameters that carry personal data or name a record stay on the phone;
+- network traces stay off.
+
+Observe has no filter for error messages, so keep personal data out of every thrown error. Preview and production builds upload their source maps, so stack traces read as source. Observe stands in for the plan's Sentry until the error-reporting decision for the pilot (TODOS.md).
+
 ## After cloning
 
 Install the repo's git hooks and turn on long-path support (needed on Windows):
