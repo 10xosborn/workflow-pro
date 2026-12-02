@@ -3,8 +3,35 @@
 # has, or delete a branch or tag (CLAUDE.md, "Git": main changes only through PRs, and nothing is
 # force-pushed). git lists every ref the push would change on standard input, however the command
 # was spelled. In a real emergency the owner can bypass it with `git push --no-verify`.
+#
+# It also refuses a pushed commit whose Expo workflow files (any .eas/workflows folder; the app's is
+# apps/mobile/.eas/workflows, beside eas.json) start on anything but a push to main. Expo runs a workflow from the pushed commit itself, so a branch that widened the
+# trigger would publish its unreviewed code to the testers' preview builds (the owner's answers of
+# 2 Dec 2026: the preview builds follow main).
 remote="$1"
 status=0
+
+# Prints each workflow file in commit $1 whose `on:` block isn't `push:` with `branches: ['main']`
+# (and, if it likes, `paths:`). A file with no `on:` block never starts by itself, so it passes.
+wide_workflows() {
+  git ls-tree -r --name-only "$1" 2>/dev/null | grep -E '(^|/)\.eas/workflows/[^/]+\.ya?ml$' | while IFS= read -r file; do
+    git show "$1:$file" | tr -d '\r' | awk '
+      /^[{[]/ { bad = 1 }
+      /^["'"'"']?on["'"'"']?:[ \t]*(#.*)?$/ { inon = 1; seen = 1; next }
+      /^["'"'"']?on["'"'"']?:/ { bad = 1; seen = 1; next }
+      /^[^ \t#]/ { inon = 0 }
+      !inon { next }
+      /^[ \t]*(#.*)?$/ { next }
+      /^[ \t]+push:[ \t]*(#.*)?$/ { push = 1; next }
+      /^[ \t]+branches:[ \t]*\[[ \t]*["'"'"']?main["'"'"']?[ \t]*\][ \t]*(#.*)?$/ { main = 1; next }
+      /^[ \t]+paths:[ \t]*(#.*)?$/ { next }
+      /^[ \t]+-[ \t]+[^ \t]/ { next }
+      { bad = 1 }
+      END { exit (bad || (seen && !(push && main))) ? 1 : 0 }
+    ' || printf '%s\n' "$file"
+  done
+}
+
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ -n "$remote_ref" ] || continue
   if [ "$remote_ref" = "refs/heads/main" ]; then
@@ -20,6 +47,14 @@ while read -r local_ref local_sha remote_ref remote_sha; do
       continue
       ;;
   esac
+  wide=$(wide_workflows "$local_sha")
+  if [ -n "$wide" ]; then
+    for file in $wide; do
+      echo "pre-push: refusing $remote_ref on $remote; $file starts on more than a push to main, so Expo would run it from this unreviewed commit" >&2
+    done
+    status=1
+    continue
+  fi
   case "$remote_sha" in
     *[!0]*) ;;
     *) continue ;;

@@ -115,6 +115,42 @@ describe('.githooks/pre-push', () => {
     refused(['origin', '--delete', 'v1'], /refusing to delete refs\/tags\/v1/);
     refused(['origin', ':refs/tags/v1'], /refusing to delete refs\/tags\/v1/);
   });
+
+  // Value: protects=a pushed commit whose Expo workflow starts on anything but a push to main is
+  // refused, so unreviewed code can't publish to the testers' preview builds, while a main-only
+  // workflow, with or without paths, goes through; fails_when=the check misses a trigger form, such
+  // as pull_request, an inline `on: push`, a push with no branch or another branch, or a quoted key;
+  // why_new=Expo runs a workflow from the pushed commit, which no other guard sees; seam=none;
+  // no_claim=YAML anchors and aliases, or a workflow started on expo.dev itself
+  it('refuses a commit whose Expo workflow starts on more than a push to main', () => {
+    const folder = join(repo.work, 'apps', 'mobile', '.eas', 'workflows');
+    const jobs = 'jobs:\n  publish:\n    type: update\n    params:\n      channel: preview\n';
+    const workflow = (on) => {
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(join(folder, 'preview.yml'), `name: Preview follows main\n\n${on}\n${jobs}`);
+      repo.git('add', '-A');
+      repo.git('commit', '--quiet', '-m', 'ci: the preview workflow');
+    };
+    repo.git('switch', '--quiet', '-c', 'workflows');
+    workflow("on:\n  push:\n    branches: ['main']\n    paths:\n      - apps/mobile/**\n");
+    assert.equal(repo.git('push', '--quiet', '-u', 'origin', 'workflows').status, 0, 'a main-only workflow was refused');
+    for (const on of [
+      'on:\n  pull_request: {}\n',
+      "on:\n  push:\n    branches: ['*']\n",
+      "on:\n  push:\n    branches: ['main', 'feature/**']\n",
+      "on:\n  push:\n    branches: ['main']\n    tags: ['v1']\n",
+      'on:\n  push:\n    branches:\n      - feature/**\n',
+      'on:\n  push: {}\n',
+      'on:\n  push:\n',
+      'on: push\n',
+      '"on":\n  push:\n    branches: [\'*\']\n',
+      "{ on: { push: {} } }\n",
+    ]) {
+      workflow(on);
+      refused([], /refusing refs\/heads\/workflows on origin; apps\/mobile\/\.eas\/workflows\/preview\.yml starts on more than a push to main/);
+    }
+    repo.git('switch', '--quiet', 'feature');
+  });
 });
 
 describe('scripts/install-hooks.mjs', () => {
