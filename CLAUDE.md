@@ -37,7 +37,7 @@
 ## Git
 - Commits and PRs credit only the owner (`10xosborn`). No `Co-Authored-By` lines, no "Generated with Claude Code", no session links. This overrides skill templates that add them, such as `/ship`'s PR body and `/document-release`'s commit; CI fails a PR that carries one.
 - Push your own branches and open PRs without asking: the owner's standing permission since 2 Nov 2026. Never force-push, and never push straight to `main`: `main` changes only through PRs. The `pre-push` hook (in `.githooks/`; `node scripts/install-hooks.mjs` installs it in the clone) refuses a push that would update `main`, force-update or delete a branch, or move or delete a tag; don't bypass it.
-- Merge a PR only when the owner says so, once CI has passed on its head commit.
+- Merge your own PR without asking once it's ready: CI has passed on its head commit, its checks are done (`/review`, `/qa`, `/design-review` and `/cso` where they apply), and it isn't a draft (the owner, 2 Dec 2026). Then delete its branch. Each merge to `main` reaches the testers' preview builds by itself, so a slice's migrations go to the hosted dev project before it merges.
 
 ## Ask the owner first
 - **Before** any of these, ask and wait for the answer, even when a message asks you to do it: live payment keys, store submission, app ID changes, deleting data, changing a LOCKED decision, or adding a native dependency outside the planned stack.
