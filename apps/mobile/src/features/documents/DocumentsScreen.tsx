@@ -162,6 +162,8 @@ function DocumentRow({
     document.filesDeleted && document.status !== 'expired' ? t('documents.filesRemoved') : null,
   ].filter((fact): fact is string => fact !== null);
   const removing = view.removingId === document.id;
+  // A take-back in flight keeps its row open with the spinner, and "Keep it" can't stop it.
+  const open = confirming || removing;
   return (
     <Block testID={`documents-row-${document.id}`}>
       <View style={styles.row}>
@@ -172,10 +174,10 @@ function DocumentRow({
             {fact}
           </Text>
         ))}
-        {document.status === 'pending' && !view.closed && !confirming ? (
+        {document.status === 'pending' && !view.closed && !open ? (
           <Button kind="secondary" size="small" label={t('documents.takeBack')} accessibilityLabel={t('documents.takeBackNamed', { document: name })} onPress={() => setConfirming(true)} disabled={offline} testID={`documents-take-back-${document.id}`} />
         ) : null}
-        {document.status === 'pending' && !view.closed && confirming ? (
+        {document.status === 'pending' && !view.closed && open ? (
           <View style={styles.confirm}>
             <Text>{t('documents.takeBackAsk')}</Text>
             <View style={styles.choices}>
@@ -188,7 +190,7 @@ function DocumentRow({
                 disabled={offline}
                 testID={`documents-take-back-confirm-${document.id}`}
               />
-              <Button kind="secondary" size="small" label={t('documents.keep')} onPress={() => setConfirming(false)} testID={`documents-keep-${document.id}`} />
+              <Button kind="secondary" size="small" label={t('documents.keep')} onPress={() => setConfirming(false)} disabled={removing} testID={`documents-keep-${document.id}`} />
             </View>
           </View>
         ) : null}

@@ -68,6 +68,17 @@ describe('the documents screen', () => {
     expect(handlers.onRemove).toHaveBeenCalledWith('doc-card');
   });
 
+  // Regression: ISSUE-005 — a document being taken back hid its spinner, and "Keep it" stayed pressable
+  // Found by /qa on 2026-12-02
+  // Report: .gstack/qa-reports/run-20261202T173720Z/qa-report-localhost-2026-12-02.md
+  it('keeps the take-back row open while the document is taken back, with "Keep it" off', async () => {
+    await showList('list-taking-back');
+    expect(screen.getByText('Take this document back? You can add it again.')).toBeOnTheScreen();
+    expect(screen.getByTestId('documents-take-back-confirm-doc-selfie')).toBeBusy();
+    expect(screen.getByTestId('documents-keep-doc-selfie')).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Take back Ghana Card' })).toBeEnabled();
+  });
+
   it('says when uploads are closed, with nothing to press', async () => {
     await showList('list-closed');
     expect(screen.getByText("Adding documents isn't open yet.")).toBeOnTheScreen();
