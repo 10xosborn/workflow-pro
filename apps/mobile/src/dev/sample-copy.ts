@@ -58,5 +58,6 @@ export const sample = {
     projects: 'Projects: the form, set-up and the Projects tab (P2)',
     myWork: 'My work: confirming terms, the list, and the contract before check-ins (P2)',
     profile: "The worker's profile: the four steps and the Profile tab (slice 1.2)",
+    documents: "The worker's documents: the list, adding one and the verify step (slice 1.3)",
   },
 } as const;

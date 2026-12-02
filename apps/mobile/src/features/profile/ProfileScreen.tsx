@@ -65,6 +65,8 @@ export type ProfileScreenProps = {
   onBusySave: () => void;
   onBusyCancel: () => void;
   onAccount: () => void;
+  /** Opens the worker's documents (slice 1.3); absent while ID uploads aren't open. */
+  onDocuments?: () => void;
   onRetry: () => void;
 };
 
@@ -77,7 +79,7 @@ export type ProfileScreenProps = {
 export function ProfileScreen(props: ProfileScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { view, tabs, offline, savedAt, onBuild, onRetry, onAccount } = props;
+  const { view, tabs, offline, savedAt, onBuild, onRetry, onAccount, onDocuments } = props;
   // Offline, the banner says why and the slab's button keeps its own words, switched off (FINDING-007).
   const offlineVersion = (action: { label: string }) => ({ label: action.label, onPress: () => {}, disabled: true });
 
@@ -112,9 +114,20 @@ export function ProfileScreen(props: ProfileScreenProps) {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
-        <ScreenTitle title={t('profile.title')} />
+        <ScreenTitle title={t('profile.title')} inPaddedContent />
         {offline ? <Banner message={savedAt ? t('state.offline', { time: formatGhanaTime(new Date(savedAt)) }) : t('state.needsSignal')} testID="profile-offline" /> : null}
         {body}
+        {onDocuments ? (
+          <Block onPress={onDocuments} accessibilityLabel={t('documents.entry')} testID="profile-documents">
+            <View style={styles.row}>
+              <View style={styles.grow}>
+                <Text variant="body-strong">{t('documents.entry')}</Text>
+                <Text color="ink-secondary">{t('documents.entryHint')}</Text>
+              </View>
+              <Icon name="caret-right" />
+            </View>
+          </Block>
+        ) : null}
         <Block onPress={onAccount} accessibilityLabel={t('profile.account')} testID="profile-account">
           <View style={styles.row}>
             <Text variant="body-strong" style={styles.grow}>

@@ -46,7 +46,7 @@ export function ProjectsScreen({ view, tabs, offline = false, onRetry, onOpen, o
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]}>
-        <ScreenTitle title={t('projects.title')} />
+        <ScreenTitle title={t('projects.title')} inPaddedContent />
         {savedAt ? (
           <Banner message={t('state.offline', { time: formatGhanaTime(new Date(savedAt)) })} testID="projects-offline" />
         ) : offline ? (

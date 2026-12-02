@@ -176,3 +176,31 @@ describe('the pgTAP fixture numbers', () => {
     assert.deepEqual(clashes, []);
   });
 });
+
+// The admin's reasons for not accepting a document (slice 1.3): the database's enum, the app's and
+// the panel's lists, and the words each shows are one set, so a reason added on one side can't reach
+// a worker or the panel without its words (the /review of 2 Dec 2026).
+describe('the document reject reasons', () => {
+  const root = join(supabase, '..');
+  const text = (...parts) => readFileSync(join(root, ...parts), 'utf8').replace(/\r\n/g, '\n');
+  const quoted = (block) => [...(block ?? '').matchAll(/['"]([a-z_]+)['"]/g)].map((match) => match[1]);
+  const migrated = quoted(/create type public\.document_reject_code as enum \(([\s\S]*?)\);/.exec(migrations.map((name) => read('migrations', name)).join('\n'))?.[1]);
+  const listed = (path) => quoted(/export const rejectCodes = \[([^\]]*)\]/.exec(text(...path.split('/')))?.[1]);
+  const app = listed('apps/mobile/src/features/documents/documents.ts');
+  const panel = listed('apps/admin/lib/verification.ts');
+  const appWords = Object.keys(JSON.parse(text('apps', 'mobile', 'src', 'i18n', 'en-GB.json')))
+    .filter((key) => key.startsWith('documents.reject.'))
+    .map((key) => key.slice('documents.reject.'.length));
+  const messages = text('apps', 'admin', 'lib', 'messages.ts');
+  const panelBlock = /reasons: \{([\s\S]*?)\} as Record<string, string>/.exec(messages.slice(messages.indexOf('  verification: {')))?.[1];
+  const panelWords = [...(panelBlock ?? '').matchAll(/^\s+([a-z_]+): "/gm)].map((match) => match[1]);
+
+  it('can find them on every side', () => {
+    for (const [side, codes] of Object.entries({ migrated, app, panel, appWords, panelWords })) assert.ok(codes.length > 0, `found no reasons in ${side}`);
+  });
+
+  it('are the same everywhere', () => {
+    const expected = [...migrated].sort();
+    for (const [side, codes] of Object.entries({ app, panel, appWords, panelWords })) assert.deepEqual([...codes].sort(), expected, `${side} differs from the database's enum`);
+  });
+});

@@ -17,6 +17,8 @@ type Answer = { data: unknown; error: unknown };
 
 const mockReplace = jest.fn();
 const mockDismissTo = jest.fn();
+const mockRedirect = jest.fn();
+let mockUploadsOpen = false;
 let mockParams: { step?: string; mode?: string } = {};
 const mockRecorded: (Call | { rpc: string; args?: Row } | { auth: string; args: Row })[] = [];
 const failures = new Set<string>();
@@ -103,6 +105,8 @@ jest.mock('@/lib/supabase', () => ({
   getSupabase: () => ({
     from: mockFrom,
     rpc: (name: string, args?: Record<string, unknown>) => {
+      // A read, not a write: whether ID uploads are open (slice 1.3), closed here as on a hosted project.
+      if (name === 'public_settings') return Promise.resolve({ data: [{ key: 'id_uploads_open', value: mockUploadsOpen }], error: null });
       mockRecorded.push({ rpc: name, args });
       if (name === 'publish_worker_profile') return Promise.resolve(mockPublishAnswer);
       if (name === 'add_custom_skill') return Promise.resolve({ data: { id: 'skill-kofi-kerb' }, error: null });
@@ -129,7 +133,10 @@ jest.mock('@/features/profile/portrait-file', () => ({ pickPortrait: jest.fn(), 
 jest.mock('expo-router', () => ({
   useRouter: () => ({ replace: (to: unknown) => mockReplace(to), dismissTo: (to: unknown) => mockDismissTo(to), push: () => {}, back: () => {}, canGoBack: () => true }),
   useLocalSearchParams: () => mockParams,
-  Redirect: () => null,
+  Redirect: ({ href }: { href: unknown }) => {
+    mockRedirect(href);
+    return null;
+  },
 }));
 
 // The Profile tab's route, with the same in-memory database.
@@ -157,6 +164,8 @@ const toStep = (step: string) => ({ pathname: '/profile/build/[step]', params: {
 beforeEach(() => {
   mockReplace.mockReset();
   mockDismissTo.mockReset();
+  mockRedirect.mockReset();
+  mockUploadsOpen = false;
   mockRecorded.length = 0;
   failures.clear();
   mockPublishAnswer = { data: {}, error: null };
@@ -245,6 +254,34 @@ describe('building the profile', () => {
       payload: { worker_id: 'worker-1', role: 'Mason', company_or_project: 'Kasoa market stalls', years: 3, town: null },
       filters: [],
     });
+  });
+
+  it('goes on from the trade to Verify who you are, step 3 of 5, while ID uploads are open', async () => {
+    mockUploadsOpen = true;
+    db.worker = workerRow();
+    db.trades = [{ trade_id: 'trade-mason', is_primary: true }];
+    await show('trade');
+    expect(await screen.findByText('Step 2 of 5')).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Save and go on' }));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith(toStep('verify')));
+  });
+
+  // Regression: ISSUE-004 — the verify step stacked two intros before its first button
+  // Found by /qa on 2026-12-02
+  // Report: .gstack/qa-reports/run-20261202T173720Z/qa-report-localhost-2026-12-02.md
+  it('shows the verify step with one intro, while ID uploads are open', async () => {
+    mockUploadsOpen = true;
+    db.worker = workerRow();
+    await show('verify');
+    expect(await screen.findByText('Step 3 of 5')).toBeOnTheScreen();
+    expect(screen.getByText(/employers see your badges, never your documents. You can also do this later from your profile./)).toBeOnTheScreen();
+    expect(screen.queryByText("Kraphtsmen's team checks each one. Employers see your badges, never your documents.")).toBeNull();
+  });
+
+  it('sends a link to the verify step on to Availability while ID uploads are closed', async () => {
+    db.worker = workerRow();
+    await show('verify');
+    await waitFor(() => expect(mockRedirect).toHaveBeenCalledWith(toStep('availability')));
   });
 
   it('stays on the step, naming the problem, when the typed job is incomplete', async () => {

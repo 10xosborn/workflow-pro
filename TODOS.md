@@ -102,6 +102,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 
 ## Design
 
+### Keyboard shortcuts in the verification queue
+**What:** Move between documents and decide from the keyboard, as the review queue does (DS-20).
+**Why:** The admin works through the queue at a desk, and a queue that grows with sign-ups is faster from the keyboard.
+**Context:** Slice 1.3 built the queue as one block and form per document (`apps/admin/app/verification/`). The review queue's table (`apps/admin/app/review/queue-table.tsx`) has the shortcuts, so sharing that table is the likely way.
+**Effort:** S
+**Priority:** P3
+**Depends on:** slice 1.3
+
 ### Dark mode
 **What:** A dark theme from DESIGN.md's provisional dark values.
 **Why:** Night use and battery on OLED phones.
@@ -206,6 +214,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** None
 
+### Curly quotes and apostrophes in the app's strings
+**What:** Set the app's strings in typographic quotes: the three "ID verified" phrases in `en-GB.json` use straight double quotes, and its 206 lines with an apostrophe ("isn't", "Kraphtsmen's") use the straight one. Pick the en-GB style (‘single’ quotes and ’ apostrophes), change every string in one pass, and add a check to the tokens or i18n test so new strings follow it.
+**Why:** Slice 1.3's `/design-review` (2 Dec 2026, FINDING-006, polish). The owner chose "Banner now, quotes later": the change reaches every screen, so it's one sweep, not part of a slice.
+**Context:** `apps/mobile/src/i18n/en-GB.json`, and the admin panel's strings. Tests that read a string by its exact text change with it.
+**Effort:** S
+**Priority:** P3
+**Depends on:** None
+
 ## Developer experience
 
 ### On-device diagnostics screen
@@ -233,6 +249,22 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Depends on:** OPEN-12 hosting
 
 ## Engineering
+
+### Unused document uploads and the 20-file limit
+**What:** Clean up photos that never reached a document within the hour, rather than at the nightly run.
+**Why:** A photo from a failed send counts toward the worker's 20-file limit until `documents_unused_cleanup` marks it (a day after upload, at 02:55). Many failed sends in one day could block uploads until the next day.
+**Context:** Found by slice 1.3's /review (2 Dec 2026) and logged, not fixed, on the owner's answer: it needs repeated failures after the upload and before the row is saved. The fix is an hourly schedule and a one-hour age in the job, with its pgTAP case.
+**Effort:** S
+**Priority:** P3
+**Depends on:** slice 1.3
+
+### Re-encode document photos on the server
+**What:** Re-encode every uploaded document photo in an Edge Function, so none keeps its metadata.
+**Why:** The app re-encodes each photo before upload, which drops its location tag. A photo sent straight to the storage service, bypassing the app, keeps its metadata.
+**Context:** Found by slice 1.3's /review (2 Dec 2026) and logged on the owner's answer. Only the admin ever sees these photos, and the metadata is the sender's own.
+**Effort:** M
+**Priority:** P3
+**Depends on:** slice 1.3
 
 ### Error reporting for the pilot: Expo Observe or Sentry
 **What:** Decide whether Expo Observe keeps the app's error reports or Sentry takes them as PLAN.md planned. Then settle consent, Play's data safety answers and source maps for over-the-air updates.

@@ -71,11 +71,14 @@ export type WorkerProfile = {
   card: WorkerCard | null;
 };
 
-export const buildSteps = ['about', 'trade', 'availability', 'review'] as const;
+/** Every step building the profile can take: "Verify who you are" only while ID uploads are open (slice 1.3). */
+export const buildSteps = ['about', 'trade', 'verify', 'availability', 'review'] as const;
 export type BuildStep = (typeof buildSteps)[number];
 export const isBuildStep = (value: unknown): value is BuildStep => typeof value === 'string' && (buildSteps as readonly string[]).includes(value);
-export const stepNumber = (step: BuildStep) => buildSteps.indexOf(step) + 1;
-export const nextStep = (step: BuildStep): BuildStep | null => buildSteps[buildSteps.indexOf(step) + 1] ?? null;
+/** The steps a worker goes through: four, or five while ID uploads are open. */
+export const stepsFor = (verifyOpen: boolean): readonly BuildStep[] => (verifyOpen ? buildSteps : buildSteps.filter((step) => step !== 'verify'));
+export const stepNumber = (step: BuildStep, steps: readonly BuildStep[] = stepsFor(false)) => steps.indexOf(step) + 1;
+export const nextStep = (step: BuildStep, steps: readonly BuildStep[] = stepsFor(false)): BuildStep | null => steps[steps.indexOf(step) + 1] ?? null;
 
 /**
  * Where coming back opens (step 4): the first step not yet saved. Each step counts as saved once it
@@ -90,7 +93,7 @@ export function resumeStep(profile: WorkerProfile): BuildStep {
 }
 
 /** The step that holds a field, for "Add your main trade" and the like. */
-export function stepFor(field: MeterField): Exclude<BuildStep, 'review'> {
+export function stepFor(field: MeterField): Exclude<BuildStep, 'review' | 'verify'> {
   if (field === 'name' || field === 'area' || field === 'portrait') return 'about';
   if (field === 'primary_trade' || field === 'skills' || field === 'years' || field === 'languages' || field === 'work_history') return 'trade';
   return 'availability';

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,7 +8,13 @@ import { ScreenTitle } from '@/components/ScreenTitle';
 import { Slab } from '@/components/Slab';
 import { colors, spacing } from '@/theme/tokens';
 
-import { buildSteps, stepNumber, type BuildStep } from './worker-profile';
+import { stepNumber, stepsFor, type BuildStep } from './worker-profile';
+
+/**
+ * The steps the worker is going through, for "Step 2 of 5": the build route gives five while ID
+ * uploads are open (slice 1.3), and every other screen sees the four.
+ */
+export const StepsContext = createContext<readonly BuildStep[]>(stepsFor(false));
 
 export type StepAction = { label: string; onPress: () => void; loading?: boolean; disabled?: boolean };
 
@@ -17,7 +23,11 @@ export type ProfileStepFrameProps = {
   /** Building the profile counts the steps; editing one section from the Profile tab doesn't. */
   mode: 'build' | 'edit';
   offline: boolean;
-  action: StepAction;
+  /**
+   * The step's one orange action in the slab. The verify step leaves it out until a document is
+   * added, so adding the ID is the orange button there (/design-review, FINDING-001).
+   */
+  action?: StepAction;
   /** The slab's one fact, such as what publishing just did (DESIGN.md, Layout: the fact row). */
   fact?: string;
   back: { label: string; onPress: () => void };
@@ -32,19 +42,21 @@ export type ProfileStepFrameProps = {
 export function ProfileStepFrame({ step, mode, offline, action, fact, back, children, testID }: ProfileStepFrameProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const steps = useContext(StepsContext);
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} testID={testID}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top }]} keyboardShouldPersistTaps="handled">
         <ScreenTitle
-          context={mode === 'build' ? t('profile.build.stepOf', { step: stepNumber(step), total: buildSteps.length }) : t('profile.context')}
+          context={mode === 'build' ? t('profile.build.stepOf', { step: stepNumber(step, steps), total: steps.length }) : t('profile.context')}
           title={t(`profile.step.${step}.title`)}
           back={back}
+          inPaddedContent
         />
         {offline ? <Banner message={t('state.needsSignal')} testID="profile-step-offline" /> : null}
         {children}
       </ScrollView>
       {/* Offline, the banner says why and the button keeps its own words, switched off (/design-review, FINDING-007). */}
-      <Slab fact={fact} action={offline ? { label: action.label, onPress: () => {}, disabled: true } : action} />
+      <Slab fact={fact} action={action && offline ? { label: action.label, onPress: () => {}, disabled: true } : action} />
     </KeyboardAvoidingView>
   );
 }

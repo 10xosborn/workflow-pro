@@ -6,12 +6,14 @@ import { Linking, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/EmptyState';
 import { PlumbBob } from '@/components/PlumbBob';
+import { Text } from '@/components/Text';
 import { failureKey, refusalParams } from '@/features/account/failures';
+import { useDocuments, useRemoveDocument, useUploadsOpen } from '@/features/documents/queries';
 import { AboutStepScreen } from '@/features/profile/AboutStepScreen';
 import type { PlaceResults } from '@/features/profile/AreaField';
 import { AvailabilityStepScreen } from '@/features/profile/AvailabilityStepScreen';
 import { pickPortrait } from '@/features/profile/portrait-file';
-import { ProfileStepFrame } from '@/features/profile/ProfileStepFrame';
+import { ProfileStepFrame, StepsContext } from '@/features/profile/ProfileStepFrame';
 import {
   useAddCustomSkill,
   useAddHistory,
@@ -29,6 +31,7 @@ import {
 } from '@/features/profile/queries';
 import { ReviewStepScreen } from '@/features/profile/ReviewStepScreen';
 import { TradeStepScreen } from '@/features/profile/TradeStepScreen';
+import { VerifyStepScreen } from '@/features/profile/VerifyStepScreen';
 import {
   aboutValues,
   availabilityValues,
@@ -41,8 +44,8 @@ import {
   meterOf,
   nextStep,
   stepFor,
+  stepsFor,
   tradeValues,
-  buildSteps,
   type BuildStep,
   type SkillRef,
   type TradeRef,
@@ -62,6 +65,24 @@ export default function ProfileBuildRoute() {
   return <ProfileBuild key={step} userId={session.session.user.id} step={step} mode={mode === 'edit' ? 'edit' : 'build'} />;
 }
 
+/**
+ * The steps the worker goes through: "Verify who you are" joins as step 3 while ID uploads are open
+ * (slice 1.3, the owner's answer of 1 Dec 2026), and a link to it while they're closed goes on.
+ */
+function ProfileBuild({ userId, step, mode }: { userId: string; step: BuildStep; mode: 'build' | 'edit' }) {
+  const uploadsOpen = useUploadsOpen();
+  if (step === 'verify' && uploadsOpen.data === false) {
+    return <Redirect href={{ pathname: '/profile/build/[step]', params: { step: 'availability', mode: 'build' } }} />;
+  }
+  const steps = stepsFor(uploadsOpen.data === true);
+  return (
+    <StepsContext.Provider value={steps}>
+      {/* A step waits for the setting, as it waits for the profile, so it counts and goes on by the right list. */}
+      <ProfileBuildStep userId={userId} step={step} mode={mode} steps={steps} stepsReady={!uploadsOpen.isPending} />
+    </StepsContext.Provider>
+  );
+}
+
 type StepProps = {
   userId: string;
   profile: WorkerProfile;
@@ -76,7 +97,19 @@ type StepProps = {
  * Building the profile, a step at a time, or editing one section from the Profile tab (slice 1.2,
  * steps 4 and 5). Each step saves when the worker goes on; what they typed stays on the screen.
  */
-function ProfileBuild({ userId, step, mode }: { userId: string; step: BuildStep; mode: 'build' | 'edit' }) {
+function ProfileBuildStep({
+  userId,
+  step,
+  mode,
+  steps,
+  stepsReady,
+}: {
+  userId: string;
+  step: BuildStep;
+  mode: 'build' | 'edit';
+  steps: readonly BuildStep[];
+  stepsReady: boolean;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const online = useOnline();
@@ -86,18 +119,18 @@ function ProfileBuild({ userId, step, mode }: { userId: string; step: BuildStep;
 
   const toProfile = () => router.dismissTo('/profile');
   const goTo = (to: BuildStep) => router.replace({ pathname: '/profile/build/[step]', params: { step: to, mode: 'build' } });
-  const before = buildSteps[buildSteps.indexOf(step) - 1];
+  const before = steps.indexOf(step) > 0 ? steps[steps.indexOf(step) - 1] : undefined;
   const back =
     mode === 'build' && before
       ? { label: t('profile.build.backToStep', { step: t(`profile.step.${before}.title`) }), onPress: () => goTo(before) }
       : { label: t('profile.build.backToProfile'), onPress: toProfile };
   const onSaved = () => {
-    const next = nextStep(step);
+    const next = nextStep(step, steps);
     if (mode === 'build' && next) goTo(next);
     else toProfile();
   };
 
-  if (!profile.data || !trades.data || !skills.data) {
+  if (!profile.data || !trades.data || !skills.data || !stepsReady) {
     const failed = profile.isError || trades.isError || skills.isError;
     return (
       <ProfileStepFrame step={step} mode={mode} offline={!online} action={{ label: t('profile.build.saveAndGoOn'), onPress: () => {}, disabled: true }} back={back}>
@@ -125,8 +158,37 @@ function ProfileBuild({ userId, step, mode }: { userId: string; step: BuildStep;
   const props: StepProps = { userId, profile: profile.data, mode, offline: !online, onSaved, back };
   if (step === 'about') return <AboutStep {...props} />;
   if (step === 'trade') return <TradeStep {...props} trades={trades.data} skills={skills.data} />;
+  if (step === 'verify') return <VerifyStep {...props} />;
   if (step === 'availability') return <AvailabilityStep {...props} />;
   return <ReviewStep {...props} onAdd={(field) => goTo(stepFor(field))} onFinishLater={toProfile} />;
+}
+
+/**
+ * Step 3 while ID uploads are open: the worker's ID, selfie and certificates (slice 1.3, step 5),
+ * added from the documents screens. Nothing here is needed to publish, so "Verify later" goes on.
+ * Until the ID is added, adding it is the step's orange button and "Verify later" a plain one under
+ * the documents; then "Go on" takes the slab (/design-review, FINDING-001).
+ */
+function VerifyStep({ userId, offline, onSaved, back }: StepProps) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const documents = useDocuments(userId);
+  const remove = useRemoveDocument(userId);
+  return (
+    <VerifyStepScreen
+      view={
+        documents.data
+          ? { status: 'ready', documents: documents.data, removingId: remove.isPending ? (remove.variables ?? null) : null, error: remove.error ? t(failureKey(remove.error)) : undefined }
+          : { status: documents.isError ? 'error' : 'loading' }
+      }
+      offline={offline}
+      onAdd={(kind) => router.push({ pathname: '/profile/documents/add', params: { kind } })}
+      onRemove={(id) => remove.mutate(id)}
+      onRetry={() => void documents.refetch()}
+      onGoOn={onSaved}
+      back={back}
+    />
+  );
 }
 
 function AboutStep({ userId, profile, mode, offline, onSaved, back }: StepProps) {
