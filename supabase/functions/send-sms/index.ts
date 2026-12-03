@@ -30,7 +30,7 @@ Deno.serve((request) =>
       if (error) throw error;
       return data?.status === 'suspended';
     },
-    // Auth's attempts for one request come within about 20 seconds; an hour's window leaves a retry
+    // Auth's attempts for one request all fall within its 5 seconds; an hour's window leaves a retry
     // little chance of falling into the next one.
     firstForCode: async (userId, otp) => {
       const { data, error } = await admin.rpc('take_rate_limit', {
@@ -53,9 +53,9 @@ Deno.serve((request) =>
       return data === true;
     },
     providers,
-    // Auth's 5 seconds an attempt cover a cold start (about 2.7 seconds on 3 Dec 2026), the checks
-    // and this wait.
-    answerWithinMs: 1500,
+    // Auth's 5 seconds, every attempt included, cover a cold start (about 2.7 seconds on 3 Dec 2026),
+    // the checks and this wait, with time to spare (the owner's choice after the /review, 3 Dec 2026).
+    answerWithinMs: 750,
     waitUntil: (work) => {
       if (runtime) runtime.waitUntil(work);
     },

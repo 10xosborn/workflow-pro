@@ -1,15 +1,18 @@
 import type { Log } from '../_shared/log.ts';
-import type { SmsProvider } from '../_shared/sms.ts';
+import type { SendResult, SmsProvider } from '../_shared/sms.ts';
 
 // The Send SMS hook (PLAN.md section 7, P1 sign-in step 4): Auth calls this with the number and
 // the code, signed with the hook secret (Standard Webhooks). It sends Ghana numbers only, for now:
 // other countries wait for the foreign-numbers flag (Decision 1). It sends nothing to a suspended
 // account or past the per-number cap, and tries each provider in turn.
-// Auth gives each attempt 5 seconds and makes up to 3, 2 seconds apart, with the same code
-// (supabase/auth internal/hooks/hookshttp), then tells the app the code wasn't sent. A cold start
-// and a slow provider can pass 5 seconds, and each late attempt still sent a text, so a tester got
-// two or three codes and an error (3 Dec 2026). So each code goes once, and Auth is answered
-// within `answerWithinMs` of the send starting, while a slow text finishes after the answer.
+// Auth gives the hook 5 seconds in all, one deadline for every attempt (supabase/auth
+// internal/hooks/hookshttp/hookshttp.go). An answer later than that ends the request, unretried,
+// and the app says the code couldn't be sent; only a network error before then is retried, 2
+// seconds later, with the same code and a new webhook-id. A cold start (2.7 seconds on 3 Dec
+// 2026), the checks and a slow provider passed 5 seconds while the text still went out, so a
+// tester saw that error with codes arriving, and asked again (3 Dec 2026). So Auth is answered
+// within `answerWithinMs` of the send starting, a slow text finishes after the answer, and each
+// code goes once whatever Auth retries.
 // `sms.phone` is the number the code is for: on a change of number it's the new one, while
 // `user.phone` is still the old (supabase/auth internal/api/phone.go).
 export type HookPayload = { user: { id: string; phone: string }; sms: { otp: string; phone?: string } };
@@ -18,7 +21,7 @@ export type SendSmsDeps = {
   /** Checks the signature and returns the payload; throws when the signature is wrong. */
   verify: (payload: string, headers: Record<string, string>) => HookPayload;
   isSuspended: (userId: string) => Promise<boolean>;
-  /** Marks the code as handled; false when it already was, by an attempt Auth gave up waiting for. */
+  /** Marks the code as handled; false when it already was, by an attempt Auth then retried. */
   firstForCode: (userId: string, otp: string) => Promise<boolean>;
   /** Counts one code for the number; false once the number is past its cap. */
   takeAllowance: (phone: string) => Promise<boolean>;
@@ -69,16 +72,24 @@ async function hmacHex(secret: string, text: string): Promise<string> {
   return Array.from(new Uint8Array(mac), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-// Tries each provider in turn until one accepts the text, logging each outcome.
+// Tries each provider in turn until one accepts the text, logging each outcome, and a text none
+// accepts as failed. It never throws: a provider that throws is one that failed, so an error can't
+// end the worker after Auth's answer, with other people's texts still going out.
 async function sendText(providers: SmsProvider[], phone: string, text: string, log: Log): Promise<boolean> {
   for (const provider of providers) {
-    const result = await provider.send(phone, text);
+    let result: SendResult;
+    try {
+      result = await provider.send(phone, text);
+    } catch {
+      result = { ok: false, reason: 'internal' };
+    }
     if (result.ok) {
       log('send_sms.sent', { provider: provider.name, message_id: result.messageId });
       return true;
     }
     log('send_sms.provider_failed', { provider: provider.name, reason: result.reason });
   }
+  log('send_sms.failed', { code: 'sms_not_sent' });
   return false;
 }
 
@@ -128,7 +139,10 @@ export async function handleSendSms(request: Request, deps: SendSmsDeps): Promis
     deps.log('send_sms.refused', { code: 'account_suspended' });
     return refuse(403, 'account_suspended');
   }
-  // Auth retrying an attempt it gave up waiting for: that attempt sent the code, or is sending it.
+  // Auth retrying after a network error: the first attempt sent the code, is sending it, or refused
+  // it (a number past its cap, a provider that refused at once) without Auth hearing. Each answers
+  // that the code is on its way, so a refusal Auth never heard isn't repeated, and the person asks
+  // for a new code after a minute (the owner's choice, 3 Dec 2026).
   if (!first) {
     deps.log('send_sms.repeat_skipped');
     return Response.json({});
@@ -147,11 +161,7 @@ export async function handleSendSms(request: Request, deps: SendSmsDeps): Promis
   const sending = sendText(deps.providers, phone, codeMessage(hook.sms.otp), deps.log);
   const sent = await within(sending, deps.answerWithinMs);
   if (sent === 'waiting') {
-    deps.waitUntil(
-      sending.then((ok) => {
-        if (!ok) deps.log('send_sms.failed', { code: 'sms_not_sent' });
-      }),
-    );
+    deps.waitUntil(sending);
     deps.log('send_sms.answered_while_sending');
     return Response.json({});
   }

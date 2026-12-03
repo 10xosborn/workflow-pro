@@ -282,6 +282,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** None
 
+### Alert when sign-in codes fail after Auth's answer
+**What:** Tell the admin when `send-sms` logs `send_sms.failed` for texts it finished after answering Auth, as PLAN.md section 7 plans (a Sentry alert when sign-in codes keep failing), or with an ops issue from the function.
+**Why:** Since 3 Dec 2026 a slow text finishes after Auth hears it's on its way; if it then fails, the person sees the code screen and nothing arrives, and only the function's log says so.
+**Context:** The owner's choice after the /review of PR #15 (3 Dec 2026): a later slice, so the sign-in fix reached testers sooner. An ops issue needs a service-role command, since `private.file_ops_issue` isn't reachable from Edge Functions.
+**Effort:** S
+**Priority:** P2
+**Depends on:** Sentry (PLAN.md section 7), or a service-role command for ops issues
+
 ### CAPTCHA on sign-in code requests
 **What:** A CAPTCHA before Auth sends a code.
 **Why:** Stops scripts draining the prepaid SMS balance.
