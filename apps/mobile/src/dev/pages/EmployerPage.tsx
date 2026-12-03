@@ -9,6 +9,7 @@ import type { OrgType } from '@/features/employer/employer';
 import type { OrgProfileValues } from '@/features/employer/employer-profile';
 import { EmployerSetupScreen } from '@/features/employer/EmployerSetupScreen';
 import { EmployerStateScreen } from '@/features/employer/EmployerStateScreen';
+import { InvitesScreen } from '@/features/employer/InvitesScreen';
 import { OrgProfileScreen } from '@/features/employer/OrgProfileScreen';
 import type { InviteValues } from '@/features/employer/team';
 import { TeamScreen } from '@/features/employer/TeamScreen';
@@ -57,6 +58,19 @@ export default function EmployerPage() {
     );
   }
 
+  if (state.screen === 'invites') {
+    return (
+      <InvitesScreen
+        view={state.view}
+        offline={state.offline}
+        onRetry={go('invites-one')}
+        onAccept={go('account-hiring-manager')}
+        onDecline={go('invites-none')}
+        onDone={go('account-none')}
+      />
+    );
+  }
+
   if (state.screen === 'setup') {
     return (
       <EmployerSetupScreen
@@ -92,6 +106,8 @@ export default function EmployerPage() {
     <AccountScreen
       view={{ status: 'ready', role: 'employer', signedInWith: '024 123 4567', switching: false, signingOut: false }}
       employer={state.employer}
+      invitesWaiting={'invitesWaiting' in state ? state.invitesWaiting : 0}
+      onOpenInvites={go('invites-one')}
       onRetryEmployer={go('account-unverified')}
       onSetUpEmployer={go('setup-new')}
       onEditEmployer={go('profile-company')}

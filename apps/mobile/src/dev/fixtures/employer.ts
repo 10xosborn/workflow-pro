@@ -1,6 +1,7 @@
 import type { AccountEmployerView } from '@/features/account/AccountScreen';
 import type { OrgProfileValues } from '@/features/employer/employer-profile';
 import type { EmployerSetupView } from '@/features/employer/EmployerSetupScreen';
+import type { InvitesView, MyInvite } from '@/features/employer/InvitesScreen';
 import type { OrgProfileView } from '@/features/employer/OrgProfileScreen';
 import { emptyInvite, type TeamInvite, type TeamMember } from '@/features/employer/team';
 import type { TeamView } from '@/features/employer/TeamScreen';
@@ -50,6 +51,12 @@ const invites: TeamInvite[] = [
   { id: 'inv-1', phone: '+233201234567', email: null, role: 'hiring_manager', sentAt: '2026-12-02T09:00:00Z', expiresAt: '2026-12-09T09:00:00Z' },
   { id: 'inv-2', phone: null, email: 'esi.quaye@example.com', role: 'site_supervisor', sentAt: '2026-12-03T11:30:00Z', expiresAt: '2026-12-10T11:30:00Z' },
 ];
+const myInvites: MyInvite[] = [
+  { id: 'inv-1', orgId: 'org-1', orgType: 'company', orgName: 'Mensah Builders Ltd', verified: true, role: 'hiring_manager', invitedBy: 'Adwoa Mensah', expiresAt: '2026-12-10T09:00:00Z' },
+  { id: 'inv-3', orgId: 'org-2', orgType: 'individual', orgName: 'Mansa Boakye', verified: false, role: 'site_supervisor', invitedBy: 'Mansa Boakye', expiresAt: '2026-12-09T09:00:00Z' },
+];
+const invitesReady = (patch: Partial<Extract<InvitesView, { status: 'ready' }>> = {}): InvitesView => ({ status: 'ready', invites: myInvites.slice(0, 1), busy: null, ...patch });
+
 const team = (patch: Partial<Extract<TeamView, { status: 'ready' }>> = {}): TeamView => ({
   status: 'ready',
   orgType: 'company',
@@ -73,7 +80,9 @@ export type EmployerState =
   | { screen: 'loading' }
   | { screen: 'error' }
   | { screen: 'account'; employer: AccountEmployerView }
-  | { screen: 'team'; view: TeamView; offline?: boolean };
+  | { screen: 'team'; view: TeamView; offline?: boolean }
+  | { screen: 'invites'; view: InvitesView; offline?: boolean }
+  | { screen: 'account'; employer: AccountEmployerView; invitesWaiting: number };
 
 export const employerStates = {
   'setup-new': { screen: 'setup', view: setup() },
@@ -126,6 +135,15 @@ export const employerStates = {
   'team-loading': { screen: 'team', view: { status: 'loading' } },
   'team-load-failed': { screen: 'team', view: { status: 'error' } },
   'team-offline': { screen: 'team', view: team(), offline: true },
+  'invites-one': { screen: 'invites', view: invitesReady() },
+  'invites-two': { screen: 'invites', view: invitesReady({ invites: myInvites }) },
+  'invites-joining': { screen: 'invites', view: invitesReady({ busy: 'inv-1' }) },
+  'invites-ended': { screen: 'invites', view: invitesReady({ error: 'This invite has already been answered, withdrawn or has run out.' }) },
+  'invites-none': { screen: 'invites', view: invitesReady({ invites: [] }) },
+  'invites-loading': { screen: 'invites', view: { status: 'loading' } },
+  'invites-load-failed': { screen: 'invites', view: { status: 'error' } },
+  'invites-offline': { screen: 'invites', view: invitesReady(), offline: true },
+  'account-invite-waiting': { screen: 'account', employer: { status: 'none' }, invitesWaiting: 1 },
   'account-error': { screen: 'account', employer: { status: 'error' } },
 } satisfies Record<string, EmployerState>;
 

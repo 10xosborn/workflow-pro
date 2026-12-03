@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { AccountScreen, type AccountEmployerView, type AccountView } from '@/features/account/AccountScreen';
 import { failureKey } from '@/features/account/failures';
 import { useAccount, useSignOut, useSwitchRole } from '@/features/account/queries';
-import { useMyEmployer } from '@/features/employer/queries';
+import { useMyEmployer, useMyInvites } from '@/features/employer/queries';
 import { useOutbox } from '@/features/outbox/OutboxProvider';
 import { useSession } from '@/lib/session';
 import { useRoleTabs } from '@/lib/tabs';
@@ -29,6 +29,7 @@ function Account({ userId }: { userId: string }) {
   const outbox = useOutbox();
   const isEmployer = account.data?.profile.active_role === 'employer';
   const employer = useMyEmployer(isEmployer ? userId : null);
+  const invites = useMyInvites(userId);
 
   const profile = account.data?.profile;
   let view: AccountView;
@@ -65,6 +66,8 @@ function Account({ userId }: { userId: string }) {
       onSetUpEmployer={() => router.push('/employer/setup')}
       onEditEmployer={() => router.push('/employer/profile')}
       onOpenTeam={() => router.push('/employer/team')}
+      invitesWaiting={invites.data?.length ?? 0}
+      onOpenInvites={() => router.push('/invites')}
       offline={!online}
       onRetry={() => void account.refetch()}
       onSwitchRole={(role) => switchRole.mutate(role)}

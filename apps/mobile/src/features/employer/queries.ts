@@ -5,6 +5,7 @@ import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
 import { areaLabelOf, type MyEmployer, type OrgPlace, type OrgRole, type OrgType } from './employer';
 import type { OrgProfileArgs } from './employer-profile';
+import type { MyInvite } from './InvitesScreen';
 import type { InviteArgs, TeamInvite, TeamMember } from './team';
 
 export const employerKey = (userId: string | null) => ['employer', userId] as const;
@@ -163,3 +164,53 @@ export const useWithdrawInvite = (orgId: string) => useTeamChange(orgId, (id: st
 export const useSetMemberRole = (orgId: string) =>
   useTeamChange(orgId, ({ profileId, role }: { profileId: string; role: OrgRole }) => getSupabase().rpc('set_member_role', { p_org_id: orgId, p_profile_id: profileId, p_role: role }));
 export const useRemoveMember = (orgId: string) => useTeamChange(orgId, (profileId: string) => getSupabase().rpc('remove_member', { p_org_id: orgId, p_profile_id: profileId }));
+
+export const invitesKey = (userId: string | null) => ['org-invites', userId] as const;
+
+/** Invites to a team waiting for the signed-in person, matched by their verified number or address. */
+export async function fetchMyInvites(supabase: AppSupabaseClient): Promise<MyInvite[]> {
+  const { data, error } = await supabase.rpc('my_org_invites');
+  if (error) throw error;
+  return data.map((row) => ({
+    id: row.id,
+    orgId: row.org_id,
+    orgType: row.org_type,
+    orgName: (row.org_name as string | null) ?? null,
+    logoUri: row.org_type === 'company' ? logoUriOf(supabase, (row.logo_path as string | null) ?? null) : undefined,
+    verified: row.verified,
+    role: row.role,
+    invitedBy: (row.invited_by_name as string | null) ?? null,
+    expiresAt: row.expires_at,
+  }));
+}
+
+export function useMyInvites(userId: string | null) {
+  return useQuery({ queryKey: invitesKey(userId), queryFn: () => fetchMyInvites(getSupabase()), enabled: userId !== null, retry: 1 });
+}
+
+/** Joins the team (accept_org_invite): the person becomes a member, on the employer side of the app. */
+export function useAcceptInvite(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await getSupabase().rpc('accept_org_invite', { p_id: id });
+      if (error) throw error;
+    },
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: invitesKey(userId) });
+      await queryClient.invalidateQueries({ queryKey: employerKey(userId) });
+      await queryClient.invalidateQueries({ queryKey: accountKey(userId) });
+    },
+  });
+}
+
+export function useDeclineInvite(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await getSupabase().rpc('decline_org_invite', { p_id: id });
+      if (error) throw error;
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: invitesKey(userId) }),
+  });
+}

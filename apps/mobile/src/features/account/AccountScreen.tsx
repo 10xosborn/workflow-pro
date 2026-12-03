@@ -61,6 +61,9 @@ export type AccountScreenProps = {
   onSetUpEmployer?: () => void;
   onEditEmployer?: () => void;
   onOpenTeam?: () => void;
+  /** Invites to a team waiting for this person, in either role. */
+  invitesWaiting?: number;
+  onOpenInvites?: () => void;
 };
 
 /** The signed-in person's account (P1 sign-in): who they are signed in as, the role switch and sign-out. */
@@ -81,6 +84,8 @@ export function AccountScreen({
   onSetUpEmployer,
   onEditEmployer,
   onOpenTeam,
+  invitesWaiting = 0,
+  onOpenInvites,
 }: AccountScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -129,6 +134,14 @@ export function AccountScreen({
                 ) : null}
                 {view.error ? <FormError message={view.error} /> : null}
               </View>
+              {onOpenInvites && invitesWaiting > 0 ? (
+                <Block>
+                  <View style={styles.facts}>
+                    <Text variant="body-strong">{t('account.invites', { count: invitesWaiting })}</Text>
+                    <TextLink label={t('account.openInvites')} onPress={onOpenInvites} testID="account-invites" />
+                  </View>
+                </Block>
+              ) : null}
               {employer ? <EmployerSection view={employer} onRetry={onRetryEmployer} onSetUp={onSetUpEmployer} onEdit={onEditEmployer} onTeam={onOpenTeam} /> : null}
               {onOpenSending && sending && (sending.waiting > 0 || sending.notAccepted > 0) ? (
                 <Section title={t('account.sending')}>
