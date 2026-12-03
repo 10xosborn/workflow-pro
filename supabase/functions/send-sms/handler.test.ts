@@ -2,7 +2,7 @@ import { assertEquals } from 'jsr:@std/assert@1.0.14';
 import { Webhook } from 'npm:standardwebhooks@1.0.0';
 
 import type { LogFields } from '../_shared/log.ts';
-import { codeMessage, handleSendSms, numberKey, type HookPayload, type SendSmsDeps } from './handler.ts';
+import { codeKey, codeMessage, handleSendSms, numberKey, type HookPayload, type SendSmsDeps } from './handler.ts';
 import { arkesel, type SendResult, type SmsProvider } from '../_shared/sms.ts';
 import { makeVerifier } from './verify.ts';
 
@@ -24,15 +24,41 @@ function fakeProvider(name: string, result: SendResult) {
 function deps(overrides: Partial<SendSmsDeps> = {}) {
   const logged: { event: string; fields?: LogFields }[] = [];
   const first = fakeProvider('arkesel', { ok: true, messageId: 'msg-1' });
+  // The sends the function goes on with after answering (EdgeRuntime.waitUntil), to await in tests.
+  const background: Promise<unknown>[] = [];
   const all: SendSmsDeps = {
     verify: (body) => JSON.parse(body) as HookPayload,
     isSuspended: () => Promise.resolve(false),
+    firstForCode: () => Promise.resolve(true),
     takeAllowance: () => Promise.resolve(true),
     providers: [first.provider],
+    answerWithinMs: 1000,
+    waitUntil: (work) => {
+      background.push(work);
+    },
     log: (event, fields) => logged.push({ event, fields }),
     ...overrides,
   };
-  return { all, logged, first };
+  return { all, logged, first, settled: () => Promise.all(background) };
+}
+
+// A provider that answers only when the test says, as a slow Arkesel would: no timer races the
+// hook's own wait.
+function heldProvider() {
+  const sent: { to: string; text: string }[] = [];
+  let answer: (result: SendResult) => void = () => {};
+  let fail: (error: Error) => void = () => {};
+  const provider: SmsProvider = {
+    name: 'arkesel',
+    send: (to, text) => {
+      sent.push({ to, text });
+      return new Promise<SendResult>((resolve, reject) => {
+        answer = resolve;
+        fail = reject;
+      });
+    },
+  };
+  return { provider, sent, answer: (result: SendResult) => answer(result), fail: (error: Error) => fail(error) };
 }
 
 const call = (body: unknown, d: SendSmsDeps) =>
@@ -171,6 +197,122 @@ Deno.test('answers that the code was not sent when every provider fails, or none
 
   await assertRefused(none, 500, 'sms_not_configured');
   await assertRefused(allFailed, 500, 'sms_not_sent');
+});
+
+// Auth tries a hook up to 3 times, 5 seconds each, with the same code (supabase/auth
+// internal/hooks/hookshttp). A late attempt used to send a text each time: two or three codes, then
+// an error in the app (3 Dec 2026).
+Deno.test('sends each code once when Auth tries again, and counts it once against the number', async () => {
+  const handled = new Set<string>();
+  let counted = 0;
+  const { all, first, logged } = deps({
+    firstForCode: (userId, otp) => {
+      const key = `${userId}:${otp}`;
+      const fresh = !handled.has(key);
+      handled.add(key);
+      return Promise.resolve(fresh);
+    },
+    takeAllowance: () => {
+      counted += 1;
+      return Promise.resolve(true);
+    },
+  });
+  const tried = await call(payload, all);
+  const retried = await call(payload, all);
+  const newCode = await call({ ...payload, sms: { otp: '730215' } }, all);
+
+  assertEquals([tried.status, retried.status, newCode.status], [200, 200, 200]);
+  assertEquals(await retried.json(), {});
+  assertEquals(first.sent.map((text) => text.text), [codeMessage('482913'), codeMessage('730215')]);
+  assertEquals(counted, 2);
+  assertEquals(logged.map((entry) => entry.event), ['send_sms.sent', 'send_sms.repeat_skipped', 'send_sms.sent']);
+});
+
+Deno.test('refuses a suspended account even when Auth tries again', async () => {
+  const { all, first } = deps({ firstForCode: () => Promise.resolve(false), isSuspended: () => Promise.resolve(true) });
+  await assertRefused(await call(payload, all), 403, 'account_suspended');
+  assertEquals(first.sent, []);
+});
+
+Deno.test('answers Auth in time while a slow provider still sends the text', async () => {
+  const slow = heldProvider();
+  const { all, logged, settled } = deps({ providers: [slow.provider], answerWithinMs: 5 });
+  const response = await call(payload, all);
+
+  assertEquals(response.status, 200);
+  assertEquals(await response.json(), {});
+  assertEquals(logged.map((entry) => entry.event), ['send_sms.answered_while_sending']);
+  slow.answer({ ok: true, messageId: 'msg-9' });
+  await settled();
+  assertEquals(slow.sent, [{ to: '+233241234567', text: codeMessage('482913') }]);
+  assertEquals(logged.map((entry) => entry.event), ['send_sms.answered_while_sending', 'send_sms.sent']);
+});
+
+Deno.test('logs a text that fails after Auth was answered', async () => {
+  const slow = heldProvider();
+  const { all, logged, settled } = deps({ providers: [slow.provider], answerWithinMs: 5 });
+  assertEquals((await call(payload, all)).status, 200);
+  slow.answer({ ok: false, reason: 'timeout' });
+  await settled();
+
+  assertEquals(logged, [
+    { event: 'send_sms.answered_while_sending', fields: undefined },
+    { event: 'send_sms.provider_failed', fields: { provider: 'arkesel', reason: 'timeout' } },
+    { event: 'send_sms.failed', fields: { code: 'sms_not_sent' } },
+  ]);
+});
+
+// The /review of 3 Dec 2026: a provider that throws (Hubtel, say) is one that failed, in Auth's
+// wait or after it; an error left unhandled after the answer can end the worker, and with it other
+// people's texts still going out.
+Deno.test('a provider that throws counts as one that failed, and the next is tried', async () => {
+  const throwing: SmsProvider = { name: 'hubtel', send: () => Promise.reject(new Error('boom')) };
+  const backup = fakeProvider('arkesel', { ok: true, messageId: 'msg-2' });
+  const { all, logged } = deps({ providers: [throwing, backup.provider] });
+  const response = await call(payload, all);
+
+  assertEquals(response.status, 200);
+  assertEquals(await response.json(), {});
+  assertEquals(backup.sent.length, 1);
+  assertEquals(logged, [
+    { event: 'send_sms.provider_failed', fields: { provider: 'hubtel', reason: 'internal' } },
+    { event: 'send_sms.sent', fields: { provider: 'arkesel', message_id: 'msg-2' } },
+  ]);
+});
+
+Deno.test('a provider that throws after Auth was answered is logged, not left unhandled', async () => {
+  const slow = heldProvider();
+  const { all, logged, settled } = deps({ providers: [slow.provider], answerWithinMs: 5 });
+  assertEquals((await call(payload, all)).status, 200);
+  slow.fail(new Error('boom'));
+  await settled();
+
+  assertEquals(logged.map((entry) => entry.event), ['send_sms.answered_while_sending', 'send_sms.provider_failed', 'send_sms.failed']);
+});
+
+// The /review of 3 Dec 2026: a text no provider accepts is logged as failed whichever way Auth was
+// answered, so a count of failed codes sees both.
+Deno.test('logs a text no provider accepts as failed when Auth is told it was not sent', async () => {
+  const failing = fakeProvider('arkesel', { ok: false, reason: 'http_402' });
+  const { all, logged } = deps({ providers: [failing.provider] });
+  await assertRefused(await call(payload, all), 500, 'sms_not_sent');
+
+  assertEquals(logged.map((entry) => entry.event), ['send_sms.provider_failed', 'send_sms.failed']);
+});
+
+Deno.test('sends nothing when the database can’t be reached to mark the code', async () => {
+  const { all, first } = deps({ firstForCode: () => Promise.reject(new Error('connection refused')) });
+  await assertRefused(await call(payload, all), 500, 'database_unavailable');
+  assertEquals(first.sent, []);
+});
+
+Deno.test("keys a handled code by the account and the code, with an HMAC that holds neither", async () => {
+  const key = await codeKey('secret', 'user-1', '482913');
+  assertEquals(/^[0-9a-f]{64}$/.test(key), true);
+  assertEquals(key === (await codeKey('secret', 'user-1', '482913')), true);
+  assertEquals(key === (await codeKey('secret', 'user-1', '730215')), false);
+  assertEquals(key === (await codeKey('secret', 'user-2', '482913')), false);
+  assertEquals(key === (await numberKey('secret', '+233241234567')), false);
 });
 
 Deno.test('takes only POST', async () => {

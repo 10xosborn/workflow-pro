@@ -1,7 +1,7 @@
 // SMS providers, for sign-in codes (send-sms) and critical notices (notify-dispatch) alike (PLAN.md
-// section 7, OPEN-4): Arkesel first. Hubtel, the planned
-// fallback, joins this list once Kraphtsmen has a Hubtel account. Each call gives up after about
-// 2.5 seconds, so the next provider still answers inside Auth's hook timeout.
+// section 7, OPEN-4): Arkesel first. Hubtel, the planned fallback, joins this list once Kraphtsmen
+// has a Hubtel account. Each caller sets how long a call may take: send-sms answers Auth in time
+// whatever the provider does, and lets a slow text finish after (send-sms/handler.ts).
 export type SendResult = { ok: true; messageId?: string } | { ok: false; reason: string };
 
 export type SmsProvider = {
