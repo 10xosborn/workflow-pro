@@ -168,7 +168,7 @@ The design system for the Kraphtsmen mobile app (Expo SDK 58, React Native 0.88)
 **Creative North Star: "Laid true."** The app is a well-built Ghanaian site: white blocks laid true on a blue foundation, plain strong words, road-sign figures and motion that lands with weight. Every choice serves the owner's sentence, which is also the slogan: **"The work is proven, the pay is safe."**
 
 **Product context.**
-- A two-sided app for Ghana's construction industry. Workers find verified jobs; employers, from site managers to clients building from abroad, hire, follow the site record and release Mobile Money payouts.
+- A two-sided app for Ghana's building and home trades, and the metal, wood and vehicle work around them. Workers find verified jobs; employers, from site managers to clients building from abroad, hire, follow the site record and release Mobile Money payouts.
 - Peers studied (2026-10-27): [Raken](https://www.rakenapp.com/) and [Fieldwire](https://www.fieldwire.com/) (site and field apps), and [Wave](https://www.wave.com/en/) (West African mobile money).
 - Kraphtsmen differs where it matters. Photos are evidence, not attachments; ink sits on orange, never white; one big figure and one action per screen.
 
