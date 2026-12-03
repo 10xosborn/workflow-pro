@@ -55,7 +55,7 @@ describe('an invite to a team', () => {
     await render(withQueries(<InvitesRoute />));
     expect(await screen.findByText('Mensah Builders Ltd')).toBeOnTheScreen();
     expect(screen.getByText('Verified')).toBeOnTheScreen();
-    expect(screen.getByText('Adwoa Mensah invited you to join as Hiring manager.')).toBeOnTheScreen();
+    expect(screen.getByText('Adwoa Mensah invited you to join as a hiring manager.')).toBeOnTheScreen();
     expect(screen.getByText('Makes projects and hires workers.')).toBeOnTheScreen();
     expect(screen.getByText('The invite runs out Thu 10 Dec.')).toBeOnTheScreen();
   });

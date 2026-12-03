@@ -68,7 +68,8 @@ export function InvitesScreen({ view, offline = false, onRetry, onAccept, onDecl
       ) : (
         <View style={styles.list}>
           {view.invites.map((invite) => {
-            const role = t(`employer.role.${invite.role}`);
+            // The role mid-sentence, in lower case with its article (/design-review, FINDING-005).
+            const role = t(`employer.roleInSentence.${invite.role}`);
             return (
               <View key={invite.id} style={styles.invite} testID={`invite-${invite.id}`}>
                 <EmployerCardView
