@@ -254,6 +254,26 @@ describe('AccountScreen', () => {
     expect(screen.queryByRole('link', { name: 'Documents and verification' })).toBeNull();
   });
 
+  // The next step gets a button while nothing is verified or one was refused (/design-review, FINDING-002).
+  it('offers the documents as the next step until a check starts, and after one was refused', async () => {
+    const onDocuments = jest.fn();
+    const shown = (verification: 'unverified' | 'rejected') => (
+      <AccountScreen
+        view={{ ...ready, role: 'employer' }}
+        employer={{ status: 'ready', card, type: 'company', role: 'owner', verification }}
+        onOpenEmployerDocuments={onDocuments}
+      />
+    );
+    const first = await render(shown('unverified'));
+    expect(screen.getByTestId('account-employer-verification')).toHaveTextContent('Workers see the tick once Kraphtsmen has checked your documents.');
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Add your documents' }));
+    expect(onDocuments).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('link', { name: 'Documents and verification' })).toBeNull();
+    await first.unmount();
+    await render(shown('rejected'));
+    expect(screen.getByRole('button', { name: "See what wasn't accepted" })).toBeOnTheScreen();
+  });
+
   it("offers Try again when the employer couldn't load", async () => {
     const onRetry = jest.fn();
     await render(<AccountScreen view={{ ...ready, role: 'employer' }} employer={{ status: 'error' }} onRetryEmployer={onRetry} />);

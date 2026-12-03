@@ -235,8 +235,20 @@ function EmployerSection({
               {t(`account.employer.verification.${view.verification}`)}
             </Text>
           ) : null}
+          {/* While nothing is verified, or one was refused, the documents are the next step, so they
+              get a button rather than one link among three (/design-review, FINDING-002). */}
+          {onDocuments && canEdit(view.role) && (view.verification === 'unverified' || view.verification === 'rejected') ? (
+            <Button
+              kind="secondary"
+              label={t(view.verification === 'rejected' ? 'account.employer.documentsRejected' : 'account.employer.documentsAdd')}
+              onPress={onDocuments}
+              testID="account-employer-documents-next"
+            />
+          ) : null}
           {onEdit && canEdit(view.role) ? <TextLink label={t('account.employer.edit')} onPress={onEdit} testID="account-employer-edit" /> : null}
-          {onDocuments && canEdit(view.role) ? <TextLink label={t('account.employer.documents')} onPress={onDocuments} testID="account-employer-documents" /> : null}
+          {onDocuments && canEdit(view.role) && (view.verification === 'pending' || view.verification === 'approved') ? (
+            <TextLink label={t('account.employer.documents')} onPress={onDocuments} testID="account-employer-documents" />
+          ) : null}
           {/* A site supervisor reads only their own row (section 8), so the team isn't theirs to open. */}
           {onTeam && view.role !== 'site_supervisor' ? <TextLink label={t('account.employer.team')} onPress={onTeam} testID="account-employer-team" /> : null}
         </View>
