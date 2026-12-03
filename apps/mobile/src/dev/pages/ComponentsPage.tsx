@@ -12,6 +12,7 @@ import { StatusPill } from '@/components/StatusPill';
 import { Text } from '@/components/Text';
 import { TimeStepper } from '@/components/TimeStepper';
 import { sample } from '@/dev/sample-copy';
+import { EmployerCardView } from '@/features/employer/EmployerCardView';
 import { colors, spacing } from '@/theme/tokens';
 
 // Every design-system component in each of its states, at /__states/components, for the owner's eye
@@ -115,6 +116,12 @@ export default function ComponentsPage() {
 
         <Section title={sample.headings.banner}>
           <Banner message={sample.pilotNotice} />
+        </Section>
+
+        {/* Combined slice 1: a verified company without a logo yet, and an individual not yet verified. */}
+        <Section title={sample.headings.employerCards}>
+          <EmployerCardView card={{ orgId: 'mensah', type: 'company', name: 'Mensah Construction Ltd', verified: true, areaLabel: 'Kasoa, Central' }} />
+          <EmployerCardView card={{ orgId: 'mansa', type: 'individual', name: 'Mansa Boakye', verified: false, areaLabel: 'Tema, Greater Accra' }} />
         </Section>
       </ScrollView>
     </SafeAreaView>

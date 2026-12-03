@@ -1,7 +1,9 @@
 // One file per icon, so the app carries only the icons it uses, not all 1,500.
 import { ArrowClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowClockwise';
 import { ArrowRightIcon } from 'phosphor-react-native/src/icons/ArrowRight';
+import { BellIcon } from 'phosphor-react-native/src/icons/Bell';
 import { BriefcaseIcon } from 'phosphor-react-native/src/icons/Briefcase';
+import { BuildingsIcon } from 'phosphor-react-native/src/icons/Buildings';
 import { CalendarBlankIcon } from 'phosphor-react-native/src/icons/CalendarBlank';
 import { CameraIcon } from 'phosphor-react-native/src/icons/Camera';
 import { CaretLeftIcon } from 'phosphor-react-native/src/icons/CaretLeft';
@@ -21,8 +23,10 @@ import { InfoIcon } from 'phosphor-react-native/src/icons/Info';
 import { MapPinIcon } from 'phosphor-react-native/src/icons/MapPin';
 import { MinusIcon } from 'phosphor-react-native/src/icons/Minus';
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus';
+import { SealCheckIcon } from 'phosphor-react-native/src/icons/SealCheck';
 import { SquareIcon } from 'phosphor-react-native/src/icons/Square';
 import { UserCircleIcon } from 'phosphor-react-native/src/icons/UserCircle';
+import { UsersIcon } from 'phosphor-react-native/src/icons/Users';
 import { WalletIcon } from 'phosphor-react-native/src/icons/Wallet';
 import { WarningCircleIcon } from 'phosphor-react-native/src/icons/WarningCircle';
 import { WifiSlashIcon } from 'phosphor-react-native/src/icons/WifiSlash';
@@ -38,7 +42,9 @@ import type { ColorToken } from './Text';
 const icons = {
   'arrow-clockwise': ArrowClockwiseIcon,
   'arrow-right': ArrowRightIcon,
+  bell: BellIcon,
   briefcase: BriefcaseIcon,
+  buildings: BuildingsIcon,
   calendar: CalendarBlankIcon,
   camera: CameraIcon,
   'caret-left': CaretLeftIcon,
@@ -58,8 +64,10 @@ const icons = {
   'map-pin': MapPinIcon,
   minus: MinusIcon,
   plus: PlusIcon,
+  'seal-check': SealCheckIcon,
   square: SquareIcon,
   'user-circle': UserCircleIcon,
+  users: UsersIcon,
   wallet: WalletIcon,
   'warning-circle': WarningCircleIcon,
   'wifi-slash': WifiSlashIcon,

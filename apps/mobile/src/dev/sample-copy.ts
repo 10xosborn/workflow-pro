@@ -9,6 +9,7 @@ export const sample = {
     waiting: 'Waiting',
     banner: 'Banner',
     choices: 'Chips and steppers',
+    employerCards: 'Employer cards',
   },
   chips: { mon: 'Mon', sat: 'Sat', sun: 'Sun', monday: 'Monday', saturday: 'Saturday', sunday: 'Sunday' },
   stepper: { starts: 'Starts', earlier: 'Start earlier', later: 'Start later' },
