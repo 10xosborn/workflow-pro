@@ -83,6 +83,8 @@ export type ProjectInput = {
   end: string;
   /** Asked only when the person's profile has no name yet; null otherwise. */
   yourName: string | null;
+  /** The day the work should be finished, a Ghana date (YYYY-MM-DD), or none (combined slice 1). */
+  endDate: string | null;
 };
 
 export type ProjectValue = {
@@ -94,6 +96,7 @@ export type ProjectValue = {
   start: string;
   end: string;
   yourName: string | null;
+  endDate: string | null;
 };
 
 const tidy = (text: string) => text.trim().replace(/\s+/g, ' ');
@@ -144,6 +147,7 @@ export function checkProject(input: ProjectInput): { ok: true; value: ProjectVal
       start: input.start,
       end: input.end,
       yourName,
+      endDate: input.endDate,
     },
   };
 }

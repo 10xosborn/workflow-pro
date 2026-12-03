@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { formatGhanaDayYear, ghanaDate } from '@workflow-pro/shared';
 import { fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 
@@ -46,7 +47,7 @@ function withQueries(children: ReactNode) {
 }
 
 const save = () => userEvent.setup().press(screen.getByRole('button', { name: 'Save project' }));
-const creates = () => mockRpc.mock.calls.filter(([name]) => name === 'create_project').map(([, args]) => args);
+const creates = () => mockRpc.mock.calls.filter(([name]) => name === 'create_project_v2').map(([, args]) => args);
 
 describe('making a project', () => {
   beforeEach(() => {
@@ -133,7 +134,22 @@ describe('making a project', () => {
     expect(mockRpc).toHaveBeenCalledWith('search_places', { p_query: 'Kaso' });
     expect(screen.getByText('Kasoa, Awutu Senya East Municipal, Central')).toBeOnTheScreen();
     await save();
-    await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('create_project', expect.objectContaining({ p_place_id: 'kasoa' })));
+    await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('create_project_v2', expect.objectContaining({ p_place_id: 'kasoa' })));
+  });
+
+  it('takes an end date, if the client knows one, chosen from today on', async () => {
+    mockFullName = 'Akosua Mensah';
+    mockRpc.mockImplementation((_name, args) => made(args));
+    const today = ghanaDate(new Date());
+    await render(withQueries(<NewProjectRoute />));
+    await fireEvent.changeText(screen.getByLabelText('Project name'), 'House at Kasoa');
+    const user = userEvent.setup();
+    await user.press(screen.getByRole('link', { name: 'Add an end date' }));
+    await user.press(screen.getByTestId(`project-end-date-chooser-${today}`));
+    expect(screen.getByTestId('project-end-date')).toHaveTextContent(`Ends ${formatGhanaDayYear(new Date(`${today}T12:00:00Z`))}`);
+    await save();
+    await waitFor(() => expect(creates()).toHaveLength(1));
+    expect(creates()[0]).toEqual(expect.objectContaining({ p_name: 'House at Kasoa', p_end_date: today }));
   });
 
   it("says the hours are Ghana time, with the phone's own clock beside them", async () => {

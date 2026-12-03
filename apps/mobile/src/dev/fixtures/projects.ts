@@ -35,6 +35,7 @@ const form = (patch: Partial<ProjectFormView> = {}): ProjectFormView => ({
   problems: {},
   saving: false,
   viewerZone: 'America/Detroit',
+  endRange: { first: '2026-11-23', last: '2031-11-23' },
   ...patch,
 });
 
@@ -58,6 +59,7 @@ const house = (patch: Partial<ProjectSetup> = {}, offlineSince?: string): Projec
     days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
     start: '07:00',
     end: '16:00',
+    endDate: null,
     pilot: true,
     crew,
     ...patch,
@@ -89,6 +91,8 @@ export const projectStates = {
   'form-area-none': { screen: 'form', view: form({ placeQuery: 'Kasoaa', placeResults: { status: 'ready', places: [] } }) },
   'form-area-failed': { screen: 'form', view: form({ placeQuery: 'Kasoa', placeResults: { status: 'failed' } }) },
   'form-filled': { screen: 'form', view: form({ values: filled }) },
+  // Combined slice 1: the end date, set; the chooser opens from "Change the end date".
+  'form-end-date': { screen: 'form', view: form({ mode: 'edit', values: { ...filled, endDate: '2027-03-31' } }) },
   'form-problems': {
     screen: 'form',
     view: form({

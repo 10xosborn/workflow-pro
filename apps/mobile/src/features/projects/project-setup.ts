@@ -28,6 +28,8 @@ export type ProjectSetup = {
   /** "07:00", Ghana time. */
   start: string;
   end: string;
+  /** The day the work should be finished, a Ghana date, or none. */
+  endDate: string | null;
   /** Kraphtsmen has marked it for the pilot. */
   pilot: boolean;
   crew: CrewRow[];

@@ -70,7 +70,7 @@ export async function fetchProjectSetup(supabase: AppSupabaseClient, id: string,
   const [project, crew] = await Promise.all([
     supabase
       .from('projects')
-      .select('id, name, address_text, ghanapost_gps, working_days, working_hours_start, working_hours_end, is_pilot, place_id, place:places(name, region, district)')
+      .select('id, name, address_text, ghanapost_gps, working_days, working_hours_start, working_hours_end, end_date, is_pilot, place_id, place:places(name, region, district)')
       .eq('id', id)
       .single(),
     supabase.rpc('project_crew', { p_project_id: id }),
@@ -89,6 +89,7 @@ export async function fetchProjectSetup(supabase: AppSupabaseClient, id: string,
     days: workingDaysFrom(p.working_days),
     start: p.working_hours_start.slice(0, 5),
     end: p.working_hours_end.slice(0, 5),
+    endDate: p.end_date,
     pilot: p.is_pilot,
     crew: rows.map((row) => ({
       id: row.id,
@@ -175,7 +176,8 @@ export function useCreateProject(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, value }: { id: string; value: ProjectValue }) => {
-      const { data, error } = await getSupabase().rpc('create_project', {
+      // create_project_v2 takes the end date (PLAN.md rule 7: create_project stays for the app in the field).
+      const { data, error } = await getSupabase().rpc('create_project_v2', {
         p_id: id,
         p_name: value.name,
         p_place_id: value.placeId ?? sqlNull,
@@ -186,6 +188,7 @@ export function useCreateProject(userId: string) {
         p_working_hours_end: value.end,
         p_start_date: sqlNull,
         p_your_name: value.yourName ?? undefined,
+        p_end_date: value.endDate ?? undefined,
       });
       if (error) throw error;
       return data;
@@ -202,7 +205,8 @@ export function useUpdateProject(id: string, userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (value: ProjectValue) => {
-      const { data, error } = await getSupabase().rpc('update_project', {
+      // update_project_v2 always sends the end date: leaving it out can't clear one by accident.
+      const { data, error } = await getSupabase().rpc('update_project_v2', {
         p_id: id,
         p_name: value.name,
         p_place_id: value.placeId ?? sqlNull,
@@ -212,6 +216,7 @@ export function useUpdateProject(id: string, userId: string) {
         p_working_hours_start: value.start,
         p_working_hours_end: value.end,
         p_start_date: sqlNull,
+        p_end_date: value.endDate ?? sqlNull,
       });
       if (error) throw error;
       return data;

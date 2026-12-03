@@ -18,6 +18,7 @@ const project = {
   working_days: 63,
   working_hours_start: '07:00:00',
   working_hours_end: '16:00:00',
+  end_date: '2027-03-31',
   is_pilot: true,
   place_id: 'kasoa',
   place: { name: 'Kasoa', region: 'Central', district: 'Awutu Senya East Municipal' },
@@ -47,18 +48,19 @@ describe('changing a project', () => {
     mockBack.mockReset();
   });
 
-  it('opens with the project as it is, saves the change with update_project, and goes back', async () => {
+  it('opens with the project as it is, saves the change with update_project_v2, keeping its end date, and goes back', async () => {
     mockRpc.mockResolvedValue({ data: { id: 'house' }, error: null });
     await render(withQueries(<EditProjectRoute />));
     const name = await screen.findByLabelText('Project name');
     expect(name.props.value).toBe('House at Kasoa');
+    expect(screen.getByTestId('project-end-date')).toHaveTextContent('Ends Wed 31 Mar 2027');
 
     await fireEvent.changeText(name, 'House at Kasoa, phase 2');
     await userEvent.setup().press(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
     expect(mockRpc).toHaveBeenCalledWith(
-      'update_project',
+      'update_project_v2',
       expect.objectContaining({
         p_id: 'house',
         p_name: 'House at Kasoa, phase 2',
@@ -68,8 +70,23 @@ describe('changing a project', () => {
         p_working_days: 63,
         p_working_hours_start: '07:00',
         p_working_hours_end: '16:00',
+        p_end_date: '2027-03-31',
       }),
     );
+  });
+
+  // update_project_v2 always carries the end date, so removing it is a change the server sees.
+  it('removes the end date', async () => {
+    mockRpc.mockResolvedValue({ data: { id: 'house' }, error: null });
+    await render(withQueries(<EditProjectRoute />));
+    await screen.findByLabelText('Project name');
+    const user = userEvent.setup();
+    await user.press(screen.getByRole('link', { name: 'Remove the end date' }));
+    expect(screen.getByRole('link', { name: 'Add an end date' })).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() => expect(mockBack).toHaveBeenCalledTimes(1));
+    expect(mockRpc).toHaveBeenCalledWith('update_project_v2', expect.objectContaining({ p_id: 'house', p_end_date: null }));
   });
 
   it('shows a refusal in words and stays on the form', async () => {

@@ -24,6 +24,7 @@ const view = (patch: Partial<ProjectFormView> = {}): ProjectFormView => ({
   problems: {},
   saving: false,
   viewerZone: 'Africa/Lagos',
+  endRange: { first: '2026-11-23', last: '2031-11-23' },
   ...patch,
 });
 const row = (status: CrewRow['status'], superseded = false): CrewRow => ({ id: status, name: status, trade: 'mason', pay: { basis: 'daily', pesewas: 7000 }, status, superseded });

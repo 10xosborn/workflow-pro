@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { failureKey } from '@/features/account/failures';
 import { phoneTimeZone } from '@/lib/phone-zone';
 
-import { problemsAfterChange, type PlaceResults, type ProjectFormValues, type ProjectFormView } from './project-form';
+import { endDateRange, problemsAfterChange, type PlaceResults, type ProjectFormValues, type ProjectFormView } from './project-form';
 import { usePlaceSearch } from './queries';
 
 /** How long typing pauses before the area search runs. */
@@ -67,6 +67,7 @@ export function useProjectForm({
       start: values.start,
       end: values.end,
       yourName: askName ? values.yourName : null,
+      endDate: values.endDate,
     });
     if (!checked.ok) {
       setProblems(checked.problems);
@@ -80,6 +81,8 @@ export function useProjectForm({
     }
   };
 
-  const view: ProjectFormView = { mode, values, askName, placeQuery, placeResults, problems, saving, viewerZone: phoneTimeZone(), error };
+  // The range follows the end date the form opened with, so choosing a day doesn't move it.
+  const endRange = endDateRange(new Date(), initial.endDate);
+  const view: ProjectFormView = { mode, values, askName, placeQuery, placeResults, problems, saving, viewerZone: phoneTimeZone(), endRange, error };
   return { view, change, setPlaceQuery, save };
 }

@@ -31,6 +31,7 @@ export default function EditProjectRoute() {
     start: project.start,
     end: project.end,
     yourName: '',
+    endDate: project.endDate,
   };
   return <EditProject id={id} userId={session.session.user.id} initial={initial} onDone={() => goBack(router)} />;
 }
