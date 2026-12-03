@@ -219,28 +219,39 @@ describe('AccountScreen', () => {
     expect(onSetUp).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the owner the card, where verification stands, and the profile to change", async () => {
+  it("shows the owner the card, where verification stands, the profile to change and the documents", async () => {
     const onEdit = jest.fn();
+    const onDocuments = jest.fn();
     await render(
-      <AccountScreen view={{ ...ready, role: 'employer' }} employer={{ status: 'ready', card, type: 'company', role: 'owner', verification: 'pending' }} onEditEmployer={onEdit} />,
+      <AccountScreen
+        view={{ ...ready, role: 'employer' }}
+        employer={{ status: 'ready', card, type: 'company', role: 'owner', verification: 'pending' }}
+        onEditEmployer={onEdit}
+        onOpenEmployerDocuments={onDocuments}
+      />,
     );
     expect(screen.getByText('Mensah Builders Ltd')).toBeOnTheScreen();
     expect(screen.getByTestId('account-employer-verification')).toHaveTextContent('Kraphtsmen is checking your documents.');
-    await userEvent.setup().press(screen.getByRole('link', { name: 'Change the profile' }));
+    const user = userEvent.setup();
+    await user.press(screen.getByRole('link', { name: 'Change the profile' }));
     expect(onEdit).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByRole('link', { name: 'Documents and verification' }));
+    expect(onDocuments).toHaveBeenCalledTimes(1);
   });
 
-  it("doesn't offer a hiring manager the profile to change, and says nothing more once verified", async () => {
+  it("doesn't offer a hiring manager the profile or the documents, and says nothing more once verified", async () => {
     await render(
       <AccountScreen
         view={{ ...ready, role: 'employer' }}
         employer={{ status: 'ready', card: { ...card, verified: true }, type: 'company', role: 'hiring_manager', verification: 'approved' }}
         onEditEmployer={() => {}}
+        onOpenEmployerDocuments={() => {}}
       />,
     );
     expect(screen.getByText('Verified')).toBeOnTheScreen();
     expect(screen.queryByTestId('account-employer-verification')).toBeNull();
     expect(screen.queryByRole('link', { name: 'Change the profile' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Documents and verification' })).toBeNull();
   });
 
   it("offers Try again when the employer couldn't load", async () => {

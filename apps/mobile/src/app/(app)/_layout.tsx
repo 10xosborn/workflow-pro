@@ -45,6 +45,8 @@ export default function AppLayout() {
       <Stack.Screen name="employer/setup" />
       <Stack.Screen name="employer/profile" />
       <Stack.Screen name="employer/team" />
+      <Stack.Screen name="employer/documents/index" />
+      <Stack.Screen name="employer/documents/add" />
       <Stack.Screen name="invites" />
     </Stack>
   );

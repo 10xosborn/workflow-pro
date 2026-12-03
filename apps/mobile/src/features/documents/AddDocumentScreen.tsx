@@ -1,10 +1,8 @@
-import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/Banner';
-import { Block } from '@/components/Block';
 import { Button, TextLink } from '@/components/Button';
 import { ChoiceBlock } from '@/components/ChoiceBlock';
 import { FormError } from '@/components/FormError';
@@ -15,6 +13,7 @@ import { Text } from '@/components/Text';
 import { colors, spacing } from '@/theme/tokens';
 
 import type { PhotoSource } from './document-photo';
+import { PhotoSlot } from './PhotoSlot';
 import { certificateTypes, idTypes, sidesOf, typeOf, type AddKind, type AddProblems, type AddValues } from './documents';
 
 export type AddDocumentScreenProps = {
@@ -130,36 +129,8 @@ export function AddDocumentScreen({ kind, values, problems, photoProblem, sendin
           </Section>
         ) : null}
         {sidesOf(type).map((side) => (
-          <Section key={side} title={slotLabel(side)}>
-            <Block>
-              <View style={styles.slot}>
-                {values.photos[side] ? (
-                  <Image source={{ uri: values.photos[side] }} style={styles.photo} contentFit="contain" accessibilityLabel={slotLabel(side)} testID={`documents-add-photo-${side}`} />
-                ) : null}
-                <View style={styles.choices}>
-                  <Button
-                    kind="secondary"
-                    size="small"
-                    label={values.photos[side] ? t('documents.add.takeAgain') : t('documents.add.takePhoto')}
-                    accessibilityLabel={t(values.photos[side] ? 'documents.add.takeAgainOf' : 'documents.add.takePhotoOf', { side: sideName(side) })}
-                    onPress={() => onPhoto(side, kind === 'selfie' ? 'selfie' : 'camera')}
-                    testID={`documents-add-camera-${side}`}
-                  />
-                  {/* The selfie is taken live; it never comes from the photos (SR-27). */}
-                  {kind === 'selfie' ? null : (
-                    <Button
-                      kind="secondary"
-                      size="small"
-                      label={t('documents.add.choosePhoto')}
-                      accessibilityLabel={t('documents.add.choosePhotoOf', { side: sideName(side) })}
-                      onPress={() => onPhoto(side, 'photos')}
-                      testID={`documents-add-photos-${side}`}
-                    />
-                  )}
-                </View>
-              </View>
-            </Block>
-          </Section>
+          // The selfie is taken live; it never comes from the photos (SR-27).
+          <PhotoSlot key={side} side={side} title={slotLabel(side)} sideName={sideName(side)} uri={values.photos[side]} live={kind === 'selfie'} onPhoto={onPhoto} />
         ))}
         {photoProblem ? <FormError message={t(`documents.add.problem.${photoProblem}`)} testID="documents-add-photo-problem" /> : null}
         {photoProblem === 'denied' && onOpenSettings ? <TextLink label={t('documents.add.openSettings')} onPress={onOpenSettings} testID="documents-add-settings" /> : null}
@@ -179,7 +150,4 @@ const styles = StyleSheet.create({
   expiry: { flexDirection: 'row', gap: spacing.md },
   month: { flex: 1 },
   year: { flex: 1.4 },
-  slot: { gap: spacing.md },
-  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 8, backgroundColor: colors.page },
-  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

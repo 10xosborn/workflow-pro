@@ -62,6 +62,8 @@ export type AccountScreenProps = {
   onRetryEmployer?: () => void;
   onSetUpEmployer?: () => void;
   onEditEmployer?: () => void;
+  /** The owner's and admins' documents and verification. */
+  onOpenEmployerDocuments?: () => void;
   onOpenTeam?: () => void;
   /** Invites to a team waiting for this person, in either role. */
   invitesWaiting?: number;
@@ -86,6 +88,7 @@ export function AccountScreen({
   onRetryEmployer,
   onSetUpEmployer,
   onEditEmployer,
+  onOpenEmployerDocuments,
   onOpenTeam,
   invitesWaiting = 0,
   onOpenInvites,
@@ -145,7 +148,7 @@ export function AccountScreen({
                   </View>
                 </Block>
               ) : null}
-              {employer ? <EmployerSection view={employer} onRetry={onRetryEmployer} onSetUp={onSetUpEmployer} onEdit={onEditEmployer} onTeam={onOpenTeam} /> : null}
+              {employer ? <EmployerSection view={employer} onRetry={onRetryEmployer} onSetUp={onSetUpEmployer} onEdit={onEditEmployer} onDocuments={onOpenEmployerDocuments} onTeam={onOpenTeam} /> : null}
               {onOpenSending && sending && (sending.waiting > 0 || sending.notAccepted > 0) ? (
                 <Section title={t('account.sending')}>
                   <View style={styles.links}>
@@ -200,12 +203,14 @@ function EmployerSection({
   onRetry,
   onSetUp,
   onEdit,
+  onDocuments,
   onTeam,
 }: {
   view: AccountEmployerView;
   onRetry?: () => void;
   onSetUp?: () => void;
   onEdit?: () => void;
+  onDocuments?: () => void;
   onTeam?: () => void;
 }) {
   const { t } = useTranslation();
@@ -231,6 +236,7 @@ function EmployerSection({
             </Text>
           ) : null}
           {onEdit && canEdit(view.role) ? <TextLink label={t('account.employer.edit')} onPress={onEdit} testID="account-employer-edit" /> : null}
+          {onDocuments && canEdit(view.role) ? <TextLink label={t('account.employer.documents')} onPress={onDocuments} testID="account-employer-documents" /> : null}
           {/* A site supervisor reads only their own row (section 8), so the team isn't theirs to open. */}
           {onTeam && view.role !== 'site_supervisor' ? <TextLink label={t('account.employer.team')} onPress={onTeam} testID="account-employer-team" /> : null}
         </View>

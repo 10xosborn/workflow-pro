@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 
+import { employerKey } from '@/features/employer/queries';
 import { workerProfileKey } from '@/features/profile/queries';
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
@@ -69,9 +70,10 @@ export function useDocuments(userId: string | null) {
 }
 
 /**
- * Adds a document: each photo goes up first, into the worker's own folder under a new name, then the
+ * Adds a document: each photo goes up first, into the person's own folder under a new name, then the
  * row that names them. A photo that goes up without its row is cleaned up a day later
- * (documents_unused_cleanup). The list and the card are read again whether it worked or not.
+ * (documents_unused_cleanup). The list, the card and the employer (an individual employer's ID and
+ * selfie verify them) are read again whether it worked or not.
  */
 export function useAddDocument(userId: string) {
   const queryClient = useQueryClient();
@@ -101,6 +103,7 @@ export function useAddDocument(userId: string) {
       Promise.all([
         queryClient.invalidateQueries({ queryKey: documentsKey(userId) }),
         queryClient.invalidateQueries({ queryKey: workerProfileKey(userId) }),
+        queryClient.invalidateQueries({ queryKey: employerKey(userId) }),
       ]),
   });
 }
@@ -110,6 +113,10 @@ export function useRemoveDocument(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => fail((await getSupabase().rpc('remove_document', { p_id: id })).error),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: documentsKey(userId) }),
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: documentsKey(userId) }),
+        queryClient.invalidateQueries({ queryKey: employerKey(userId) }),
+      ]),
   });
 }

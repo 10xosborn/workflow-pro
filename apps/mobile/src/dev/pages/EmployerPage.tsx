@@ -1,12 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Linking } from 'react-native';
 
 import type { TabItem } from '@/components/TabBar';
+import { sampleCardPhoto } from '@/dev/fixtures/documents';
 import { employerStates, type EmployerState, type EmployerStateName } from '@/dev/fixtures/employer';
 import { AccountScreen } from '@/features/account/AccountScreen';
 import { prefsFor, type NoticePref } from '@/features/account/notice-settings';
 import { NoticeSettingsScreen } from '@/features/account/NoticeSettingsScreen';
+import type { CompanyDocumentType } from '@/features/documents/documents';
+import { DocumentsScreen } from '@/features/documents/DocumentsScreen';
+import { CompanyAddDocumentScreen } from '@/features/employer/CompanyAddDocumentScreen';
+import type { CompanyAddValues } from '@/features/employer/company-documents';
+import { CompanyDocumentsScreen } from '@/features/employer/CompanyDocumentsScreen';
 import type { OrgType } from '@/features/employer/employer';
 import type { OrgProfileValues } from '@/features/employer/employer-profile';
 import { EmployerSetupScreen } from '@/features/employer/EmployerSetupScreen';
@@ -17,6 +24,13 @@ import type { InviteValues } from '@/features/employer/team';
 import { TeamScreen } from '@/features/employer/TeamScreen';
 
 const isState = (value: unknown): value is EmployerStateName => typeof value === 'string' && Object.hasOwn(employerStates, value);
+const addState: Record<CompanyDocumentType, EmployerStateName> = {
+  business_registration: 'documents-add-registration',
+  tin_certificate: 'documents-add-tin',
+  director_id: 'documents-add-director',
+  insurance: 'documents-add-insurance',
+  licence: 'documents-add-licence',
+};
 
 // Combined slice 1's employer screens in one state, at /__states/employer?state=<id>. Choices and
 // fields change as they would; the actions move the demo to the state they lead to.
@@ -34,8 +48,10 @@ export default function EmployerPage() {
   const [values, setValues] = useState<OrgProfileValues | null>(null);
   const [invite, setInvite] = useState<InviteValues | null>(null);
   const [prefs, setPrefs] = useState<NoticePref[] | null>(null);
+  const [addValues, setAddValues] = useState<CompanyAddValues | null>(null);
   useEffect(() => {
     setPrefs(null);
+    setAddValues(null);
     setType(null);
     setSetupName(null);
     setValues(null);
@@ -75,6 +91,52 @@ export default function EmployerPage() {
           const changes = prefsFor(row, channel, enabled);
           setPrefs([...view.prefs.filter((pref) => !changes.some((change) => change.type === pref.type && change.channel === pref.channel)), ...changes]);
         }}
+      />
+    );
+  }
+
+  if (state.screen === 'company-documents') {
+    return (
+      <CompanyDocumentsScreen
+        view={state.view}
+        offline={state.offline ?? false}
+        onAdd={(documentType) => go(addState[documentType])()}
+        onRemove={go('documents-company-some')}
+        onRetry={go('documents-company-some')}
+        onBack={go('account-rejected')}
+      />
+    );
+  }
+
+  if (state.screen === 'individual-documents') {
+    return (
+      <DocumentsScreen
+        forEmployer
+        view={state.view}
+        offline={state.offline ?? false}
+        onAdd={(kind) => router.push({ pathname: '/__states/documents', params: { state: kind === 'selfie' ? 'add-selfie' : 'add-id' } })}
+        onRemove={go('documents-individual')}
+        onRetry={go('documents-individual')}
+        onBack={go('account-individual')}
+      />
+    );
+  }
+
+  if (state.screen === 'company-add') {
+    const current = addValues ?? state.values;
+    return (
+      <CompanyAddDocumentScreen
+        type={state.type}
+        values={current}
+        problems={state.problems}
+        sending={state.sending ?? false}
+        offline={state.offline ?? false}
+        error={state.error}
+        onChange={setAddValues}
+        onPhoto={(side) => setAddValues({ ...current, photos: { ...current.photos, [side]: sampleCardPhoto } })}
+        onSend={go('documents-company-some')}
+        onBack={go('documents-company-some')}
+        onOpenSettings={() => void Linking.openSettings().catch(() => {})}
       />
     );
   }
@@ -133,6 +195,7 @@ export default function EmployerPage() {
       onRetryEmployer={go('account-unverified')}
       onSetUpEmployer={go('setup-new')}
       onEditEmployer={go('profile-company')}
+      onOpenEmployerDocuments={go(state.employer.status === 'ready' && state.employer.type === 'individual' ? 'documents-individual' : 'documents-company-some')}
       onOpenTeam={go('team-owner')}
       onSwitchRole={toPicker}
       onSignOut={toPicker}

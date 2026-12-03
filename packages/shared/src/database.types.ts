@@ -1498,6 +1498,11 @@ isOneToOne: false
               "client_name": string,"contract_id": string,"daily_rate_pesewas": number,"hours_end": string,"hours_start": string,"mode": Database["public"]['Enums']["contract_mode"],"pay_basis": Database["public"]['Enums']["pay_basis"],"place_name": string,"project_id": string,"project_name": string,"region": string,"start_date": string,"trade_key": string,"weekly_wage_pesewas": number,"working_days": number
             }[]
                            },
+"org_required_documents":
+{ Args: { "p_org_id": string }; Returns: {
+              "document_id": string,"status": Database["public"]['Enums']["document_status"],"type": Database["public"]['Enums']["document_type"]
+            }[]
+                           },
 "org_team":
 { Args: { "p_org_id": string }; Returns: {
               "full_name": string,"joined_at": string,"profile_id": string,"role": Database["public"]['Enums']["org_role"]

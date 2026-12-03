@@ -65,6 +65,7 @@ function Account({ userId }: { userId: string }) {
       onRetryEmployer={() => void employer.refetch()}
       onSetUpEmployer={() => router.push('/employer/setup')}
       onEditEmployer={() => router.push('/employer/profile')}
+      onOpenEmployerDocuments={() => router.push('/employer/documents')}
       onOpenTeam={() => router.push('/employer/team')}
       invitesWaiting={invites.data?.length ?? 0}
       onOpenInvites={() => router.push('/invites')}

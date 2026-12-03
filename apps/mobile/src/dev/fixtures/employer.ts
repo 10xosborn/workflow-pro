@@ -1,12 +1,18 @@
 import type { AccountEmployerView } from '@/features/account/AccountScreen';
 import { rowsFor } from '@/features/account/notice-settings';
 import type { NoticeSettingsView } from '@/features/account/NoticeSettingsScreen';
+import type { CompanyDocumentType } from '@/features/documents/documents';
+import type { DocumentsView } from '@/features/documents/DocumentsScreen';
+import { emptyCompanyAddValues, type CompanyAddProblems, type CompanyAddValues, type CompanyDocument, type RequiredSlot } from '@/features/employer/company-documents';
+import type { CompanyDocumentsView } from '@/features/employer/CompanyDocumentsScreen';
 import type { OrgProfileValues } from '@/features/employer/employer-profile';
 import type { EmployerSetupView } from '@/features/employer/EmployerSetupScreen';
 import type { InvitesView, MyInvite } from '@/features/employer/InvitesScreen';
 import type { OrgProfileView } from '@/features/employer/OrgProfileScreen';
 import { emptyInvite, type TeamInvite, type TeamMember } from '@/features/employer/team';
 import type { TeamView } from '@/features/employer/TeamScreen';
+
+import { sampleCardPhoto } from './documents';
 
 // Combined slice 1's employer screens, one state each, for /__states/employer (dev builds only).
 const kasoa = { id: 'kasoa', name: 'Kasoa', region: 'Central', district: 'Awutu Senya East Municipal' };
@@ -76,6 +82,56 @@ const team = (patch: Partial<Extract<TeamView, { status: 'ready' }>> = {}): Team
   ...patch,
 });
 
+// A company's documents: none yet; and some in, one not accepted, a director's ID someone else added.
+const companyDocument = (id: string, type: CompanyDocumentType, status: CompanyDocument['status'], patch: Partial<CompanyDocument> = {}): CompanyDocument => ({
+  id,
+  type,
+  label: null,
+  status,
+  rejectCode: null,
+  rejectNote: null,
+  expiresOn: null,
+  filesDeleted: false,
+  createdAt: '2026-12-02T09:00:00Z',
+  ...patch,
+});
+const noSlots: RequiredSlot[] = [
+  { type: 'business_registration', status: null, documentId: null },
+  { type: 'tin_certificate', status: null, documentId: null },
+  { type: 'director_id', status: null, documentId: null },
+];
+const someDocuments: CompanyDocument[] = [
+  companyDocument('reg-1', 'business_registration', 'approved'),
+  companyDocument('tin-1', 'tin_certificate', 'rejected', { rejectCode: 'blurred' }),
+  companyDocument('lic-1', 'licence', 'pending'),
+  companyDocument('ins-1', 'insurance', 'approved', { expiresOn: '2027-06-30', createdAt: '2026-11-20T09:00:00Z' }),
+];
+const someSlots: RequiredSlot[] = [
+  { type: 'business_registration', status: 'approved', documentId: 'reg-1' },
+  { type: 'tin_certificate', status: 'rejected', documentId: 'tin-1' },
+  { type: 'director_id', status: 'pending', documentId: null },
+];
+const companyDocuments = (patch: Partial<Extract<CompanyDocumentsView, { status: 'ready' }>> = {}): CompanyDocumentsView => ({
+  status: 'ready',
+  verification: 'rejected',
+  documents: someDocuments,
+  slots: someSlots,
+  removingId: null,
+  ...patch,
+});
+const verifiedDocuments = [
+  companyDocument('reg-1', 'business_registration', 'approved'),
+  companyDocument('tin-2', 'tin_certificate', 'approved'),
+  companyDocument('dir-1', 'director_id', 'approved'),
+];
+const companyAdd = (type: CompanyDocumentType, patch: Partial<Extract<EmployerState, { screen: 'company-add' }>> = {}): EmployerState => ({
+  screen: 'company-add',
+  type,
+  values: emptyCompanyAddValues,
+  problems: {},
+  ...patch,
+});
+
 export type EmployerState =
   | { screen: 'setup'; view: EmployerSetupView; offline?: boolean }
   | { screen: 'profile'; view: OrgProfileView; offline?: boolean }
@@ -85,6 +141,17 @@ export type EmployerState =
   | { screen: 'team'; view: TeamView; offline?: boolean }
   | { screen: 'invites'; view: InvitesView; offline?: boolean }
   | { screen: 'notices'; view: NoticeSettingsView; offline?: boolean }
+  | { screen: 'company-documents'; view: CompanyDocumentsView; offline?: boolean }
+  | { screen: 'individual-documents'; view: DocumentsView; offline?: boolean }
+  | {
+      screen: 'company-add';
+      type: CompanyDocumentType;
+      values: CompanyAddValues;
+      problems: CompanyAddProblems;
+      sending?: boolean;
+      error?: string;
+      offline?: boolean;
+    }
   | { screen: 'account'; employer: AccountEmployerView; invitesWaiting: number };
 
 export const employerStates = {
@@ -169,6 +236,36 @@ export const employerStates = {
   'notices-load-failed': { screen: 'notices', view: { status: 'error' } },
   'notices-offline': { screen: 'notices', view: { status: 'ready', rows: rowsFor({ worker: false, employer: true }), prefs: [] }, offline: true },
   'account-error': { screen: 'account', employer: { status: 'error' } },
+  'documents-company-new': { screen: 'company-documents', view: companyDocuments({ verification: 'unverified', documents: [], slots: noSlots }) },
+  'documents-company-some': { screen: 'company-documents', view: companyDocuments() },
+  'documents-company-taking-back': { screen: 'company-documents', view: companyDocuments({ removingId: 'lic-1' }) },
+  'documents-company-error-line': { screen: 'company-documents', view: companyDocuments({ error: 'One of these is already waiting for review.' }) },
+  'documents-company-verified': {
+    screen: 'company-documents',
+    view: companyDocuments({
+      verification: 'approved',
+      documents: verifiedDocuments,
+      slots: verifiedDocuments.map((document) => ({ type: document.type as RequiredSlot['type'], status: 'approved', documentId: document.id })),
+    }),
+  },
+  'documents-company-closed-again': { screen: 'company-documents', view: companyDocuments({ closed: true }) },
+  'documents-company-closed': { screen: 'company-documents', view: { status: 'closed' } },
+  'documents-company-loading': { screen: 'company-documents', view: { status: 'loading' } },
+  'documents-company-load-failed': { screen: 'company-documents', view: { status: 'error' } },
+  'documents-company-offline': { screen: 'company-documents', view: companyDocuments(), offline: true },
+  'documents-individual': { screen: 'individual-documents', view: { status: 'ready', documents: [], removingId: null } },
+  'documents-add-registration': companyAdd('business_registration'),
+  'documents-add-tin': companyAdd('tin_certificate'),
+  'documents-add-director': companyAdd('director_id'),
+  'documents-add-director-problem': companyAdd('director_id', { values: { ...emptyCompanyAddValues, photos: { front: sampleCardPhoto } }, problems: { photos: true } }),
+  'documents-add-insurance': companyAdd('insurance'),
+  'documents-add-insurance-passed': companyAdd('insurance', {
+    values: { ...emptyCompanyAddValues, month: '11', year: '2026', photos: { front: sampleCardPhoto } },
+    problems: { expiry: 'passed' },
+  }),
+  'documents-add-licence': companyAdd('licence'),
+  'documents-add-sending': companyAdd('tin_certificate', { values: { ...emptyCompanyAddValues, photos: { front: sampleCardPhoto } }, sending: true }),
+  'documents-add-offline': companyAdd('tin_certificate', { offline: true }),
 } satisfies Record<string, EmployerState>;
 
 export type EmployerStateName = keyof typeof employerStates;

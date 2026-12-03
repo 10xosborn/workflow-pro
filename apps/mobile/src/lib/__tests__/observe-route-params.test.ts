@@ -30,6 +30,7 @@ const harmless: Record<string, string> = {
   document: 'which legal text is open: terms or privacy',
   day: "the date a spot's photos are shown for",
   kind: 'what the add-document flow adds: an ID, a selfie or a certificate',
+  type: "what a company's add-document flow adds: its registration, TIN certificate, a director's ID, insurance or a licence",
   state: "a state page's demo state, in fixtures builds only",
   spot: "a state page's demo spot, in fixtures builds only",
 };
