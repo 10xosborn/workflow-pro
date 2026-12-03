@@ -84,7 +84,15 @@ export function InvitesScreen({ view, offline = false, onRetry, onAccept, onDecl
                   {t('employer.invites.ends', { day: formatGhanaDay(new Date(invite.expiresAt)) })}
                 </Text>
                 <View style={styles.actions}>
-                  <Button label={t('employer.invites.accept')} onPress={() => onAccept(invite.id)} loading={view.busy === invite.id} disabled={offline} testID={`invite-accept-${invite.id}`} />
+                  {/* One invite: joining is the screen's one action, so it's the orange one (/design-review, FINDING-004). */}
+                  <Button
+                    kind={view.invites.length === 1 ? 'primary' : 'secondary'}
+                    label={t('employer.invites.accept')}
+                    onPress={() => onAccept(invite.id)}
+                    loading={view.busy === invite.id}
+                    disabled={offline}
+                    testID={`invite-accept-${invite.id}`}
+                  />
                   <TextLink label={t('employer.invites.decline')} onPress={() => onDecline(invite.id)} testID={`invite-decline-${invite.id}`} />
                 </View>
               </View>
