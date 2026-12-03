@@ -73,6 +73,12 @@ export function formatGhanaDay(at: Date): string {
   return `${part(parts, 'weekday')} ${part(parts, 'day')} ${part(parts, 'month')}`;
 }
 
+/** The Ghana date with its year, for a day that may be years away, such as "Wed 31 Mar 2027". */
+export function formatGhanaDayYear(at: Date): string {
+  const parts = partsIn(ghanaTimeZone, at, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  return `${part(parts, 'weekday')} ${part(parts, 'day')} ${part(parts, 'month')} ${part(parts, 'year')}`;
+}
+
 /** The Ghana date without its weekday, such as "23 Oct". */
 export function formatGhanaDayMonth(at: Date): string {
   const parts = partsIn(ghanaTimeZone, at, { day: 'numeric', month: 'short' });

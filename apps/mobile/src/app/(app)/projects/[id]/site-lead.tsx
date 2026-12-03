@@ -1,13 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Crypto from 'expo-crypto';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { failureKey } from '@/features/account/failures';
+import { canApproveSite } from '@/features/employer/employer';
 import type { TradeKey } from '@/features/projects/client-project';
 import { projectOverviewKey, useProjectOverview } from '@/features/projects/queries';
 import { SiteLeadScreen, type SiteLeadView } from '@/features/projects/SiteLeadScreen';
+import { useMyProjectRole } from '@/features/projects/use-project-role';
 import { goBack } from '@/lib/back';
 import { getSupabase } from '@/lib/supabase';
 import { useOnline } from '@/lib/use-online';
@@ -19,6 +21,7 @@ export default function SiteLeadRoute() {
   const router = useRouter();
   const online = useOnline();
   const queryClient = useQueryClient();
+  const role = useMyProjectRole(id);
   const overview = useProjectOverview(id);
   const [chosen, setChosen] = useState<string | null>(null);
   // One command id per choice, so a resend after a lost answer replays and a new choice is a new command.
@@ -44,6 +47,8 @@ export default function SiteLeadRoute() {
     onError: () => void overview.refetch(),
   });
 
+  // Only the owner and admins name the site lead (section 8): anyone else who opens it goes back to the project.
+  if (role.isSuccess && !canApproveSite(role.data)) return <Redirect href={{ pathname: '/projects/[id]', params: { id } }} />;
   let view: SiteLeadView;
   if (overview.data) {
     view = {

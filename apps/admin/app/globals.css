@@ -207,10 +207,19 @@ a:focus-visible {
   border-radius: 4px;
 }
 
-/* Section headings are body-strong (17/24, 700), so a page keeps to DESIGN.md's ramp under the 24/32 title. */
-h2 {
+/* Section headings are body-strong (17/24, 700), so a page keeps to DESIGN.md's ramp under the 24/32 title.
+   An item's heading in a section is body-strong too; a heading within an item is a label (14/20, 700). */
+h2,
+h3 {
   font-size: 17px;
   line-height: 24px;
+  font-weight: 700;
+  margin: 0;
+}
+
+h4 {
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 700;
   margin: 0;
 }

@@ -35,6 +35,7 @@ const form = (patch: Partial<ProjectFormView> = {}): ProjectFormView => ({
   problems: {},
   saving: false,
   viewerZone: 'America/Detroit',
+  endRange: { first: '2026-11-23', last: '2031-11-23' },
   ...patch,
 });
 
@@ -58,6 +59,7 @@ const house = (patch: Partial<ProjectSetup> = {}, offlineSince?: string): Projec
     days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'],
     start: '07:00',
     end: '16:00',
+    endDate: null,
     pilot: true,
     crew,
     ...patch,
@@ -77,7 +79,7 @@ const projects: ProjectsView & { status: 'ready' } = {
 export type ProjectState =
   | { screen: 'form'; view: ProjectFormView; offline?: boolean }
   | { screen: 'setup'; view: ProjectSetupView; offline?: boolean; site?: { step: SiteSetupStep; lead: string | null } }
-  | { screen: 'list'; view: ProjectsView; offline?: boolean };
+  | { screen: 'list'; view: ProjectsView; offline?: boolean; readOnly?: boolean };
 
 export const projectStates = {
   'form-new': { screen: 'form', view: form() },
@@ -89,6 +91,8 @@ export const projectStates = {
   'form-area-none': { screen: 'form', view: form({ placeQuery: 'Kasoaa', placeResults: { status: 'ready', places: [] } }) },
   'form-area-failed': { screen: 'form', view: form({ placeQuery: 'Kasoa', placeResults: { status: 'failed' } }) },
   'form-filled': { screen: 'form', view: form({ values: filled }) },
+  // Combined slice 1: the end date, set; the chooser opens from "Change the end date".
+  'form-end-date': { screen: 'form', view: form({ mode: 'edit', values: { ...filled, endDate: '2027-03-31' } }) },
   'form-problems': {
     screen: 'form',
     view: form({
@@ -157,6 +161,8 @@ export const projectStates = {
   'list-loading': { screen: 'list', view: { status: 'loading' } },
   'list-error': { screen: 'list', view: { status: 'error' } },
   'list-empty': { screen: 'list', view: { status: 'ready', projects: [] } },
+  // A site supervisor reads the team's projects but makes none (combined slice 1).
+  'list-empty-read-only': { screen: 'list', view: { status: 'ready', projects: [] }, readOnly: true },
   'list-one': { screen: 'list', view: { status: 'ready', projects: projects.projects.slice(0, 1) } },
   'list-several': { screen: 'list', view: projects },
   'list-offline': { screen: 'list', view: { ...projects, offlineSince: '2026-11-20T07:40:00Z' }, offline: true },

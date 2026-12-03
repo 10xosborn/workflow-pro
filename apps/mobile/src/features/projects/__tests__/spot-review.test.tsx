@@ -14,6 +14,8 @@ type Answer = Promise<{ data: unknown; error: unknown }>;
 const mockRpc = jest.fn<(name: string, args?: Record<string, unknown>) => Answer>();
 const mockBack = jest.fn();
 let mockSpotId = 'front';
+// Combined slice 1: the screen reads the person's role in the project's team.
+jest.mock('@/lib/session', () => ({ useSession: () => ({ status: 'signed_in', session: { user: { id: 'client-1' } } }) }));
 jest.mock('@/lib/supabase', () => ({
   getSupabase: () => ({
     rpc: (name: string, args?: Record<string, unknown>) => mockRpc(name, args),

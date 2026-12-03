@@ -208,6 +208,78 @@ describe('AccountScreen', () => {
     expect(screen.getByRole('button', { name: 'Switch to worker', disabled: true })).toBeOnTheScreen();
     expect(screen.getByText("You're offline. Switching role needs signal.")).toBeOnTheScreen();
   });
+
+  // Combined slice 1: the employer's organisation on the Account tab.
+  const card = { orgId: 'org-1', type: 'company' as const, name: 'Mensah Builders Ltd', verified: false, areaLabel: 'Kasoa, Central' };
+
+  it('offers an employer without an organisation to set one up', async () => {
+    const onSetUp = jest.fn();
+    await render(<AccountScreen view={{ ...ready, role: 'employer' }} employer={{ status: 'none' }} onSetUpEmployer={onSetUp} />);
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Set up your employer profile' }));
+    expect(onSetUp).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the owner the card, where verification stands, the profile to change and the documents", async () => {
+    const onEdit = jest.fn();
+    const onDocuments = jest.fn();
+    await render(
+      <AccountScreen
+        view={{ ...ready, role: 'employer' }}
+        employer={{ status: 'ready', card, type: 'company', role: 'owner', verification: 'pending' }}
+        onEditEmployer={onEdit}
+        onOpenEmployerDocuments={onDocuments}
+      />,
+    );
+    expect(screen.getByText('Mensah Builders Ltd')).toBeOnTheScreen();
+    expect(screen.getByTestId('account-employer-verification')).toHaveTextContent('Kraphtsmen is checking your documents.');
+    const user = userEvent.setup();
+    await user.press(screen.getByRole('link', { name: 'Change the profile' }));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    await user.press(screen.getByRole('link', { name: 'Documents and verification' }));
+    expect(onDocuments).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't offer a hiring manager the profile or the documents, and says nothing more once verified", async () => {
+    await render(
+      <AccountScreen
+        view={{ ...ready, role: 'employer' }}
+        employer={{ status: 'ready', card: { ...card, verified: true }, type: 'company', role: 'hiring_manager', verification: 'approved' }}
+        onEditEmployer={() => {}}
+        onOpenEmployerDocuments={() => {}}
+      />,
+    );
+    expect(screen.getByText('Verified')).toBeOnTheScreen();
+    expect(screen.queryByTestId('account-employer-verification')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Change the profile' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Documents and verification' })).toBeNull();
+  });
+
+  // The next step gets a button while nothing is verified or one was refused (/design-review, FINDING-002).
+  it('offers the documents as the next step until a check starts, and after one was refused', async () => {
+    const onDocuments = jest.fn();
+    const shown = (verification: 'unverified' | 'rejected') => (
+      <AccountScreen
+        view={{ ...ready, role: 'employer' }}
+        employer={{ status: 'ready', card, type: 'company', role: 'owner', verification }}
+        onOpenEmployerDocuments={onDocuments}
+      />
+    );
+    const first = await render(shown('unverified'));
+    expect(screen.getByTestId('account-employer-verification')).toHaveTextContent('Workers see the tick once Kraphtsmen has checked your documents.');
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Add your documents' }));
+    expect(onDocuments).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('link', { name: 'Documents and verification' })).toBeNull();
+    await first.unmount();
+    await render(shown('rejected'));
+    expect(screen.getByRole('button', { name: "See what wasn't accepted" })).toBeOnTheScreen();
+  });
+
+  it("offers Try again when the employer couldn't load", async () => {
+    const onRetry = jest.fn();
+    await render(<AccountScreen view={{ ...ready, role: 'employer' }} employer={{ status: 'error' }} onRetryEmployer={onRetry} />);
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('LegalScreen', () => {

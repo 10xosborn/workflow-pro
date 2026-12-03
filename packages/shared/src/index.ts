@@ -33,6 +33,7 @@ export {
   checkInWindowEnd,
   formatGhanaDay,
   formatGhanaDayMonth,
+  formatGhanaDayYear,
   formatGhanaTime,
   formatTimeIn,
   ghanaDate,

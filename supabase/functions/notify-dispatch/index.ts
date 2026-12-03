@@ -8,8 +8,9 @@ import { handleNotifyDispatch, type ClaimedNotice } from './handler.ts';
 
 // Secrets (PLAN.md section 7, Where secrets live), in Supabase's Edge Function secrets only:
 // EXPO_ACCESS_TOKEN (optional), ARKESEL_API_KEY, SMS_SENDER_ID, ARKESEL_SANDBOX, RESEND_API_KEY and
-// EMAIL_FROM. ADMIN_PANEL_URL, once the panel has a home (OPEN-12), goes into admin emails. Each
-// channel without its settings reports failed, so nothing is silently dropped.
+// EMAIL_FROM. ADMIN_PANEL_URL, once the panel has a home (OPEN-12), goes into admin emails, and
+// INSTALL_URL (optional) into invites to someone without an account. Each channel without its
+// settings reports failed, so nothing is silently dropped.
 const env = (name: string) => Deno.env.get(name) ?? '';
 const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
 // Supabase's Edge Runtime keeps the function running for the sends it goes on with after answering.
@@ -55,7 +56,7 @@ Deno.serve((request) =>
     push: expoPush({ accessToken: env('EXPO_ACCESS_TOKEN') || undefined }),
     sms,
     email: env('RESEND_API_KEY') && env('EMAIL_FROM') ? resendEmail({ apiKey: env('RESEND_API_KEY'), from: env('EMAIL_FROM') }) : undefined,
-    links: { adminPanel: env('ADMIN_PANEL_URL') || undefined },
+    links: { adminPanel: env('ADMIN_PANEL_URL') || undefined, install: env('INSTALL_URL') || undefined },
     newClaimId: () => crypto.randomUUID(),
     now: () => new Date(),
     log,

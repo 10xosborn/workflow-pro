@@ -285,3 +285,51 @@ Deno.test('Resend gets the idempotency key, so a retry sends nothing new', async
   assertEquals((requests[0].headers as Record<string, string>)['idempotency-key'], 'n-1:email');
   assertEquals(JSON.parse(requests[0].body as string), { from: 'Kraphtsmen <alerts@example.com>', to: ['admin@example.com'], subject: 'S', text: 'T' });
 });
+
+// Combined slice 1: an invite to someone without an account goes to the invite's number or address
+// (claim_notifications reads them from the invite), with the install link once INSTALL_URL is set.
+const inviteContact: ClaimedNotice = {
+  ...opsAlert,
+  id: 'n-3',
+  type: 'org_invite.contact',
+  payload: { invite_id: 'i-1', org_id: 'o-1' },
+  sms_status: 'sending',
+  email_status: 'none',
+  phone_e164: '+233241234567',
+  email: null,
+};
+
+Deno.test('texts an invite to someone without an account, with the install link once it is set', async () => {
+  const withLink = deps([inviteContact], { links: { install: 'https://kraphtsmen.example/install' } });
+  const withoutLink = deps([inviteContact], { links: {} });
+  await call(withLink);
+  await call(withoutLink);
+
+  assertEquals(withLink.texts[0].to, '+233241234567');
+  assertEquals(withLink.texts[0].text.endsWith('sign in with this number to answer: https://kraphtsmen.example/install'), true);
+  assertEquals(withoutLink.texts[0].text.includes('Install the Kraphtsmen app and sign in with this number'), true);
+  assertEquals(withLink.reports[0].outcome, { sms: 'sent' });
+});
+
+Deno.test('emails an invite to an address, naming no one', async () => {
+  const d = deps([{ ...inviteContact, sms_status: 'none', email_status: 'sending', phone_e164: null, email: 'new.member@example.com' }], {
+    links: { install: 'https://kraphtsmen.example/install' },
+  });
+  await call(d);
+
+  assertEquals(d.emails[0].message.to, 'new.member@example.com');
+  assertEquals(d.emails[0].message.text.includes('sign in with this email address to answer: https://kraphtsmen.example/install'), true);
+  assertEquals(d.reports[0].outcome, { email: 'sent' });
+});
+
+Deno.test("a company's document notices say whose document it is", () => {
+  const company = { type: 'document.approved', payload: { document_id: 'd-1', type: 'tin_certificate', org_id: 'o-1' } };
+  const own = { type: 'document.approved', payload: { document_id: 'd-2', type: 'ghana_card' } };
+  const expired = { type: 'document.expired', payload: { document_id: 'd-3', type: 'licence', org_id: 'o-1' } };
+
+  assertEquals(messages['document.approved'].push?.(company).body, "One of your company's documents was approved. Open Kraphtsmen to see it.");
+  assertEquals(messages['document.approved'].push?.(own).body, 'A document you added was approved. Open Kraphtsmen to see it.');
+  assertEquals(messages['document.rejected'].push?.({ ...company, type: 'document.rejected' }).body.startsWith("One of your company's documents"), true);
+  assertEquals(messages['document.expired'].push?.(expired).body, "Your company's licence has expired. Open Kraphtsmen to add the new one.");
+  assertEquals(messages['document.expired'].push?.({ ...expired, payload: { ...expired.payload, type: 'insurance' } }).body.startsWith("Your company's insurance"), true);
+});

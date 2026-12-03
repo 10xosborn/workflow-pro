@@ -11,6 +11,7 @@ const form: ProjectInput = {
   start: '07:00',
   end: '16:00',
   yourName: null,
+  endDate: null,
 };
 
 describe('working days', () => {
@@ -52,7 +53,7 @@ describe('GhanaPost GPS codes', () => {
 
 describe('the project form', () => {
   it('gives the values the database takes', () => {
-    expect(checkProject({ ...form, name: '  House  at Kasoa ', address: ' Behind the school ', ghanaPost: 'ga5430125' })).toEqual({
+    expect(checkProject({ ...form, name: '  House  at Kasoa ', address: ' Behind the school ', ghanaPost: 'ga5430125', endDate: '2027-03-31' })).toEqual({
       ok: true,
       value: {
         name: 'House at Kasoa',
@@ -63,6 +64,7 @@ describe('the project form', () => {
         start: '07:00',
         end: '16:00',
         yourName: null,
+        endDate: '2027-03-31',
       },
     });
   });

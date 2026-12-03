@@ -9,6 +9,7 @@ export const sample = {
     waiting: 'Waiting',
     banner: 'Banner',
     choices: 'Chips and steppers',
+    employerCards: 'Employer cards',
   },
   chips: { mon: 'Mon', sat: 'Sat', sun: 'Sun', monday: 'Monday', saturday: 'Saturday', sunday: 'Sunday' },
   stepper: { starts: 'Starts', earlier: 'Start earlier', later: 'Start later' },
@@ -59,5 +60,6 @@ export const sample = {
     myWork: 'My work: confirming terms, the list, and the contract before check-ins (P2)',
     profile: "The worker's profile: the four steps and the Profile tab (slice 1.2)",
     documents: "The worker's documents: the list, adding one and the verify step (slice 1.3)",
+    employer: "The employer: setup, the profile and the Account tab (combined slice 1)",
   },
 } as const;

@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { crewStatus, workingDaysFrom, type ProjectValue } from '@workflow-pro/shared';
 
 import { accountKey } from '@/features/account/queries';
+import type { OrgRole } from '@/features/employer/employer';
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
 import { areaOf, type Area } from './area';
@@ -15,6 +16,7 @@ import { fetchSpotDays, type SpotDaysPage } from './spot-series';
 
 export const projectsKey = (userId: string | null) => ['projects', userId] as const;
 export const projectKey = (id: string) => ['project', id] as const;
+export const projectRoleKey = (id: string, userId: string | null) => ['project-role', id, userId] as const;
 export const projectOverviewKey = (id: string) => ['project-overview', id] as const;
 export const pinReviewKey = (id: string) => ['pin-review', id] as const;
 export const spotDaysKey = (spotId: string) => ['spot-days', spotId] as const;
@@ -70,7 +72,7 @@ export async function fetchProjectSetup(supabase: AppSupabaseClient, id: string,
   const [project, crew] = await Promise.all([
     supabase
       .from('projects')
-      .select('id, name, address_text, ghanapost_gps, working_days, working_hours_start, working_hours_end, is_pilot, place_id, place:places(name, region, district)')
+      .select('id, name, address_text, ghanapost_gps, working_days, working_hours_start, working_hours_end, end_date, is_pilot, place_id, place:places(name, region, district)')
       .eq('id', id)
       .single(),
     supabase.rpc('project_crew', { p_project_id: id }),
@@ -89,6 +91,7 @@ export async function fetchProjectSetup(supabase: AppSupabaseClient, id: string,
     days: workingDaysFrom(p.working_days),
     start: p.working_hours_start.slice(0, 5),
     end: p.working_hours_end.slice(0, 5),
+    endDate: p.end_date,
     pilot: p.is_pilot,
     crew: rows.map((row) => ({
       id: row.id,
@@ -155,6 +158,34 @@ export function usePinReview(id: string) {
   return useQuery({ queryKey: pinReviewKey(id), queryFn: () => fetchPinReview(getSupabase(), id), retry: 1 });
 }
 
+/**
+ * The person's role in the organisation a project belongs to (combined slice 1), which decides what
+ * its screens offer them; null when they aren't on its team.
+ */
+export async function fetchProjectRole(supabase: AppSupabaseClient, id: string, userId: string): Promise<OrgRole | null> {
+  const project = await supabase.from('projects').select('org_id').eq('id', id).single();
+  if (project.error) throw project.error;
+  const member = await supabase
+    .from('org_members')
+    .select('role')
+    .eq('org_id', project.data.org_id)
+    .eq('profile_id', userId)
+    .eq('status', 'active')
+    .maybeSingle();
+  if (member.error) throw member.error;
+  return member.data?.role ?? null;
+}
+
+export function useProjectRole(id: string, userId: string | null) {
+  return useQuery({
+    queryKey: projectRoleKey(id, userId),
+    queryFn: () => fetchProjectRole(getSupabase(), id, userId as string),
+    enabled: userId !== null,
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+}
+
 export function useProjectSetup(id: string) {
   return useQuery({ queryKey: projectKey(id), queryFn: () => fetchProjectSetup(getSupabase(), id), retry: 1 });
 }
@@ -170,12 +201,17 @@ export function usePlaceSearch(query: string) {
   });
 }
 
-/** Makes a project with the id the form made, so a retry after a lost answer is a replay (section 3). */
+/**
+ * Makes a project with the id the form made, so a retry after a lost answer is a replay (section 3).
+ * A team member names their team's organisation; without one, the person's own is used, or made on
+ * their first project.
+ */
 export function useCreateProject(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, value }: { id: string; value: ProjectValue }) => {
-      const { data, error } = await getSupabase().rpc('create_project', {
+    mutationFn: async ({ id, value, orgId }: { id: string; value: ProjectValue; orgId?: string }) => {
+      // create_project_v2 takes the end date (PLAN.md rule 7: create_project stays for the app in the field).
+      const { data, error } = await getSupabase().rpc('create_project_v2', {
         p_id: id,
         p_name: value.name,
         p_place_id: value.placeId ?? sqlNull,
@@ -186,6 +222,8 @@ export function useCreateProject(userId: string) {
         p_working_hours_end: value.end,
         p_start_date: sqlNull,
         p_your_name: value.yourName ?? undefined,
+        p_end_date: value.endDate ?? undefined,
+        p_org_id: orgId,
       });
       if (error) throw error;
       return data;
@@ -202,7 +240,8 @@ export function useUpdateProject(id: string, userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (value: ProjectValue) => {
-      const { data, error } = await getSupabase().rpc('update_project', {
+      // update_project_v2 always sends the end date: leaving it out can't clear one by accident.
+      const { data, error } = await getSupabase().rpc('update_project_v2', {
         p_id: id,
         p_name: value.name,
         p_place_id: value.placeId ?? sqlNull,
@@ -212,6 +251,7 @@ export function useUpdateProject(id: string, userId: string) {
         p_working_hours_start: value.start,
         p_working_hours_end: value.end,
         p_start_date: sqlNull,
+        p_end_date: value.endDate ?? sqlNull,
       });
       if (error) throw error;
       return data;

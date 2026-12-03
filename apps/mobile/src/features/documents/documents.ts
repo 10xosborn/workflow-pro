@@ -12,6 +12,19 @@ export type IdType = (typeof idTypes)[number];
 export type CertificateType = (typeof certificateTypes)[number];
 export type WorkerDocumentType = IdType | 'selfie' | CertificateType;
 export type DocumentStatus = 'pending' | 'approved' | 'rejected' | 'expired';
+/** A company's own documents (combined slice 1): its registration, TIN, director's ID, insurance and licences. */
+export type CompanyDocumentType = 'business_registration' | 'tin_certificate' | 'director_id' | 'insurance' | 'licence';
+/** What a document row shows, whoever's document it is. */
+export type ShownDocument = {
+  id: string;
+  type: WorkerDocumentType | CompanyDocumentType;
+  label: string | null;
+  status: DocumentStatus;
+  rejectCode: RejectCode | null;
+  rejectNote: string | null;
+  expiresOn: string | null;
+  filesDeleted: boolean;
+};
 /** The admin's reasons for not accepting a document, in the panel's order. */
 export const rejectCodes = ['blurred', 'cut_off', 'glare', 'selfie_mismatch', 'expired_document', 'wrong_document', 'name_mismatch', 'other'] as const;
 export type RejectCode = (typeof rejectCodes)[number];

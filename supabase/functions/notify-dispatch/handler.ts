@@ -1,6 +1,6 @@
 import type { EmailSender } from '../_shared/email.ts';
 import type { Log } from '../_shared/log.ts';
-import { messages, type Notice } from '../_shared/messages.ts';
+import { messages, type Links, type Notice } from '../_shared/messages.ts';
 import type { PushSender } from '../_shared/push.ts';
 import type { SmsProvider } from '../_shared/sms.ts';
 
@@ -36,7 +36,7 @@ export type NotifyDispatchDeps = {
   push?: PushSender;
   sms: SmsProvider[];
   email?: EmailSender;
-  links: { adminPanel?: string };
+  links: Links;
   newClaimId: () => string;
   now: () => Date;
   log: Log;
@@ -97,7 +97,7 @@ async function deliver(notice: ClaimedNotice, deps: NotifyDispatchDeps): Promise
         errors.push('sms:not_configured');
         return 'failed';
       }
-      const text = lines.sms(content);
+      const text = lines.sms(content, deps.links);
       for (const provider of deps.sms) {
         const result = await provider.send(notice.phone_e164, text);
         if (result.ok) return 'sent';

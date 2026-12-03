@@ -38,6 +38,8 @@ export const settingSchemas = {
   id_uploads_open: z.boolean(),
   /** How many days an ID image is kept after the admin's decision (the owner's answer of 1 Dec 2026). */
   id_image_retention_days: z.int().min(1).max(3650),
+  /** How many days a team invite waits for its answer (combined slice 1, part 2). */
+  org_invite_days: z.int().min(1).max(30),
 } as const;
 
 export type SettingKey = keyof typeof settingSchemas;

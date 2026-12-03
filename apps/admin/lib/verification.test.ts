@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { comparisonOf, decisionOf, historyOf, moreWaiting, pathsOf, type PersonDocument, type WaitingDocument } from "./verification.ts";
+import {
+  companyHistoryOf,
+  companyRejectCodes,
+  comparisonOf,
+  decisionOf,
+  enteredFor,
+  historyOf,
+  moreWaiting,
+  pathsOf,
+  type CompanyDocument,
+  type PersonDocument,
+  type WaitingCompanyDocument,
+  type WaitingDocument,
+} from "./verification.ts";
 
 const waiting = (overrides: Partial<WaitingDocument>): WaitingDocument => ({
   id: "card",
@@ -78,5 +91,63 @@ describe("the queue's size", () => {
     assert.equal(moreWaiting(50, 50), false);
     assert.equal(moreWaiting(3, 3), false);
     assert.equal(moreWaiting(50, null), false);
+  });
+});
+
+// Combined slice 1: a company's documents, each beside what the company entered.
+describe("a company's documents in the queue", () => {
+  const waitingCompany = (overrides: Partial<WaitingCompanyDocument>): WaitingCompanyDocument => ({
+    id: "reg",
+    version: 1,
+    type: "business_registration",
+    label: null,
+    front_path: "adwoa/reg.jpg",
+    back_path: null,
+    expires_on: null,
+    created_at: "2026-12-03T09:00:00Z",
+    org_id: "org-1",
+    org: { name: "Mensah Builders Ltd", registration_number: "CS123456789", tin: "C0012345678" },
+    uploader: { full_name: "Adwoa Mensah" },
+    ...overrides,
+  });
+  const decided = (overrides: Partial<CompanyDocument>): CompanyDocument => ({
+    id: "old",
+    type: "tin_certificate",
+    status: "rejected",
+    reject_code: "blurred",
+    files_deleted_at: null,
+    created_at: "2026-12-01T09:00:00Z",
+    reviewed_at: "2026-12-01T12:00:00Z",
+    org_id: "org-1",
+    ...overrides,
+  });
+
+  it("shows the name, and the number the certificate carries, as the company entered them", () => {
+    assert.deepEqual(enteredFor(waitingCompany({})), [
+      { field: "name", value: "Mensah Builders Ltd" },
+      { field: "registration", value: "CS123456789" },
+    ]);
+    assert.deepEqual(enteredFor(waitingCompany({ type: "tin_certificate" })), [
+      { field: "name", value: "Mensah Builders Ltd" },
+      { field: "tin", value: "C0012345678" },
+    ]);
+    assert.deepEqual(enteredFor(waitingCompany({ type: "director_id", org: { name: "Mensah Builders Ltd", registration_number: null, tin: null } })), [
+      { field: "name", value: "Mensah Builders Ltd" },
+    ]);
+    assert.deepEqual(enteredFor(waitingCompany({ type: "tin_certificate", org: { name: null, registration_number: null, tin: null } })), []);
+  });
+
+  it("shows the company's earlier decisions, newest first, and no other company's", () => {
+    const older = decided({ id: "older", created_at: "2026-11-01T09:00:00Z" });
+    const newer = decided({ id: "newer", type: "business_registration", status: "approved", reject_code: null });
+    const elsewhere = decided({ id: "elsewhere", org_id: "org-2" });
+    const waiting = decided({ id: "waiting", status: "pending" });
+    assert.deepEqual(companyHistoryOf(waitingCompany({}), [older, elsewhere, waiting, newer]).map((d) => d.id), ["newer", "older"]);
+  });
+
+  it("offers no selfie reason for a company's document, and signs its photos with the rest", () => {
+    assert.equal(companyRejectCodes.includes("selfie_mismatch"), false);
+    assert.equal(companyRejectCodes.includes("name_mismatch"), true);
+    assert.deepEqual(pathsOf([waiting({ back_path: null }), waitingCompany({ back_path: "adwoa/back.jpg" })], [null]).sort(), ["adwoa/back.jpg", "adwoa/reg.jpg", "kofi/front.jpg"]);
   });
 });

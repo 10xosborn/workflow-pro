@@ -79,6 +79,20 @@ describe('the account read', () => {
     expect(account).toEqual({ profile, agreed: { terms: true, privacy: false } });
   });
 
+  // Privacy version 2 (3 Dec 2026) adds employer data, so someone who agreed to version 1 agrees again.
+  it('asks someone who agreed to the privacy notice before version 2 to agree again', async () => {
+    const account: Account = await fetchAccount(
+      fakeClient({
+        profile: { data: profile, error: null },
+        consents: { data: [{ kind: 'terms', version: 1 }, { kind: 'privacy', version: 1 }], error: null },
+      }),
+      'user-1',
+    );
+
+    expect(account.agreed).toEqual({ terms: true, privacy: false });
+    expect(setupStep(account)).toBe('agreements');
+  });
+
   it('passes on what went wrong', async () => {
     const failure = { code: 'PGRST301', message: 'JWT expired' };
     await expect(fetchAccount(fakeClient({ profile: { data: null, error: failure }, consents: { data: [], error: null } }), 'user-1')).rejects.toBe(failure);

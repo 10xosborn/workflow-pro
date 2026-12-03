@@ -222,6 +222,22 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** None
 
+### Single-choice chips read as checkboxes
+**What:** Give Chip a radio role (and its group a radiogroup) where only one can be picked: a company's size, an invite's role, phone or email on the invite form, and any other single-choice chip row.
+**Why:** A screen reader announces those chips as checkboxes, so a blind user can't tell only one can be chosen (/qa of PR #13, 3 Dec 2026).
+**Context:** Chip is shared across the app, so the owner chose one careful sweep over a change at merge time. Multi-select chips (kinds of work, trades) keep the checkbox role.
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+### A team member's notice settings by their team role
+**What:** Show each team member the notices their team role receives: a site supervisor and a hiring manager don't get the site pin, photo spot or crew notices, which go to a company's owner and admins.
+**Why:** A site supervisor's notice settings list hiring notices they never receive, so those switches change nothing (/qa of PR #13, 3 Dec 2026).
+**Context:** The owner chose to leave it for combined slice 3, which builds the notices inbox and quiet hours. `rowsFor` in apps/mobile/src/features/account/notice-settings.ts picks rows by the person's worker and employer flags, not their team role.
+**Effort:** S
+**Priority:** P3
+**Depends on:** combined slice 3 (1.10)
+
 ## Developer experience
 
 ### On-device diagnostics screen
@@ -298,6 +314,14 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P2
 **Depends on:** Sentry (PLAN.md section 7), or a service-role command for ops issues
 
+### A company whose only owner deletes their account
+**What:** When a company's only owner deletes their account, hand the company to one of its admins (or ask the owner to name the next owner before the deletion goes through), with the notice it sends and its pgTAP cases.
+**Why:** `delete_account` refuses only while the organisation has a contract awaiting signatures or active. Otherwise the owner's team row goes and the company is left with admins and no owner; with no admin either, nobody can change its profile, documents or team.
+**Context:** Found while building combined slice 1 (3 Dec 2026). Which rule fits (the oldest admin takes over, the owner names someone, or the deletion waits) is the owner's choice.
+**Effort:** S
+**Priority:** P2
+**Depends on:** the owner's choice of rule
+
 ### CAPTCHA on sign-in code requests
 **What:** A CAPTCHA before Auth sends a code.
 **Why:** Stops scripts draining the prepaid SMS balance.
@@ -337,14 +361,6 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Effort:** S
 **Priority:** P1
 **Depends on:** before any secret goes into GitHub (the first planned is DX-19's Sentry token)
-
-### Team rows by role (section 8's site supervisor)
-**What:** Narrow `org_members_select` so a site supervisor reads only their own team row, and the owner, admin and hiring manager read their organisation's rows, with a pgTAP case for a supervisor.
-**Why:** P2's policy lets every active member read all of their organisation's members. Section 8 gives a site supervisor their own row only.
-**Context:** Found by P2's `/review` (database reviewer, 20 Nov 2026). No supervisor can exist until slice 1.4's team invites, so the owner chose to leave it until then (docs/DECISIONS.md, 20 Nov 2026).
-**Effort:** S
-**Priority:** P2
-**Depends on:** slice 1.4 (team invites)
 
 ### R1: capture evidence the server can trust (P3 review, finding 14)
 **What:** Clock anchors the server signs (an HMAC of the user and the time `server_time()` gives, checked with each capture), and Play Integrity, with App Attest on iOS, before the first real user.
@@ -411,6 +427,10 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Depends on:** the next slice that touches check-in or the camera
 
 ## Completed
+
+### Team rows by role (section 8's site supervisor)
+**What:** Narrow `org_members_select` so a site supervisor reads only their own team row, and the owner, admin and hiring manager read their organisation's rows, with a pgTAP case for a supervisor.
+**Done in combined slice 1, 2026-12-03:** `20261203090000_organizations.sql` redefines `org_members_select` that way, and `28_organizations_test.sql` checks that a site supervisor reads only their own row.
 
 ### The area line repeats a town named like its district
 **What:** After choosing Wa, the client's project screen, the Projects list and the form read "Wa, Wa, Upper West", because the GeoNames district is named Wa too (/qa ISSUE-001, low).

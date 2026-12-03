@@ -7,7 +7,9 @@ export type Profile = Tables<'profiles'>;
 
 // The versions of the terms of use and the privacy notice the app shows now. A new version of
 // either asks everyone to agree again; the database keeps which version each person accepted.
-export const documentVersions = { terms: 1, privacy: 1 } as const;
+// Privacy version 2 (the owner's approval, 3 Dec 2026) adds a company's details and documents, a
+// director's ID and a team invite's contact.
+export const documentVersions = { terms: 1, privacy: 2 } as const;
 export type DocumentKind = keyof typeof documentVersions;
 
 export type Account = {

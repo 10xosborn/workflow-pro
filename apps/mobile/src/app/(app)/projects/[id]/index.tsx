@@ -1,11 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
+import { canApproveSite, canChangeProject } from '@/features/employer/employer';
 import { ClientProjectScreen } from '@/features/projects/ClientProjectScreen';
 import { projectScreenOf, siteSetupStep } from '@/features/projects/project-overview';
 import { setupFact, type ProjectSetupView } from '@/features/projects/project-setup';
 import { ProjectSetupScreen } from '@/features/projects/ProjectSetupScreen';
 import { useProjectOverview, useProjectSetup } from '@/features/projects/queries';
 import { SpotImage } from '@/features/projects/SpotImage';
+import { useMyProjectRole } from '@/features/projects/use-project-role';
 import { useMarkInteractive } from '@/lib/observe';
 import { phoneTimeZone } from '@/lib/phone-zone';
 import { useRoleTabs } from '@/lib/tabs';
@@ -19,6 +21,11 @@ export default function ProjectRoute() {
   const online = useOnline();
   const setup = useProjectSetup(id);
   const overview = useProjectOverview(id);
+  // What the person may do here follows their role in the project's team (section 8): until it's
+  // known, nothing that changes the project shows.
+  const role = useMyProjectRole(id);
+  const changes = role.isSuccess && canChangeProject(role.data);
+  const approves = role.isSuccess && canApproveSite(role.data);
   const tabs = useRoleTabs('employer', 'projects') ?? [];
   const step = overview.data ? siteSetupStep(overview.data) : undefined;
   const lead = overview.data?.crew.find((crew) => crew.is_site_lead)?.name ?? null;
@@ -41,7 +48,7 @@ export default function ProjectRoute() {
           const photo = project.photos.find((candidate) => candidate.spotId === spotId);
           return <SpotImage path={photo?.path} photoId={photo?.photoId} />;
         }}
-        onSlabAction={slab.kind === 'pin-proposed' ? openPin : slab.kind === 'spot-proposed' ? () => openSpot(slab.spotId) : undefined}
+        onSlabAction={approves && slab.kind === 'pin-proposed' ? openPin : approves && slab.kind === 'spot-proposed' ? () => openSpot(slab.spotId) : undefined}
         // A photo opens its spot day by day, on the day this screen shows.
         onOpenSpot={(spotId) => router.push({ pathname: '/projects/[id]/spots/[spotId]', params: { id, spotId, day: shownDay } })}
         onRetry={() => void overview.refetch()}
@@ -71,19 +78,22 @@ export default function ProjectRoute() {
         void setup.refetch();
         void overview.refetch();
       }}
-      onChangeDetails={() => router.push({ pathname: '/projects/[id]/edit', params: { id } })}
+      onChangeDetails={changes ? () => router.push({ pathname: '/projects/[id]/edit', params: { id } }) : undefined}
       site={step ? { step, lead } : undefined}
       // What waits for the client opens from the slab.
+      // Only the owner and admins name the site lead and check the pin and spots (section 8).
       onSlabAction={
-        step?.kind === 'name-site-lead'
-          ? () => router.push({ pathname: '/projects/[id]/site-lead', params: { id } })
-          : step?.kind === 'pin-proposed'
-            ? openPin
-            : step?.kind === 'spot-proposed'
-              ? () => openSpot(step.spotId)
-              : undefined
+        !approves
+          ? undefined
+          : step?.kind === 'name-site-lead'
+            ? () => router.push({ pathname: '/projects/[id]/site-lead', params: { id } })
+            : step?.kind === 'pin-proposed'
+              ? openPin
+              : step?.kind === 'spot-proposed'
+                ? () => openSpot(step.spotId)
+                : undefined
       }
-      onChangeSiteLead={() => router.push({ pathname: '/projects/[id]/site-lead', params: { id } })}
+      onChangeSiteLead={approves ? () => router.push({ pathname: '/projects/[id]/site-lead', params: { id } }) : undefined}
     />
   );
 }

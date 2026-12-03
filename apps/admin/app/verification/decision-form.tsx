@@ -6,7 +6,7 @@ import type { VerificationState } from "@/app/verification/actions";
 import { decisionQueue } from "@/lib/decision-queue";
 import { messages } from "@/lib/messages";
 import { undoWindowMs } from "@/lib/review";
-import { decisionOf, rejectCodes } from "@/lib/verification";
+import { decisionOf, rejectCodes, type RejectCode } from "@/lib/verification";
 
 type Action = (state: VerificationState, form: FormData) => Promise<VerificationState>;
 
@@ -28,6 +28,8 @@ export type VerificationFormProps = {
   action: Action;
   documentId: string;
   version: number;
+  /** The reasons offered; a company's document has no selfie to match. */
+  codes?: readonly RejectCode[];
 };
 
 /**
@@ -35,7 +37,7 @@ export type VerificationFormProps = {
  * sees, and a note of the admin's own (needed for "Other"). Nothing is chosen for the admin. The
  * decision waits 10 seconds with Undo before it's sent, and each send has its own command id.
  */
-export function VerificationForm({ action, documentId, version }: VerificationFormProps) {
+export function VerificationForm({ action, documentId, version, codes = rejectCodes }: VerificationFormProps) {
   useSyncExternalStore(decisions.subscribe, decisions.version, decisions.version);
   const waiting = decisions.countdown(documentId);
   const pending = decisions.sending(documentId);
@@ -81,7 +83,7 @@ export function VerificationForm({ action, documentId, version }: VerificationFo
               <option value="" disabled>
                 {messages.verification.reasonLabel}
               </option>
-              {rejectCodes.map((code) => (
+              {codes.map((code) => (
                 <option key={code} value={code}>
                   {messages.verification.reasons[code]}
                 </option>

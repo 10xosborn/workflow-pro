@@ -1,4 +1,5 @@
 import { stepTime, weekdays, type Weekday } from '@workflow-pro/shared';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +8,7 @@ import { Banner } from '@/components/Banner';
 import { Block } from '@/components/Block';
 import { TextLink } from '@/components/Button';
 import { Chip } from '@/components/Chip';
+import { DayChooser } from '@/components/DayChooser';
 import { FormError } from '@/components/FormError';
 import { Icon } from '@/components/Icon';
 import { Input } from '@/components/Input';
@@ -19,7 +21,7 @@ import { hoursLine } from '@/lib/time-line';
 import { colors, spacing } from '@/theme/tokens';
 
 import { areaLine, areaOf, placeContext } from './area';
-import type { PlaceOption, ProjectFormValues, ProjectFormView } from './project-form';
+import { endDateLine, type PlaceOption, type ProjectFormValues, type ProjectFormView } from './project-form';
 
 export type ProjectFormScreenProps = {
   view: ProjectFormView;
@@ -33,9 +35,10 @@ export type ProjectFormScreenProps = {
 /**
  * Making a project, or changing its details (P2 build sheet, step 3; PLAN.md section 4.3): its
  * name, its town or area (the approximate site point, while the map waits for the app ID), a
- * GhanaPost GPS code and directions, and its working days and hours, which are Ghana time, with
- * the phone's own beside them when it differs. A client whose profile has no name also gives the
- * one their crew will see. The slab rides above the keyboard.
+ * GhanaPost GPS code and directions, its working days and hours, which are Ghana time, with the
+ * phone's own beside them when it differs, and, if the client knows it, the day the work should end.
+ * A client whose profile has no name also gives the one their crew will see. The slab rides above
+ * the keyboard.
  */
 export function ProjectFormScreen({ view, offline = false, onChange, onPlaceQuery, onSave, onBack }: ProjectFormScreenProps) {
   const { t } = useTranslation();
@@ -146,6 +149,8 @@ export function ProjectFormScreen({ view, offline = false, onChange, onPlaceQuer
           </Block>
         </Section>
 
+        <EndDateSection endDate={values.endDate} range={view.endRange} onChange={(endDate) => set({ endDate })} />
+
         {view.askName ? (
           <Section title={t('project.form.youHeading')}>
             <Block>
@@ -178,6 +183,62 @@ export function ProjectFormScreen({ view, offline = false, onChange, onPlaceQuer
         }}
       />
     </KeyboardAvoidingView>
+  );
+}
+
+/**
+ * The day the work should be finished (combined slice 1): none until the client adds one, chosen a
+ * month at a time with the app's own day chooser, and removable.
+ */
+function EndDateSection({
+  endDate,
+  range,
+  onChange,
+}: {
+  endDate: string | null;
+  range: { first: string; last: string };
+  onChange: (endDate: string | null) => void;
+}) {
+  const { t } = useTranslation();
+  const [choosing, setChoosing] = useState(false);
+  return (
+    <Section title={t('project.form.endHeading')}>
+      <Block>
+        {choosing ? (
+          <View style={styles.fields}>
+            <DayChooser
+              label={t('project.form.endChoose')}
+              value={endDate}
+              first={range.first}
+              last={range.last}
+              onChange={(day) => {
+                onChange(day);
+                setChoosing(false);
+              }}
+              testID="project-end-date-chooser"
+            />
+            <TextLink label={t('project.form.endCancel')} onPress={() => setChoosing(false)} testID="project-end-date-cancel" />
+          </View>
+        ) : endDate ? (
+          <View style={styles.chosen}>
+            <Text variant="body-strong" testID="project-end-date">
+              {t('project.form.endChosen', { day: endDateLine(endDate) })}
+            </Text>
+            <View style={styles.links}>
+              <TextLink label={t('project.form.endChange')} onPress={() => setChoosing(true)} testID="project-end-date-change" />
+              <TextLink label={t('project.form.endRemove')} onPress={() => onChange(null)} testID="project-end-date-remove" />
+            </View>
+          </View>
+        ) : (
+          <View style={styles.chosen}>
+            <Text variant="body" color="ink-secondary">
+              {t('project.form.endHint')}
+            </Text>
+            <TextLink label={t('project.form.endAdd')} onPress={() => setChoosing(true)} testID="project-end-date-add" />
+          </View>
+        )}
+      </Block>
+    </Section>
   );
 }
 
@@ -235,6 +296,7 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
   hoursLine: { marginTop: spacing.sm },
+  links: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.lg },
   place: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 56, paddingVertical: spacing.sm },
   separated: { borderTopWidth: 1, borderTopColor: colors.line },
   pressed: { opacity: 0.7 },

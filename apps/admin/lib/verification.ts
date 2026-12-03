@@ -53,8 +53,57 @@ export function comparisonOf(document: WaitingDocument, theirs: PersonDocument[]
 export const historyOf = (document: WaitingDocument, theirs: PersonDocument[]) =>
   theirs.filter((other) => other.id !== document.id && other.status !== "pending").sort((a, b) => b.created_at.localeCompare(a.created_at));
 
+// A company's documents (combined slice 1, part 3): its registration, TIN certificate, a director's
+// ID, insurance and licences, each checked against what the company entered in its profile.
+
+/** A company's document waiting for a decision, with the company as it entered itself and who added it. */
+export type WaitingCompanyDocument = {
+  id: string;
+  version: number;
+  type: string;
+  label: string | null;
+  front_path: string | null;
+  back_path: string | null;
+  expires_on: string | null;
+  created_at: string;
+  org_id: string;
+  org: { name: string | null; registration_number: string | null; tin: string | null } | null;
+  uploader: { full_name: string | null } | null;
+};
+
+/** One of a company's documents, decided or waiting, for its history. */
+export type CompanyDocument = {
+  id: string;
+  type: string;
+  status: "pending" | "approved" | "rejected" | "expired";
+  reject_code: string | null;
+  files_deleted_at: string | null;
+  created_at: string;
+  reviewed_at: string | null;
+  org_id: string;
+};
+
+/** The company's earlier decisions, newest first, to show beside a waiting document. */
+export const companyHistoryOf = (document: WaitingCompanyDocument, theirs: CompanyDocument[]) =>
+  theirs.filter((other) => other.id !== document.id && other.org_id === document.org_id && other.status !== "pending").sort((a, b) => b.created_at.localeCompare(a.created_at));
+
+/**
+ * What the company entered that a document is checked against: its name always, and the
+ * registration number or TIN for the certificate that carries it. Blank ones are left out.
+ */
+export function enteredFor(document: WaitingCompanyDocument): { field: "name" | "registration" | "tin"; value: string }[] {
+  const org = document.org;
+  const entered: { field: "name" | "registration" | "tin"; value: string | null | undefined }[] = [{ field: "name", value: org?.name }];
+  if (document.type === "business_registration") entered.push({ field: "registration", value: org?.registration_number });
+  if (document.type === "tin_certificate") entered.push({ field: "tin", value: org?.tin });
+  return entered.flatMap((fact) => (fact.value ? [{ field: fact.field, value: fact.value }] : []));
+}
+
+/** The reasons a company's document can be refused with: a company has no selfie to match. */
+export const companyRejectCodes: readonly RejectCode[] = rejectCodes.filter((code) => code !== "selfie_mismatch");
+
 /** Every photo the page shows, once, for one batch of signed links. */
-export function pathsOf(waiting: WaitingDocument[], comparisons: (PersonDocument | null)[]): string[] {
+export function pathsOf(waiting: Pick<WaitingDocument, "front_path" | "back_path">[], comparisons: (PersonDocument | null)[]): string[] {
   const paths = new Set<string>();
   for (const document of waiting) {
     if (document.front_path) paths.add(document.front_path);
