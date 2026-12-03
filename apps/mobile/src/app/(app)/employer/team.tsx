@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { failureKey } from '@/features/account/failures';
 import type { OrgRole } from '@/features/employer/employer';
 import {
-  employerKey,
+  refreshMembership,
   useInviteMember,
   useMyEmployer,
   useRemoveMember,
@@ -139,9 +139,9 @@ function Team({ userId }: { userId: string }) {
         void run(profileId, () => remove.mutateAsync(profileId)).then(async (done) => {
           if (!done) return;
           setRemoving(null);
-          // Leaving the team ends this person's view of it.
+          // Leaving the team ends this person's view of it, its projects included.
           if (profileId === userId) {
-            await queryClient.invalidateQueries({ queryKey: employerKey(userId) });
+            await refreshMembership(queryClient, userId);
             router.replace('/account');
           }
         })

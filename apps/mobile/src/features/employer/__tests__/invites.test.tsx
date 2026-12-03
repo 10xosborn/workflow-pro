@@ -67,6 +67,22 @@ describe('an invite to a team', () => {
     expect(mockRpc).toHaveBeenCalledWith('accept_org_invite', { p_id: 'inv-1' });
   });
 
+  // Regression: ISSUE-001 — joining a team left the Projects tab on the list from before (none)
+  // Found by /qa on 2026-12-03
+  // Report: .gstack/qa-reports/run-20261203T212524Z/qa-report-localhost-2026-12-03.md
+  it("reads the Projects list again once the person joins, so the team's projects show", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
+    client.setQueryData(['projects', 'kojo'], []);
+    await render(
+      <QueryClientProvider client={client}>
+        <InvitesRoute />
+      </QueryClientProvider>,
+    );
+    await userEvent.setup().press(await screen.findByRole('button', { name: 'Join the team' }));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/account'));
+    expect(client.getQueryState(['projects', 'kojo'])?.isInvalidated).toBe(true);
+  });
+
   it('declines it', async () => {
     await render(withQueries(<InvitesRoute />));
     await userEvent.setup().press(await screen.findByRole('link', { name: 'Decline' }));

@@ -1,7 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { randomUUID } from 'expo-crypto';
 
 import { accountKey } from '@/features/account/queries';
+import { projectsKey } from '@/features/projects/queries';
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
 import { areaLabelOf, type MyEmployer, type OrgPlace, type OrgRole, type OrgType } from './employer';
@@ -12,6 +13,18 @@ import type { MyInvite } from './InvitesScreen';
 import type { InviteArgs, TeamInvite, TeamMember } from './team';
 
 export const employerKey = (userId: string | null) => ['employer', userId] as const;
+
+/**
+ * What joining or leaving a team changes: the person's employer, their account and the projects they
+ * read, all read again together (/qa ISSUE-001: a new member's Projects tab kept the list from before).
+ */
+export function refreshMembership(queryClient: QueryClient, userId: string) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: employerKey(userId) }),
+    queryClient.invalidateQueries({ queryKey: accountKey(userId) }),
+    queryClient.invalidateQueries({ queryKey: projectsKey(userId) }),
+  ]);
+}
 
 type PlaceRow = { id: string; name: string; region: string; district: string | null } | null;
 
@@ -226,8 +239,7 @@ export function useAcceptInvite(userId: string) {
     },
     onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: invitesKey(userId) });
-      await queryClient.invalidateQueries({ queryKey: employerKey(userId) });
-      await queryClient.invalidateQueries({ queryKey: accountKey(userId) });
+      await refreshMembership(queryClient, userId);
     },
   });
 }

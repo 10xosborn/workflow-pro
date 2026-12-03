@@ -139,7 +139,15 @@ describe('the team', () => {
     mockMembers = [...mockMembers, { profile_id: 'adwoa-hm', full_name: 'Ama Owusu', role: 'hiring_manager', joined_at: '2026-12-02T11:00:00Z' }].map((member) =>
       member.profile_id === 'adwoa' ? { ...member, role: 'hiring_manager' } : member.profile_id === 'adwoa-hm' ? { ...member, role: 'owner', profile_id: 'owner-1', full_name: 'Esi Owner' } : member,
     );
-    await render(withQueries(<TeamRoute />));
+    // Regression: ISSUE-001 — someone who left a team kept its projects in their list
+    // Found by /qa on 2026-12-03
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } } });
+    client.setQueryData(['projects', 'adwoa'], [{ id: 'p1', name: 'Shops at Kasoa', area: null }]);
+    await render(
+      <QueryClientProvider client={client}>
+        <TeamRoute />
+      </QueryClientProvider>,
+    );
     expect(await screen.findByText('Adwoa Mensah (you)')).toBeOnTheScreen();
     expect(screen.queryByText('Invite someone')).toBeNull();
     expect(screen.queryByText('Invites waiting')).toBeNull();
@@ -149,5 +157,6 @@ describe('the team', () => {
     await user.press(screen.getByTestId('team-remove-confirm-adwoa'));
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/account'));
     expect(mockRpc).toHaveBeenCalledWith('remove_member', { p_org_id: 'org-1', p_profile_id: 'adwoa' });
+    expect(client.getQueryState(['projects', 'adwoa'])?.isInvalidated).toBe(true);
   });
 });
