@@ -13,14 +13,16 @@ export type CheckRowProps = {
   onPress: () => void;
   /** Where to read what they agree to, such as the terms of use. */
   link?: { label: string; onPress: () => void };
+  /** The name a screen reader hears, when the statement leans on the row above it. */
+  accessibilityLabel?: string;
   testID?: string;
 };
 
 /** A tick box with its statement, at least 64 high, for agreeing to something; any link sits under the statement. */
-export function CheckRow({ label, checked, onPress, link, testID }: CheckRowProps) {
+export function CheckRow({ label, checked, onPress, link, accessibilityLabel, testID }: CheckRowProps) {
   return (
     <View style={styles.row}>
-      <Pressable role="checkbox" aria-checked={checked} aria-label={label} onPress={onPress} testID={testID} style={styles.tick}>
+      <Pressable role="checkbox" aria-checked={checked} aria-label={accessibilityLabel ?? label} onPress={onPress} testID={testID} style={styles.tick}>
         <Icon name={checked ? 'check-square' : 'square'} tone={checked ? 'blue' : 'ink'} />
         <Text variant="body" style={styles.words}>
           {label}

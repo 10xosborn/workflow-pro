@@ -736,6 +736,7 @@
   "notices.hire": "When you hire",
   "notices.row.teamInvite": "Someone invites you to their team",
   "notices.row.teamInviteEmail": "Someone invites you to their team, by email too when they used your address",
+  "notices.row.teamInviteEmailShort": "By email too, when they used your address",
   "notices.row.documents": "Your documents are checked or run out, and when you're verified",
   "notices.row.crewInvited": "You're added to a project",
   "notices.row.contractEnded": "A contract of yours ends",

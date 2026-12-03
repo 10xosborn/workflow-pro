@@ -65,17 +65,23 @@ export function NoticeSettingsScreen({ view, offline = false, onRetry, onBack, o
                     {rows.flatMap((row) =>
                       row.channels.map((channel) => {
                         const on = isOn(row, channel, view.prefs);
-                        return (
-                          <CheckRow
-                            key={`${row.id}-${channel}`}
-                            // Only a team invite comes by email too.
-                            label={channel === 'email' ? t('notices.row.teamInviteEmail') : t(`notices.row.${row.id}`)}
-                            checked={on}
-                            onPress={() => {
-                              if (!offline) onToggle(row, channel, !on);
-                            }}
-                            testID={`notices-${row.id}-${channel}`}
-                          />
+                        const toggle = () => {
+                          if (!offline) onToggle(row, channel, !on);
+                        };
+                        // Only a team invite comes by email too: an option under its notice, not a second
+                        // notice that reads like the first (/design-review, FINDING-006).
+                        return channel === 'email' ? (
+                          <View key={`${row.id}-${channel}`} style={styles.option}>
+                            <CheckRow
+                              label={t('notices.row.teamInviteEmailShort')}
+                              accessibilityLabel={t('notices.row.teamInviteEmail')}
+                              checked={on}
+                              onPress={toggle}
+                              testID={`notices-${row.id}-${channel}`}
+                            />
+                          </View>
+                        ) : (
+                          <CheckRow key={`${row.id}-${channel}`} label={t(`notices.row.${row.id}`)} checked={on} onPress={toggle} testID={`notices-${row.id}-${channel}`} />
                         );
                       }),
                     )}
@@ -95,4 +101,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.lg },
   rows: { gap: spacing.sm },
+  // Under its notice's statement: past the 24 box and its gap, as CheckRow lines up its link.
+  option: { paddingLeft: 24 + spacing.md },
 });
