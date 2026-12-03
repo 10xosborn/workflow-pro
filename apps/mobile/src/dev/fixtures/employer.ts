@@ -2,6 +2,8 @@ import type { AccountEmployerView } from '@/features/account/AccountScreen';
 import type { OrgProfileValues } from '@/features/employer/employer-profile';
 import type { EmployerSetupView } from '@/features/employer/EmployerSetupScreen';
 import type { OrgProfileView } from '@/features/employer/OrgProfileScreen';
+import { emptyInvite, type TeamInvite, type TeamMember } from '@/features/employer/team';
+import type { TeamView } from '@/features/employer/TeamScreen';
 
 // Combined slice 1's employer screens, one state each, for /__states/employer (dev builds only).
 const kasoa = { id: 'kasoa', name: 'Kasoa', region: 'Central', district: 'Awutu Senya East Municipal' };
@@ -36,12 +38,42 @@ const profile = (patch: Partial<OrgProfileView> = {}): OrgProfileView => ({
 
 const card = { orgId: 'org-1', type: 'company' as const, name: 'Mensah Builders Ltd', verified: false, areaLabel: 'Kasoa, Central' };
 
+const members: TeamMember[] = [
+  { profileId: 'adwoa', name: 'Adwoa Mensah', role: 'owner' },
+  { profileId: 'kojo', name: 'Kojo Asante', role: 'admin' },
+  { profileId: 'ama', name: 'Ama Owusu', role: 'hiring_manager' },
+  { profileId: 'yaw', name: 'Yaw Boateng', role: 'site_supervisor' },
+];
+// The screen is drawn at 3 Dec 2026, 12:00: the first invite went yesterday, the second an hour ago or less.
+const now = new Date('2026-12-03T12:00:00Z');
+const invites: TeamInvite[] = [
+  { id: 'inv-1', phone: '+233201234567', email: null, role: 'hiring_manager', sentAt: '2026-12-02T09:00:00Z', expiresAt: '2026-12-09T09:00:00Z' },
+  { id: 'inv-2', phone: null, email: 'esi.quaye@example.com', role: 'site_supervisor', sentAt: '2026-12-03T11:30:00Z', expiresAt: '2026-12-10T11:30:00Z' },
+];
+const team = (patch: Partial<Extract<TeamView, { status: 'ready' }>> = {}): TeamView => ({
+  status: 'ready',
+  orgType: 'company',
+  myRole: 'owner',
+  meId: 'adwoa',
+  members,
+  invites,
+  invite: emptyInvite,
+  inviteProblems: {},
+  sending: false,
+  busy: null,
+  changing: null,
+  removing: null,
+  now,
+  ...patch,
+});
+
 export type EmployerState =
   | { screen: 'setup'; view: EmployerSetupView; offline?: boolean }
   | { screen: 'profile'; view: OrgProfileView; offline?: boolean }
   | { screen: 'loading' }
   | { screen: 'error' }
-  | { screen: 'account'; employer: AccountEmployerView };
+  | { screen: 'account'; employer: AccountEmployerView }
+  | { screen: 'team'; view: TeamView; offline?: boolean };
 
 export const employerStates = {
   'setup-new': { screen: 'setup', view: setup() },
@@ -78,6 +110,22 @@ export const employerStates = {
     employer: { status: 'ready', card: { orgId: 'org-2', type: 'individual', name: 'Mansa Boakye', verified: false, areaLabel: 'Tema, Greater Accra' }, type: 'individual', role: 'owner', verification: 'unverified' },
   },
   'account-loading': { screen: 'account', employer: { status: 'loading' } },
+  'team-owner': { screen: 'team', view: team() },
+  'team-owner-changing': { screen: 'team', view: team({ changing: 'yaw' }) },
+  'team-owner-removing': { screen: 'team', view: team({ removing: 'kojo' }) },
+  'team-invite-email': { screen: 'team', view: team({ invite: { ...emptyInvite, kind: 'email', email: 'esi@', role: 'admin' }, inviteProblems: { email: 'invalid' } }) },
+  'team-invite-problems': { screen: 'team', view: team({ invite: { ...emptyInvite, phone: '+44 7700 900123' }, inviteProblems: { phone: 'notGhana', role: 'none' } }) },
+  'team-invite-sending': { screen: 'team', view: team({ invite: { ...emptyInvite, phone: '055 012 3456', role: 'hiring_manager' }, sending: true }) },
+  'team-error-line': { screen: 'team', view: team({ error: 'That number or address already has an invite waiting.' }) },
+  'team-admin': { screen: 'team', view: team({ myRole: 'admin', meId: 'kojo' }) },
+  'team-hiring-manager': { screen: 'team', view: team({ myRole: 'hiring_manager', meId: 'ama' }) },
+  'team-individual': {
+    screen: 'team',
+    view: team({ orgType: 'individual', members: [{ profileId: 'mansa', name: 'Mansa Boakye', role: 'owner' }], meId: 'mansa', invites: [] }),
+  },
+  'team-loading': { screen: 'team', view: { status: 'loading' } },
+  'team-load-failed': { screen: 'team', view: { status: 'error' } },
+  'team-offline': { screen: 'team', view: team(), offline: true },
   'account-error': { screen: 'account', employer: { status: 'error' } },
 } satisfies Record<string, EmployerState>;
 

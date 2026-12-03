@@ -10,6 +10,8 @@ import type { OrgProfileValues } from '@/features/employer/employer-profile';
 import { EmployerSetupScreen } from '@/features/employer/EmployerSetupScreen';
 import { EmployerStateScreen } from '@/features/employer/EmployerStateScreen';
 import { OrgProfileScreen } from '@/features/employer/OrgProfileScreen';
+import type { InviteValues } from '@/features/employer/team';
+import { TeamScreen } from '@/features/employer/TeamScreen';
 
 const isState = (value: unknown): value is EmployerStateName => typeof value === 'string' && Object.hasOwn(employerStates, value);
 
@@ -27,11 +29,33 @@ export default function EmployerPage() {
   const [type, setType] = useState<OrgType | null>(null);
   const [setupName, setSetupName] = useState<string | null>(null);
   const [values, setValues] = useState<OrgProfileValues | null>(null);
+  const [invite, setInvite] = useState<InviteValues | null>(null);
   useEffect(() => {
     setType(null);
     setSetupName(null);
     setValues(null);
+    setInvite(null);
   }, [name]);
+
+  if (state.screen === 'team') {
+    const view = state.view.status === 'ready' && invite ? { ...state.view, invite } : state.view;
+    return (
+      <TeamScreen
+        view={view}
+        offline={state.offline}
+        onRetry={go('team-owner')}
+        onBack={go('account-verified')}
+        onInviteChange={setInvite}
+        onSendInvite={go('team-invite-sending')}
+        onResend={go('team-owner')}
+        onWithdraw={go('team-owner')}
+        onStartChange={(profileId) => router.setParams({ state: profileId ? 'team-owner-changing' : 'team-owner' })}
+        onSetRole={go('team-owner')}
+        onStartRemove={(profileId) => router.setParams({ state: profileId ? 'team-owner-removing' : 'team-owner' })}
+        onRemove={go('team-owner')}
+      />
+    );
+  }
 
   if (state.screen === 'setup') {
     return (
@@ -71,6 +95,7 @@ export default function EmployerPage() {
       onRetryEmployer={go('account-unverified')}
       onSetUpEmployer={go('setup-new')}
       onEditEmployer={go('profile-company')}
+      onOpenTeam={go('team-owner')}
       onSwitchRole={toPicker}
       onSignOut={toPicker}
       tabs={tabs}

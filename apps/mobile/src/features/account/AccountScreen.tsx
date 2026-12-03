@@ -60,6 +60,7 @@ export type AccountScreenProps = {
   onRetryEmployer?: () => void;
   onSetUpEmployer?: () => void;
   onEditEmployer?: () => void;
+  onOpenTeam?: () => void;
 };
 
 /** The signed-in person's account (P1 sign-in): who they are signed in as, the role switch and sign-out. */
@@ -79,6 +80,7 @@ export function AccountScreen({
   onRetryEmployer,
   onSetUpEmployer,
   onEditEmployer,
+  onOpenTeam,
 }: AccountScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -127,7 +129,7 @@ export function AccountScreen({
                 ) : null}
                 {view.error ? <FormError message={view.error} /> : null}
               </View>
-              {employer ? <EmployerSection view={employer} onRetry={onRetryEmployer} onSetUp={onSetUpEmployer} onEdit={onEditEmployer} /> : null}
+              {employer ? <EmployerSection view={employer} onRetry={onRetryEmployer} onSetUp={onSetUpEmployer} onEdit={onEditEmployer} onTeam={onOpenTeam} /> : null}
               {onOpenSending && sending && (sending.waiting > 0 || sending.notAccepted > 0) ? (
                 <Section title={t('account.sending')}>
                   <View style={styles.links}>
@@ -172,7 +174,19 @@ export function AccountScreen({
  * The employer's organisation (combined slice 1, step 5): set it up, or see its card as workers will,
  * where its verification stands, and (the owner or an admin) change the profile.
  */
-function EmployerSection({ view, onRetry, onSetUp, onEdit }: { view: AccountEmployerView; onRetry?: () => void; onSetUp?: () => void; onEdit?: () => void }) {
+function EmployerSection({
+  view,
+  onRetry,
+  onSetUp,
+  onEdit,
+  onTeam,
+}: {
+  view: AccountEmployerView;
+  onRetry?: () => void;
+  onSetUp?: () => void;
+  onEdit?: () => void;
+  onTeam?: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <Section title={t('account.employer.heading')}>
@@ -196,6 +210,8 @@ function EmployerSection({ view, onRetry, onSetUp, onEdit }: { view: AccountEmpl
             </Text>
           ) : null}
           {onEdit && canEdit(view.role) ? <TextLink label={t('account.employer.edit')} onPress={onEdit} testID="account-employer-edit" /> : null}
+          {/* A site supervisor reads only their own row (section 8), so the team isn't theirs to open. */}
+          {onTeam && view.role !== 'site_supervisor' ? <TextLink label={t('account.employer.team')} onPress={onTeam} testID="account-employer-team" /> : null}
         </View>
       )}
     </Section>

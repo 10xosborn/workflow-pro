@@ -5,6 +5,7 @@ import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
 import { areaLabelOf, type MyEmployer, type OrgPlace, type OrgRole, type OrgType } from './employer';
 import type { OrgProfileArgs } from './employer-profile';
+import type { InviteArgs, TeamInvite, TeamMember } from './team';
 
 export const employerKey = (userId: string | null) => ['employer', userId] as const;
 
@@ -119,3 +120,46 @@ export function useUpdateOrganization(userId: string, orgId: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: employerKey(userId) }),
   });
 }
+
+export const teamKey = (orgId: string) => ['team', orgId] as const;
+
+/** The team as its owner, admins and hiring managers see it: the members (org_team) and the invites waiting. */
+export async function fetchTeam(supabase: AppSupabaseClient, orgId: string): Promise<{ members: TeamMember[]; invites: TeamInvite[] }> {
+  const [members, invites] = await Promise.all([
+    supabase.rpc('org_team', { p_org_id: orgId }),
+    supabase.from('org_invites').select('id, phone_e164, email, role, sent_at, expires_at').eq('org_id', orgId).eq('status', 'pending').order('sent_at'),
+  ]);
+  if (members.error) throw members.error;
+  if (invites.error) throw invites.error;
+  return {
+    members: members.data.map((row) => ({ profileId: row.profile_id, name: (row.full_name as string | null) ?? null, role: row.role })),
+    invites: invites.data.map((row) => ({ id: row.id, phone: row.phone_e164, email: row.email, role: row.role, sentAt: row.sent_at, expiresAt: row.expires_at })),
+  };
+}
+
+export function useTeam(orgId: string | null) {
+  return useQuery({ queryKey: teamKey(orgId ?? ''), queryFn: () => fetchTeam(getSupabase(), orgId as string), enabled: orgId !== null, retry: 1 });
+}
+
+/** One team change, then the team again. Each command is the database's, with its own refusals. */
+function useTeamChange<T>(orgId: string, send: (args: T) => PromiseLike<{ error: unknown }>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (args: T) => {
+      const { error } = await send(args);
+      if (error) throw error;
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: teamKey(orgId) }),
+  });
+}
+
+/** Invites someone with the id the form made, so a retry after a lost answer is a replay (section 3). */
+export const useInviteMember = (orgId: string) =>
+  useTeamChange(orgId, ({ id, args }: { id: string; args: InviteArgs }) =>
+    getSupabase().rpc('invite_member', { p_id: id, p_org_id: orgId, p_role: args.role, p_phone_e164: args.phone ?? undefined, p_email: args.email ?? undefined }),
+  );
+export const useResendInvite = (orgId: string) => useTeamChange(orgId, (id: string) => getSupabase().rpc('resend_invite', { p_id: id }));
+export const useWithdrawInvite = (orgId: string) => useTeamChange(orgId, (id: string) => getSupabase().rpc('withdraw_invite', { p_id: id }));
+export const useSetMemberRole = (orgId: string) =>
+  useTeamChange(orgId, ({ profileId, role }: { profileId: string; role: OrgRole }) => getSupabase().rpc('set_member_role', { p_org_id: orgId, p_profile_id: profileId, p_role: role }));
+export const useRemoveMember = (orgId: string) => useTeamChange(orgId, (profileId: string) => getSupabase().rpc('remove_member', { p_org_id: orgId, p_profile_id: profileId }));

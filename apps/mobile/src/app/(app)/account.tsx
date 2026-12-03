@@ -64,6 +64,7 @@ function Account({ userId }: { userId: string }) {
       onRetryEmployer={() => void employer.refetch()}
       onSetUpEmployer={() => router.push('/employer/setup')}
       onEditEmployer={() => router.push('/employer/profile')}
+      onOpenTeam={() => router.push('/employer/team')}
       offline={!online}
       onRetry={() => void account.refetch()}
       onSwitchRole={(role) => switchRole.mutate(role)}
