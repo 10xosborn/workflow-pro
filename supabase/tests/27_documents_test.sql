@@ -71,10 +71,13 @@ insert into public.worker_profiles (profile_id) values ('00000000-0000-4000-8000
 -- The Ghana clock stands at Tuesday 1 Dec 2026, 09:00, until the jobs below.
 do $$ begin perform set_config('app.now', '2026-12-01 09:00+00', true); end $$;
 
--- 1. The settings, and uploads closed (the owner's answer of 1 Dec 2026).
-select is((select value from public.settings where key = 'id_uploads_open'), 'false'::jsonb, 'ID uploads start closed');
+-- 1. The settings, and the switch: closed until the owner confirmed the data-protection steps (their
+-- answers of 1 and 3 Dec 2026), open since.
+select is((select value from public.settings where key = 'id_uploads_open'), 'true'::jsonb, 'ID uploads are open');
 select ok((select public from public.settings where key = 'id_uploads_open'), 'the app can read whether they are open');
 select is((select value from public.settings where key = 'id_image_retention_days'), '90'::jsonb, 'ID images are kept 90 days after the decision');
+-- Closed again, the switch still holds everything back.
+update public.settings set value = 'false' where key = 'id_uploads_open';
 select is(
   pg_temp.as_user('271', $$ insert into storage.objects (bucket_id, name, owner_id, metadata)
     values ('documents', auth.uid() || '/27100000-0000-4000-8000-000000000001.jpg', auth.uid()::text, '{"size": 200000, "mimetype": "image/jpeg"}') $$),

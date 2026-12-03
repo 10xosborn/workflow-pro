@@ -34,8 +34,11 @@ export const documents = {
   },
 } as const satisfies Record<DocumentKind, { title: string; sections: readonly (readonly [string, string])[] }>;
 
-/** Whether the document text is still the draft that awaits the owner's yes. */
-export const documentsAreDrafts = true;
+/**
+ * Whether the document text is still the draft that awaits the owner's yes: no since 3 Dec 2026,
+ * when the owner approved the privacy notice, the terms of use and the consent wording.
+ */
+export const documentsAreDrafts = false;
 
 export function isDocumentKind(value: unknown): value is DocumentKind {
   return value === 'terms' || value === 'privacy';
