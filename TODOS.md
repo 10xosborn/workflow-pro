@@ -222,6 +222,22 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** None
 
+### Single-choice chips read as checkboxes
+**What:** Give Chip a radio role (and its group a radiogroup) where only one can be picked: a company's size, an invite's role, phone or email on the invite form, and any other single-choice chip row.
+**Why:** A screen reader announces those chips as checkboxes, so a blind user can't tell only one can be chosen (/qa of PR #13, 3 Dec 2026).
+**Context:** Chip is shared across the app, so the owner chose one careful sweep over a change at merge time. Multi-select chips (kinds of work, trades) keep the checkbox role.
+**Effort:** S
+**Priority:** P2
+**Depends on:** None
+
+### A team member's notice settings by their team role
+**What:** Show each team member the notices their team role receives: a site supervisor and a hiring manager don't get the site pin, photo spot or crew notices, which go to a company's owner and admins.
+**Why:** A site supervisor's notice settings list hiring notices they never receive, so those switches change nothing (/qa of PR #13, 3 Dec 2026).
+**Context:** The owner chose to leave it for combined slice 3, which builds the notices inbox and quiet hours. `rowsFor` in apps/mobile/src/features/account/notice-settings.ts picks rows by the person's worker and employer flags, not their team role.
+**Effort:** S
+**Priority:** P3
+**Depends on:** combined slice 3 (1.10)
+
 ## Developer experience
 
 ### On-device diagnostics screen
