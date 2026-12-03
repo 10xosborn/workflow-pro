@@ -211,11 +211,14 @@ describe('AccountScreen', () => {
 });
 
 describe('LegalScreen', () => {
-  it('shows the document, marked as a draft until the owner approves it', async () => {
+  // The owner approved the privacy notice and the terms of use on 3 Dec 2026 (docs/DECISIONS.md), so
+  // the draft mark went and the notice says where to write about personal data.
+  it('shows the approved document, with no draft mark, and where to write about personal data', async () => {
     await render(<LegalScreen kind="privacy" onBack={() => {}} />);
 
     expect(screen.getByRole('heading', { name: 'Privacy notice' })).toBeOnTheScreen();
-    expect(screen.getByText("This is a draft for review. It isn't final yet.")).toBeOnTheScreen();
+    expect(screen.queryByText("This is a draft for review. It isn't final yet.")).toBeNull();
     expect(screen.getByRole('heading', { name: 'How long we keep it' })).toBeOnTheScreen();
+    expect(screen.getByText(/write to privacy@kraphtsmen\.com/)).toBeOnTheScreen();
   });
 });
