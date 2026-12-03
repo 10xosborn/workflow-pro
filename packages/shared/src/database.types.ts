@@ -255,14 +255,14 @@ isOneToOne: false
                   ]
                 },"documents": {
                   Row: {
-                    "back_path": string | null,"created_at": string,"delete_after": string | null,"expires_on": string | null,"files_deleted_at": string | null,"front_path": string | null,"id": string,"label": string | null,"org_id": string | null,"owner_profile_id": string | null,"reject_code": Database["public"]['Enums']["document_reject_code"] | null,"reject_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["document_status"],"type": Database["public"]['Enums']["document_type"],"updated_at": string,"version": number
+                    "back_path": string | null,"created_at": string,"delete_after": string | null,"expires_on": string | null,"files_deleted_at": string | null,"front_path": string | null,"id": string,"label": string | null,"org_id": string | null,"owner_profile_id": string | null,"reject_code": Database["public"]['Enums']["document_reject_code"] | null,"reject_note": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": Database["public"]['Enums']["document_status"],"type": Database["public"]['Enums']["document_type"],"updated_at": string,"uploaded_by": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "back_path"?: string | null,"created_at"?: string,"delete_after"?: string | null,"expires_on"?: string | null,"files_deleted_at"?: string | null,"front_path"?: string | null,"id"?: string,"label"?: string | null,"org_id"?: string | null,"owner_profile_id"?: string | null,"reject_code"?: Database["public"]['Enums']["document_reject_code"] | null,"reject_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"type": Database["public"]['Enums']["document_type"],"updated_at"?: string,"version"?: number
+                    "back_path"?: string | null,"created_at"?: string,"delete_after"?: string | null,"expires_on"?: string | null,"files_deleted_at"?: string | null,"front_path"?: string | null,"id"?: string,"label"?: string | null,"org_id"?: string | null,"owner_profile_id"?: string | null,"reject_code"?: Database["public"]['Enums']["document_reject_code"] | null,"reject_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"type": Database["public"]['Enums']["document_type"],"updated_at"?: string,"uploaded_by"?: string,"version"?: number
                   }
                   Update: {
-                    "back_path"?: string | null,"created_at"?: string,"delete_after"?: string | null,"expires_on"?: string | null,"files_deleted_at"?: string | null,"front_path"?: string | null,"id"?: string,"label"?: string | null,"org_id"?: string | null,"owner_profile_id"?: string | null,"reject_code"?: Database["public"]['Enums']["document_reject_code"] | null,"reject_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"type"?: Database["public"]['Enums']["document_type"],"updated_at"?: string,"version"?: number
+                    "back_path"?: string | null,"created_at"?: string,"delete_after"?: string | null,"expires_on"?: string | null,"files_deleted_at"?: string | null,"front_path"?: string | null,"id"?: string,"label"?: string | null,"org_id"?: string | null,"owner_profile_id"?: string | null,"reject_code"?: Database["public"]['Enums']["document_reject_code"] | null,"reject_note"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["document_status"],"type"?: Database["public"]['Enums']["document_type"],"updated_at"?: string,"uploaded_by"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -280,6 +280,12 @@ isOneToOne: false
     },{
       foreignKeyName: "documents_reviewed_by_fkey"
       columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documents_uploaded_by_fkey"
+      columns: ["uploaded_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -1202,6 +1208,39 @@ isOneToOne: false
 { Args: { "p_contract_id": string }; Returns: Json
                            },
 "create_project":
+{ Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string,"p_your_name"?: string }; Returns: {
+              "accuracy_threshold_m": number,
+"address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"end_date": string | null,
+"geofence_m": number,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"pin_version": number,
+"place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"create_project_v2":
 { Args: { "p_address_text": string,"p_end_date"?: string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_org_id"?: string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string,"p_your_name"?: string }; Returns: {
               "accuracy_threshold_m": number,
 "address_text": string | null,
@@ -1829,6 +1868,7 @@ isOneToOne: false
 "status": Database["public"]['Enums']["document_status"],
 "type": Database["public"]['Enums']["document_type"],
 "updated_at": string,
+"uploaded_by": string,
 "version": number
             }
                           SetofOptions: {
@@ -2106,7 +2146,40 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "update_project":
-{ Args: { "p_address_text": string,"p_end_date"?: string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string }; Returns: {
+{ Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string }; Returns: {
+              "accuracy_threshold_m": number,
+"address_text": string | null,
+"approx_point": unknown,
+"created_at": string,
+"created_by": string,
+"end_date": string | null,
+"geofence_m": number,
+"ghanapost_gps": string | null,
+"id": string,
+"is_pilot": boolean,
+"name": string,
+"org_id": string,
+"pin_version": number,
+"place_id": string | null,
+"site_lead_contract_id": string | null,
+"site_pin_accuracy_m": number | null,
+"site_pin_status": Database["public"]['Enums']["site_pin_status"],
+"site_point": unknown,
+"start_date": string | null,
+"status": Database["public"]['Enums']["project_status"],
+"updated_at": string,
+"working_days": number,
+"working_hours_end": string,
+"working_hours_start": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"update_project_v2":
+{ Args: { "p_address_text": string,"p_end_date": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string }; Returns: {
               "accuracy_threshold_m": number,
 "address_text": string | null,
 "approx_point": unknown,

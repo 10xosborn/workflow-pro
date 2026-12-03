@@ -56,11 +56,13 @@ $$;
 
 -- The people:
 --   271 Kofi, a worker who verifies who he is     272 Adwoa, another worker
---   273 Yaa, an employer, not a worker             275 the platform admin
+--   273 Yaa, an employer, not a worker             274 Ebo, who hasn't chosen a role yet
+--   275 the platform admin
 insert into auth.users (id, phone, phone_confirmed_at) values
   ('00000000-0000-4000-8000-000000000271', '233200927001', now()),
   ('00000000-0000-4000-8000-000000000272', '233200927002', now()),
-  ('00000000-0000-4000-8000-000000000273', '233200927003', now());
+  ('00000000-0000-4000-8000-000000000273', '233200927003', now()),
+  ('00000000-0000-4000-8000-000000000274', '233200927004', now());
 insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-4000-8000-000000000275', 'admin27@example.com', now());
 update public.profiles set is_worker = true, active_role = 'worker', full_name = 'Kofi Mensah' where id = '00000000-0000-4000-8000-000000000271';
 update public.profiles set is_worker = true, active_role = 'worker', full_name = 'Adwoa Boateng' where id = '00000000-0000-4000-8000-000000000272';
@@ -113,10 +115,10 @@ select is(
   'nor under a name of his own making'
 );
 select is(
-  pg_temp.as_user('273', $$ insert into storage.objects (bucket_id, name, owner_id, metadata)
-    values ('documents', auth.uid() || '/27300000-0000-4000-8000-000000000001.jpg', auth.uid()::text, '{"size": 200000, "mimetype": "image/jpeg"}') $$),
+  pg_temp.as_user('274', $$ insert into storage.objects (bucket_id, name, owner_id, metadata)
+    values ('documents', auth.uid() || '/27400000-0000-4000-8000-000000000001.jpg', auth.uid()::text, '{"size": 200000, "mimetype": "image/jpeg"}') $$),
   '42501',
-  'and someone who isn''t a worker uploads none'
+  'and someone who hasn''t chosen a role uploads none (an employer may since combined slice 1)'
 );
 do $$ begin perform pg_temp.file('272', format('27200000-0000-4000-8000-%s', lpad(n::text, 12, '0'))) from generate_series(100, 119) n; end $$;
 select is(
@@ -242,10 +244,11 @@ select is(
   'nor adds one for someone else'
 );
 select is(
-  pg_temp.as_user('273', $$ insert into public.documents (owner_profile_id, type, front_path)
-    select auth.uid(), 'selfie', yaa_card from files $$),
+  -- A photo in their own folder, so the insert rule refuses rather than the photo check.
+  pg_temp.as_user('274', format($$ insert into public.documents (owner_profile_id, type, front_path) values (auth.uid(), 'selfie', %L) $$,
+    pg_temp.file('274', '27400000-0000-4000-8000-000000000002'))),
   '42501',
-  'and someone who isn''t a worker adds none in 1.3'
+  'and someone who hasn''t chosen a role adds none, even with a photo in their folder'
 );
 select is(
   pg_temp.as_user('271', $$ insert into public.documents (id, owner_profile_id, type, front_path)

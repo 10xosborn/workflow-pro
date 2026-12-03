@@ -4,11 +4,19 @@
 // it; a type with no lines for a channel fails on that channel, so a missing line is noticed.
 export type Notice = { type: string; payload: Record<string, unknown> };
 
+// Links a line may carry: the admin panel (admins' emails) and the app's install page (texts and
+// emails to someone without an account yet). Each is set by its secret, and a line without it says
+// where to go in words.
+export type Links = { adminPanel?: string; install?: string };
+
 export type Lines = {
   push?: (notice: Notice) => { title: string; body: string };
-  sms?: (notice: Notice) => string;
-  email?: (notice: Notice, links: { adminPanel?: string }) => { subject: string; text: string };
+  sms?: (notice: Notice, links: Links) => string;
+  email?: (notice: Notice, links: Links) => { subject: string; text: string };
 };
+
+// A company's document (combined slice 1) carries its organisation; a person's own doesn't.
+const forCompany = (notice: Notice) => typeof notice.payload.org_id === 'string';
 
 export const messages: Record<string, Lines> = {
   // The admin added someone who has an account to a pilot project (P2): they open the app to check
@@ -111,16 +119,71 @@ export const messages: Record<string, Lines> = {
   'project.site_lead_needed': {
     push: () => ({ title: 'Site update', body: 'Your crew has started. Name a site lead so the site pin can be placed.' }),
   },
-  // Kraphtsmen's team checked a document (slice 1.3; section 11): its owner, by push and the inbox.
+  // Kraphtsmen's team checked a document (slice 1.3; section 11): its owner, by push and the inbox. A
+  // company's document (combined slice 1) tells its owner, its admins and whoever added it, so it
+  // says whose it is. A person's own may be a worker's or an employer's, so it names no badge.
   'document.approved': {
-    push: () => ({ title: 'Document checked', body: 'A document you added was approved. Open Kraphtsmen to see your badges.' }),
+    push: (notice) =>
+      forCompany(notice)
+        ? { title: 'Document checked', body: "One of your company's documents was approved. Open Kraphtsmen to see it." }
+        : { title: 'Document checked', body: 'A document you added was approved. Open Kraphtsmen to see it.' },
   },
   'document.rejected': {
-    push: () => ({ title: 'Document checked', body: "A document you added wasn't accepted. Open Kraphtsmen to see why and add it again." }),
+    push: (notice) =>
+      forCompany(notice)
+        ? { title: 'Document checked', body: "One of your company's documents wasn't accepted. Open Kraphtsmen to see why and add it again." }
+        : { title: 'Document checked', body: "A document you added wasn't accepted. Open Kraphtsmen to see why and add it again." },
   },
-  // A certificate passed its expiry date (slice 1.3's documents_expire): its owner.
+  // A certificate passed its expiry date (slice 1.3's documents_expire): its owner. A company's
+  // insurance or licence (combined slice 1): its owner, its admins and whoever added it.
   'document.expired': {
-    push: () => ({ title: 'Certificate expired', body: 'One of your certificates has expired. Open Kraphtsmen to add the new one.' }),
+    push: (notice) =>
+      forCompany(notice)
+        ? {
+            title: 'Document expired',
+            body: `Your company's ${notice.payload.type === 'licence' ? 'licence' : 'insurance'} has expired. Open Kraphtsmen to add the new one.`,
+          }
+        : { title: 'Certificate expired', body: 'One of your certificates has expired. Open Kraphtsmen to add the new one.' },
+  },
+  // The employer's required documents are all approved (combined slice 1): a company's owner and
+  // admins, or the individual employer.
+  'org.verified': {
+    push: () => ({ title: 'Verified', body: 'Kraphtsmen checked your documents, and your employer card now shows the verified tick.' }),
+  },
+  // Someone with an account was invited to an employer's team (combined slice 1): them, by push, and
+  // by email too when the invite went to their email address. Who invited them shows in the app.
+  'org_invite.received': {
+    push: () => ({ title: 'Team invite', body: "You were invited to join an employer's team. Open Kraphtsmen to answer." }),
+    email: () => ({
+      subject: "Kraphtsmen: you were invited to join an employer's team",
+      text: [
+        "You were invited to join an employer's team on Kraphtsmen.",
+        'Open the app to accept or decline the invite.',
+        'This email holds no names or numbers; the app shows who invited you.',
+      ].join('\n\n'),
+    }),
+  },
+  // Someone without an account was invited (combined slice 1): the invite's number by text, or its
+  // address by email. They answer once they install the app and sign in with that number or address.
+  'org_invite.contact': {
+    sms: (_notice, links) =>
+      links.install
+        ? `Kraphtsmen: you were invited to join an employer's team. Install the app and sign in with this number to answer: ${links.install}`
+        : "Kraphtsmen: you were invited to join an employer's team. Install the Kraphtsmen app and sign in with this number to answer.",
+    email: (_notice, links) => ({
+      subject: "Kraphtsmen: you were invited to join an employer's team",
+      text: [
+        "You were invited to join an employer's team on Kraphtsmen.",
+        links.install
+          ? `Install the app and sign in with this email address to answer: ${links.install}`
+          : 'Install the Kraphtsmen app and sign in with this email address to answer.',
+        "If you weren't expecting this, you can ignore this email: the invite runs out by itself.",
+      ].join('\n\n'),
+    }),
+  },
+  // The person invited accepted (combined slice 1): whoever invited them.
+  'org_invite.accepted': {
+    push: () => ({ title: 'Team update', body: 'Someone accepted your team invite. Open Kraphtsmen to see who.' }),
   },
   // Documents wait for verification (slice 1.3; section 11): admins, by email, at most one in each
   // 15-minute window, with how many arrived in it, as captures waiting for review are told.

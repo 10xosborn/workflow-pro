@@ -3,7 +3,7 @@
 -- the team's reads by role, logos, and projects made by a team's editors with an end date.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(45);
+select plan(48);
 
 -- As in 27_documents_test.sql: one statement as a Data API role. Returns 'ok' and the row count, a
 -- wfp_refuse code, or the SQLSTATE of any other error.
@@ -75,7 +75,8 @@ update public.profiles set is_worker = true, active_role = 'worker', full_name =
 
 -- 1. Setting up (SUPER_PROMPT 5.3, step 1).
 select is(pg_temp.as_user('285', $$ select public.set_up_organization('company', 'Yaw Ltd') $$), 'employer_required', 'a worker sets up no organisation');
-select is(pg_temp.as_user('281', $$ select public.set_up_organization('company', '  ') $$), 'name_required', 'a company needs its name');
+select is(pg_temp.as_user('281', $$ select public.set_up_organization('company', '  ') $$), 'company_name_invalid', 'a company needs its name');
+select is(pg_temp.as_user('281', $$ select public.set_up_organization('company', repeat('B', 121)) $$), 'company_name_invalid', 'of at most 120 characters');
 select is(pg_temp.as_user('281', $$ select public.set_up_organization('company', 'Owusu Builders Ltd') $$), 'ok 1', 'Ama sets up her company');
 select is(
   (select o.type::text || ' ' || o.name || ' ' || o.verification_status::text from public.organizations o where o.id = pg_temp.org_of('281')),
@@ -230,7 +231,7 @@ select is(
 
 -- 6. Projects (1.5): made by the team's editors in their organisation, with an end date.
 select is(
-  pg_temp.as_user('283', format($$ select public.create_project('9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d', 'Shops at Kasoa', null, null, null, 31::smallint, '07:00', '17:00',
+  pg_temp.as_user('283', format($$ select public.create_project_v2('9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d', 'Shops at Kasoa', null, null, null, 31::smallint, '07:00', '17:00',
     '2027-01-04', null, '2027-03-31', %L) $$, pg_temp.org_of('281'))),
   'ok 1',
   'the hiring manager makes a project in the company'
@@ -242,15 +243,26 @@ select is(
 );
 select is((select count(*)::int from public.org_members m where m.profile_id = pg_temp.uid('283')), 1, 'and without an organisation of her own');
 select is(
-  pg_temp.as_user('284', format($$ select public.create_project('0b1c2d3e-4f5a-4b6c-9d7e-8f9a0b1c2d3e', 'Not Mine', null, null, null, 31::smallint, '07:00', '17:00',
+  pg_temp.as_user('284', format($$ select public.create_project_v2('0b1c2d3e-4f5a-4b6c-9d7e-8f9a0b1c2d3e', 'Not Mine', null, null, null, 31::smallint, '07:00', '17:00',
     null, null, null, %L) $$, pg_temp.org_of('281'))),
   'organization_missing',
   'the site supervisor makes none'
 );
 select is(
-  pg_temp.as_user('283', $$ select public.update_project('9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d', 'Shops at Kasoa', null, null, null, 31::smallint, '07:00', '17:00', '2027-01-04', '2026-12-31') $$),
+  pg_temp.as_user('283', $$ select public.update_project_v2('9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d', 'Shops at Kasoa', null, null, null, 31::smallint, '07:00', '17:00', '2027-01-04', '2026-12-31') $$),
   '23514',
   'an end date before the start is refused'
+);
+-- PLAN.md rule 7: the app already in the field edits with update_project, which knows no end date.
+select is(
+  pg_temp.as_user('283', $$ select public.update_project('9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d', 'Shops at Kasoa Junction', null, null, null, 31::smallint, '07:00', '17:00', '2027-01-04') $$),
+  'ok 1',
+  'the app in the field renames the project'
+);
+select is(
+  (select p.name || ' ' || p.end_date from public.projects p where p.id = '9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d'),
+  'Shops at Kasoa Junction 2027-03-31',
+  'and leaves its end date alone'
 );
 select is(pg_temp.as_user('284', $$ select 1 from public.projects where id = '9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d' $$), 'ok 1', 'the site supervisor reads the company''s project');
 

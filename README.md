@@ -88,7 +88,7 @@ ID uploads are open on the hosted projects since 3 Dec 2026, when the owner conf
 
 A few settings are made on the dashboard, because they hold secrets or Supabase makes them there:
 
-- **Edge Functions → Secrets:** `ARKESEL_API_KEY`, `SMS_SENDER_ID` (`KRAFT`), `RESEND_API_KEY`, `EMAIL_FROM` (`Kraphtsmen <no-reply@mail.kraphtsmen.com>`) and `SEND_SMS_HOOK_SECRETS`. Leave `ARKESEL_SANDBOX` unset, so codes go out as real texts.
+- **Edge Functions → Secrets:** `ARKESEL_API_KEY`, `SMS_SENDER_ID` (`KRAFT`), `RESEND_API_KEY`, `EMAIL_FROM` (`Kraphtsmen <no-reply@mail.kraphtsmen.com>`) and `SEND_SMS_HOOK_SECRETS`. Leave `ARKESEL_SANDBOX` unset, so codes go out as real texts. `INSTALL_URL` is optional: set it to the page people install the app from, and team invites to someone without an account carry it; without it, they say to install the app.
 - **Authentication → Auth Hooks:** the Send SMS hook, over HTTPS, to the project's `/functions/v1/send-sms`. Supabase makes the hook's secret; copy it into `SEND_SMS_HOOK_SECRETS`.
 - **Authentication → Emails → SMTP Settings:** Resend (host `smtp.resend.com`, port 465, user `resend`, the Resend API key as the password), sending as `no-reply@mail.kraphtsmen.com` with the name Kraphtsmen, once that domain shows Verified in Resend.
 - **SQL Editor, once:** `select vault.create_secret('https://<ref>.supabase.co/functions/v1', 'functions_url');`, with the project's Reference ID for `<ref>`, so the scheduled jobs can reach the functions.

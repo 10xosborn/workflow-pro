@@ -219,8 +219,8 @@ begin
   end if;
   if p_type = 'individual' then
     v_name := null;
-  elsif v_name is null then
-    perform private.wfp_refuse('name_required', 400);
+  elsif v_name is null or char_length(v_name) > 120 or v_name ~ '[[:cntrl:]]' then
+    perform private.wfp_refuse('company_name_invalid', 400);
   end if;
 
   select o.* into v_org
@@ -303,8 +303,8 @@ begin
     return v_org;
   end if;
 
-  if v_name is null then
-    perform private.wfp_refuse('name_required', 400);
+  if v_name is null or char_length(v_name) > 120 or v_name ~ '[[:cntrl:]]' then
+    perform private.wfp_refuse('company_name_invalid', 400);
   end if;
   if v_org.verification_status in ('pending', 'approved')
      and (v_name is distinct from v_org.name or v_registration is distinct from v_org.registration_number or v_tin is distinct from v_org.tin) then
@@ -456,15 +456,15 @@ select cron.schedule('logos_unused_cleanup', '52 2 * * *', 'select private.logos
 -- 6. Projects (1.5): an end date, on or after the start; and any of the organisation's editors makes
 -- one in the organisation they name, so a team's admin or hiring manager doesn't get an organisation
 -- of their own. Without one named, P2's rule stands: the caller's own organisation, made on the first
--- project. Both commands are redefined from their latest bodies (20261120090000_review_fixes.sql and
--- 20261119100000_projects.sql) with the new arguments last, so the app already in the field still
--- calls them.
+-- project. The new arguments come as create_project_v2 and update_project_v2 (PLAN.md rule 7),
+-- written from the latest bodies (20261120090000_review_fixes.sql and 20261119100000_projects.sql);
+-- create_project and update_project stay as they were for the app already in the field, which knows
+-- no end date, so its edits leave one alone.
 alter table public.projects
   add column end_date date,
   add constraint projects_end_date_check check (end_date is null or start_date is null or end_date >= start_date);
 
-drop function public.create_project(uuid, text, uuid, text, text, smallint, time, time, date, text);
-create function public.create_project(
+create function public.create_project_v2(
   p_id uuid,
   p_name text,
   p_place_id uuid,
@@ -545,8 +545,8 @@ begin
 end;
 $$;
 
-drop function public.update_project(uuid, text, uuid, text, text, smallint, time, time, date);
-create function public.update_project(
+-- The end date has no default: leaving it out would clear it.
+create function public.update_project_v2(
   p_id uuid,
   p_name text,
   p_place_id uuid,
@@ -556,7 +556,7 @@ create function public.update_project(
   p_working_hours_start time,
   p_working_hours_end time,
   p_start_date date,
-  p_end_date date default null
+  p_end_date date
 )
 returns public.projects
 language plpgsql
@@ -591,5 +591,5 @@ $$;
 grant execute on function public.set_up_organization(public.org_type, text) to authenticated;
 grant execute on function public.update_organization(uuid, text, text, public.org_size, text, uuid, text, text, public.org_project_type[], text, text) to authenticated;
 grant execute on function public.set_organization_logo(uuid, text) to authenticated;
-grant execute on function public.create_project(uuid, text, uuid, text, text, smallint, time, time, date, text, date, uuid) to authenticated;
-grant execute on function public.update_project(uuid, text, uuid, text, text, smallint, time, time, date, date) to authenticated;
+grant execute on function public.create_project_v2(uuid, text, uuid, text, text, smallint, time, time, date, text, date, uuid) to authenticated;
+grant execute on function public.update_project_v2(uuid, text, uuid, text, text, smallint, time, time, date, date) to authenticated;

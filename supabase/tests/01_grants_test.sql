@@ -39,7 +39,8 @@ insert into allowed_functions values
   ('public.confirm_crew_invite(p_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.confirm_site_pin(p_id uuid, p_expected_version integer, p_command_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.contract_overview(p_contract_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
-  ('public.create_project(p_id uuid, p_name text, p_place_id uuid, p_address_text text, p_ghanapost_gps text, p_working_days smallint, p_working_hours_start time without time zone, p_working_hours_end time without time zone, p_start_date date, p_your_name text, p_end_date date, p_org_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.create_project(p_id uuid, p_name text, p_place_id uuid, p_address_text text, p_ghanapost_gps text, p_working_days smallint, p_working_hours_start time without time zone, p_working_hours_end time without time zone, p_start_date date, p_your_name text) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.create_project_v2(p_id uuid, p_name text, p_place_id uuid, p_address_text text, p_ghanapost_gps text, p_working_days smallint, p_working_hours_start time without time zone, p_working_hours_end time without time zone, p_start_date date, p_your_name text, p_end_date date, p_org_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.custom_access_token_hook(event jsonb) definer=true config={"search_path=\"\""} callers={supabase_auth_admin}'),
   ('public.decide_review_item(p_id uuid, p_expected_version integer, p_command_id uuid, p_decision review_item_status, p_note text) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.decide_review_stretch(p_command_id uuid, p_items jsonb, p_decision review_item_status, p_note text) definer=true config={"search_path=\"\""} callers={authenticated}'),
@@ -99,7 +100,8 @@ insert into allowed_functions values
   ('public.take_rate_limit(p_bucket text, p_key_hash text, p_limit integer, p_window_seconds integer) definer=true config={"search_path=\"\""} callers={service_role}'),
   ('public.unpublish_worker_profile() definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.update_organization(p_org_id uuid, p_name text, p_industry text, p_size org_size, p_address_text text, p_place_id uuid, p_website text, p_description text, p_project_types org_project_type[], p_registration_number text, p_tin text) definer=true config={"search_path=\"\""} callers={authenticated}'),
-  ('public.update_project(p_id uuid, p_name text, p_place_id uuid, p_address_text text, p_ghanapost_gps text, p_working_days smallint, p_working_hours_start time without time zone, p_working_hours_end time without time zone, p_start_date date, p_end_date date) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.update_project(p_id uuid, p_name text, p_place_id uuid, p_address_text text, p_ghanapost_gps text, p_working_days smallint, p_working_hours_start time without time zone, p_working_hours_end time without time zone, p_start_date date) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.update_project_v2(p_id uuid, p_name text, p_place_id uuid, p_address_text text, p_ghanapost_gps text, p_working_days smallint, p_working_hours_start time without time zone, p_working_hours_end time without time zone, p_start_date date, p_end_date date) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.withdraw_consent(p_kind consent_kind) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.withdraw_crew_invite(p_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.withdraw_invite(p_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}');
@@ -149,6 +151,7 @@ select is_empty(
 create temporary table allowed_helpers (role text, signature text) on commit drop;
 insert into allowed_helpers values
   ('authenticated', 'private.auth_is_admin()'),
+  ('authenticated', 'private.can_upload_documents()'),
   ('authenticated', 'private.document_files_held()'),
   ('authenticated', 'private.id_uploads_open()'),
   ('authenticated', 'private.is_active_worker()'),
@@ -223,6 +226,7 @@ select set_eq(
     'authenticated INSERT public.documents(front_path)',
     'authenticated INSERT public.documents(id)',
     'authenticated INSERT public.documents(label)',
+    'authenticated INSERT public.documents(org_id)',
     'authenticated INSERT public.documents(owner_profile_id)',
     'authenticated INSERT public.documents(type)',
     'authenticated SELECT public.documents',
