@@ -15,7 +15,18 @@ export type OrgVerification = Enums['org_verification_status'];
 
 /** The sizes and kinds of project a company picks from, in the order the form shows them. */
 export const orgSizes: readonly OrgSize[] = ['one', 'two_to_ten', 'eleven_to_fifty', 'fifty_one_to_two_hundred', 'over_two_hundred'];
-export const orgProjectTypes: readonly OrgProjectType[] = ['houses', 'flats', 'commercial', 'renovation', 'roads_and_civil', 'industrial'];
+export const orgProjectTypes: readonly OrgProjectType[] = [
+  'houses',
+  'flats',
+  'commercial',
+  'renovation',
+  'roads_and_civil',
+  'industrial',
+  'maintenance',
+  'installations',
+  'vehicle_repairs',
+  'fabrication',
+];
 
 /** A town or area from `places`, as the area search returns it. */
 export type OrgPlace = { id: string; name: string; region: string; district: string | null };
@@ -47,6 +58,20 @@ export type MyEmployer = {
 
 /** The owner and admins change the profile, documents and team (section 8); others read. */
 export const canEdit = (role: OrgRole) => role === 'owner' || role === 'admin';
+
+// What each role does with projects (section 8; the owner's answer of 3 Dec 2026): the owner, an
+// admin and a hiring manager make and change them, the owner and admins also name the site lead and
+// check the site pin and photo spots, and a site supervisor reads them. With no role yet, a person's
+// first project makes their own organisation, as P2 does.
+
+/** Who makes a project: anyone but a site supervisor. */
+export const canMakeProjects = (role: OrgRole | null) => role !== 'site_supervisor';
+/** Who changes a project's details (update_project_v2). */
+export const canChangeProject = (role: OrgRole | null) => role === 'owner' || role === 'admin' || role === 'hiring_manager';
+/** Who names the site lead and checks the site pin and photo spots. */
+export const canApproveSite = (role: OrgRole | null) => role === 'owner' || role === 'admin';
+/** The organisation a new project goes to: the team's, for a role that makes projects. */
+export const projectOrgOf = (employer: MyEmployer | null) => (employer && canChangeProject(employer.role) ? employer.org.id : undefined);
 
 /**
  * While the documents are checked, and once approved, a company's name and numbers are locked

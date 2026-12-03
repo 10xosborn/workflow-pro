@@ -23,7 +23,8 @@ export const logoUriOf = (supabase: AppSupabaseClient, path: string | null) => (
  * its card. None yet means they haven't set one up (P2's first project makes an individual one).
  */
 export async function fetchMyEmployer(supabase: AppSupabaseClient, userId: string): Promise<MyEmployer | null> {
-  const memberships = await supabase.from('org_members').select('org_id, role').eq('profile_id', userId).eq('status', 'active');
+  // Oldest first, so someone on two teams who owns neither always opens the same one.
+  const memberships = await supabase.from('org_members').select('org_id, role').eq('profile_id', userId).eq('status', 'active').order('created_at');
   if (memberships.error) throw memberships.error;
   const rows = memberships.data as { org_id: string; role: OrgRole }[];
   const mine = rows.find((row) => row.role === 'owner') ?? rows[0];

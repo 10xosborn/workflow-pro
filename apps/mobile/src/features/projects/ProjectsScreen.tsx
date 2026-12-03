@@ -54,7 +54,8 @@ export function ProjectsScreen({ view, tabs, offline = false, onRetry, onOpen, o
         ) : null}
         {view.status === 'loading' ? <RowSkeleton rows={2} accessibilityLabel={t('projects.loading')} /> : null}
         {view.status === 'error' && onRetry ? <ScreenError onRetry={onRetry} /> : null}
-        {view.status === 'ready' && view.projects.length === 0 ? <EmptyState message={t('projects.empty')} testID="projects-empty" /> : null}
+        {/* A site supervisor makes no project, so their empty list doesn't tell them to (combined slice 1). */}
+        {view.status === 'ready' && view.projects.length === 0 ? <EmptyState message={t(onMake ? 'projects.empty' : 'projects.emptyReadOnly')} testID="projects-empty" /> : null}
         {view.status === 'ready'
           ? view.projects.map((project) => (
               <Block key={project.id} onPress={onOpen && (() => onOpen(project.id))} accessibilityLabel={project.name} testID={`project-${project.id}`}>

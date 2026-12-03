@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { crewStatus, workingDaysFrom, type ProjectValue } from '@workflow-pro/shared';
 
 import { accountKey } from '@/features/account/queries';
+import type { OrgRole } from '@/features/employer/employer';
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
 import { areaOf, type Area } from './area';
@@ -15,6 +16,7 @@ import { fetchSpotDays, type SpotDaysPage } from './spot-series';
 
 export const projectsKey = (userId: string | null) => ['projects', userId] as const;
 export const projectKey = (id: string) => ['project', id] as const;
+export const projectRoleKey = (id: string, userId: string | null) => ['project-role', id, userId] as const;
 export const projectOverviewKey = (id: string) => ['project-overview', id] as const;
 export const pinReviewKey = (id: string) => ['pin-review', id] as const;
 export const spotDaysKey = (spotId: string) => ['spot-days', spotId] as const;
@@ -156,6 +158,34 @@ export function usePinReview(id: string) {
   return useQuery({ queryKey: pinReviewKey(id), queryFn: () => fetchPinReview(getSupabase(), id), retry: 1 });
 }
 
+/**
+ * The person's role in the organisation a project belongs to (combined slice 1), which decides what
+ * its screens offer them; null when they aren't on its team.
+ */
+export async function fetchProjectRole(supabase: AppSupabaseClient, id: string, userId: string): Promise<OrgRole | null> {
+  const project = await supabase.from('projects').select('org_id').eq('id', id).single();
+  if (project.error) throw project.error;
+  const member = await supabase
+    .from('org_members')
+    .select('role')
+    .eq('org_id', project.data.org_id)
+    .eq('profile_id', userId)
+    .eq('status', 'active')
+    .maybeSingle();
+  if (member.error) throw member.error;
+  return member.data?.role ?? null;
+}
+
+export function useProjectRole(id: string, userId: string | null) {
+  return useQuery({
+    queryKey: projectRoleKey(id, userId),
+    queryFn: () => fetchProjectRole(getSupabase(), id, userId as string),
+    enabled: userId !== null,
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+}
+
 export function useProjectSetup(id: string) {
   return useQuery({ queryKey: projectKey(id), queryFn: () => fetchProjectSetup(getSupabase(), id), retry: 1 });
 }
@@ -171,11 +201,15 @@ export function usePlaceSearch(query: string) {
   });
 }
 
-/** Makes a project with the id the form made, so a retry after a lost answer is a replay (section 3). */
+/**
+ * Makes a project with the id the form made, so a retry after a lost answer is a replay (section 3).
+ * A team member names their team's organisation; without one, the person's own is used, or made on
+ * their first project.
+ */
 export function useCreateProject(userId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, value }: { id: string; value: ProjectValue }) => {
+    mutationFn: async ({ id, value, orgId }: { id: string; value: ProjectValue; orgId?: string }) => {
       // create_project_v2 takes the end date (PLAN.md rule 7: create_project stays for the app in the field).
       const { data, error } = await getSupabase().rpc('create_project_v2', {
         p_id: id,
@@ -189,6 +223,7 @@ export function useCreateProject(userId: string) {
         p_start_date: sqlNull,
         p_your_name: value.yourName ?? undefined,
         p_end_date: value.endDate ?? undefined,
+        p_org_id: orgId,
       });
       if (error) throw error;
       return data;

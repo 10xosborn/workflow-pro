@@ -1,9 +1,11 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
+
+import { canChangeProject } from '@/features/employer/employer';
 
 import type { ProjectFormValues } from '@/features/projects/project-form';
 import { ProjectFormScreen } from '@/features/projects/ProjectFormScreen';
 import { ProjectSetupScreen } from '@/features/projects/ProjectSetupScreen';
-import { useProjectSetup, useUpdateProject } from '@/features/projects/queries';
+import { useProjectRole, useProjectSetup, useUpdateProject } from '@/features/projects/queries';
 import { useProjectForm } from '@/features/projects/use-project-form';
 import { goBack } from '@/lib/back';
 import { useSession } from '@/lib/session';
@@ -14,8 +16,11 @@ export default function EditProjectRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const setup = useProjectSetup(id);
+  const role = useProjectRole(id, session.status === 'signed_in' ? session.session.user.id : null);
   // The guard opens the app only with a session.
   if (session.status !== 'signed_in') return null;
+  // A site supervisor reads the project but doesn't change it (section 8).
+  if (role.isSuccess && !canChangeProject(role.data)) return <Redirect href={{ pathname: '/projects/[id]', params: { id } }} />;
   // Until the project loads, the screen behind waits with it; a failure offers Try again there. A
   // pushed screen carries the slab without tabs (DESIGN.md, Layout).
   if (!setup.data) {

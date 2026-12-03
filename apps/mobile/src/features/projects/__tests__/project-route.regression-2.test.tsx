@@ -19,6 +19,8 @@ jest.mock('@/lib/supabase', () => ({
     from: () => ({ select: () => ({ eq: () => ({ single: () => mockProjectRead }) }) }),
   }),
 }));
+// Combined slice 1: the screen reads the person's role in the project's team.
+jest.mock('@/lib/session', () => ({ useSession: () => ({ status: 'signed_in', session: { user: { id: 'client-1' } } }) }));
 jest.mock('@/lib/use-online', () => ({ useOnline: () => true }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('expo-router', () => ({

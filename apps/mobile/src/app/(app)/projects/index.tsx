@@ -1,5 +1,7 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 
+import { canMakeProjects } from '@/features/employer/employer';
+import { useMyEmployer } from '@/features/employer/queries';
 import { useMyProjects } from '@/features/projects/queries';
 import { ProjectsScreen, type ProjectsView } from '@/features/projects/ProjectsScreen';
 import { useMarkInteractive } from '@/lib/observe';
@@ -19,6 +21,9 @@ function Projects({ userId }: { userId: string }) {
   const { from } = useLocalSearchParams<{ from?: string }>();
   const online = useOnline();
   const projects = useMyProjects(userId);
+  // A site supervisor reads the team's projects but makes none (section 8).
+  const employer = useMyEmployer(userId);
+  const makes = employer.isSuccess && canMakeProjects(employer.data?.role ?? null);
   const tabs = useRoleTabs('employer', 'projects') ?? [];
 
   // Opening the app, a client with one project goes straight to it, as the pilot's clients do. The
@@ -42,7 +47,7 @@ function Projects({ userId }: { userId: string }) {
       offline={!online}
       onRetry={() => void projects.refetch()}
       onOpen={(id) => router.push({ pathname: '/projects/[id]', params: { id } })}
-      onMake={() => router.push('/projects/new')}
+      onMake={makes ? () => router.push('/projects/new') : undefined}
     />
   );
 }

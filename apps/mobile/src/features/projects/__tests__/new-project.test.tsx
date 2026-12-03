@@ -21,6 +21,11 @@ jest.mock('@/features/account/queries', () => ({
   useAccount: () => ({ data: { profile: { full_name: mockFullName } } }),
 }));
 jest.mock('@/lib/session', () => ({ useSession: () => ({ status: 'signed_in', session: { user: { id: 'client-1' } } }) }));
+// The person's employer: none yet (a client's first project makes their own), or a team's.
+let mockEmployer: { role: string; org: { id: string } } | null = null;
+jest.mock('@/features/employer/queries', () => ({
+  useMyEmployer: () => ({ isPending: false, isError: false, isSuccess: true, data: mockEmployer, refetch: () => {} }),
+}));
 jest.mock('@/lib/use-online', () => ({ useOnline: () => true }));
 // Lagos keeps one hour ahead of Ghana all year.
 jest.mock('@/lib/phone-zone', () => ({ phoneTimeZone: () => 'Africa/Lagos' }));
@@ -31,8 +36,13 @@ jest.mock('expo-crypto', () => ({
     return id;
   },
 }));
+const mockRedirect = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ back: () => {}, canGoBack: () => true, replace: (to: unknown) => mockReplace(to) }),
+  Redirect: ({ href }: { href: unknown }) => {
+    mockRedirect(href);
+    return null;
+  },
 }));
 
 // What postgrest-js 2.119 answers when a request never reaches the database: a plain object, not
@@ -55,6 +65,8 @@ describe('making a project', () => {
     mockReplace.mockReset();
     mockIds.length = 0;
     mockFullName = null;
+    mockEmployer = null;
+    mockRedirect.mockReset();
   });
 
   it('asks for what is missing and calls nothing until the form is right', async () => {
@@ -155,5 +167,44 @@ describe('making a project', () => {
   it("says the hours are Ghana time, with the phone's own clock beside them", async () => {
     await render(withQueries(<NewProjectRoute />));
     expect(screen.getByText("Hours are Ghana time. That's 08:00 to 17:00 in Lagos today.")).toBeOnTheScreen();
+  });
+});
+
+// Regression: a team member's project went to a new organisation of their own, not the team's,
+// because the app never named one (combined slice 1). Found by /review of PR #13 on 2026-12-03.
+describe("a team member's project", () => {
+  beforeEach(() => {
+    mockRpc.mockReset();
+    mockReplace.mockReset();
+    mockIds.length = 0;
+    mockFullName = 'Ama Owusu';
+    mockRedirect.mockReset();
+  });
+
+  it("goes to the team's company when a hiring manager makes it", async () => {
+    mockEmployer = { role: 'hiring_manager', org: { id: 'org-1' } };
+    mockRpc.mockImplementation((_name, args) => made(args));
+    await render(withQueries(<NewProjectRoute />));
+    await fireEvent.changeText(screen.getByLabelText('Project name'), 'Shops at Kasoa');
+    await save();
+    await waitFor(() => expect(creates()).toHaveLength(1));
+    expect(creates()[0]).toEqual(expect.objectContaining({ p_name: 'Shops at Kasoa', p_org_id: 'org-1' }));
+  });
+
+  it("names no organisation for a client's first project, which makes their own", async () => {
+    mockEmployer = null;
+    mockRpc.mockImplementation((_name, args) => made(args));
+    await render(withQueries(<NewProjectRoute />));
+    await fireEvent.changeText(screen.getByLabelText('Project name'), 'House at Kasoa');
+    await save();
+    await waitFor(() => expect(creates()).toHaveLength(1));
+    expect(creates()[0]?.p_org_id).toBeUndefined();
+  });
+
+  it('sends a site supervisor back to the projects, since they make none', async () => {
+    mockEmployer = { role: 'site_supervisor', org: { id: 'org-1' } };
+    await render(withQueries(<NewProjectRoute />));
+    expect(mockRedirect).toHaveBeenCalledWith('/projects');
+    expect(mockRpc).not.toHaveBeenCalled();
   });
 });

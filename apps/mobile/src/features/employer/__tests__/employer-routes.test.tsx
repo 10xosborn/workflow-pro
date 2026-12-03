@@ -39,7 +39,7 @@ jest.mock('@/lib/supabase', () => ({
   getSupabase: () => ({
     from: (table: string) => ({
       select: () => {
-        if (table === 'org_members') return { eq: () => ({ eq: () => Promise.resolve({ data: mockMemberships, error: null }) }) };
+        if (table === 'org_members') return { eq: () => ({ eq: () => ({ order: () => Promise.resolve({ data: mockMemberships, error: null }) }) }) };
         if (table === 'organizations') return { eq: () => ({ single: () => Promise.resolve({ data: mockOrg, error: null }) }) };
         return { eq: () => ({ maybeSingle: () => Promise.resolve({ data: { name: mockOrg?.name ?? null, verified: false, place: null }, error: null }) }) };
       },

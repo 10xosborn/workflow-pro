@@ -9,7 +9,12 @@
 -- numbers (never a personal ID number, SUPER_PROMPT 7.5). An individual has their town and a short
 -- note; their name is their profile's, as P2 decided (`organizations_name_check`).
 create type public.org_size as enum ('one', 'two_to_ten', 'eleven_to_fifty', 'fifty_one_to_two_hundred', 'over_two_hundred');
-create type public.org_project_type as enum ('houses', 'flats', 'commercial', 'roads_and_civil', 'renovation', 'industrial');
+-- The kinds of work a company does: building first, then the home, vehicle, metal and wood work the
+-- app serves since 3 Dec 2026 (the owner's answer of that day).
+create type public.org_project_type as enum (
+  'houses', 'flats', 'commercial', 'roads_and_civil', 'renovation', 'industrial',
+  'maintenance', 'installations', 'vehicle_repairs', 'fabrication'
+);
 
 alter table public.organizations
   add column logo_path text unique,
@@ -34,7 +39,7 @@ alter table public.organizations
     check (registration_number is null or registration_number ~ '^[A-Z0-9][A-Z0-9/-]{1,29}$'),
   -- A business's Ghana Revenue Authority number: a letter, then ten digits.
   add constraint organizations_tin_check check (tin is null or tin ~ '^[A-Z][0-9]{10}$'),
-  add constraint organizations_project_types_check check (cardinality(project_types) <= 6),
+  add constraint organizations_project_types_check check (cardinality(project_types) <= 10),
   add constraint organizations_company_fields check (
     type = 'company'
     or (logo_path is null and industry is null and size is null and address_text is null and website is null

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { failureKey } from '@/features/account/failures';
-import { isLocked, type MyEmployer } from '@/features/employer/employer';
+import { canEdit, isLocked, type MyEmployer } from '@/features/employer/employer';
 import { checkOrgProfile, problemsAfterChange, valuesFrom, type OrgProfileProblems, type OrgProfileValues } from '@/features/employer/employer-profile';
 import { EmployerStateScreen } from '@/features/employer/EmployerStateScreen';
 import { pickLogo } from '@/features/employer/logo-file';
@@ -32,8 +32,9 @@ function EmployerProfile({ userId, mode }: { userId: string; mode: 'setup' | 'ed
   if (employer.isPending || employer.isError) {
     return <EmployerStateScreen status={employer.isPending ? 'loading' : 'error'} title={title} onRetry={() => void employer.refetch()} onBack={() => goBack(router)} />;
   }
-  // No organisation yet: the first step comes first.
+  // No organisation yet: the first step comes first. Only the owner and admins change the profile.
   if (employer.data === null) return <Redirect href="/employer/setup" />;
+  if (!canEdit(employer.data.role)) return <Redirect href="/account" />;
   return <ProfileForm userId={userId} employer={employer.data} mode={mode} />;
 }
 
