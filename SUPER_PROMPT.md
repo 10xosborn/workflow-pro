@@ -89,9 +89,9 @@ cd ~/.claude/skills/gstack && ./setup --no-prefix
 
 ## 2. Product brief (LOCKED unless marked)
 
-**WorkFlow Pro** is a two-sided app for Ghana's construction industry.
+**WorkFlow Pro** is a two-sided app for Ghana's building and home trades, and the metal, wood and vehicle work around them. (Widened from "Ghana's construction industry" with the owner's yes, 3 Dec 2026: docs/DECISIONS.md.)
 
-- **Workers** find verified jobs near them. Trades: masons, electricians, plumbers, carpenters, steel fixers ("steel benders"), surveyors, painters, general labourers, and more as the taxonomy grows.
+- **Workers** find verified jobs near them. Trades: masons, electricians, plumbers, carpenters, tilers, welders, steel fixers ("steel benders"), surveyors, painters and general labourers; plasterers, roofers, POP ceiling fixers, glaziers, aluminium fabricators and scaffolders; AC and fridge technicians, solar installers, CCTV and satellite installers and cleaners; mechanics, auto electricians, sprayers, vulcanisers, metal fabricators and furniture makers; and more as the taxonomy grows.
 - **Employers** post jobs and hire verified workers. They can be registered companies or individuals such as homeowners and small contractors.
 - **Both sides run the whole engagement inside the app:**
   - offer and negotiation in chat
@@ -230,7 +230,7 @@ Employer posts a job → workers see it ranked by match → worker applies with 
   - Google.
   - Sign in with Apple on iOS, before App Store submission.
 - **Phone input:** accept `024 123 4567` style and convert it to E.164.
-- **Age:** workers confirm they are 18 or older (construction is hazardous work); ID checks back this up.
+- **Age:** workers confirm they are 18 or older (trade work can be hazardous); ID checks back this up.
 - **Sessions:** stored securely. Follow Supabase's recommended secure storage approach for Expo; SecureStore has size limits.
 - **SMS codes and alerts:** sent through a Supabase Auth **Send SMS hook** with a provider that delivers well in Ghana and supports a registered sender ID (OPEN-4).
 - **Also required:** sign-out, a change-phone flow (re-verify), and **in-app account deletion** (an App Store and Play requirement; personal data is anonymised and contract/payment records kept per OPEN-9).
