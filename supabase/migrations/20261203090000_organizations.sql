@@ -526,12 +526,19 @@ begin
     order by m.created_at
     limit 1;
   end if;
+  -- A name given with the project is kept, whichever organisation it goes to: the form asks a person
+  -- with none for it (/qa ISSUE-003, 3 Dec 2026). One is needed to make an organisation of their own,
+  -- whose card carries it.
+  if v_profile.full_name is null and nullif(btrim(p_your_name), '') is not null then
+    if char_length(btrim(p_your_name)) > 100 then
+      perform private.wfp_refuse('name_required', 400);
+    end if;
+    update public.profiles set full_name = btrim(p_your_name) where id = v_profile.id;
+    v_profile.full_name := btrim(p_your_name);
+  end if;
   if v_org_id is null then
     if v_profile.full_name is null then
-      if p_your_name is null or btrim(p_your_name) = '' or char_length(btrim(p_your_name)) > 100 then
-        perform private.wfp_refuse('name_required', 400);
-      end if;
-      update public.profiles set full_name = btrim(p_your_name) where id = v_profile.id;
+      perform private.wfp_refuse('name_required', 400);
     end if;
     insert into public.organizations (type, created_by) values ('individual', v_profile.id) returning id into v_org_id;
     insert into public.org_members (org_id, profile_id, role) values (v_org_id, v_profile.id, 'owner');

@@ -3,7 +3,7 @@
 -- the team's reads by role, logos, and projects made by a team's editors with an end date.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(48);
+select plan(49);
 
 -- As in 27_documents_test.sql: one statement as a Data API role. Returns 'ok' and the row count, a
 -- wfp_refuse code, or the SQLSTATE of any other error.
@@ -229,10 +229,12 @@ select is(
   'the named one stays'
 );
 
--- 6. Projects (1.5): made by the team's editors in their organisation, with an end date.
+-- 6. Projects (1.5): made by the team's editors in their organisation, with an end date. Esi has no
+-- name yet, so the form asks for it, and it's kept (/qa ISSUE-003, 3 Dec 2026).
+update public.profiles set full_name = null where id = pg_temp.uid('283');
 select is(
   pg_temp.as_user('283', format($$ select public.create_project_v2('9a0b1c2d-3e4f-4a5b-8c6d-7e8f9a0b1c2d', 'Shops at Kasoa', null, null, null, 31::smallint, '07:00', '17:00',
-    '2027-01-04', null, '2027-03-31', %L) $$, pg_temp.org_of('281'))),
+    '2027-01-04', ' Esi Darko ', '2027-03-31', %L) $$, pg_temp.org_of('281'))),
   'ok 1',
   'the hiring manager makes a project in the company'
 );
@@ -242,6 +244,9 @@ select is(
   'in Ama''s organisation, with its end date'
 );
 select is((select count(*)::int from public.org_members m where m.profile_id = pg_temp.uid('283')), 1, 'and without an organisation of her own');
+-- Regression: ISSUE-003 — a team member's name given with their first project was dropped
+-- Found by /qa on 2026-12-03
+select is((select p.full_name from public.profiles p where p.id = pg_temp.uid('283')), 'Esi Darko', 'the name she gave with it is kept');
 select is(
   pg_temp.as_user('284', format($$ select public.create_project_v2('0b1c2d3e-4f5a-4b6c-9d7e-8f9a0b1c2d3e', 'Not Mine', null, null, null, 31::smallint, '07:00', '17:00',
     null, null, null, %L) $$, pg_temp.org_of('281'))),
