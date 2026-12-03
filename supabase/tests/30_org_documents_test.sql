@@ -5,7 +5,7 @@
 -- and account deletion.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(69);
+select plan(75);
 
 -- As in 27_documents_test.sql.
 create function pg_temp.run_as(p_role text, p_sub uuid, p_sql text, p_claims jsonb default '{}') returns text
@@ -313,7 +313,37 @@ select is(
   'approved true 1', 'so Mansa is a verified employer, and told so'
 );
 
--- 5. Account deletion. The company's documents Kobby added lose their photos and keep their
+-- 5. Someone who leaves the team (the owner's answer of 3 Dec 2026, after /review): what they added
+-- stays the company's, and they read none of it and take none of it back.
+select is(
+  pg_temp.as_user('302', format($$ insert into public.documents (org_id, type, front_path, expires_on) values (%L, 'insurance', %L, '2027-06-30') $$,
+    pg_temp.org_of('301'), pg_temp.file('302', 8))),
+  'ok 1', 'Kobby adds the new insurance'
+);
+select is(
+  pg_temp.as_user('301', format('select public.remove_member(%L, %L)', pg_temp.org_of('301'), pg_temp.uid('302'))),
+  'ok 1', 'Adjoa removes him from the team'
+);
+select is(
+  pg_temp.as_user('302', format('select 1 from public.documents where org_id = %L', pg_temp.org_of('301'))),
+  'ok 0', 'he reads none of the company''s documents, not even those he added'
+);
+select is(
+  pg_temp.as_user('302', format('select public.remove_document(%L)', (pg_temp.doc(pg_temp.org_of('301'), 'insurance')).id)),
+  'document_missing', 'nor takes back the insurance he added'
+);
+select is(
+  pg_temp.as_user('301', format('select public.remove_document(%L)', (pg_temp.doc(pg_temp.org_of('301'), 'insurance')).id)),
+  'ok 1', 'Adjoa still can'
+);
+update public.org_members set status = 'active' where profile_id = pg_temp.uid('302') and org_id = pg_temp.org_of('301');
+select is(
+  pg_temp.as_user('302', format('select 1 from public.documents where org_id = %L and type = ''director_id''', pg_temp.org_of('301'))),
+  'ok ' || (select count(*) from public.documents d where d.org_id = pg_temp.org_of('301') and d.type = 'director_id' and d.uploaded_by = pg_temp.uid('302')),
+  'back on the team, he reads the directors'' IDs he added again'
+);
+
+-- 6. Account deletion. The company's documents Kobby added lose their photos and keep their
 -- decisions; Mansa's own go, and with them her tick.
 select lives_ok($$ select private.anonymise_profile('00000000-0000-4000-8000-000000000302') $$, 'Kobby deletes his account');
 select is(
