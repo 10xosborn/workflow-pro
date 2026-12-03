@@ -139,8 +139,19 @@ function Ready({ view, offline, onInviteChange, onSendInvite, onResend, onWithdr
                   <View style={styles.links}>
                     {!you && canChange(view.myRole, member.role) ? (
                       <>
-                        <TextLink label={t('employer.team.changeRole')} onPress={() => onStartChange(member.profileId)} testID={`team-change-${member.profileId}`} />
-                        <TextLink label={t('employer.team.removeLink')} onPress={() => onStartRemove(member.profileId)} testID={`team-remove-${member.profileId}`} />
+                        {/* Short labels keep both on one row; a screen reader hears whose (/design-review, FINDING-003). */}
+                        <TextLink
+                          label={t('employer.team.changeRole')}
+                          accessibilityLabel={t('employer.team.changeRoleOf', { name })}
+                          onPress={() => onStartChange(member.profileId)}
+                          testID={`team-change-${member.profileId}`}
+                        />
+                        <TextLink
+                          label={t('employer.team.removeLink')}
+                          accessibilityLabel={t('employer.team.removeLinkOf', { name })}
+                          onPress={() => onStartRemove(member.profileId)}
+                          testID={`team-remove-${member.profileId}`}
+                        />
                       </>
                     ) : null}
                     {you && member.role !== 'owner' ? <TextLink label={t('employer.team.leaveLink')} onPress={() => onStartRemove(member.profileId)} testID="team-leave" /> : null}

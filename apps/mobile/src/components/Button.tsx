@@ -88,13 +88,15 @@ export function Button({ label, onPress, kind = 'secondary', size = 'large', tra
 export type TextLinkProps = {
   label: string;
   onPress: () => void;
+  /** The name a screen reader hears, when the label needs its context, such as whose role it changes. */
+  accessibilityLabel?: string;
   testID?: string;
 };
 
 /** The fourth kind: a blue, underlined link, for the quiet way out of a screen. */
-export function TextLink({ label, onPress, testID }: TextLinkProps) {
+export function TextLink({ label, onPress, accessibilityLabel, testID }: TextLinkProps) {
   return (
-    <Pressable role="link" onPress={onPress} testID={testID} style={styles.link}>
+    <Pressable role="link" aria-label={accessibilityLabel} onPress={onPress} testID={testID} style={styles.link}>
       {({ pressed }) => (
         <View style={pressed && styles.pressedLink}>
           <Text variant="body-strong" color={pressed ? 'blue-900' : 'blue'} style={styles.underlined}>
