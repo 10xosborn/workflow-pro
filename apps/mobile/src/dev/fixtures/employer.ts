@@ -1,4 +1,6 @@
 import type { AccountEmployerView } from '@/features/account/AccountScreen';
+import { rowsFor } from '@/features/account/notice-settings';
+import type { NoticeSettingsView } from '@/features/account/NoticeSettingsScreen';
 import type { OrgProfileValues } from '@/features/employer/employer-profile';
 import type { EmployerSetupView } from '@/features/employer/EmployerSetupScreen';
 import type { InvitesView, MyInvite } from '@/features/employer/InvitesScreen';
@@ -82,6 +84,7 @@ export type EmployerState =
   | { screen: 'account'; employer: AccountEmployerView }
   | { screen: 'team'; view: TeamView; offline?: boolean }
   | { screen: 'invites'; view: InvitesView; offline?: boolean }
+  | { screen: 'notices'; view: NoticeSettingsView; offline?: boolean }
   | { screen: 'account'; employer: AccountEmployerView; invitesWaiting: number };
 
 export const employerStates = {
@@ -144,6 +147,27 @@ export const employerStates = {
   'invites-load-failed': { screen: 'invites', view: { status: 'error' } },
   'invites-offline': { screen: 'invites', view: invitesReady(), offline: true },
   'account-invite-waiting': { screen: 'account', employer: { status: 'none' }, invitesWaiting: 1 },
+  'notices-employer': { screen: 'notices', view: { status: 'ready', rows: rowsFor({ worker: false, employer: true }), prefs: [] } },
+  'notices-worker': { screen: 'notices', view: { status: 'ready', rows: rowsFor({ worker: true, employer: false }), prefs: [] } },
+  'notices-both-some-off': {
+    screen: 'notices',
+    view: {
+      status: 'ready',
+      rows: rowsFor({ worker: true, employer: true }),
+      prefs: [
+        { type: 'org_invite.received', channel: 'email', enabled: false },
+        { type: 'photo_spot.live', channel: 'push', enabled: false },
+        { type: 'consent.withdrawn', channel: 'push', enabled: false },
+      ],
+    },
+  },
+  'notices-save-failed': {
+    screen: 'notices',
+    view: { status: 'ready', rows: rowsFor({ worker: false, employer: true }), prefs: [], error: "Your notice settings couldn't be saved. Contact Kraphtsmen if this keeps happening." },
+  },
+  'notices-loading': { screen: 'notices', view: { status: 'loading' } },
+  'notices-load-failed': { screen: 'notices', view: { status: 'error' } },
+  'notices-offline': { screen: 'notices', view: { status: 'ready', rows: rowsFor({ worker: false, employer: true }), prefs: [] }, offline: true },
   'account-error': { screen: 'account', employer: { status: 'error' } },
 } satisfies Record<string, EmployerState>;
 

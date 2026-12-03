@@ -49,6 +49,8 @@ export type AccountScreenProps = {
   onOpenDocument?: (kind: DocumentKind) => void;
   /** Location and photo consent (SR-39). */
   onOpenConsents?: () => void;
+  /** Which notices reach the person (combined slice 1). */
+  onOpenNotices?: () => void;
   /** Check-ins, check-outs and photos still on this phone: waiting to send, and not accepted (section 12). */
   sending?: { waiting: number; notAccepted: number };
   onOpenSending?: () => void;
@@ -75,6 +77,7 @@ export function AccountScreen({
   onSignOut,
   onOpenDocument,
   onOpenConsents,
+  onOpenNotices,
   sending,
   onOpenSending,
   onDeleteAccount,
@@ -154,6 +157,11 @@ export function AccountScreen({
                     ) : null}
                     <TextLink label={t('account.openSending')} onPress={onOpenSending} />
                   </View>
+                </Section>
+              ) : null}
+              {onOpenNotices ? (
+                <Section title={t('account.notices')}>
+                  <TextLink label={t('account.openNotices')} onPress={onOpenNotices} testID="account-notices" />
                 </Section>
               ) : null}
               {onOpenConsents ? (

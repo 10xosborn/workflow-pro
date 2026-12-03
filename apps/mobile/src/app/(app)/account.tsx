@@ -74,6 +74,7 @@ function Account({ userId }: { userId: string }) {
       onSignOut={() => signOut.mutate()}
       onOpenDocument={(kind) => router.push({ pathname: '/legal/[document]', params: { document: kind } })}
       onOpenConsents={() => router.push('/settings/consents')}
+      onOpenNotices={() => router.push('/settings/notices')}
       sending={{ waiting: outbox.waiting.length, notAccepted: outbox.notAccepted.length }}
       onOpenSending={() => router.push('/sending')}
       onDeleteAccount={() => router.push('/delete-account')}

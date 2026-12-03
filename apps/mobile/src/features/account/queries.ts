@@ -5,6 +5,7 @@ import { getSupabase } from '@/lib/supabase';
 
 import { documentVersions, fetchAccount, type Account, type AppRole, type DocumentKind } from './account';
 import { fetchConsents, giveConsent, withdrawConsent, type CaptureConsent } from './consents';
+import type { NoticePref } from './notice-settings';
 
 export const accountKey = (userId: string | null) => ['account', userId] as const;
 
@@ -105,5 +106,55 @@ export function useWithdrawConsent(userId: string) {
   return useMutation({
     mutationFn: (consent: CaptureConsent) => withdrawConsent(getSupabase(), consent),
     onSettled: reread,
+  });
+}
+
+export const noticePrefsKey = (userId: string | null) => ['notice-prefs', userId] as const;
+
+/** The person's own notice choices (notification_prefs; RLS: own rows). No row means on. */
+export function useNoticePrefs(userId: string | null) {
+  return useQuery({
+    queryKey: noticePrefsKey(userId),
+    queryFn: async (): Promise<NoticePref[]> => {
+      const { data, error } = await getSupabase().from('notification_prefs').select('type, channel, enabled');
+      if (error) throw error;
+      return data;
+    },
+    enabled: userId !== null,
+    retry: 1,
+  });
+}
+
+/**
+ * Stores choices, one per type and channel. The screen changes at once and goes back if the save
+ * fails, so a tick box answers the tap rather than waiting on the network.
+ */
+export function useSetNoticePrefs(userId: string) {
+  const queryClient = useQueryClient();
+  const key = noticePrefsKey(userId);
+  const merge = (current: NoticePref[], changes: NoticePref[]) => [
+    ...current.filter((pref) => !changes.some((change) => change.type === pref.type && change.channel === pref.channel)),
+    ...changes,
+  ];
+  return useMutation({
+    mutationFn: async (changes: NoticePref[]) => {
+      const { error } = await getSupabase()
+        .from('notification_prefs')
+        .upsert(
+          changes.map((change) => ({ profile_id: userId, ...change })),
+          { onConflict: 'profile_id,type,channel' },
+        );
+      if (error) throw error;
+    },
+    onMutate: async (changes) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const before = queryClient.getQueryData<NoticePref[]>(key);
+      queryClient.setQueryData<NoticePref[]>(key, merge(before ?? [], changes));
+      return { before };
+    },
+    onError: (_error, _changes, context) => {
+      if (context?.before) queryClient.setQueryData(key, context.before);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   });
 }

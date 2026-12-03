@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next';
 import type { TabItem } from '@/components/TabBar';
 import { employerStates, type EmployerState, type EmployerStateName } from '@/dev/fixtures/employer';
 import { AccountScreen } from '@/features/account/AccountScreen';
+import { prefsFor, type NoticePref } from '@/features/account/notice-settings';
+import { NoticeSettingsScreen } from '@/features/account/NoticeSettingsScreen';
 import type { OrgType } from '@/features/employer/employer';
 import type { OrgProfileValues } from '@/features/employer/employer-profile';
 import { EmployerSetupScreen } from '@/features/employer/EmployerSetupScreen';
@@ -31,7 +33,9 @@ export default function EmployerPage() {
   const [setupName, setSetupName] = useState<string | null>(null);
   const [values, setValues] = useState<OrgProfileValues | null>(null);
   const [invite, setInvite] = useState<InviteValues | null>(null);
+  const [prefs, setPrefs] = useState<NoticePref[] | null>(null);
   useEffect(() => {
+    setPrefs(null);
     setType(null);
     setSetupName(null);
     setValues(null);
@@ -54,6 +58,23 @@ export default function EmployerPage() {
         onSetRole={go('team-owner')}
         onStartRemove={(profileId) => router.setParams({ state: profileId ? 'team-owner-removing' : 'team-owner' })}
         onRemove={go('team-owner')}
+      />
+    );
+  }
+
+  if (state.screen === 'notices') {
+    const view = state.view.status === 'ready' && prefs ? { ...state.view, prefs } : state.view;
+    return (
+      <NoticeSettingsScreen
+        view={view}
+        offline={state.offline}
+        onRetry={go('notices-employer')}
+        onBack={go('account-verified')}
+        onToggle={(row, channel, enabled) => {
+          if (view.status !== 'ready') return;
+          const changes = prefsFor(row, channel, enabled);
+          setPrefs([...view.prefs.filter((pref) => !changes.some((change) => change.type === pref.type && change.channel === pref.channel)), ...changes]);
+        }}
       />
     );
   }
@@ -108,6 +129,7 @@ export default function EmployerPage() {
       employer={state.employer}
       invitesWaiting={'invitesWaiting' in state ? state.invitesWaiting : 0}
       onOpenInvites={go('invites-one')}
+      onOpenNotices={go('notices-employer')}
       onRetryEmployer={go('account-unverified')}
       onSetUpEmployer={go('setup-new')}
       onEditEmployer={go('profile-company')}
