@@ -301,17 +301,23 @@ isOneToOne: false
                   ]
                 },"notifications": {
                   Row: {
-                    "attempts": number,"claim_id": string | null,"claimed_until": string | null,"created_at": string,"critical": boolean,"dedupe_key": string,"deliver_after": string,"email_status": Database["public"]['Enums']["delivery_status"],"id": string,"last_error": string | null,"payload": NonNullable<Json>,"push_status": Database["public"]['Enums']["delivery_status"],"read_at": string | null,"recipient_id": string,"sms_status": Database["public"]['Enums']["delivery_status"],"type": string,"updated_at": string
+                    "attempts": number,"claim_id": string | null,"claimed_until": string | null,"created_at": string,"critical": boolean,"dedupe_key": string,"deliver_after": string,"email_status": Database["public"]['Enums']["delivery_status"],"id": string,"last_error": string | null,"org_invite_id": string | null,"payload": NonNullable<Json>,"push_status": Database["public"]['Enums']["delivery_status"],"read_at": string | null,"recipient_id": string | null,"sms_status": Database["public"]['Enums']["delivery_status"],"type": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"claim_id"?: string | null,"claimed_until"?: string | null,"created_at"?: string,"critical"?: boolean,"dedupe_key": string,"deliver_after"?: string,"email_status"?: Database["public"]['Enums']["delivery_status"],"id"?: string,"last_error"?: string | null,"payload"?: NonNullable<Json>,"push_status"?: Database["public"]['Enums']["delivery_status"],"read_at"?: string | null,"recipient_id": string,"sms_status"?: Database["public"]['Enums']["delivery_status"],"type": string,"updated_at"?: string
+                    "attempts"?: number,"claim_id"?: string | null,"claimed_until"?: string | null,"created_at"?: string,"critical"?: boolean,"dedupe_key": string,"deliver_after"?: string,"email_status"?: Database["public"]['Enums']["delivery_status"],"id"?: string,"last_error"?: string | null,"org_invite_id"?: string | null,"payload"?: NonNullable<Json>,"push_status"?: Database["public"]['Enums']["delivery_status"],"read_at"?: string | null,"recipient_id"?: string | null,"sms_status"?: Database["public"]['Enums']["delivery_status"],"type": string,"updated_at"?: string
                   }
                   Update: {
-                    "attempts"?: number,"claim_id"?: string | null,"claimed_until"?: string | null,"created_at"?: string,"critical"?: boolean,"dedupe_key"?: string,"deliver_after"?: string,"email_status"?: Database["public"]['Enums']["delivery_status"],"id"?: string,"last_error"?: string | null,"payload"?: NonNullable<Json>,"push_status"?: Database["public"]['Enums']["delivery_status"],"read_at"?: string | null,"recipient_id"?: string,"sms_status"?: Database["public"]['Enums']["delivery_status"],"type"?: string,"updated_at"?: string
+                    "attempts"?: number,"claim_id"?: string | null,"claimed_until"?: string | null,"created_at"?: string,"critical"?: boolean,"dedupe_key"?: string,"deliver_after"?: string,"email_status"?: Database["public"]['Enums']["delivery_status"],"id"?: string,"last_error"?: string | null,"org_invite_id"?: string | null,"payload"?: NonNullable<Json>,"push_status"?: Database["public"]['Enums']["delivery_status"],"read_at"?: string | null,"recipient_id"?: string | null,"sms_status"?: Database["public"]['Enums']["delivery_status"],"type"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
+      foreignKeyName: "notifications_org_invite_id_fkey"
+      columns: ["org_invite_id"]
+isOneToOne: false
+      referencedRelation: "org_invites"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "notifications_recipient_id_fkey"
       columns: ["recipient_id"]
 isOneToOne: false
@@ -356,6 +362,38 @@ isOneToOne: true
       columns: ["place_id"]
 isOneToOne: false
       referencedRelation: "places"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"org_invites": {
+                  Row: {
+                    "accepted_by": string | null,"contact_deleted_at": string | null,"created_at": string,"email": string | null,"ended_at": string | null,"expires_at": string,"id": string,"invited_by": string,"org_id": string,"phone_e164": string | null,"role": Database["public"]['Enums']["org_role"],"sent_at": string,"status": Database["public"]['Enums']["org_invite_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_by"?: string | null,"contact_deleted_at"?: string | null,"created_at"?: string,"email"?: string | null,"ended_at"?: string | null,"expires_at": string,"id": string,"invited_by": string,"org_id": string,"phone_e164"?: string | null,"role": Database["public"]['Enums']["org_role"],"sent_at"?: string,"status"?: Database["public"]['Enums']["org_invite_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "accepted_by"?: string | null,"contact_deleted_at"?: string | null,"created_at"?: string,"email"?: string | null,"ended_at"?: string | null,"expires_at"?: string,"id"?: string,"invited_by"?: string,"org_id"?: string,"phone_e164"?: string | null,"role"?: Database["public"]['Enums']["org_role"],"sent_at"?: string,"status"?: Database["public"]['Enums']["org_invite_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_invites_accepted_by_fkey"
+      columns: ["accepted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "org_invites_invited_by_fkey"
+      columns: ["invited_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "org_invites_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
       referencedColumns: ["id"]
     }
                   ]
@@ -955,7 +993,30 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "add_custom_skill":
+            "accept_org_invite":
+{ Args: { "p_id": string }; Returns: {
+              "accepted_by": string | null,
+"contact_deleted_at": string | null,
+"created_at": string,
+"email": string | null,
+"ended_at": string | null,
+"expires_at": string,
+"id": string,
+"invited_by": string,
+"org_id": string,
+"phone_e164": string | null,
+"role": Database["public"]['Enums']["org_role"],
+"sent_at": string,
+"status": Database["public"]['Enums']["org_invite_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "org_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"add_custom_skill":
 { Args: { "p_name": string,"p_trade_id": string }; Returns: {
               "created_at": string,
 "created_by": string | null,
@@ -1205,6 +1266,29 @@ isOneToOne: false
 "decline_crew_invite":
 { Args: { "p_id": string,"p_reason": string }; Returns: undefined
                            },
+"decline_org_invite":
+{ Args: { "p_id": string }; Returns: {
+              "accepted_by": string | null,
+"contact_deleted_at": string | null,
+"created_at": string,
+"email": string | null,
+"ended_at": string | null,
+"expires_at": string,
+"id": string,
+"invited_by": string,
+"org_id": string,
+"phone_e164": string | null,
+"role": Database["public"]['Enums']["org_role"],
+"sent_at": string,
+"status": Database["public"]['Enums']["org_invite_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "org_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "delete_account":
 { Args: { "p_profile_id": string }; Returns: undefined
                            },
@@ -1278,6 +1362,29 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"invite_member":
+{ Args: { "p_email"?: string,"p_id": string,"p_org_id": string,"p_phone_e164"?: string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: {
+              "accepted_by": string | null,
+"contact_deleted_at": string | null,
+"created_at": string,
+"email": string | null,
+"ended_at": string | null,
+"expires_at": string,
+"id": string,
+"invited_by": string,
+"org_id": string,
+"phone_e164": string | null,
+"role": Database["public"]['Enums']["org_role"],
+"sent_at": string,
+"status": Database["public"]['Enums']["org_invite_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "org_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "lenient_week_readout":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
@@ -1320,6 +1427,11 @@ isOneToOne: false
 "my_crew_invites":
 { Args: Record<PropertyKey, never>; Returns: {
               "client_name": string,"daily_rate_pesewas": number,"expires_at": string,"hours_end": string,"hours_start": string,"id": string,"pay_basis": Database["public"]['Enums']["pay_basis"],"place_name": string,"project_id": string,"project_name": string,"region": string,"start_date": string,"trade_key": string,"weekly_wage_pesewas": number,"working_days": number
+            }[]
+                           },
+"my_org_invites":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "expires_at": string,"id": string,"invited_by_name": string,"logo_path": string,"org_id": string,"org_name": string,"org_type": Database["public"]['Enums']["org_type"],"role": Database["public"]['Enums']["org_role"],"verified": boolean
             }[]
                            },
 "my_work":
@@ -1578,6 +1690,21 @@ isOneToOne: false
 "remove_document":
 { Args: { "p_id": string }; Returns: undefined
                            },
+"remove_member":
+{ Args: { "p_org_id": string,"p_profile_id": string }; Returns: {
+              "created_at": string,
+"org_id": string,
+"profile_id": string,
+"role": Database["public"]['Enums']["org_role"],
+"status": Database["public"]['Enums']["org_member_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "org_members"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "remove_push_token":
 { Args: { "p_token": string }; Returns: undefined
                            },
@@ -1637,6 +1764,29 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "crew_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"resend_invite":
+{ Args: { "p_id": string }; Returns: {
+              "accepted_by": string | null,
+"contact_deleted_at": string | null,
+"created_at": string,
+"email": string | null,
+"ended_at": string | null,
+"expires_at": string,
+"id": string,
+"invited_by": string,
+"org_id": string,
+"phone_e164": string | null,
+"role": Database["public"]['Enums']["org_role"],
+"sent_at": string,
+"status": Database["public"]['Enums']["org_invite_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "org_invites"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -1725,6 +1875,21 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "worker_profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"set_member_role":
+{ Args: { "p_org_id": string,"p_profile_id": string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: {
+              "created_at": string,
+"org_id": string,
+"profile_id": string,
+"role": Database["public"]['Enums']["org_role"],
+"status": Database["public"]['Enums']["org_member_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "org_members"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -2005,10 +2170,33 @@ isOneToOne: false
         to: "crew_invites"
         isOneToOne: true
         isSetofReturn: false
+      } },
+"withdraw_invite":
+{ Args: { "p_id": string }; Returns: {
+              "accepted_by": string | null,
+"contact_deleted_at": string | null,
+"created_at": string,
+"email": string | null,
+"ended_at": string | null,
+"expires_at": string,
+"id": string,
+"invited_by": string,
+"org_id": string,
+"phone_e164": string | null,
+"role": Database["public"]['Enums']["org_role"],
+"sent_at": string,
+"status": Database["public"]['Enums']["org_invite_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "org_invites"
+        isOneToOne: true
+        isSetofReturn: false
       } }
           }
           Enums: {
-            "app_role": "worker"|"employer","audit_actor_kind": "user"|"admin"|"system","capture_review_status": "none"|"held"|"accepted"|"kept_flagged"|"rejected","capture_subject": "check_in"|"photo","check_out_kind": "manual"|"auto_end_of_hours"|"auto_12h","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","contract_mode": "standard"|"pilot","contract_origin": "offer"|"pilot_record","contract_status": "draft"|"awaiting_signatures"|"active"|"completed"|"terminated"|"voided","crew_invite_status": "sent"|"confirmed"|"declined"|"withdrawn"|"expired","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","document_reject_code": "blurred"|"cut_off"|"glare"|"selfie_mismatch"|"expired_document"|"wrong_document"|"name_mismatch"|"other","document_status": "pending"|"approved"|"rejected"|"expired","document_type": "ghana_card"|"passport"|"selfie"|"nvti_cert"|"site_safety_card"|"other_cert"|"business_registration"|"tin_certificate"|"director_id"|"insurance"|"licence"|"other","job_type": "full_time"|"contract"|"day_labour","org_member_status": "invited"|"active"|"removed","org_project_type": "houses"|"flats"|"commercial"|"roads_and_civil"|"renovation"|"industrial","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_size": "one"|"two_to_ten"|"eleven_to_fifty"|"fifty_one_to_two_hundred"|"over_two_hundred","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","pay_basis": "daily"|"weekly"|"monthly"|"fixed","photo_spot_status": "proposed"|"live"|"rejected"|"retired","photo_upload_status": "pending"|"complete","pin_method": "gps"|"map"|"ghanapost","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed","review_item_status": "open"|"accepted"|"kept_flagged"|"rejected","site_pin_status": "none"|"proposed"|"confirmed","skill_status": "approved"|"pending"|"rejected","spot_reference_status": "proposed"|"approved"|"rejected","worker_availability": "available_now"|"busy_until"
+            "app_role": "worker"|"employer","audit_actor_kind": "user"|"admin"|"system","capture_review_status": "none"|"held"|"accepted"|"kept_flagged"|"rejected","capture_subject": "check_in"|"photo","check_out_kind": "manual"|"auto_end_of_hours"|"auto_12h","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","contract_mode": "standard"|"pilot","contract_origin": "offer"|"pilot_record","contract_status": "draft"|"awaiting_signatures"|"active"|"completed"|"terminated"|"voided","crew_invite_status": "sent"|"confirmed"|"declined"|"withdrawn"|"expired","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","document_reject_code": "blurred"|"cut_off"|"glare"|"selfie_mismatch"|"expired_document"|"wrong_document"|"name_mismatch"|"other","document_status": "pending"|"approved"|"rejected"|"expired","document_type": "ghana_card"|"passport"|"selfie"|"nvti_cert"|"site_safety_card"|"other_cert"|"business_registration"|"tin_certificate"|"director_id"|"insurance"|"licence"|"other","job_type": "full_time"|"contract"|"day_labour","org_invite_status": "pending"|"accepted"|"declined"|"withdrawn"|"expired","org_member_status": "invited"|"active"|"removed","org_project_type": "houses"|"flats"|"commercial"|"roads_and_civil"|"renovation"|"industrial","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_size": "one"|"two_to_ten"|"eleven_to_fifty"|"fifty_one_to_two_hundred"|"over_two_hundred","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","pay_basis": "daily"|"weekly"|"monthly"|"fixed","photo_spot_status": "proposed"|"live"|"rejected"|"retired","photo_upload_status": "pending"|"complete","pin_method": "gps"|"map"|"ghanapost","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed","review_item_status": "open"|"accepted"|"kept_flagged"|"rejected","site_pin_status": "none"|"proposed"|"confirmed","skill_status": "approved"|"pending"|"rejected","spot_reference_status": "proposed"|"approved"|"rejected","worker_availability": "available_now"|"busy_until"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2124,7 +2312,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["worker", "employer"],"audit_actor_kind": ["user", "admin", "system"],"capture_review_status": ["none", "held", "accepted", "kept_flagged", "rejected"],"capture_subject": ["check_in", "photo"],"check_out_kind": ["manual", "auto_end_of_hours", "auto_12h"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"contract_mode": ["standard", "pilot"],"contract_origin": ["offer", "pilot_record"],"contract_status": ["draft", "awaiting_signatures", "active", "completed", "terminated", "voided"],"crew_invite_status": ["sent", "confirmed", "declined", "withdrawn", "expired"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"document_reject_code": ["blurred", "cut_off", "glare", "selfie_mismatch", "expired_document", "wrong_document", "name_mismatch", "other"],"document_status": ["pending", "approved", "rejected", "expired"],"document_type": ["ghana_card", "passport", "selfie", "nvti_cert", "site_safety_card", "other_cert", "business_registration", "tin_certificate", "director_id", "insurance", "licence", "other"],"job_type": ["full_time", "contract", "day_labour"],"org_member_status": ["invited", "active", "removed"],"org_project_type": ["houses", "flats", "commercial", "roads_and_civil", "renovation", "industrial"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_size": ["one", "two_to_ten", "eleven_to_fifty", "fifty_one_to_two_hundred", "over_two_hundred"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"pay_basis": ["daily", "weekly", "monthly", "fixed"],"photo_spot_status": ["proposed", "live", "rejected", "retired"],"photo_upload_status": ["pending", "complete"],"pin_method": ["gps", "map", "ghanapost"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"],"review_item_status": ["open", "accepted", "kept_flagged", "rejected"],"site_pin_status": ["none", "proposed", "confirmed"],"skill_status": ["approved", "pending", "rejected"],"spot_reference_status": ["proposed", "approved", "rejected"],"worker_availability": ["available_now", "busy_until"]
+            "app_role": ["worker", "employer"],"audit_actor_kind": ["user", "admin", "system"],"capture_review_status": ["none", "held", "accepted", "kept_flagged", "rejected"],"capture_subject": ["check_in", "photo"],"check_out_kind": ["manual", "auto_end_of_hours", "auto_12h"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"contract_mode": ["standard", "pilot"],"contract_origin": ["offer", "pilot_record"],"contract_status": ["draft", "awaiting_signatures", "active", "completed", "terminated", "voided"],"crew_invite_status": ["sent", "confirmed", "declined", "withdrawn", "expired"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"document_reject_code": ["blurred", "cut_off", "glare", "selfie_mismatch", "expired_document", "wrong_document", "name_mismatch", "other"],"document_status": ["pending", "approved", "rejected", "expired"],"document_type": ["ghana_card", "passport", "selfie", "nvti_cert", "site_safety_card", "other_cert", "business_registration", "tin_certificate", "director_id", "insurance", "licence", "other"],"job_type": ["full_time", "contract", "day_labour"],"org_invite_status": ["pending", "accepted", "declined", "withdrawn", "expired"],"org_member_status": ["invited", "active", "removed"],"org_project_type": ["houses", "flats", "commercial", "roads_and_civil", "renovation", "industrial"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_size": ["one", "two_to_ten", "eleven_to_fifty", "fifty_one_to_two_hundred", "over_two_hundred"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"pay_basis": ["daily", "weekly", "monthly", "fixed"],"photo_spot_status": ["proposed", "live", "rejected", "retired"],"photo_upload_status": ["pending", "complete"],"pin_method": ["gps", "map", "ghanapost"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"],"review_item_status": ["open", "accepted", "kept_flagged", "rejected"],"site_pin_status": ["none", "proposed", "confirmed"],"skill_status": ["approved", "pending", "rejected"],"spot_reference_status": ["proposed", "approved", "rejected"],"worker_availability": ["available_now", "busy_until"]
           }
         }
 } as const
