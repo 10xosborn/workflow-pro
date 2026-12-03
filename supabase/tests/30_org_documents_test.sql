@@ -5,7 +5,7 @@
 -- and account deletion.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(75);
+select plan(76);
 
 -- As in 27_documents_test.sql.
 create function pg_temp.run_as(p_role text, p_sub uuid, p_sql text, p_claims jsonb default '{}') returns text
@@ -155,6 +155,18 @@ select is(
   pg_temp.as_user('301', format($$ insert into public.documents (org_id, type, front_path) values (%L, 'business_registration', %L) $$,
     pg_temp.org_of('301'), pg_temp.file('301', 2))),
   'document_pending', 'one of each type waits at a time'
+);
+-- Two added at the same moment take turns (the owner's request of 3 Dec 2026): each insert holds its
+-- company and type's turn until it's done, so a second one waits, then is refused as above, not
+-- failed by the unique index. The two-session race itself was checked by hand (see the commit).
+select ok(
+  exists (
+    select from pg_locks l
+    where l.locktype = 'advisory' and l.pid = pg_backend_pid() and l.objsubid = 1
+      and l.classid::bigint = ((hashtextextended('documents_pending:' || pg_temp.org_of('301') || ':business_registration', 0) >> 32) & 4294967295)
+      and l.objid::bigint = (hashtextextended('documents_pending:' || pg_temp.org_of('301') || ':business_registration', 0) & 4294967295)
+  ),
+  'adding one holds its company and type''s turn until it''s done'
 );
 select is(
   pg_temp.as_user('301', format($$ insert into public.documents (org_id, type, front_path) values (%L, 'selfie', %L) $$,

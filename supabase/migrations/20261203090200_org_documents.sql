@@ -97,6 +97,11 @@ begin
       perform private.wfp_refuse('document_not_uploaded', 400);
     end if;
   end loop;
+  -- One of a type waits at a time. Two added at the same moment (two of a company's admins, say)
+  -- take turns here: the second waits for the first to finish, then sees it below and is refused in
+  -- words, rather than tripping the unique index with a bare duplicate-key error (the owner's
+  -- request of 3 Dec 2026, after /review).
+  perform pg_advisory_xact_lock(hashtextextended('documents_pending:' || coalesce(new.org_id, new.owner_profile_id)::text || ':' || new.type::text, 0));
   if exists (
     select from public.documents d
     where d.type = new.type and d.status = 'pending'

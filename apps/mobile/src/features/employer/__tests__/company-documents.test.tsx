@@ -35,6 +35,7 @@ let mockDocuments: Row[] = [];
 let mockSlots: Row[] = [];
 let mockUuid = 0;
 let mockPicked = 0;
+let mockInsertError: Row | null = null;
 
 jest.mock('@/lib/supabase', () => ({
   getSupabase: () => ({
@@ -57,7 +58,7 @@ jest.mock('@/lib/supabase', () => ({
         then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) => {
           if (call.op === 'insert') {
             mockRecorded.push(call);
-            return Promise.resolve({ data: null, error: null }).then(resolve, reject);
+            return Promise.resolve({ data: null, error: mockInsertError }).then(resolve, reject);
           }
           const data = table === 'org_members' ? mockMemberships : table === 'documents' ? mockDocuments : null;
           return Promise.resolve({ data, error: null }).then(resolve, reject);
@@ -144,6 +145,7 @@ beforeEach(() => {
   ];
   mockUuid = 0;
   mockPicked = 0;
+  mockInsertError = null;
 });
 
 describe('the company documents rules', () => {
@@ -302,6 +304,20 @@ describe('adding a company document', () => {
     await user.press(screen.getByRole('button', { name: 'Send for checking' }));
     await waitFor(() => expect(mockBack).toHaveBeenCalled());
     expect(mockRecorded).toContainEqual(expect.objectContaining({ op: 'insert', payload: expect.objectContaining({ type: 'insurance', expires_on: '2099-01-31' }) }));
+  });
+
+  // Two admins adding the same type at once: the database makes the second wait, then refuses it in
+  // words (the owner's request of 3 Dec 2026), and the screen says so and stays open.
+  it('says when the same type was just added by someone else on the team', async () => {
+    mockParams = { type: 'tin_certificate' };
+    mockInsertError = { code: 'document_pending', message: 'document_pending' };
+    await render(wrap(<CompanyAddDocumentRoute />));
+    const user = userEvent.setup();
+    await user.press(await screen.findByTestId('documents-add-camera-front'));
+    await screen.findByTestId('documents-add-photo-front');
+    await user.press(screen.getByRole('button', { name: 'Send for checking' }));
+    expect(await screen.findByText('One of these is already waiting for review.')).toBeOnTheScreen();
+    expect(mockBack).not.toHaveBeenCalled();
   });
 
   it('sends anything but a company document back to the list', async () => {
