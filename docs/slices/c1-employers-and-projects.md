@@ -36,7 +36,7 @@ Kraphtsmen's team checks the documents in 1.3's verification queue. Once the req
 4. **Notices** (section 11):
    - Invited to join a team: push and inbox for a user (and an email when the invite went to their address); an SMS with the install link for a non-user invited by phone; an email for one invited by email. The install link is the optional `INSTALL_URL` secret of `notify-dispatch`; without it, the text says to install the app.
    - The employer's verification decided: approved, or a document not accepted with its reason.
-   - `notify-dispatch` skips a notice its recipient turned off for that channel.
+   - A notice leaves out each channel its recipient turned off for its type: `private.notify` queues it with that channel at `none`, and the inbox keeps it. Critical notices and admin alerts go whatever was chosen. Each person keeps at most 200 choices.
 5. **The app.**
    - **Employer setup** (`onboarding/employer/[step]`): company or individual, then the profile, then verification, then (companies) the team and notification preferences. Each step saves and can be finished later from Account.
    - **Account** (the employer's tab): the profile, the documents with their statuses, the team (invite, resend, withdraw; each member's role), notification preferences, and the existing settings.

@@ -1095,6 +1095,7 @@
   "refusal.memberMissing": "This person isn't on your team any more.",
   "refusal.nameRequired": "Add your name, as your crew knows you.",
   "refusal.notSignedIn": "You've been signed out. Sign in again.",
+  "refusal.notificationPrefsLimit": "Your notice settings couldn't be saved. Contact Kraphtsmen if this keeps happening.",
   "refusal.orgApproverRequired": "Only the project's owner can do that.",
   "refusal.organizationHasTeam": "Remove your admins and hiring managers first: an individual employer doesn't have them.",
   "refusal.organizationLocked": "This can't change while your documents are being checked or once you're verified. Contact Kraphtsmen to correct it.",

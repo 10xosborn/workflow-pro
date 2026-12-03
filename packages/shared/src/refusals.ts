@@ -52,6 +52,7 @@ export const refusalCodes = [
   'member_missing',
   'name_required',
   'not_signed_in',
+  'notification_prefs_limit',
   'org_approver_required',
   'organization_has_team',
   'organization_locked',

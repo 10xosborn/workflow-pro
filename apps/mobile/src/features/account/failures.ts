@@ -54,6 +54,7 @@ const refusalLines = {
   member_missing: 'refusal.memberMissing',
   name_required: 'refusal.nameRequired',
   not_signed_in: 'refusal.notSignedIn',
+  notification_prefs_limit: 'refusal.notificationPrefsLimit',
   org_approver_required: 'refusal.orgApproverRequired',
   organization_has_team: 'refusal.organizationHasTeam',
   organization_locked: 'refusal.organizationLocked',
