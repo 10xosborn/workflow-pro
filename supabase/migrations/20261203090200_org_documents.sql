@@ -108,15 +108,16 @@ begin
 end;
 $$;
 
--- 3. Who reads and adds them (section 8): a person their own and what they uploaded; a company's owner
--- and admins its business documents, never another person's ID; the platform admin all.
+-- 3. Who reads and adds them (section 8): a person their own; a company's owner and admins its
+-- business documents, and a director's ID only whoever added it, while they're on the team (someone
+-- who leaves keeps nothing of the company: the owner's answer of 3 Dec 2026, after /review); the
+-- platform admin all.
 drop policy documents_select on public.documents;
 create policy documents_select on public.documents for select to authenticated
   using (
     owner_profile_id = (select auth.uid())
-    or uploaded_by = (select auth.uid())
-    or (type in ('business_registration', 'tin_certificate', 'insurance', 'licence')
-        and org_id in (select private.my_org_ids_as(array['owner', 'admin']::public.org_role[])))
+    or (org_id in (select private.my_org_ids_as(array['owner', 'admin']::public.org_role[]))
+        and (type <> 'director_id' or uploaded_by = (select auth.uid())))
     or (select private.auth_is_admin())
   );
 drop policy documents_insert on public.documents;
@@ -184,8 +185,8 @@ as $$
     and (m.role in ('owner', 'admin') or m.profile_id = p_doc.uploaded_by);
 $$;
 
--- 4. Taking a document back while it waits (redefined): its owner, its uploader, or for a company's
--- business document its owner or an admin.
+-- 4. Taking a document back while it waits (redefined): its owner, or a company's owner or an admin
+-- while on the team, a director's ID only if they added it.
 create or replace function public.remove_document(p_id uuid)
 returns void
 language plpgsql
@@ -198,9 +199,8 @@ begin
   select d.* into v_doc from public.documents d
   where d.id = p_id
     and (d.owner_profile_id = auth.uid()
-      or d.uploaded_by = auth.uid()
-      or (d.org_id is not null and d.type in ('business_registration', 'tin_certificate', 'insurance', 'licence')
-          and private.is_org_approver(d.org_id)))
+      or (d.org_id is not null and private.is_org_approver(d.org_id)
+          and (d.type <> 'director_id' or d.uploaded_by = auth.uid())))
   for update;
   if not found then
     perform private.wfp_refuse('document_missing', 404);
