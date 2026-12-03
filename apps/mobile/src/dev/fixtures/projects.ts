@@ -79,7 +79,7 @@ const projects: ProjectsView & { status: 'ready' } = {
 export type ProjectState =
   | { screen: 'form'; view: ProjectFormView; offline?: boolean }
   | { screen: 'setup'; view: ProjectSetupView; offline?: boolean; site?: { step: SiteSetupStep; lead: string | null } }
-  | { screen: 'list'; view: ProjectsView; offline?: boolean };
+  | { screen: 'list'; view: ProjectsView; offline?: boolean; readOnly?: boolean };
 
 export const projectStates = {
   'form-new': { screen: 'form', view: form() },
@@ -161,6 +161,8 @@ export const projectStates = {
   'list-loading': { screen: 'list', view: { status: 'loading' } },
   'list-error': { screen: 'list', view: { status: 'error' } },
   'list-empty': { screen: 'list', view: { status: 'ready', projects: [] } },
+  // A site supervisor reads the team's projects but makes none (combined slice 1).
+  'list-empty-read-only': { screen: 'list', view: { status: 'ready', projects: [] }, readOnly: true },
   'list-one': { screen: 'list', view: { status: 'ready', projects: projects.projects.slice(0, 1) } },
   'list-several': { screen: 'list', view: projects },
   'list-offline': { screen: 'list', view: { ...projects, offlineSince: '2026-11-20T07:40:00Z' }, offline: true },

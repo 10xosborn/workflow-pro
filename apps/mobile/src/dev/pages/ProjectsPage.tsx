@@ -64,5 +64,14 @@ export default function ProjectsPage() {
       />
     );
   }
-  return <ProjectsScreen view={state.view} tabs={tabs} offline={state.offline} onRetry={go('list-several')} onOpen={go('setup-mixed')} onMake={go('form-new')} />;
+  return (
+    <ProjectsScreen
+      view={state.view}
+      tabs={tabs}
+      offline={state.offline}
+      onRetry={go('list-several')}
+      onOpen={go('setup-mixed')}
+      onMake={'readOnly' in state && state.readOnly ? undefined : go('form-new')}
+    />
+  );
 }
