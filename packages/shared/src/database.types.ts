@@ -1,3 +1,4 @@
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
@@ -332,6 +333,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"org_cards": {
+                  Row: {
+                    "logo_path": string | null,"name": string | null,"org_id": string,"place_id": string | null,"type": Database["public"]['Enums']["org_type"],"updated_at": string,"verified": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "logo_path"?: string | null,"name"?: string | null,"org_id": string,"place_id"?: string | null,"type": Database["public"]['Enums']["org_type"],"updated_at"?: string,"verified"?: boolean
+                  }
+                  Update: {
+                    "logo_path"?: string | null,"name"?: string | null,"org_id"?: string,"place_id"?: string | null,"type"?: Database["public"]['Enums']["org_type"],"updated_at"?: string,"verified"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "org_cards_org_id_fkey"
+      columns: ["org_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "org_cards_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"org_members": {
                   Row: {
                     "created_at": string,"org_id": string,"profile_id": string,"role": Database["public"]['Enums']["org_role"],"status": Database["public"]['Enums']["org_member_status"],"updated_at": string
@@ -360,14 +387,14 @@ isOneToOne: false
                   ]
                 },"organizations": {
                   Row: {
-                    "created_at": string,"created_by": string,"id": string,"name": string | null,"type": Database["public"]['Enums']["org_type"],"updated_at": string,"verification_status": Database["public"]['Enums']["org_verification_status"],"verified_at": string | null
+                    "address_text": string | null,"created_at": string,"created_by": string,"description": string | null,"id": string,"industry": string | null,"logo_path": string | null,"name": string | null,"place_id": string | null,"project_types": (Database["public"]['Enums']["org_project_type"])[],"registration_number": string | null,"size": Database["public"]['Enums']["org_size"] | null,"tin": string | null,"type": Database["public"]['Enums']["org_type"],"updated_at": string,"verification_status": Database["public"]['Enums']["org_verification_status"],"verified_at": string | null,"website": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by": string,"id"?: string,"name"?: string | null,"type": Database["public"]['Enums']["org_type"],"updated_at"?: string,"verification_status"?: Database["public"]['Enums']["org_verification_status"],"verified_at"?: string | null
+                    "address_text"?: string | null,"created_at"?: string,"created_by": string,"description"?: string | null,"id"?: string,"industry"?: string | null,"logo_path"?: string | null,"name"?: string | null,"place_id"?: string | null,"project_types"?: (Database["public"]['Enums']["org_project_type"])[],"registration_number"?: string | null,"size"?: Database["public"]['Enums']["org_size"] | null,"tin"?: string | null,"type": Database["public"]['Enums']["org_type"],"updated_at"?: string,"verification_status"?: Database["public"]['Enums']["org_verification_status"],"verified_at"?: string | null,"website"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"id"?: string,"name"?: string | null,"type"?: Database["public"]['Enums']["org_type"],"updated_at"?: string,"verification_status"?: Database["public"]['Enums']["org_verification_status"],"verified_at"?: string | null
+                    "address_text"?: string | null,"created_at"?: string,"created_by"?: string,"description"?: string | null,"id"?: string,"industry"?: string | null,"logo_path"?: string | null,"name"?: string | null,"place_id"?: string | null,"project_types"?: (Database["public"]['Enums']["org_project_type"])[],"registration_number"?: string | null,"size"?: Database["public"]['Enums']["org_size"] | null,"tin"?: string | null,"type"?: Database["public"]['Enums']["org_type"],"updated_at"?: string,"verification_status"?: Database["public"]['Enums']["org_verification_status"],"verified_at"?: string | null,"website"?: string | null
                   }
                   Relationships: [
                     {
@@ -375,6 +402,12 @@ isOneToOne: false
       columns: ["created_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "organizations_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "places"
       referencedColumns: ["id"]
     }
                   ]
@@ -536,14 +569,14 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
-                    "accuracy_threshold_m": number,"address_text": string | null,"approx_point": unknown,"created_at": string,"created_by": string,"geofence_m": number,"ghanapost_gps": string | null,"id": string,"is_pilot": boolean,"name": string,"org_id": string,"pin_version": number,"place_id": string | null,"site_lead_contract_id": string | null,"site_pin_accuracy_m": number | null,"site_pin_status": Database["public"]['Enums']["site_pin_status"],"site_point": unknown,"start_date": string | null,"status": Database["public"]['Enums']["project_status"],"updated_at": string,"working_days": number,"working_hours_end": string,"working_hours_start": string
+                    "accuracy_threshold_m": number,"address_text": string | null,"approx_point": unknown,"created_at": string,"created_by": string,"end_date": string | null,"geofence_m": number,"ghanapost_gps": string | null,"id": string,"is_pilot": boolean,"name": string,"org_id": string,"pin_version": number,"place_id": string | null,"site_lead_contract_id": string | null,"site_pin_accuracy_m": number | null,"site_pin_status": Database["public"]['Enums']["site_pin_status"],"site_point": unknown,"start_date": string | null,"status": Database["public"]['Enums']["project_status"],"updated_at": string,"working_days": number,"working_hours_end": string,"working_hours_start": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accuracy_threshold_m"?: number,"address_text"?: string | null,"approx_point"?: unknown,"created_at"?: string,"created_by": string,"geofence_m"?: number,"ghanapost_gps"?: string | null,"id": string,"is_pilot"?: boolean,"name": string,"org_id": string,"pin_version"?: number,"place_id"?: string | null,"site_lead_contract_id"?: string | null,"site_pin_accuracy_m"?: number | null,"site_pin_status"?: Database["public"]['Enums']["site_pin_status"],"site_point"?: unknown,"start_date"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string,"working_days": number,"working_hours_end": string,"working_hours_start": string
+                    "accuracy_threshold_m"?: number,"address_text"?: string | null,"approx_point"?: unknown,"created_at"?: string,"created_by": string,"end_date"?: string | null,"geofence_m"?: number,"ghanapost_gps"?: string | null,"id": string,"is_pilot"?: boolean,"name": string,"org_id": string,"pin_version"?: number,"place_id"?: string | null,"site_lead_contract_id"?: string | null,"site_pin_accuracy_m"?: number | null,"site_pin_status"?: Database["public"]['Enums']["site_pin_status"],"site_point"?: unknown,"start_date"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string,"working_days": number,"working_hours_end": string,"working_hours_start": string
                   }
                   Update: {
-                    "accuracy_threshold_m"?: number,"address_text"?: string | null,"approx_point"?: unknown,"created_at"?: string,"created_by"?: string,"geofence_m"?: number,"ghanapost_gps"?: string | null,"id"?: string,"is_pilot"?: boolean,"name"?: string,"org_id"?: string,"pin_version"?: number,"place_id"?: string | null,"site_lead_contract_id"?: string | null,"site_pin_accuracy_m"?: number | null,"site_pin_status"?: Database["public"]['Enums']["site_pin_status"],"site_point"?: unknown,"start_date"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string,"working_days"?: number,"working_hours_end"?: string,"working_hours_start"?: string
+                    "accuracy_threshold_m"?: number,"address_text"?: string | null,"approx_point"?: unknown,"created_at"?: string,"created_by"?: string,"end_date"?: string | null,"geofence_m"?: number,"ghanapost_gps"?: string | null,"id"?: string,"is_pilot"?: boolean,"name"?: string,"org_id"?: string,"pin_version"?: number,"place_id"?: string | null,"site_lead_contract_id"?: string | null,"site_pin_accuracy_m"?: number | null,"site_pin_status"?: Database["public"]['Enums']["site_pin_status"],"site_point"?: unknown,"start_date"?: string | null,"status"?: Database["public"]['Enums']["project_status"],"updated_at"?: string,"working_days"?: number,"working_hours_end"?: string,"working_hours_start"?: string
                   }
                   Relationships: [
                     {
@@ -1078,6 +1111,7 @@ isOneToOne: false
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"end_date": string | null,
 "geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
@@ -1107,12 +1141,13 @@ isOneToOne: false
 { Args: { "p_contract_id": string }; Returns: Json
                            },
 "create_project":
-{ Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string,"p_your_name"?: string }; Returns: {
+{ Args: { "p_address_text": string,"p_end_date"?: string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_org_id"?: string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string,"p_your_name"?: string }; Returns: {
               "accuracy_threshold_m": number,
 "address_text": string | null,
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"end_date": string | null,
 "geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
@@ -1256,6 +1291,7 @@ isOneToOne: false
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"end_date": string | null,
 "geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
@@ -1298,6 +1334,7 @@ isOneToOne: false
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"end_date": string | null,
 "geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
@@ -1358,6 +1395,7 @@ isOneToOne: false
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"end_date": string | null,
 "geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
@@ -1429,6 +1467,7 @@ isOneToOne: false
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"end_date": string | null,
 "geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
@@ -1490,6 +1529,7 @@ isOneToOne: false
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"end_date": string | null,
 "geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
@@ -1688,6 +1728,33 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_organization_logo":
+{ Args: { "p_org_id": string,"p_path": string }; Returns: {
+              "address_text": string | null,
+"created_at": string,
+"created_by": string,
+"description": string | null,
+"id": string,
+"industry": string | null,
+"logo_path": string | null,
+"name": string | null,
+"place_id": string | null,
+"project_types": (Database["public"]['Enums']["org_project_type"])[],
+"registration_number": string | null,
+"size": Database["public"]['Enums']["org_size"] | null,
+"tin": string | null,
+"type": Database["public"]['Enums']["org_type"],
+"updated_at": string,
+"verification_status": Database["public"]['Enums']["org_verification_status"],
+"verified_at": string | null,
+"website": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "organizations"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_project_pilot":
 { Args: { "p_id": string,"p_is_pilot": boolean }; Returns: {
               "accuracy_threshold_m": number,
@@ -1695,6 +1762,7 @@ isOneToOne: false
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"end_date": string | null,
 "geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
@@ -1727,6 +1795,7 @@ isOneToOne: false
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"end_date": string | null,
 "geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
@@ -1749,6 +1818,33 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "projects"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"set_up_organization":
+{ Args: { "p_name"?: string,"p_type": Database["public"]['Enums']["org_type"] }; Returns: {
+              "address_text": string | null,
+"created_at": string,
+"created_by": string,
+"description": string | null,
+"id": string,
+"industry": string | null,
+"logo_path": string | null,
+"name": string | null,
+"place_id": string | null,
+"project_types": (Database["public"]['Enums']["org_project_type"])[],
+"registration_number": string | null,
+"size": Database["public"]['Enums']["org_size"] | null,
+"tin": string | null,
+"type": Database["public"]['Enums']["org_type"],
+"updated_at": string,
+"verification_status": Database["public"]['Enums']["org_verification_status"],
+"verified_at": string | null,
+"website": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "organizations"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -1817,13 +1913,41 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"update_organization":
+{ Args: { "p_address_text": string,"p_description": string,"p_industry": string,"p_name": string,"p_org_id": string,"p_place_id": string,"p_project_types": (Database["public"]['Enums']["org_project_type"])[],"p_registration_number": string,"p_size": Database["public"]['Enums']["org_size"],"p_tin": string,"p_website": string }; Returns: {
+              "address_text": string | null,
+"created_at": string,
+"created_by": string,
+"description": string | null,
+"id": string,
+"industry": string | null,
+"logo_path": string | null,
+"name": string | null,
+"place_id": string | null,
+"project_types": (Database["public"]['Enums']["org_project_type"])[],
+"registration_number": string | null,
+"size": Database["public"]['Enums']["org_size"] | null,
+"tin": string | null,
+"type": Database["public"]['Enums']["org_type"],
+"updated_at": string,
+"verification_status": Database["public"]['Enums']["org_verification_status"],
+"verified_at": string | null,
+"website": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "organizations"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "update_project":
-{ Args: { "p_address_text": string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string }; Returns: {
+{ Args: { "p_address_text": string,"p_end_date"?: string,"p_ghanapost_gps": string,"p_id": string,"p_name": string,"p_place_id": string,"p_start_date": string,"p_working_days": number,"p_working_hours_end": string,"p_working_hours_start": string }; Returns: {
               "accuracy_threshold_m": number,
 "address_text": string | null,
 "approx_point": unknown,
 "created_at": string,
 "created_by": string,
+"end_date": string | null,
 "geofence_m": number,
 "ghanapost_gps": string | null,
 "id": string,
@@ -1884,7 +2008,7 @@ isOneToOne: false
       } }
           }
           Enums: {
-            "app_role": "worker"|"employer","audit_actor_kind": "user"|"admin"|"system","capture_review_status": "none"|"held"|"accepted"|"kept_flagged"|"rejected","capture_subject": "check_in"|"photo","check_out_kind": "manual"|"auto_end_of_hours"|"auto_12h","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","contract_mode": "standard"|"pilot","contract_origin": "offer"|"pilot_record","contract_status": "draft"|"awaiting_signatures"|"active"|"completed"|"terminated"|"voided","crew_invite_status": "sent"|"confirmed"|"declined"|"withdrawn"|"expired","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","document_reject_code": "blurred"|"cut_off"|"glare"|"selfie_mismatch"|"expired_document"|"wrong_document"|"name_mismatch"|"other","document_status": "pending"|"approved"|"rejected"|"expired","document_type": "ghana_card"|"passport"|"selfie"|"nvti_cert"|"site_safety_card"|"other_cert"|"business_registration"|"tin_certificate"|"director_id"|"insurance"|"licence"|"other","job_type": "full_time"|"contract"|"day_labour","org_member_status": "invited"|"active"|"removed","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","pay_basis": "daily"|"weekly"|"monthly"|"fixed","photo_spot_status": "proposed"|"live"|"rejected"|"retired","photo_upload_status": "pending"|"complete","pin_method": "gps"|"map"|"ghanapost","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed","review_item_status": "open"|"accepted"|"kept_flagged"|"rejected","site_pin_status": "none"|"proposed"|"confirmed","skill_status": "approved"|"pending"|"rejected","spot_reference_status": "proposed"|"approved"|"rejected","worker_availability": "available_now"|"busy_until"
+            "app_role": "worker"|"employer","audit_actor_kind": "user"|"admin"|"system","capture_review_status": "none"|"held"|"accepted"|"kept_flagged"|"rejected","capture_subject": "check_in"|"photo","check_out_kind": "manual"|"auto_end_of_hours"|"auto_12h","consent_kind": "terms"|"privacy"|"location_at_check_in"|"site_photos","contract_mode": "standard"|"pilot","contract_origin": "offer"|"pilot_record","contract_status": "draft"|"awaiting_signatures"|"active"|"completed"|"terminated"|"voided","crew_invite_status": "sent"|"confirmed"|"declined"|"withdrawn"|"expired","delivery_status": "none"|"pending"|"sending"|"sent"|"failed","document_reject_code": "blurred"|"cut_off"|"glare"|"selfie_mismatch"|"expired_document"|"wrong_document"|"name_mismatch"|"other","document_status": "pending"|"approved"|"rejected"|"expired","document_type": "ghana_card"|"passport"|"selfie"|"nvti_cert"|"site_safety_card"|"other_cert"|"business_registration"|"tin_certificate"|"director_id"|"insurance"|"licence"|"other","job_type": "full_time"|"contract"|"day_labour","org_member_status": "invited"|"active"|"removed","org_project_type": "houses"|"flats"|"commercial"|"roads_and_civil"|"renovation"|"industrial","org_role": "owner"|"admin"|"hiring_manager"|"site_supervisor","org_size": "one"|"two_to_ten"|"eleven_to_fifty"|"fifty_one_to_two_hundred"|"over_two_hundred","org_type": "company"|"individual","org_verification_status": "unverified"|"pending"|"approved"|"rejected","pay_basis": "daily"|"weekly"|"monthly"|"fixed","photo_spot_status": "proposed"|"live"|"rejected"|"retired","photo_upload_status": "pending"|"complete","pin_method": "gps"|"map"|"ghanapost","place_kind": "town"|"area","profile_status": "active"|"suspended"|"deleted","project_status": "active"|"closed","review_item_status": "open"|"accepted"|"kept_flagged"|"rejected","site_pin_status": "none"|"proposed"|"confirmed","skill_status": "approved"|"pending"|"rejected","spot_reference_status": "proposed"|"approved"|"rejected","worker_availability": "available_now"|"busy_until"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -2000,7 +2124,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "app_role": ["worker", "employer"],"audit_actor_kind": ["user", "admin", "system"],"capture_review_status": ["none", "held", "accepted", "kept_flagged", "rejected"],"capture_subject": ["check_in", "photo"],"check_out_kind": ["manual", "auto_end_of_hours", "auto_12h"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"contract_mode": ["standard", "pilot"],"contract_origin": ["offer", "pilot_record"],"contract_status": ["draft", "awaiting_signatures", "active", "completed", "terminated", "voided"],"crew_invite_status": ["sent", "confirmed", "declined", "withdrawn", "expired"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"document_reject_code": ["blurred", "cut_off", "glare", "selfie_mismatch", "expired_document", "wrong_document", "name_mismatch", "other"],"document_status": ["pending", "approved", "rejected", "expired"],"document_type": ["ghana_card", "passport", "selfie", "nvti_cert", "site_safety_card", "other_cert", "business_registration", "tin_certificate", "director_id", "insurance", "licence", "other"],"job_type": ["full_time", "contract", "day_labour"],"org_member_status": ["invited", "active", "removed"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"pay_basis": ["daily", "weekly", "monthly", "fixed"],"photo_spot_status": ["proposed", "live", "rejected", "retired"],"photo_upload_status": ["pending", "complete"],"pin_method": ["gps", "map", "ghanapost"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"],"review_item_status": ["open", "accepted", "kept_flagged", "rejected"],"site_pin_status": ["none", "proposed", "confirmed"],"skill_status": ["approved", "pending", "rejected"],"spot_reference_status": ["proposed", "approved", "rejected"],"worker_availability": ["available_now", "busy_until"]
+            "app_role": ["worker", "employer"],"audit_actor_kind": ["user", "admin", "system"],"capture_review_status": ["none", "held", "accepted", "kept_flagged", "rejected"],"capture_subject": ["check_in", "photo"],"check_out_kind": ["manual", "auto_end_of_hours", "auto_12h"],"consent_kind": ["terms", "privacy", "location_at_check_in", "site_photos"],"contract_mode": ["standard", "pilot"],"contract_origin": ["offer", "pilot_record"],"contract_status": ["draft", "awaiting_signatures", "active", "completed", "terminated", "voided"],"crew_invite_status": ["sent", "confirmed", "declined", "withdrawn", "expired"],"delivery_status": ["none", "pending", "sending", "sent", "failed"],"document_reject_code": ["blurred", "cut_off", "glare", "selfie_mismatch", "expired_document", "wrong_document", "name_mismatch", "other"],"document_status": ["pending", "approved", "rejected", "expired"],"document_type": ["ghana_card", "passport", "selfie", "nvti_cert", "site_safety_card", "other_cert", "business_registration", "tin_certificate", "director_id", "insurance", "licence", "other"],"job_type": ["full_time", "contract", "day_labour"],"org_member_status": ["invited", "active", "removed"],"org_project_type": ["houses", "flats", "commercial", "roads_and_civil", "renovation", "industrial"],"org_role": ["owner", "admin", "hiring_manager", "site_supervisor"],"org_size": ["one", "two_to_ten", "eleven_to_fifty", "fifty_one_to_two_hundred", "over_two_hundred"],"org_type": ["company", "individual"],"org_verification_status": ["unverified", "pending", "approved", "rejected"],"pay_basis": ["daily", "weekly", "monthly", "fixed"],"photo_spot_status": ["proposed", "live", "rejected", "retired"],"photo_upload_status": ["pending", "complete"],"pin_method": ["gps", "map", "ghanapost"],"place_kind": ["town", "area"],"profile_status": ["active", "suspended", "deleted"],"project_status": ["active", "closed"],"review_item_status": ["open", "accepted", "kept_flagged", "rejected"],"site_pin_status": ["none", "proposed", "confirmed"],"skill_status": ["approved", "pending", "rejected"],"spot_reference_status": ["proposed", "approved", "rejected"],"worker_availability": ["available_now", "busy_until"]
           }
         }
 } as const
