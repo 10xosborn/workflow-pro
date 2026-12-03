@@ -100,7 +100,7 @@ function CompanyDocumentsPanel({
   const kindFor = (type: RequiredType) => (first === type ? 'primary' : 'secondary');
   return (
     <>
-      <Text color="ink-secondary">{t('employer.documents.intro')}</Text>
+      {/* Where verification stands opens the screen: it's what the owner comes to check (/design-review, FINDING-001). */}
       <Text testID="company-documents-verification">{t(`employer.documents.verification.${view.verification}`)}</Text>
       {view.closed ? <Banner message={t('documents.closed')} testID="company-documents-closed-banner" /> : null}
       {view.error ? <FormError message={view.error} testID="company-documents-error" /> : null}

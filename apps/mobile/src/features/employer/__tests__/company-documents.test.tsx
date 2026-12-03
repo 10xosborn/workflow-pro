@@ -220,7 +220,7 @@ describe("a company's documents", () => {
     expect(screen.getByText('TIN certificate')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Take back TIN certificate' })).toBeOnTheScreen();
     expect(screen.getByText("Director's ID")).toBeOnTheScreen();
-    expect(screen.getByText("Someone else on your team added it. Only they and Kraphtsmen's team can see it.")).toBeOnTheScreen();
+    expect(screen.getByText('Added by someone else on your team.')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: "Take back Director's ID" })).toBeNull();
     expect(screen.getByText(/None yet\. Add them if your company has them/)).toBeOnTheScreen();
     await userEvent.setup().press(screen.getByRole('button', { name: 'Add the registration certificate' }));
