@@ -5,11 +5,11 @@ import { ClientProjectScreen } from '@/features/projects/ClientProjectScreen';
 import { projectScreenOf, siteSetupStep } from '@/features/projects/project-overview';
 import { setupFact, type ProjectSetupView } from '@/features/projects/project-setup';
 import { ProjectSetupScreen } from '@/features/projects/ProjectSetupScreen';
-import { useProjectOverview, useProjectRole, useProjectSetup } from '@/features/projects/queries';
+import { useProjectOverview, useProjectSetup } from '@/features/projects/queries';
 import { SpotImage } from '@/features/projects/SpotImage';
+import { useMyProjectRole } from '@/features/projects/use-project-role';
 import { useMarkInteractive } from '@/lib/observe';
 import { phoneTimeZone } from '@/lib/phone-zone';
-import { useSession } from '@/lib/session';
 import { useRoleTabs } from '@/lib/tabs';
 import { useOnline } from '@/lib/use-online';
 
@@ -19,12 +19,11 @@ export default function ProjectRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const online = useOnline();
-  const session = useSession();
   const setup = useProjectSetup(id);
   const overview = useProjectOverview(id);
   // What the person may do here follows their role in the project's team (section 8): until it's
   // known, nothing that changes the project shows.
-  const role = useProjectRole(id, session.status === 'signed_in' ? session.session.user.id : null);
+  const role = useMyProjectRole(id);
   const changes = role.isSuccess && canChangeProject(role.data);
   const approves = role.isSuccess && canApproveSite(role.data);
   const tabs = useRoleTabs('employer', 'projects') ?? [];

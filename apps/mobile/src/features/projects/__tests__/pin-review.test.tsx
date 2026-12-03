@@ -12,6 +12,8 @@ import { PinReviewScreen } from '../PinReviewScreen';
 type Answer = Promise<{ data: unknown; error: unknown }>;
 const mockRpc = jest.fn<(name: string, args?: Record<string, unknown>) => Answer>();
 const mockBack = jest.fn();
+// Combined slice 1: the screen reads the person's role in the project's team.
+jest.mock('@/lib/session', () => ({ useSession: () => ({ status: 'signed_in', session: { user: { id: 'client-1' } } }) }));
 jest.mock('@/lib/supabase', () => ({ getSupabase: () => ({ rpc: (name: string, args?: Record<string, unknown>) => mockRpc(name, args) }) }));
 jest.mock('@/lib/use-online', () => ({ useOnline: () => true }));
 jest.mock('expo-crypto', () => ({ randomUUID: () => 'c6000000-0000-4000-8000-000000000001' }));

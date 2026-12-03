@@ -1,15 +1,17 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Crypto from 'expo-crypto';
 import { Image } from 'expo-image';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 
 import { failureKey } from '@/features/account/failures';
+import { canApproveSite } from '@/features/employer/employer';
 import { projectOverviewKey, useProjectOverview } from '@/features/projects/queries';
 import { decisionCall, spotReviewsKey, useSignedPhoto, useSpotReviews, type SpotDecision } from '@/features/projects/spot-review';
 import { SpotReviewScreen, type SpotReviewView } from '@/features/projects/SpotReviewScreen';
+import { useMyProjectRole } from '@/features/projects/use-project-role';
 import { supabaseOutboxClient } from '@/features/outbox/transport';
 import { goBack } from '@/lib/back';
 import { getSupabase } from '@/lib/supabase';
@@ -29,6 +31,7 @@ export default function SpotReviewRoute() {
   const router = useRouter();
   const online = useOnline();
   const queryClient = useQueryClient();
+  const role = useMyProjectRole(id);
   const reviews = useSpotReviews(id);
   const overview = useProjectOverview(id);
   // One command id per decision, so a resend after a lost answer replays.
@@ -54,6 +57,8 @@ export default function SpotReviewRoute() {
   });
 
   const projectName = overview.data?.project.name ?? '';
+  // Only the owner and admins check a photo spot (section 8): anyone else who opens it goes back to the project.
+  if (role.isSuccess && !canApproveSite(role.data)) return <Redirect href={{ pathname: '/projects/[id]', params: { id } }} />;
   let view: SpotReviewView;
   if (reviews.data) {
     view = spot

@@ -1,12 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Crypto from 'expo-crypto';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { failureKey } from '@/features/account/failures';
+import { canApproveSite } from '@/features/employer/employer';
 import { PinReviewScreen, type PinReviewView } from '@/features/projects/PinReviewScreen';
 import { pinReviewKey, projectOverviewKey, usePinReview, useProjectOverview } from '@/features/projects/queries';
+import { useMyProjectRole } from '@/features/projects/use-project-role';
 import { goBack } from '@/lib/back';
 import { getSupabase } from '@/lib/supabase';
 import { useOnline } from '@/lib/use-online';
@@ -20,6 +22,7 @@ export default function PinReviewRoute() {
   const router = useRouter();
   const online = useOnline();
   const queryClient = useQueryClient();
+  const role = useMyProjectRole(id);
   const review = usePinReview(id);
   const overview = useProjectOverview(id);
   // One command id per decision, so a resend after a lost answer replays.
@@ -46,6 +49,8 @@ export default function PinReviewRoute() {
     onError: () => void review.refetch(),
   });
 
+  // Only the owner and admins check the site pin (section 8): anyone else who opens it goes back to the project.
+  if (role.isSuccess && !canApproveSite(role.data)) return <Redirect href={{ pathname: '/projects/[id]', params: { id } }} />;
   const projectName = overview.data?.project.name ?? '';
   let view: PinReviewView;
   if (review.data) {

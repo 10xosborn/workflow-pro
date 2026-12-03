@@ -5,6 +5,8 @@ import type { ReactNode } from 'react';
 
 import EditProjectRoute from '@/app/(app)/projects/[id]/edit';
 import ProjectRoute from '@/app/(app)/projects/[id]/index';
+import PinReviewRoute from '@/app/(app)/projects/[id]/pin';
+import SiteLeadRoute from '@/app/(app)/projects/[id]/site-lead';
 
 // Regression: with teams (combined slice 1), the project screen offered everyone the owner's
 // actions, which the database then refused: a hiring manager saw "Name the site lead" and a site
@@ -141,6 +143,17 @@ describe("a project's actions by role", () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByRole('button', { name: 'Name the site lead' })).toBeNull();
     expect(screen.queryByTestId('project-change-details')).toBeNull();
+  });
+
+  it('sends a hiring manager who opens the site pin or the site lead back to the project', async () => {
+    mockRole = 'hiring_manager';
+    const back = { pathname: '/projects/[id]', params: { id: 'project-1' } };
+    const pin = await render(withQueries(<PinReviewRoute />));
+    await waitFor(() => expect(mockRedirect).toHaveBeenCalledWith(back));
+    await pin.unmount();
+    mockRedirect.mockReset();
+    await render(withQueries(<SiteLeadRoute />));
+    await waitFor(() => expect(mockRedirect).toHaveBeenCalledWith(back));
   });
 
   it('sends a site supervisor who opens the details back to the project', async () => {
