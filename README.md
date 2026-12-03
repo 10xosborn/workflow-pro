@@ -84,7 +84,7 @@ Then, from the repo root:
 - **The Edge Functions:** `npx supabase functions deploy --use-api`.
 - **The sign-in settings:** `npm run dev:config` shows how the project differs from `supabase/config.toml`, and changes nothing. `npm run dev:config -- --push` applies the file, asking before each part. Both leave out what only the local stack uses; `scripts/lib/hosted-config.mjs` lists those parts, with the reasons. On the Free plan, Supabase refuses new email texts until the project sends email through its own SMTP server, and refuses the rest of the sign-in settings with them, so set up SMTP (below) before the first push.
 
-ID uploads stay closed on a hosted project (`id_uploads_open` is false) until the owner confirms the data-protection steps: the privacy notice approved, and Data Protection Commission registration or the lawyer's written view. A migration then turns them on, so dev and production open the same way.
+ID uploads are open on the hosted projects since 3 Dec 2026, when the owner confirmed the data-protection steps (the privacy notice and terms of use approved, and the Data Protection Commission steps done). The migration `20261203080000_open_id_uploads.sql` turned `id_uploads_open` on, so dev and production open the same way; a migration setting it back to false would close every upload at once.
 
 A few settings are made on the dashboard, because they hold secrets or Supabase makes them there:
 
