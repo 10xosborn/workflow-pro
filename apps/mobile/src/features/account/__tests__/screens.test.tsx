@@ -208,6 +208,47 @@ describe('AccountScreen', () => {
     expect(screen.getByRole('button', { name: 'Switch to worker', disabled: true })).toBeOnTheScreen();
     expect(screen.getByText("You're offline. Switching role needs signal.")).toBeOnTheScreen();
   });
+
+  // Combined slice 1: the employer's organisation on the Account tab.
+  const card = { orgId: 'org-1', type: 'company' as const, name: 'Mensah Builders Ltd', verified: false, areaLabel: 'Kasoa, Central' };
+
+  it('offers an employer without an organisation to set one up', async () => {
+    const onSetUp = jest.fn();
+    await render(<AccountScreen view={{ ...ready, role: 'employer' }} employer={{ status: 'none' }} onSetUpEmployer={onSetUp} />);
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Set up your employer profile' }));
+    expect(onSetUp).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows the owner the card, where verification stands, and the profile to change", async () => {
+    const onEdit = jest.fn();
+    await render(
+      <AccountScreen view={{ ...ready, role: 'employer' }} employer={{ status: 'ready', card, type: 'company', role: 'owner', verification: 'pending' }} onEditEmployer={onEdit} />,
+    );
+    expect(screen.getByText('Mensah Builders Ltd')).toBeOnTheScreen();
+    expect(screen.getByTestId('account-employer-verification')).toHaveTextContent('Kraphtsmen is checking your documents.');
+    await userEvent.setup().press(screen.getByRole('link', { name: 'Change the profile' }));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't offer a hiring manager the profile to change, and says nothing more once verified", async () => {
+    await render(
+      <AccountScreen
+        view={{ ...ready, role: 'employer' }}
+        employer={{ status: 'ready', card: { ...card, verified: true }, type: 'company', role: 'hiring_manager', verification: 'approved' }}
+        onEditEmployer={() => {}}
+      />,
+    );
+    expect(screen.getByText('Verified')).toBeOnTheScreen();
+    expect(screen.queryByTestId('account-employer-verification')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Change the profile' })).toBeNull();
+  });
+
+  it("offers Try again when the employer couldn't load", async () => {
+    const onRetry = jest.fn();
+    await render(<AccountScreen view={{ ...ready, role: 'employer' }} employer={{ status: 'error' }} onRetryEmployer={onRetry} />);
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('LegalScreen', () => {

@@ -2,9 +2,10 @@ import { formatGhanaPhone } from '@workflow-pro/shared';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { AccountScreen, type AccountView } from '@/features/account/AccountScreen';
+import { AccountScreen, type AccountEmployerView, type AccountView } from '@/features/account/AccountScreen';
 import { failureKey } from '@/features/account/failures';
 import { useAccount, useSignOut, useSwitchRole } from '@/features/account/queries';
+import { useMyEmployer } from '@/features/employer/queries';
 import { useOutbox } from '@/features/outbox/OutboxProvider';
 import { useSession } from '@/lib/session';
 import { useRoleTabs } from '@/lib/tabs';
@@ -26,6 +27,8 @@ function Account({ userId }: { userId: string }) {
   const signOut = useSignOut();
   const tabs = useRoleTabs(account.data?.profile.active_role, 'account');
   const outbox = useOutbox();
+  const isEmployer = account.data?.profile.active_role === 'employer';
+  const employer = useMyEmployer(isEmployer ? userId : null);
 
   const profile = account.data?.profile;
   let view: AccountView;
@@ -45,9 +48,22 @@ function Account({ userId }: { userId: string }) {
     };
   }
 
+  // The employer's organisation shows for the employer role only.
+  let employerView: AccountEmployerView | undefined;
+  if (isEmployer) {
+    if (employer.isPending) employerView = { status: 'loading' };
+    else if (employer.isError) employerView = { status: 'error' };
+    else if (employer.data === null) employerView = { status: 'none' };
+    else employerView = { status: 'ready', card: employer.data.card, type: employer.data.org.type, role: employer.data.role, verification: employer.data.org.verification };
+  }
+
   return (
     <AccountScreen
       view={view}
+      employer={employerView}
+      onRetryEmployer={() => void employer.refetch()}
+      onSetUpEmployer={() => router.push('/employer/setup')}
+      onEditEmployer={() => router.push('/employer/profile')}
       offline={!online}
       onRetry={() => void account.refetch()}
       onSwitchRole={(role) => switchRole.mutate(role)}

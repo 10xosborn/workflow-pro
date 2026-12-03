@@ -14,9 +14,18 @@ import { Section } from '@/components/Section';
 import { Slab } from '@/components/Slab';
 import type { TabItem } from '@/components/TabBar';
 import { Text } from '@/components/Text';
+import { canEdit, type OrgRole, type OrgType, type OrgVerification } from '@/features/employer/employer';
+import { EmployerCardView, type EmployerCard } from '@/features/employer/EmployerCardView';
 import { colors, spacing } from '@/theme/tokens';
 
 import type { AppRole, DocumentKind } from './account';
+
+/** The employer's organisation on the Account tab (combined slice 1): none yet, or its card. */
+export type AccountEmployerView =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'none' }
+  | { status: 'ready'; card: EmployerCard; type: OrgType; role: OrgRole; verification: OrgVerification };
 
 export type AccountView =
   | { status: 'loading' }
@@ -46,10 +55,31 @@ export type AccountScreenProps = {
   onDeleteAccount?: () => void;
   /** The role's tabs, once it has more than one screen to move between (P2). */
   tabs?: TabItem[];
+  /** An employer's organisation, with its setup and profile (combined slice 1). */
+  employer?: AccountEmployerView;
+  onRetryEmployer?: () => void;
+  onSetUpEmployer?: () => void;
+  onEditEmployer?: () => void;
 };
 
 /** The signed-in person's account (P1 sign-in): who they are signed in as, the role switch and sign-out. */
-export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, onSignOut, onOpenDocument, onOpenConsents, sending, onOpenSending, onDeleteAccount, tabs }: AccountScreenProps) {
+export function AccountScreen({
+  view,
+  offline = false,
+  onRetry,
+  onSwitchRole,
+  onSignOut,
+  onOpenDocument,
+  onOpenConsents,
+  sending,
+  onOpenSending,
+  onDeleteAccount,
+  tabs,
+  employer,
+  onRetryEmployer,
+  onSetUpEmployer,
+  onEditEmployer,
+}: AccountScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   // Signing out with commands still to send warns first: they stay for this account (SR-60).
@@ -97,6 +127,7 @@ export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, on
                 ) : null}
                 {view.error ? <FormError message={view.error} /> : null}
               </View>
+              {employer ? <EmployerSection view={employer} onRetry={onRetryEmployer} onSetUp={onSetUpEmployer} onEdit={onEditEmployer} /> : null}
               {onOpenSending && sending && (sending.waiting > 0 || sending.notAccepted > 0) ? (
                 <Section title={t('account.sending')}>
                   <View style={styles.links}>
@@ -134,6 +165,40 @@ export function AccountScreen({ view, offline = false, onRetry, onSwitchRole, on
       </ScrollView>
       {tabs ? <Slab tabs={tabs} /> : null}
     </View>
+  );
+}
+
+/**
+ * The employer's organisation (combined slice 1, step 5): set it up, or see its card as workers will,
+ * where its verification stands, and (the owner or an admin) change the profile.
+ */
+function EmployerSection({ view, onRetry, onSetUp, onEdit }: { view: AccountEmployerView; onRetry?: () => void; onSetUp?: () => void; onEdit?: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Section title={t('account.employer.heading')}>
+      {view.status === 'loading' ? (
+        <RowSkeleton rows={2} accessibilityLabel={t('employer.loading')} />
+      ) : view.status === 'error' ? (
+        <EmptyState message={t('employer.loadFailed')} action={onRetry ? { label: t('state.retry'), onPress: onRetry } : undefined} />
+      ) : view.status === 'none' ? (
+        <Block>
+          <View style={styles.facts}>
+            <Text variant="body">{t('account.employer.none')}</Text>
+            {onSetUp ? <Button label={t('account.employer.setUp')} onPress={onSetUp} testID="account-employer-set-up" /> : null}
+          </View>
+        </Block>
+      ) : (
+        <View style={styles.links}>
+          <EmployerCardView card={view.card} testID="account-employer-card" />
+          {view.verification !== 'approved' ? (
+            <Text variant="body" color="ink-secondary" testID="account-employer-verification">
+              {t(`account.employer.verification.${view.verification}`)}
+            </Text>
+          ) : null}
+          {onEdit && canEdit(view.role) ? <TextLink label={t('account.employer.edit')} onPress={onEdit} testID="account-employer-edit" /> : null}
+        </View>
+      )}
+    </Section>
   );
 }
 

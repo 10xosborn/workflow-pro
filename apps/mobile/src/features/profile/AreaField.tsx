@@ -21,6 +21,10 @@ export type AreaFieldProps = {
   error?: string;
   onQuery: (query: string) => void;
   onChoose: (place: PlaceRef | null) => void;
+  /** The field's name and the line under it; the worker's by default (an employer's card says its own). */
+  label?: string;
+  hint?: string;
+  testID?: string;
 };
 
 /**
@@ -28,27 +32,28 @@ export type AreaFieldProps = {
  * then choose one, as the project form does. Distances to jobs are measured from it, and shown
  * before a contract only in whole kilometres.
  */
-export function AreaField({ place, query, results, error, onQuery, onChoose }: AreaFieldProps) {
+export function AreaField({ place, query, results, error, onQuery, onChoose, label, hint, testID = 'profile-area' }: AreaFieldProps) {
   const { t } = useTranslation();
+  const name = label ?? t('profile.about.area');
   if (place) {
     return (
       <View style={styles.chosen}>
-        <Text variant="label">{t('profile.about.area')}</Text>
+        <Text variant="label">{name}</Text>
         <View style={styles.row}>
           <Icon name="map-pin" />
           <Text variant="body-strong" style={styles.grow}>
             {areaLine(t, areaOf(place))}
           </Text>
         </View>
-        <TextLink label={t('profile.about.areaChange')} onPress={() => onChoose(null)} testID="profile-area-change" />
+        <TextLink label={t('profile.about.areaChange')} onPress={() => onChoose(null)} testID={`${testID}-change`} />
       </View>
     );
   }
   return (
     <View style={styles.search}>
-      <Input label={t('profile.about.area')} value={query} onChangeText={onQuery} error={error} testID="profile-area" />
+      <Input label={name} value={query} onChangeText={onQuery} error={error} testID={testID} />
       <Text variant="body" color="ink-secondary">
-        {t('profile.about.areaHint')}
+        {hint ?? t('profile.about.areaHint')}
       </Text>
       {results.status === 'searching' ? (
         <View style={styles.row}>
