@@ -6,6 +6,8 @@ import type { ReactNode } from 'react';
 import EmployerProfileRoute from '@/app/(app)/employer/profile';
 import EmployerSetupRoute from '@/app/(app)/employer/setup';
 
+import { logoResize } from '../logo';
+
 type Answer = Promise<{ data: unknown; error: unknown }>;
 const mockRpc = jest.fn<(name: string, args: Record<string, unknown>) => Answer>();
 const mockReplace = jest.fn();
@@ -13,6 +15,8 @@ const mockBack = jest.fn();
 let mockMemberships: { org_id: string; role: string }[] = [];
 let mockOrg: Record<string, unknown> | null = null;
 let mockFrom = 'setup';
+const mockUploads: { bucket: string; path: string; contentType: unknown }[] = [];
+let mockPick: () => Promise<{ status: string; uri?: string }> = () => Promise.resolve({ status: 'picked', uri: 'file:///logo.png' });
 
 const company = {
   id: 'org-1',
@@ -40,12 +44,22 @@ jest.mock('@/lib/supabase', () => ({
         return { eq: () => ({ maybeSingle: () => Promise.resolve({ data: { name: mockOrg?.name ?? null, verified: false, place: null }, error: null }) }) };
       },
     }),
-    storage: { from: () => ({ getPublicUrl: (path: string) => ({ data: { publicUrl: `https://logos.example/${path}` } }) }) },
+    storage: {
+      from: (bucket: string) => ({
+        getPublicUrl: (path: string) => ({ data: { publicUrl: `https://logos.example/${path}` } }),
+        upload: (path: string, _bytes: unknown, options: { contentType?: string }) => {
+          mockUploads.push({ bucket, path, contentType: options.contentType });
+          return Promise.resolve({ error: null });
+        },
+      }),
+    },
     rpc: (name: string, args: Record<string, unknown>) => mockRpc(name, args),
   }),
 }));
 jest.mock('@/lib/session', () => ({ useSession: () => ({ status: 'signed_in', session: { user: { id: 'user-1' } } }) }));
 jest.mock('@/lib/use-online', () => ({ useOnline: () => true }));
+jest.mock('expo-crypto', () => ({ randomUUID: () => 'c0000000-0000-4000-8000-000000000001' }));
+jest.mock('@/features/employer/logo-file', () => ({ pickLogo: () => mockPick(), logoBytes: () => Promise.resolve(new ArrayBuffer(8)) }));
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ from: mockFrom }),
   useRouter: () => ({ replace: (to: unknown) => mockReplace(to), back: () => mockBack(), canGoBack: () => true }),
@@ -64,6 +78,8 @@ beforeEach(() => {
   mockMemberships = [];
   mockOrg = null;
   mockFrom = 'setup';
+  mockUploads.length = 0;
+  mockPick = () => Promise.resolve({ status: 'picked', uri: 'file:///logo.png' });
 });
 
 describe('setting up as an employer', () => {
@@ -153,6 +169,34 @@ describe("the employer's profile", () => {
     expect((await screen.findByLabelText('Name, as registered')).props.editable).toBe(false);
     expect(screen.getByLabelText('TIN').props.editable).toBe(false);
     expect(screen.getByText("The name and numbers can't change while your documents are being checked.")).toBeOnTheScreen();
+  });
+
+  it("puts a chosen logo in the company's folder, then names it, at once", async () => {
+    mockRpc.mockResolvedValue({ data: { id: 'org-1' }, error: null });
+    await render(withQueries(<EmployerProfileRoute />));
+    await userEvent.setup().press(await screen.findByRole('button', { name: 'Choose a logo' }));
+    await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('set_organization_logo', { p_org_id: 'org-1', p_path: 'org-1/c0000000-0000-4000-8000-000000000001.png' }));
+    expect(mockUploads).toEqual([{ bucket: 'logos', path: 'org-1/c0000000-0000-4000-8000-000000000001.png', contentType: 'image/png' }]);
+    expect(mockRpc).not.toHaveBeenCalledWith('update_organization', expect.anything());
+  });
+
+  it('removes the logo, and says so when a picture is unreadable', async () => {
+    mockOrg = { ...company, logo_path: 'org-1/logo.png' };
+    mockRpc.mockResolvedValue({ data: { id: 'org-1' }, error: null });
+    await render(withQueries(<EmployerProfileRoute />));
+    const user = userEvent.setup();
+    await user.press(await screen.findByRole('link', { name: 'Remove the logo' }));
+    await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('set_organization_logo', { p_org_id: 'org-1', p_path: null }));
+    mockPick = () => Promise.reject(new Error('unreadable'));
+    await user.press(screen.getByRole('button', { name: 'Change the logo' }));
+    expect(await screen.findByText("That picture couldn't be read. Try another.")).toBeOnTheScreen();
+    expect(mockUploads).toEqual([]);
+  });
+
+  it('keeps a logo whole and at most 400 pixels on its long side', () => {
+    expect(logoResize(1200, 600)).toEqual({ width: 400, height: 200 });
+    expect(logoResize(300, 400)).toBeNull();
+    expect(logoResize(4000, 3)).toEqual({ width: 400, height: 1 });
   });
 
   it("asks an individual only for their town and a few words", async () => {

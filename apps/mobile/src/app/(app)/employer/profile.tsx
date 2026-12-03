@@ -6,8 +6,9 @@ import { failureKey } from '@/features/account/failures';
 import { isLocked, type MyEmployer } from '@/features/employer/employer';
 import { checkOrgProfile, problemsAfterChange, valuesFrom, type OrgProfileProblems, type OrgProfileValues } from '@/features/employer/employer-profile';
 import { EmployerStateScreen } from '@/features/employer/EmployerStateScreen';
+import { pickLogo } from '@/features/employer/logo-file';
 import { OrgProfileScreen } from '@/features/employer/OrgProfileScreen';
-import { useMyEmployer, useUpdateOrganization } from '@/features/employer/queries';
+import { useMyEmployer, useSetOrganizationLogo, useUpdateOrganization } from '@/features/employer/queries';
 import type { PlaceResults } from '@/features/profile/AreaField';
 import { usePlaceSearch } from '@/features/projects/queries';
 import { placeSearchDelayMs } from '@/features/projects/use-project-form';
@@ -41,6 +42,8 @@ function ProfileForm({ userId, employer, mode }: { userId: string; employer: MyE
   const router = useRouter();
   const online = useOnline();
   const update = useUpdateOrganization(userId, employer.org.id);
+  const logo = useSetOrganizationLogo(userId, employer.org.id);
+  const [logoProblem, setLogoProblem] = useState(false);
   const [values, setValues] = useState<OrgProfileValues>(() => valuesFrom(employer.org));
   const [problems, setProblems] = useState<OrgProfileProblems>({});
   const [placeQuery, setPlaceQuery] = useState('');
@@ -88,6 +91,28 @@ function ProfileForm({ userId, employer, mode }: { userId: string; employer: MyE
         placeResults,
         saving: update.isPending,
         error: update.isError ? t(failureKey(update.error)) : undefined,
+        logo:
+          employer.org.type === 'company'
+            ? {
+                uri: employer.card.logoUri,
+                busy: logo.isPending,
+                error: logoProblem ? t('employer.profile.logoFailed') : logo.isError ? t(failureKey(logo.error)) : undefined,
+              }
+            : undefined,
+      }}
+      onChooseLogo={() => {
+        if (logo.isPending) return;
+        setLogoProblem(false);
+        logo.reset();
+        pickLogo()
+          .then((picked) => {
+            if (picked.status === 'picked') logo.mutate(picked.uri);
+          })
+          .catch(() => setLogoProblem(true));
+      }}
+      onRemoveLogo={() => {
+        setLogoProblem(false);
+        logo.mutate(null);
       }}
       offline={!online}
       onChange={(next) => {

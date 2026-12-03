@@ -4,9 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Banner } from '@/components/Banner';
 import { Block } from '@/components/Block';
+import { Button, TextLink } from '@/components/Button';
 import { Chip } from '@/components/Chip';
 import { FormError } from '@/components/FormError';
 import { Input } from '@/components/Input';
+import { Logo } from '@/components/Logo';
 import { ScreenTitle } from '@/components/ScreenTitle';
 import { Section } from '@/components/Section';
 import { Slab } from '@/components/Slab';
@@ -30,6 +32,11 @@ export type OrgProfileView = {
   saving: boolean;
   /** What went wrong saving, as its line. */
   error?: string;
+  /**
+   * A company's logo, set or removed at once rather than with Save: its public link, whether a change
+   * is on its way, and what went wrong with the last one.
+   */
+  logo?: { uri?: string; busy: boolean; error?: string };
 };
 
 export type OrgProfileScreenProps = {
@@ -39,6 +46,8 @@ export type OrgProfileScreenProps = {
   onPlaceQuery: (query: string) => void;
   onSave: () => void;
   onBack: () => void;
+  onChooseLogo?: () => void;
+  onRemoveLogo?: () => void;
 };
 
 /**
@@ -47,7 +56,7 @@ export type OrgProfileScreenProps = {
  * numbers, which only Kraphtsmen's check uses. An individual: their town and a few words; their name
  * is their profile's. Workers see the card's part (EmployerCardView), never the numbers.
  */
-export function OrgProfileScreen({ view, offline = false, onChange, onPlaceQuery, onSave, onBack }: OrgProfileScreenProps) {
+export function OrgProfileScreen({ view, offline = false, onChange, onPlaceQuery, onSave, onBack, onChooseLogo, onRemoveLogo }: OrgProfileScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { values, problems } = view;
@@ -67,6 +76,37 @@ export function OrgProfileScreen({ view, offline = false, onChange, onPlaceQuery
           inPaddedContent
         />
         {offline ? <Banner message={t('failure.needsSignal')} testID="employer-profile-offline" /> : null}
+
+        {company && view.logo ? (
+          <Section title={t('employer.profile.logoHeading')} testID="employer-profile-logo">
+            <Block>
+              <View style={styles.logo}>
+                <Logo uri={view.logo.uri} size="large" />
+                <View style={styles.logoActions}>
+                  <Text variant="body" color="ink-secondary">
+                    {t('employer.profile.logoHint')}
+                  </Text>
+                  {onChooseLogo ? (
+                    <Button
+                      kind="secondary"
+                      size="small"
+                      label={t(view.logo.uri ? 'employer.profile.logoChange' : 'employer.profile.logoChoose')}
+                      onPress={onChooseLogo}
+                      loading={view.logo.busy}
+                      disabled={offline}
+                      testID="employer-profile-logo-choose"
+                    />
+                  ) : null}
+                  {/* A link can't be greyed out, so it goes while offline or a change is on its way. */}
+                  {view.logo.uri && onRemoveLogo && !view.logo.busy && !offline ? (
+                    <TextLink label={t('employer.profile.logoRemove')} onPress={onRemoveLogo} testID="employer-profile-logo-remove" />
+                  ) : null}
+                </View>
+              </View>
+              {view.logo.error ? <FormError message={view.logo.error} testID="employer-profile-logo-error" /> : null}
+            </Block>
+          </Section>
+        ) : null}
 
         {company ? (
           <Section title={t('employer.profile.companyHeading')}>
@@ -226,4 +266,6 @@ const styles = StyleSheet.create({
   fields: { gap: spacing.lg },
   group: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  logo: { flexDirection: 'row', gap: spacing.lg, alignItems: 'flex-start' },
+  logoActions: { flex: 1, gap: spacing.sm, alignItems: 'flex-start' },
 });

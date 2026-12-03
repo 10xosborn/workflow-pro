@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { randomUUID } from 'expo-crypto';
 
 import { accountKey } from '@/features/account/queries';
 import { getSupabase, type AppSupabaseClient } from '@/lib/supabase';
 
 import { areaLabelOf, type MyEmployer, type OrgPlace, type OrgRole, type OrgType } from './employer';
 import type { OrgProfileArgs } from './employer-profile';
+import { logoPath } from './logo';
+import { logoBytes } from './logo-file';
 import type { MyInvite } from './InvitesScreen';
 import type { InviteArgs, TeamInvite, TeamMember } from './team';
 
@@ -119,6 +122,30 @@ export function useUpdateOrganization(userId: string, orgId: string) {
       return data;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: employerKey(userId) }),
+  });
+}
+
+/**
+ * Sets the company's logo (set_organization_logo): the picture goes up first, into the company's
+ * folder under a new name, then the organisation names it; the old one goes to storage-sweep. With no
+ * picture, the logo is removed. A picture that goes up without being named is cleaned up that night
+ * (logos_unused_cleanup).
+ */
+export function useSetOrganizationLogo(userId: string, orgId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (uri: string | null) => {
+      const supabase = getSupabase();
+      let path: string | null = null;
+      if (uri) {
+        path = logoPath(orgId, randomUUID());
+        const upload = await supabase.storage.from('logos').upload(path, await logoBytes(uri), { contentType: 'image/png', upsert: false });
+        if (upload.error) throw upload.error;
+      }
+      const { error } = await supabase.rpc('set_organization_logo', { p_org_id: orgId, p_path: path ?? sqlNull });
+      if (error) throw error;
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: employerKey(userId) }),
   });
 }
 

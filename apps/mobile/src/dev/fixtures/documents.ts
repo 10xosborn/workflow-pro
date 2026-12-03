@@ -9,6 +9,10 @@ const drawing = (svg: string) => `data:image/svg+xml;utf8,${encodeURIComponent(s
 export const sampleCardPhoto = drawing(
   '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="252" viewBox="0 0 400 252"><rect width="400" height="252" rx="16" fill="#D6E3EC"/><rect x="24" y="48" width="96" height="128" rx="8" fill="#B4C1CC"/><rect x="144" y="56" width="200" height="16" rx="8" fill="#B4C1CC"/><rect x="144" y="96" width="160" height="16" rx="8" fill="#B4C1CC"/><rect x="144" y="136" width="120" height="16" rx="8" fill="#B4C1CC"/></svg>',
 );
+/** A company's mark drawn as a roof over a block, in DESIGN.md's blue, with no letters. */
+export const sampleLogo = drawing(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="#FFFFFF"/><path d="M40 112 L120 48 L200 112 Z" fill="#004E89"/><rect x="64" y="120" width="112" height="72" fill="#004E89"/><rect x="104" y="148" width="32" height="44" fill="#FFFFFF"/></svg>',
+);
 /** A face drawn as two shapes, for the selfie. */
 export const sampleSelfiePhoto = drawing(
   '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400"><rect width="300" height="400" fill="#EBF1F6"/><circle cx="150" cy="150" r="70" fill="#B4C1CC"/><rect x="60" y="250" width="180" height="150" rx="80" fill="#B4C1CC"/></svg>',

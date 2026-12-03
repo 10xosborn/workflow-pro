@@ -175,6 +175,8 @@ export default function EmployerPage() {
         onPlaceQuery={(query) => router.setParams({ state: query.trim().length >= 2 ? 'profile-area-results' : 'profile-company' })}
         onSave={go(state.view.type === 'individual' ? 'account-individual' : 'account-unverified')}
         onBack={toPicker}
+        onChooseLogo={go('profile-company-logo')}
+        onRemoveLogo={go('profile-company')}
       />
     );
   }

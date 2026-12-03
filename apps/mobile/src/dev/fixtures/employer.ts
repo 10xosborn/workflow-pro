@@ -12,7 +12,7 @@ import type { OrgProfileView } from '@/features/employer/OrgProfileScreen';
 import { emptyInvite, type TeamInvite, type TeamMember } from '@/features/employer/team';
 import type { TeamView } from '@/features/employer/TeamScreen';
 
-import { sampleCardPhoto } from './documents';
+import { sampleCardPhoto, sampleLogo } from './documents';
 
 // Combined slice 1's employer screens, one state each, for /__states/employer (dev builds only).
 const kasoa = { id: 'kasoa', name: 'Kasoa', region: 'Central', district: 'Awutu Senya East Municipal' };
@@ -42,6 +42,7 @@ const profile = (patch: Partial<OrgProfileView> = {}): OrgProfileView => ({
   placeQuery: '',
   placeResults: { status: 'idle' },
   saving: false,
+  logo: { busy: false },
   ...patch,
 });
 
@@ -172,8 +173,11 @@ export const employerStates = {
   },
   'profile-company-locked': { screen: 'profile', view: profile({ locked: 'pending' }) },
   'profile-company-verified': { screen: 'profile', view: profile({ locked: 'approved' }) },
+  'profile-company-logo': { screen: 'profile', view: profile({ logo: { uri: sampleLogo, busy: false } }) },
+  'profile-company-logo-sending': { screen: 'profile', view: profile({ logo: { busy: true } }) },
+  'profile-company-logo-failed': { screen: 'profile', view: profile({ logo: { busy: false, error: "That picture couldn't be read. Try another." } }) },
   'profile-area-results': { screen: 'profile', view: profile({ values: { ...companyValues, place: null }, placeQuery: 'Kaso', placeResults: { status: 'done', places: [kasoa] } }) },
-  'profile-individual': { screen: 'profile', view: profile({ mode: 'setup', type: 'individual', values: { ...blankValues, name: '', place: kasoa } }) },
+  'profile-individual': { screen: 'profile', view: profile({ mode: 'setup', type: 'individual', values: { ...blankValues, name: '', place: kasoa }, logo: undefined }) },
   'profile-error': { screen: 'profile', view: profile({ error: "This company's account isn't available to you." }) },
   'profile-offline': { screen: 'profile', view: profile(), offline: true },
   'profile-loading': { screen: 'loading' },
