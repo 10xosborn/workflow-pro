@@ -282,6 +282,22 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P3
 **Depends on:** None
 
+### Add the new trade groups
+**What:** Add the trades the owner chose on 3 Dec 2026 to `public.trades` (slug, `trade.<glyph>` name key, glyph key, aliases, sort), with each trade's skills and their en-GB names: plasterers, roofers, POP ceiling fixers, glaziers, aluminium fabricators, scaffolders; AC and fridge technicians, solar installers, CCTV and satellite installers, cleaners; mechanics, auto electricians, sprayers, vulcanisers, metal fabricators, furniture makers.
+**Why:** The app serves building and home trades and the metal, wood and vehicle work around them (SUPER_PROMPT section 2, widened 3 Dec 2026); a mechanic or a glazier can't pick their trade today.
+**Context:** Each trade has a unique `glyph_key`; no component draws trade glyphs yet, so the glyphs come with that component. The migration goes to dev before its merge, like any slice's.
+**Effort:** S
+**Priority:** P1
+**Depends on:** None; before combined slice 2's job posts
+
+### Alert when sign-in codes fail after Auth's answer
+**What:** Tell the admin when `send-sms` logs `send_sms.failed` for texts it finished after answering Auth, as PLAN.md section 7 plans (a Sentry alert when sign-in codes keep failing), or with an ops issue from the function.
+**Why:** Since 3 Dec 2026 a slow text finishes after Auth hears it's on its way; if it then fails, the person sees the code screen and nothing arrives, and only the function's log says so.
+**Context:** The owner's choice after the /review of PR #15 (3 Dec 2026): a later slice, so the sign-in fix reached testers sooner. An ops issue needs a service-role command, since `private.file_ops_issue` isn't reachable from Edge Functions.
+**Effort:** S
+**Priority:** P2
+**Depends on:** Sentry (PLAN.md section 7), or a service-role command for ops issues
+
 ### CAPTCHA on sign-in code requests
 **What:** A CAPTCHA before Auth sends a code.
 **Why:** Stops scripts draining the prepaid SMS balance.
