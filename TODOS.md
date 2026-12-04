@@ -314,14 +314,6 @@ Deferred work collected on 29 Oct 2026 by the eng phase of `/autoplan`, from the
 **Priority:** P2
 **Depends on:** Sentry (PLAN.md section 7), or a service-role command for ops issues
 
-### A company whose only owner deletes their account
-**What:** When a company's only owner deletes their account, hand the company to one of its admins (or ask the owner to name the next owner before the deletion goes through), with the notice it sends and its pgTAP cases.
-**Why:** `delete_account` refuses only while the organisation has a contract awaiting signatures or active. Otherwise the owner's team row goes and the company is left with admins and no owner; with no admin either, nobody can change its profile, documents or team.
-**Context:** Found while building combined slice 1 (3 Dec 2026). Which rule fits (the oldest admin takes over, the owner names someone, or the deletion waits) is the owner's choice.
-**Effort:** S
-**Priority:** P2
-**Depends on:** the owner's choice of rule
-
 ### CAPTCHA on sign-in code requests
 **What:** A CAPTCHA before Auth sends a code.
 **Why:** Stops scripts draining the prepaid SMS balance.

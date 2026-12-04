@@ -243,7 +243,7 @@ select is(
 select is(pg_temp.ownerless('{"aal": "aal2", "wfp_admin": true}'::jsonb || jsonb_build_object('sub', pg_temp.uid('350'))),
   'Annor Builders Ltd:Yaw Boateng:hiring_manager',
   'the admin sees Annor Builders Ltd with Yaw, and not Efua, whose account is suspended');
-select is(pg_temp.ownerless(jsonb_build_object('sub', pg_temp.uid('346'))), '', 'Yaw sees nothing there');
+select is(pg_temp.as_user('346', 'select * from public.admin_ownerless_companies()'), 'admin_required', 'and anyone else is refused');
 
 -- 5. Kraphtsmen's team makes Yaw the owner when he asks.
 create temporary table annor on commit drop as select o.id from public.organizations o where o.name = 'Annor Builders Ltd';

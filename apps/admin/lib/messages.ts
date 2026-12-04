@@ -37,7 +37,33 @@ export const messages = {
   },
   signOut: "Sign out",
   idle: "You were signed out after 30 minutes without activity.",
-  nav: { label: "Admin sections", issues: "Ops issues", projects: "Projects", review: "Review", verification: "Verification" },
+  nav: { label: "Admin sections", issues: "Ops issues", projects: "Projects", review: "Review", verification: "Verification", companies: "Companies" },
+  // The Companies page (the owner's answer of 3 Dec 2026): companies whose owner deleted their
+  // account with no admin to take over. Kraphtsmen's team makes a member the owner when one asks.
+  companies: {
+    heading: "Companies with no owner",
+    intro:
+      "Each of these companies' owners deleted their account, and no admin could take over. When a member asks, check who they are, then make a member the owner. They're told, and the company's ops issue closes.",
+    none: "Every company has an owner.",
+    loadFailed: "The companies couldn't load. Refresh the page to try again.",
+    unnamed: "Company with no name",
+    noName: "No name yet",
+    thisMember: "this member",
+    columns: { name: "Member", role: "Role", joined: "Joined", actions: "Actions" },
+    roles: { owner: "Owner", admin: "Admin", hiring_manager: "Hiring manager", site_supervisor: "Site supervisor" },
+    open: "Make owner",
+    openFor: (who: string) => `Make ${who} the owner`,
+    form: {
+      heading: (who: string, company: string) => `Make ${who} the owner of ${company}`,
+      what: "The owner changes the company's profile, documents and team, and decides who else is an admin. This can't be handed back from here.",
+      reason: "Reason for the record",
+      reasonHint: "Who asked, how they asked and how you checked who they are, in up to 500 characters on one line. Only Kraphtsmen's team sees it.",
+      confirm: (who: string) => `Make ${who} the owner`,
+      keep: "Keep it as it is",
+      problems: { reason: "Give the reason in up to 500 characters, on one line." },
+      done: (who: string, company: string) => `${who} is now the owner of ${company}, and has been told.`,
+    },
+  },
   review: {
     heading: "Review",
     intro: "Check-ins and photos held before they count. Decide each one, or a crew member's offline stretch at once when no clock check held it.",

@@ -152,24 +152,31 @@ $$;
 grant execute on function public.my_company_handovers() to authenticated;
 
 -- 5. The admin panel's Companies page: each company with no owner, with the members who could be
--- made its owner (active, with an account that isn't suspended). Nothing for anyone but an admin.
+-- made its owner (active, with an account that isn't suspended). Refused to anyone but an admin, like
+-- the panel's other reads (review_queue).
 create function public.admin_ownerless_companies()
 returns table (org_id uuid, org_name text, member_id uuid, member_name text, member_role public.org_role, joined_at timestamptz)
-language sql
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $$
+#variable_conflict use_column
+begin
+  if not private.auth_is_admin() then
+    perform private.wfp_refuse('admin_required', 403);
+  end if;
+  return query
   select o.id, o.name, m.profile_id, p.full_name, m.role, m.joined_at
   from public.organizations o
   join public.org_members m on m.org_id = o.id and m.status = 'active'
   join public.profiles p on p.id = m.profile_id and p.status = 'active'
-  where (select private.auth_is_admin())
-    and o.type = 'company'
+  where o.type = 'company'
     and not exists (
       select from public.org_members w where w.org_id = o.id and w.role = 'owner' and w.status = 'active'
     )
   order by o.name, o.id, m.joined_at, m.profile_id;
+end;
 $$;
 grant execute on function public.admin_ownerless_companies() to authenticated;
 
