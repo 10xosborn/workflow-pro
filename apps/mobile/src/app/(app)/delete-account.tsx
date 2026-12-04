@@ -5,8 +5,9 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useCompanyHandovers } from '@/features/account/company-handovers';
 import { requestAccountDeletion, type DeleteOutcome } from '@/features/account/delete-account';
-import { DeleteAccountScreen, type DeleteAccountView } from '@/features/account/DeleteAccountScreen';
+import { DeleteAccountScreen, type CompaniesView, type DeleteAccountView } from '@/features/account/DeleteAccountScreen';
 import { failureKey } from '@/features/account/failures';
 import { useAccount } from '@/features/account/queries';
 import { useSignInIntent } from '@/features/account/sign-in-intent';
@@ -42,6 +43,19 @@ function DeleteAccount({ userId, email }: { userId: string; email: string | null
   // The number a fresh code went to, once the sign-in turned out too old to delete with.
   const [codeSentTo, setCodeSentTo] = useState<string | null>(null);
   const phone = account.data?.profile.phone_e164 ?? null;
+  // Who takes over each company the person owns. Offline, with nothing read yet, the banner says
+  // enough: the read waits for signal, as the deletion does.
+  const employer = account.data?.profile.is_employer === true;
+  const handovers = useCompanyHandovers(userId, employer);
+  const companies: CompaniesView | undefined = !employer
+    ? undefined
+    : handovers.data !== undefined
+      ? { status: 'ready', companies: handovers.data }
+      : handovers.isError
+        ? { status: 'failed', onRetry: () => void handovers.refetch() }
+        : online
+          ? { status: 'loading' }
+          : undefined;
 
   const lineFor = (outcome: Exclude<DeleteOutcome, { kind: 'deleted' | 'reauthenticate' }>) => {
     if (outcome.kind === 'refused') return isRefusalCode(outcome.code) ? t(failureKey({ code: outcome.code })) : t('deleteAccount.failed');
@@ -65,12 +79,13 @@ function DeleteAccount({ userId, email }: { userId: string; email: string | null
   };
 
   if (codeSentTo !== null) {
-    return <DeleteWithCode phone={codeSentTo} offline={!online} attempt={attempt} onBack={() => goBack(router)} />;
+    return <DeleteWithCode phone={codeSentTo} companies={companies} offline={!online} attempt={attempt} onBack={() => goBack(router)} />;
   }
 
   return (
     <DeleteAccountScreen
       view={view}
+      companies={companies}
       offline={!online}
       onBack={() => goBack(router)}
       onDelete={() => {
@@ -114,7 +129,19 @@ function DeleteAccount({ userId, email }: { userId: string; email: string | null
 
 // The fresh code from a text that shows it's the person, with the code screen's countdown and
 // resend. The last digit or the button confirms it, and then the deletion goes ahead.
-function DeleteWithCode({ phone, offline, attempt, onBack }: { phone: string; offline: boolean; attempt: () => Promise<Attempt>; onBack: () => void }) {
+function DeleteWithCode({
+  phone,
+  companies,
+  offline,
+  attempt,
+  onBack,
+}: {
+  phone: string;
+  companies: CompaniesView | undefined;
+  offline: boolean;
+  attempt: () => Promise<Attempt>;
+  onBack: () => void;
+}) {
   const { t } = useTranslation();
   const entry = useCodeEntry({
     confirm: async (token) => {
@@ -138,6 +165,7 @@ function DeleteWithCode({ phone, offline, attempt, onBack }: { phone: string; of
         resending: entry.resending,
         resent: entry.resent,
       }}
+      companies={companies}
       offline={offline}
       onChangeCode={entry.change}
       onConfirmCode={(code) => void entry.confirm(code)}

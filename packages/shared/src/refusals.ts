@@ -54,6 +54,7 @@ export const refusalCodes = [
   'not_signed_in',
   'notification_prefs_limit',
   'org_approver_required',
+  'org_has_owner',
   'organization_has_team',
   'organization_locked',
   'organization_missing',

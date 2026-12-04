@@ -561,7 +561,8 @@ html:has(.action-bar) {
   min-width: 190px;
 }
 
-/* "End this contract": the form opens in a full-width row under the person's, read as one with it. */
+/* "End this contract" and the Companies page's "Make owner": the form opens in a full-width row under
+   the person's, read as one with it. */
 tr.ending > td {
   border-bottom-color: transparent;
 }

@@ -425,14 +425,14 @@ isOneToOne: false
                   ]
                 },"org_members": {
                   Row: {
-                    "created_at": string,"org_id": string,"profile_id": string,"role": Database["public"]['Enums']["org_role"],"status": Database["public"]['Enums']["org_member_status"],"updated_at": string
+                    "created_at": string,"joined_at": string,"org_id": string,"profile_id": string,"role": Database["public"]['Enums']["org_role"],"status": Database["public"]['Enums']["org_member_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"org_id": string,"profile_id": string,"role": Database["public"]['Enums']["org_role"],"status"?: Database["public"]['Enums']["org_member_status"],"updated_at"?: string
+                    "created_at"?: string,"joined_at"?: string,"org_id": string,"profile_id": string,"role": Database["public"]['Enums']["org_role"],"status"?: Database["public"]['Enums']["org_member_status"],"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"org_id"?: string,"profile_id"?: string,"role"?: Database["public"]['Enums']["org_role"],"status"?: Database["public"]['Enums']["org_member_status"],"updated_at"?: string
+                    "created_at"?: string,"joined_at"?: string,"org_id"?: string,"profile_id"?: string,"role"?: Database["public"]['Enums']["org_role"],"status"?: Database["public"]['Enums']["org_member_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1060,6 +1060,27 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"admin_make_org_owner":
+{ Args: { "p_org_id": string,"p_profile_id": string,"p_reason": string }; Returns: {
+              "created_at": string,
+"joined_at": string,
+"org_id": string,
+"profile_id": string,
+"role": Database["public"]['Enums']["org_role"],
+"status": Database["public"]['Enums']["org_member_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "org_members"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_ownerless_companies":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "joined_at": string,"member_id": string,"member_name": string,"member_role": Database["public"]['Enums']["org_role"],"org_id": string,"org_name": string
+            }[]
+                           },
 "approve_photo_spot":
 { Args: { "p_command_id": string,"p_expected_status": Database["public"]['Enums']["photo_spot_status"],"p_id": string }; Returns: {
               "approved_by": string | null,
@@ -1483,6 +1504,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"my_company_handovers":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "has_team": boolean,"org_id": string,"org_name": string,"successor_id": string,"successor_name": string
+            }[]
+                           },
 "my_crew_invites":
 { Args: Record<PropertyKey, never>; Returns: {
               "client_name": string,"daily_rate_pesewas": number,"expires_at": string,"hours_end": string,"hours_start": string,"id": string,"pay_basis": Database["public"]['Enums']["pay_basis"],"place_name": string,"project_id": string,"project_name": string,"region": string,"start_date": string,"trade_key": string,"weekly_wage_pesewas": number,"working_days": number
@@ -1762,6 +1788,7 @@ isOneToOne: false
 "remove_member":
 { Args: { "p_org_id": string,"p_profile_id": string }; Returns: {
               "created_at": string,
+"joined_at": string,
 "org_id": string,
 "profile_id": string,
 "role": Database["public"]['Enums']["org_role"],
@@ -1951,6 +1978,7 @@ isOneToOne: false
 "set_member_role":
 { Args: { "p_org_id": string,"p_profile_id": string,"p_role": Database["public"]['Enums']["org_role"] }; Returns: {
               "created_at": string,
+"joined_at": string,
 "org_id": string,
 "profile_id": string,
 "role": Database["public"]['Enums']["org_role"],

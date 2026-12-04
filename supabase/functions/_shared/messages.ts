@@ -185,6 +185,14 @@ export const messages: Record<string, Lines> = {
   'org_invite.accepted': {
     push: () => ({ title: 'Team update', body: 'Someone accepted your team invite. Open Kraphtsmen to see who.' }),
   },
+  // A company's owner deleted their account and the admin who joined first took over, or Kraphtsmen's
+  // team made a member the owner when one asked (3 Dec 2026): the new owner. The app shows which.
+  'org.made_owner': {
+    push: (notice) =>
+      notice.payload.reason === 'assigned'
+        ? { title: "You're now the owner", body: "Kraphtsmen's team made you the owner of a company's account, as asked. Open Kraphtsmen to see which." }
+        : { title: "You're now the owner", body: "A company's owner deleted their account, so you run it now. Open Kraphtsmen to see which." },
+  },
   // Documents wait for verification (slice 1.3; section 11): admins, by email, at most one in each
   // 15-minute window, with how many arrived in it, as captures waiting for review are told.
   'admin.document_waiting': {

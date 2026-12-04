@@ -333,3 +333,14 @@ Deno.test("a company's document notices say whose document it is", () => {
   assertEquals(messages['document.expired'].push?.(expired).body, "Your company's licence has expired. Open Kraphtsmen to add the new one.");
   assertEquals(messages['document.expired'].push?.({ ...expired, payload: { ...expired.payload, type: 'insurance' } }).body.startsWith("Your company's insurance"), true);
 });
+
+Deno.test("the new owner's notice says why they own the company now, without naming anyone", () => {
+  const left = { type: 'org.made_owner', payload: { org_id: 'o-1', reason: 'owner_left' } };
+  const assigned = { type: 'org.made_owner', payload: { org_id: 'o-1', reason: 'assigned' } };
+
+  assertEquals(messages['org.made_owner'].push?.(left), {
+    title: "You're now the owner",
+    body: "A company's owner deleted their account, so you run it now. Open Kraphtsmen to see which.",
+  });
+  assertEquals(messages['org.made_owner'].push?.(assigned)?.body.startsWith("Kraphtsmen's team made you the owner"), true);
+});
