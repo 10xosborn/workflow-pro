@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { AccountScreen } from '@/features/account/AccountScreen';
 import { CodeScreen } from '@/features/account/CodeScreen';
 import { ConsentsScreen, type ConsentsView } from '@/features/account/ConsentsScreen';
-import { DeleteAccountScreen, type DeleteAccountView } from '@/features/account/DeleteAccountScreen';
+import { DeleteAccountScreen, type CompaniesView, type DeleteAccountView } from '@/features/account/DeleteAccountScreen';
 import { EmailScreen, type EmailMode } from '@/features/account/EmailScreen';
 import { LegalScreen } from '@/features/account/LegalScreen';
 import { PhoneScreen } from '@/features/account/PhoneScreen';
@@ -146,9 +146,20 @@ const consentsScreen = (view: ConsentsView, offline = false) => (go: Go) => (
 
 const consent = (on: boolean) => ({ on, given: true });
 
-const deleteScreen = (view: DeleteAccountView, offline = false) => (go: Go) => (
+// An owner of three companies: one an admin takes over, one with a team but no admin, one alone.
+const ownerCompanies: CompaniesView = {
+  status: 'ready',
+  companies: [
+    { orgId: 'o-1', orgName: 'Darko Works Ltd', successor: { name: 'Kwame Nkansah' }, hasTeam: true },
+    { orgId: 'o-2', orgName: 'Annor Builders Ltd', successor: null, hasTeam: true },
+    { orgId: 'o-3', orgName: 'Asante Homes Ltd', successor: null, hasTeam: false },
+  ],
+};
+
+const deleteScreen = (view: DeleteAccountView, offline = false, companies?: CompaniesView) => (go: Go) => (
   <DeleteAccountScreen
     view={view}
+    companies={companies}
     offline={offline}
     onDelete={() => go('delete-code')}
     onChangeCode={() => {}}
@@ -258,6 +269,9 @@ export const signInStates = {
   'delete-code-resent': deleteScreen({ status: 'code', sentTo: phone, code: '', working: false, resendIn: 60, resending: false, resent: true }),
   'delete-password': deleteScreen({ status: 'password', password: '', working: false }),
   'delete-offline': deleteScreen({ status: 'confirm', deleting: false }, true),
+  'delete-owner': deleteScreen({ status: 'confirm', deleting: false }, false, ownerCompanies),
+  'delete-owner-loading': deleteScreen({ status: 'confirm', deleting: false }, false, { status: 'loading' }),
+  'delete-owner-failed': (go: Go) => deleteScreen({ status: 'confirm', deleting: false }, false, { status: 'failed', onRetry: () => go('delete-owner') })(go),
   'welcome-deleted': (go: Go) => (
     <WelcomeScreen role={null} accountDeleted onChoose={() => go('welcome-worker')} onContinue={() => go('phone-empty')} onSignIn={() => go('phone-empty')} />
   ),

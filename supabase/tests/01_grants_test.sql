@@ -28,6 +28,8 @@ create temporary table allowed_functions (description text) on commit drop;
 insert into allowed_functions values
   ('public.accept_org_invite(p_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.add_custom_skill(p_trade_id uuid, p_name text) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.admin_make_org_owner(p_org_id uuid, p_profile_id uuid, p_reason text) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.admin_ownerless_companies() definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.approve_photo_spot(p_id uuid, p_expected_status photo_spot_status, p_command_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.approve_spot_reference(p_id uuid, p_expected_status spot_reference_status, p_command_id uuid) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.begin_photo(p_id uuid, p_check_in_id uuid, p_spot_id uuid, p_device_at timestamp with time zone, p_uptime_ms_capture bigint, p_anchor_server_at timestamp with time zone, p_anchor_device_at timestamp with time zone, p_anchor_uptime_ms bigint, p_bytes integer, p_sha256 text, p_width smallint, p_height smallint, p_caption text) definer=true config={"search_path=\"\""} callers={authenticated}'),
@@ -54,6 +56,7 @@ insert into allowed_functions values
   ('public.lenient_week_readout() definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.marked_check_ins(p_since timestamp with time zone) definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.move_site_pin(p_id uuid, p_expected_version integer, p_command_id uuid, p_lat double precision, p_lng double precision, p_reason text) definer=true config={"search_path=\"\""} callers={authenticated}'),
+  ('public.my_company_handovers() definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.my_crew_invites() definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.my_org_invites() definer=true config={"search_path=\"\""} callers={authenticated}'),
   ('public.my_work() definer=true config={"search_path=\"\""} callers={authenticated}'),

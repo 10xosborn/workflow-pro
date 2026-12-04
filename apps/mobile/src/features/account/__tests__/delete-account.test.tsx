@@ -67,6 +67,52 @@ describe('DeleteAccountScreen', () => {
     expect(screen.getByText("You're offline. Deleting your account needs signal.")).toBeOnTheScreen();
   });
 
+  // The owner's answer of 3 Dec 2026: the admin who joined first takes over, named before anything happens.
+  it('names who takes over each company the person owns', async () => {
+    const companies = {
+      status: 'ready' as const,
+      companies: [
+        { orgId: 'o-1', orgName: 'Darko Works Ltd', successor: { name: 'Kwame Nkansah' }, hasTeam: true },
+        { orgId: 'o-2', orgName: 'Mensah Joinery', successor: { name: null }, hasTeam: true },
+        { orgId: 'o-3', orgName: 'Annor Builders Ltd', successor: null, hasTeam: true },
+        { orgId: 'o-4', orgName: 'Asante Homes Ltd', successor: null, hasTeam: false },
+      ],
+    };
+    await render(<DeleteAccountScreen view={{ status: 'confirm', deleting: false }} companies={companies} onDelete={() => {}} onBack={() => {}} />);
+
+    expect(screen.getByText('Your companies')).toBeOnTheScreen();
+    expect(screen.getByText('Kwame Nkansah becomes the owner of Darko Works Ltd, as the admin who joined first.')).toBeOnTheScreen();
+    expect(screen.getByText('The admin who joined first becomes the owner of Mensah Joinery.')).toBeOnTheScreen();
+    expect(
+      screen.getByText('Annor Builders Ltd has no admin to take over. It will have no owner until someone on its team asks Kraphtsmen to name one.'),
+    ).toBeOnTheScreen();
+    expect(screen.getByText("Nobody else is on Asante Homes Ltd's team, so it will have no owner.")).toBeOnTheScreen();
+  });
+
+  it('shows nothing about companies to someone who owns none', async () => {
+    await render(
+      <DeleteAccountScreen view={{ status: 'confirm', deleting: false }} companies={{ status: 'ready', companies: [] }} onDelete={() => {}} onBack={() => {}} />,
+    );
+
+    expect(screen.queryByText('Your companies')).toBeNull();
+  });
+
+  it("says while it checks who takes over, and when it couldn't, with a way to try again, and still lets the person delete", async () => {
+    const onRetry = jest.fn();
+    const { rerender } = await render(
+      <DeleteAccountScreen view={{ status: 'confirm', deleting: false }} companies={{ status: 'loading' }} onDelete={() => {}} onBack={() => {}} />,
+    );
+    expect(screen.getByText('Checking who takes over your companies…')).toBeOnTheScreen();
+
+    await rerender(
+      <DeleteAccountScreen view={{ status: 'confirm', deleting: false }} companies={{ status: 'failed', onRetry }} onDelete={() => {}} onBack={() => {}} />,
+    );
+    expect(screen.getByText("Who takes over your companies couldn't be checked.")).toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole('link', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Delete my account' })).toBeEnabled();
+  });
+
   it('says when the deletion failed', async () => {
     await render(<DeleteAccountScreen view={{ status: 'confirm', deleting: false, error: "Your account couldn't be deleted. Try again." }} onBack={() => {}} />);
 

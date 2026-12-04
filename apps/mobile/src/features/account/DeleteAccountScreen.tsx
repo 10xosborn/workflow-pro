@@ -13,6 +13,10 @@ import { Text } from '@/components/Text';
 import { colors, spacing } from '@/theme/tokens';
 
 import { codeLength } from './CodeScreen';
+import type { CompanyHandover } from './company-handovers';
+
+/** Who takes over each company the person owns, while it's read, when it couldn't be, and once it is. */
+export type CompaniesView = { status: 'loading' } | { status: 'failed'; onRetry: () => void } | { status: 'ready'; companies: CompanyHandover[] };
 
 export type DeleteAccountView =
   | { status: 'confirm'; deleting: boolean; error?: string }
@@ -34,6 +38,8 @@ export type DeleteAccountView =
 
 export type DeleteAccountScreenProps = {
   view: DeleteAccountView;
+  /** Left out for someone who can't own a company, and while offline, when the banner says enough. */
+  companies?: CompaniesView;
   offline?: boolean;
   onDelete?: () => void;
   onChangeCode?: (code: string) => void;
@@ -46,10 +52,11 @@ export type DeleteAccountScreenProps = {
 
 /**
  * Deleting the account in the app (SUPER_PROMPT 5.1; a store requirement). It says what goes and
- * what stays before anything happens, and asks the person to show it's them when their sign-in is
- * more than 10 minutes old. The delete is red, never the orange action (DESIGN.md).
+ * what stays before anything happens, including who takes over each company the person owns, and
+ * asks the person to show it's them when their sign-in is more than 10 minutes old. The delete is
+ * red, never the orange action (DESIGN.md).
  */
-export function DeleteAccountScreen({ view, offline = false, ...on }: DeleteAccountScreenProps) {
+export function DeleteAccountScreen({ view, companies, offline = false, ...on }: DeleteAccountScreenProps) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const working = view.status === 'confirm' ? view.deleting : view.working;
@@ -65,6 +72,8 @@ export function DeleteAccountScreen({ view, offline = false, ...on }: DeleteAcco
               <Text variant="body">{t('deleteAccount.kept')}</Text>
             </View>
           </Block>
+
+          {companies ? <Companies view={companies} /> : null}
 
           {view.status === 'code' ? (
             <View style={styles.check}>
@@ -131,6 +140,43 @@ export function DeleteAccountScreen({ view, offline = false, ...on }: DeleteAcco
         </View>
       </ScrollView>
     </View>
+  );
+}
+
+// Each company the person owns, with who runs it once they've gone; nothing for someone who owns none.
+function Companies({ view }: { view: CompaniesView }) {
+  const { t } = useTranslation();
+  if (view.status === 'loading') {
+    return (
+      <Text variant="body" color="ink-secondary">
+        {t('deleteAccount.companies.loading')}
+      </Text>
+    );
+  }
+  if (view.status === 'failed') {
+    return (
+      <View style={styles.facts}>
+        <Text variant="body">{t('deleteAccount.companies.failed')}</Text>
+        <TextLink label={t('state.retry')} onPress={view.onRetry} />
+      </View>
+    );
+  }
+  if (view.companies.length === 0) return null;
+  return (
+    <Block>
+      <View style={styles.facts}>
+        <Text variant="label">{t('deleteAccount.companies.heading')}</Text>
+        {view.companies.map((company) => (
+          <Text key={company.orgId} variant="body">
+            {company.successor === null
+              ? t(company.hasTeam ? 'deleteAccount.companies.noAdmin' : 'deleteAccount.companies.alone', { company: company.orgName })
+              : company.successor.name === null
+                ? t('deleteAccount.companies.successorUnnamed', { company: company.orgName })
+                : t('deleteAccount.companies.successor', { name: company.successor.name, company: company.orgName })}
+          </Text>
+        ))}
+      </View>
+    </Block>
   );
 }
 
