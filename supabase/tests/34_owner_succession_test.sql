@@ -4,7 +4,7 @@
 -- member the owner when one asks. The delete screen names who takes over before anything happens.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(44);
+select plan(47);
 
 -- As in 27_documents_test.sql.
 create function pg_temp.run_as(p_role text, p_sub uuid, p_sql text, p_claims jsonb default '{}') returns text
@@ -297,6 +297,28 @@ select is(
 select is(
   (select count(*)::int from public.notifications n where n.recipient_id = pg_temp.uid('346') and n.type = 'org.made_owner'),
   1, 'without telling him twice'
+);
+
+-- 6. An Auth user deleted any other way (from the dashboard, say) hands the company over too
+-- (/review of PR #17, the owner's answer of 4 Dec 2026).
+insert into auth.users (id, phone, phone_confirmed_at) values
+  (pg_temp.uid('351'), '233200934011', now()), (pg_temp.uid('352'), '233200934012', now());
+update public.profiles p set is_employer = true, active_role = 'employer',
+       full_name = case p.id when pg_temp.uid('351') then 'Kojo Mensah' else 'Adwoa Badu' end
+ where p.id in (pg_temp.uid('351'), pg_temp.uid('352'));
+select is(pg_temp.as_user('351', $$ select public.set_up_organization('company', 'Mensah Fabrication Ltd') $$), 'ok 1', 'Kojo sets up his company');
+insert into public.org_members (org_id, profile_id, role) values (pg_temp.org_of('351'), pg_temp.uid('352'), 'admin');
+create temporary table mensah on commit drop as select pg_temp.org_of('351') as id;
+delete from auth.users where id = pg_temp.uid('351');
+select is(
+  (select m.role::text from public.org_members m where m.org_id = (select id from mensah) and m.profile_id = pg_temp.uid('352') and m.status = 'active'),
+  'owner',
+  'Kojo''s Auth user is deleted from the dashboard, and his admin owns the company'
+);
+select is(
+  (select n.payload ->> 'reason' from public.notifications n where n.recipient_id = pg_temp.uid('352') and n.type = 'org.made_owner'),
+  'owner_left',
+  'and is told, as on the app''s path'
 );
 
 select * from finish();

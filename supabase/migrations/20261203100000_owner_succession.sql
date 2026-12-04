@@ -6,7 +6,8 @@
 -- over before the owner confirms. Deleting an account is never held up by any of this.
 --  1. When each member joined, counted from their latest return to the team: org_members.joined_at.
 --  2. Who takes over: private.org_successor().
---  3. Account deletion hands each company over first (delete_account, redefined).
+--  3. Account deletion hands each company over first (delete_account, redefined), and so does an
+--     Auth user deleted any other way (profile_on_auth_user_delete, redefined).
 --  4. The delete screen's list: my_company_handovers().
 --  5. The admin panel's: admin_ownerless_companies() and admin_make_org_owner().
 --  6. The team list's joining date is the latest one (org_team, redefined).
@@ -126,6 +127,30 @@ begin
   end if;
   perform private.hand_over_companies(p_profile_id);
   perform private.anonymise_profile(p_profile_id);
+end;
+$$;
+
+-- Redefined from 20261117090000_accounts.sql: an Auth user deleted any other way than account-delete
+-- (from the dashboard, say) hands its companies over too before nothing personal is left behind. On
+-- the account-delete path delete_account has already done both, so this finds nothing more to do. It
+-- never fails the deletion: a failure files an ops issue.
+create or replace function private.profile_on_auth_user_delete()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_constraint text;
+begin
+  begin
+    perform private.hand_over_companies(old.id);
+    perform private.anonymise_profile(old.id);
+  exception when others then
+    get stacked diagnostics v_constraint = constraint_name;
+    perform private.file_ops_issue('trigger ' || tg_name, old.id::text, 'profile_not_anonymised', concat_ws(' ', sqlstate, nullif(v_constraint, '')));
+  end;
+  return null;
 end;
 $$;
 

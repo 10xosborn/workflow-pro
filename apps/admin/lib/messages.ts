@@ -57,7 +57,8 @@ export const messages = {
       heading: (who: string, company: string) => `Make ${who} the owner of ${company}`,
       what: "The owner changes the company's profile, documents and team, and decides who else is an admin. This can't be handed back from here.",
       reason: "Reason for the record",
-      reasonHint: "Who asked, how they asked and how you checked who they are, in up to 500 characters on one line. Only Kraphtsmen's team sees it.",
+      // It's kept in the audit log, which never changes and holds no personal values (D2 of PR #17's /review).
+      reasonHint: "How they asked and how you checked who they are, with no names, phone numbers or ID numbers, in up to 500 characters on one line. Only Kraphtsmen's team sees it.",
       confirm: (who: string) => `Make ${who} the owner`,
       keep: "Keep it as it is",
       problems: { reason: "Give the reason in up to 500 characters, on one line." },
